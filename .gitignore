@@ -1,0 +1,148 @@
+# =============================================================================
+# PaverOS .gitignore — defensivo total (2026-05-23)
+# =============================================================================
+# Tracks: backend/app + frontend/src + database/migrations + bootstrap + docs *.md
+# Excludes: 167GB de Ollama, BD .mdf/.ldf, backups, logs, secretos, builds.
+# =============================================================================
+
+# ── Filegroups y datos BD masivos (21 GB) ────────────────────────────────────
+database/data/
+database/backups/
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+*.dacpac
+*.trc
+*.xel
+
+# ── Ollama y modelos IA (61 GB) ──────────────────────────────────────────────
+ai/ollama/
+ai/models/
+ai/cache/
+*.gguf
+*.onnx
+*.safetensors
+
+# ── Docs masivos (86 GB) — Director decide qué tracking ──────────────────────
+docs/
+# Excepción si quieres tracking selectivo:
+# !docs/README.md
+# !docs/adr/
+
+# ── Python ───────────────────────────────────────────────────────────────────
+**/.venv/
+**/venv/
+**/env/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.tox/
+.coverage
+htmlcov/
+.hypothesis/
+
+# ── Node / Frontend ──────────────────────────────────────────────────────────
+**/node_modules/
+**/dist/
+**/build/
+**/.next/
+**/.nuxt/
+**/.cache/
+**/.vite/
+**/coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Storage runtime (imágenes generadas, uploads, etc.) ──────────────────────
+storage/
+backend/storage/
+backend/.storage/
+**/storage/visi/components/
+**/storage/visi/projects/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+**/logs/
+*.log
+backend/paverbd.log
+hexagon/logs/
+
+# ── Secretos y configuración local ───────────────────────────────────────────
+.env
+.env.*
+!.env.example
+**/.env
+**/config.env
+**/secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# ── Certificados TDE / claves privadas BD (V431) ────────────────────────────
+security/certs/
+**/security/certs/
+*.cer
+*.pvk
+
+# ── Backups y archivos temporales locales ────────────────────────────────────
+*.bak_*
+*.backup
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code (config local, sesiones, memorias) ──────────────────────────
+.claude/
+
+# ── IDE / editores ───────────────────────────────────────────────────────────
+.idea/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vscode/settings.json
+.vscode/launch.json
+
+# ── Datos extracción puntual (NO commitear) ──────────────────────────────────
+M-2395_extract.json
+M-2395_payload.json
+*_extract_raw.json
+**/visi_full_extract/output/
+
+# ── VISI / Hexagon artefactos ────────────────────────────────────────────────
+**/Temp/
+*.gen_py/
+*.wkf
+*.stp
+*.step
+
+# ── BD migration outputs ─────────────────────────────────────────────────────
+database/migrations/*.sql.applied
+database/migrations/*.sql.rollback
+
+# ── Lock files que sí queremos (override) ────────────────────────────────────
+!**/poetry.lock
+!**/package-lock.json
+!**/yarn.lock
+!**/Pipfile.lock
+!**/requirements*.txt
+
+# ── Misc ─────────────────────────────────────────────────────────────────────
+.OLLAMA_MODELS_ORIGINAL.bak
+robocopy-ollama.log

@@ -1,0 +1,103 @@
+Text
+----
+
+CREATE FUNCTION master.fn_should_apply_quality_hold (
+    @category_id UNIQUEIDENTIFIER,
+    @sub_type     NVARCHAR(20)
+)
+RETURNS BIT
+AS
+/*
+  Devuelve 1 (TRUE) si el Ã­tem debe iniciar en estado Quality_Hold.
+  Decisiones 10 y 11 del ADR-004 formalizadas
+ en lÃ³gica reutilizable.
+
+  ParÃ¡metros:
+    @category_id â€” item_category_id de master.item_categories
+    @sub_type    â€” sub-tipo del Ã­tem ('directo','indirecto','calibre','medicion',
+                   o NULL para categorÃ­as sin sub-tipo)
+
+  Uso 
+en triggers y stored procedures de Sprint 1.2+
+*/
+BEGIN
+    DECLARE @category_code NVARCHAR(20);
+
+    -- Obtener cÃ³digo de categorÃ­a a partir del ID
+    SELECT @category_code = code
+    FROM master.item_categories
+    WHERE item_category_id = @category_
+id;
+
+    -- Si la categorÃ­a no existe, devolvemos 0 (no bloquear por error de parÃ¡metro)
+    IF @category_code IS NULL
+        RETURN 0;
+
+    -- LÃ³gica de quality hold por categorÃ­a y sub-tipo
+    RETURN CASE
+        -- RECAMBIO: siempre Quality_Hold 
+(decisiÃ³n 10)
+        WHEN @category_code = 'RECAMBIO'
+            THEN 1
+        -- CONSUMIBLE DIRECTO: Quality_Hold (decisiÃ³n 11)
+        WHEN @category_code = 'CONSUMIBLE' AND @sub_type = 'directo'
+            THEN 1
+        -- HERRAMIENTA de mediciÃ
+³n: Quality_Hold (decisiÃ³n 11)
+        WHEN @category_code = 'HERRAMIENTA'
+            AND @sub_type IN ('calibre', 'medicion')
+            THEN 1
+        -- UTILLAJE_CONTROL: siempre Quality_Hold (decisiones 11 + MSA obligatorio)
+        WHEN @category_
+code = 'UTILLAJE_CONTROL'
+            THEN 1
+        -- Resto de combinaciones: sin Quality_Hold
+        ELSE 0
+    END;
+END;
+
+sep
+---
+---sp_recalc_spare_costs---
+Text
+----
+
+CREATE   PROCEDURE maintenance.sp_recalc_spare_costs
+    @spare_id UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        
+    SET NOCOUNT ON;
+
+    -- Actualizar los 5 campos base desde cost_entries (computed col se actualiza sola)
+    UPDAT
+E maintenance.spare_part_inventory
+    SET
+        cost_material_eur    = ISNULL(cost_material_eur, 0) + ISNULL((SELECT SUM(amount_eur) FROM maintenance.spare_part_cost_entries WHERE spare_id=@spare_id AND cost_type='material' AND is_active=1 AND register
+ed_at > ISNULL(modified_at, '1900-01-01')), 0),
+        cost_machining_eur   = ISNULL(cost_machining_eur, 0) + ISNULL((SELECT SUM(amount_eur) FROM maintenance.spare_part_cost_entries WHERE spare_id=@spare_id AND cost_type='mecanizado' AND is_active=1 AND 
+registered_at > ISNULL(modified_at, '1900-01-01')), 0),
+        cost_subcontract_eur = ISNULL(cost_subcontract_eur, 0) + ISNULL((SELECT SUM(amount_eur) FROM maintenance.spare_part_cost_entries WHERE spare_id=@spare_id AND cost_type='subcontratacion' AND i
+s_active=1 AND registered_at > ISNULL(modified_at, '1900-01-01')), 0),
+        cost_sharpenings_eur = ISNULL(cost_sharpenings_eur, 0) + ISNULL((SELECT SUM(amount_eur) FROM maintenance.spare_part_cost_entries WHERE spare_id=@spare_id AND cost_type='afilado
+' AND is_active=1 AND registered_at > ISNULL(modified_at, '1900-01-01')), 0),
+        cost_coatings_eur    = ISNULL(cost_coatings_eur, 0) + ISNULL((SELECT SUM(amount_eur) FROM maintenance.spare_part_cost_entries WHERE spare_id=@spare_id AND cost_type='rec
+ubrimiento' AND is_active=1 AND registered_at > ISNULL(modified_at, '1900-01-01')), 0),
+        modified_at = SYSUTCDATETIME()
+    WHERE id = @spare_id;
+
+    -- Devolver el coste total actualizado (computed column)
+    SELECT id, spare_code, cost_total_li
+ve_eur, life_remaining_pct, amortization_pct
+    FROM maintenance.spare_part_inventory WHERE id = @spare_id;
+
+    END TRY
+    BEGIN CATCH
+        INSERT INTO dbo.sp_error_log (sp_schema, sp_name, error_number, error_severity, error_state, error_line, erro
+r_message)
+        VALUES ('maintenance', 'sp_recalc_spare_costs', ERROR_NUMBER(), ERROR_SEVERITY(), ERROR_STATE(), ERROR_LINE(), ERROR_MESSAGE());
+        THROW;
+    END CATCH
+END

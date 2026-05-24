@@ -1,0 +1,136 @@
+Text
+----
+CREATE VIEW rrhh.v_chr_real AS
+SELECT
+    gp.staff_id,
+    s.employee_code,
+    s.first_name + ' ' + s.last_name AS nombre,
+    gp.es_directo,
+    gp.sueldo_bruto_anual,
+    ISNULL(gp.coste_formacion_anual, 0) AS coste_formacion,
+    wc.calendar_year,
+   
+ wc.total_hours AS horas_convenio,
+    ISNULL(abs_sum.horas_ausencia, 0) AS horas_ausencia,
+    ISNULL(abs_sum.dias_ausencia, 0) AS dias_ausencia,
+    wc.total_hours - ISNULL(abs_sum.horas_ausencia, 0) AS horas_reales,
+    CAST(gp.sueldo_bruto_anual / NUL
+LIF(wc.total_hours, 0) AS DECIMAL(8,2)) AS chr_convenio_eur_h,
+    CASE
+        WHEN (wc.total_hours - ISNULL(abs_sum.horas_ausencia, 0)) > 0
+        THEN CAST((gp.sueldo_bruto_anual + ISNULL(gp.coste_formacion_anual, 0))
+             / (wc.total_hours - 
+ISNULL(abs_sum.horas_ausencia, 0)) AS DECIMAL(8,2))
+        ELSE 0
+    END AS chr_real_eur_h,
+    CAST(ISNULL(abs_sum.horas_ausencia, 0) * 100.0 / NULLIF(wc.total_hours, 0) AS DECIMAL(5,2)) AS absentismo_pct
+FROM rrhh.gct_personal gp
+JOIN box00_adn.staff 
+s ON s.id = gp.staff_id
+JOIN rrhh.work_calendars wc ON wc.company_id = s.company_id AND wc.is_active = 1
+LEFT JOIN (
+    SELECT staff_id, YEAR(absence_date) AS yr,
+           SUM(hours_absent) AS horas_ausencia,
+           COUNT(*) AS dias_ausencia
+    FR
+OM rrhh.employee_absences WHERE is_active = 1
+    GROUP BY staff_id, YEAR(absence_date)
+) abs_sum ON abs_sum.staff_id = gp.staff_id AND abs_sum.yr = wc.calendar_year
+WHERE gp.is_active = 1;
+
+sep
+---
+---v_chr_dinamico---
+Text
+----
+
+CREATE VIEW rrhh.v_chr_dinamico AS
+WITH salary_data AS (
+    SELECT
+        s.id AS staff_id,
+        s.first_name + ' ' + s.last_name AS staff_name,
+        s.employee_number,
+        s.company_id,
+        sg.group_code,
+        sg.group_name,
+        -
+- Salario bruto total anual (convenio + extras + transporte + mejora voluntaria)
+        sg.base_salary_annual_eur
+            + ISNULL(sg.extra_payments_eur, 0)
+            + ISNULL(sg.transport_plus_eur, 0)
+            + ISNULL(s.voluntary_improvement_e
+ur, 0) AS salario_bruto_total,
+        -- Coste SS empresa (~32% sobre bruto base + extras)
+        CAST((sg.base_salary_annual_eur + ISNULL(sg.extra_payments_eur, 0)) * 0.32 AS DECIMAL(10,2)) AS ss_empresa_eur,
+        -- Coste formacion (si existe en gc
+t_personal)
+        ISNULL(gp.coste_formacion_anual, 0) AS formacion_eur,
+        -- Tipo: directo (toca pieza) o indirecto
+        ISNULL(gp.es_directo, 1) AS es_directo
+    FROM box00_adn.staff s
+    LEFT JOIN rrhh.salary_groups sg ON sg.id = s.salary_g
+roup_id AND sg.is_active = 1
+    LEFT JOIN rrhh.gct_personal gp ON gp.staff_id = s.id AND gp.is_active = 1
+    WHERE s.is_active = 1
+),
+calendar_data AS (
+    SELECT
+        company_id,
+        calendar_year,
+        total_hours,
+        total_work_days
+ 
+   FROM rrhh.work_calendars
+    WHERE is_active = 1 AND calendar_year = YEAR(SYSUTCDATETIME())
+),
+absence_data AS (
+    SELECT
+        staff_id,
+        SUM(hours_absent) AS horas_ausencia,
+        COUNT(*) AS dias_ausencia
+    FROM rrhh.employee_absences
+
+    WHERE is_active = 1 AND YEAR(absence_date) = YEAR(SYSUTCDATETIME())
+    GROUP BY staff_id
+)
+SELECT
+    sd.staff_id,
+    sd.staff_name,
+    sd.employee_number,
+    sd.company_id,
+    sd.group_code,
+    sd.group_name,
+    sd.es_directo,
+    -- Costes d
+esglosados
+    sd.salario_bruto_total,
+    sd.ss_empresa_eur,
+    sd.formacion_eur,
+    sd.salario_bruto_total + sd.ss_empresa_eur + sd.formacion_eur AS coste_empresa_total,
+    -- Horas
+    ISNULL(cd.total_hours, 1750) AS horas_convenio,
+    ISNULL(ad.ho
+ras_ausencia, 0) AS horas_ausencia,
+    ISNULL(cd.total_hours, 1750) - ISNULL(ad.horas_ausencia, 0) AS horas_reales,
+    ISNULL(ad.dias_ausencia, 0) AS dias_ausencia,
+    -- CHR Convenio (sin ausencias ni SS)
+    CASE WHEN ISNULL(cd.total_hours, 1750) > 0
+
+        THEN CAST(sd.salario_bruto_total / ISNULL(cd.total_hours, 1750) AS DECIMAL(8,2))
+        ELSE 0 END AS chr_convenio_eur_h,
+    -- CHR Real (con ausencias + SS empresa + formaciÃ³n)
+    CASE WHEN (ISNULL(cd.total_hours, 1750) - ISNULL(ad.horas_aus
+encia, 0)) > 0
+        THEN CAST(
+            (sd.salario_bruto_total + sd.ss_empresa_eur + sd.formacion_eur)
+            / (ISNULL(cd.total_hours, 1750) - ISNULL(ad.horas_ausencia, 0))
+            AS DECIMAL(8,2))
+        ELSE 0 END AS chr_real_eur_h,
+  
+  -- Absentismo
+    CAST(ISNULL(ad.horas_ausencia, 0) * 100.0 / NULLIF(ISNULL(cd.total_hours, 1750), 0) AS DECIMAL(5,2)) AS absentismo_pct
+FROM salary_data sd
+LEFT JOIN calendar_data cd ON cd.company_id = sd.company_id
+LEFT JOIN absence_data ad ON ad.staf
+f_id = sd.staff_id;
+

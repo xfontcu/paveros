@@ -1,0 +1,104 @@
+Text
+----
+
+CREATE VIEW oee.v_oee_summary
+AS
+SELECT
+    company_id,
+    machine_id,
+    metric_date,
+    period_type,
+    AVG(oee_percent) AS avg_oee,
+    MIN(oee_percent) AS min_oee,
+    MAX(oee_percent) AS max_oee,
+    AVG(availability_percent) AS avg_availability
+,
+    AVG(performance_percent) AS avg_performance,
+    AVG(quality_percent) AS avg_quality,
+    COUNT(*) AS period_count
+FROM oee.oee_metrics
+WHERE is_complete = 1
+GROUP BY company_id, machine_id, metric_date, period_type
+
+sep
+---
+---tel oee dashboard---
+Text
+----
+CREATE VIEW telemetry.v_oee_dashboard AS
+SELECT
+    os.machine_id,
+    m.asset_code,
+    m.name                      AS machine_name,
+    m.company_id,
+    os.shift_date,
+    os.shift_number,
+    os.total_strokes,
+    os.uptime_minutes,
+    os.downtime_mi
+nutes,
+    os.oee_pct,
+    os.availability_pct,
+    os.performance_pct,
+    os.quality_pct,
+    os.total_parts_produced,
+    os.scrap_parts,
+    os.machine_cost_eur,
+    os.die_id,
+    d.die_number,
+    d.strokes_since_sharpen,
+    d.sharpen_limit_strokes
+,
+    CASE
+        WHEN d.sharpen_limit_strokes IS NOT NULL
+         AND d.strokes_since_sharpen >= d.sharpen_limit_strokes THEN 1
+        ELSE 0
+    END                         AS die_sharpen_needed,
+    pc.oee_warning_pct,
+    pc.oee_critical_pct,
+    p
+c.oee_emergency_pct,
+    CASE
+        WHEN os.oee_pct IS NULL                THEN 'unknown'
+        WHEN os.oee_pct < pc.oee_emergency_pct THEN 'emergency'
+        WHEN os.oee_pct < pc.oee_critical_pct  THEN 'critical'
+        WHEN os.oee_pct < pc.oee_war
+ning_pct   THEN 'warning'
+        ELSE 'ok'
+    END                         AS oee_status,
+    os.data_input_type,
+    os.recorded_at
+FROM telemetry.oee_shifts os
+JOIN master.machines m                          ON m.id  = os.machine_id
+LEFT JOIN engineeri
+ng.dies d                    ON d.id  = os.die_id
+LEFT JOIN telemetry.press_configurations pc     ON pc.machine_id = os.machine_id AND pc.is_active = 1
+WHERE os.is_active = 1;
+
+sep
+---
+---hub oee---
+Text
+----
+
+-- ============================================================================
+-- BLOQUE 2: Vista v_holding_oee_summary â€” OEE consolidado por empresa
+-- ============================================================================
+
+CREATE   VIEW dbo.v_
+holding_oee_summary
+AS
+SELECT
+    c.id                              AS company_id,
+    c.name                            AS company_name,
+    COUNT(DISTINCT m.id)              AS machines_total,
+    SUM(CASE WHEN m.status = 'active' OR m.status = 'operati
+va' THEN 1 ELSE 0 END) AS machines_running,
+    AVG(CAST(m.target_oee_pct AS DECIMAL(10,4)))           AS target_oee_avg,
+    SUM(CAST(m.purchase_cost_eur AS DECIMAL(18,2)))        AS active_purchase_value_eur
+FROM box00_adn.companies AS c
+LEFT JOIN maste
+r.machines AS m ON m.company_id = c.id AND m.is_active = 1
+WHERE c.is_active = 1
+GROUP BY c.id, c.name;
+

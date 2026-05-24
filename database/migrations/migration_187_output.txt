@@ -1,0 +1,38 @@
+╔════════════════════════════════════════════════════════════════════╗
+║ MIGRACIÓN 187: COMPONENTES NORMALIZADOS + ADJUNTOS                 ║
+║ Versión: 1.0                                                       ║
+║ Fecha: 2026-04-15                                                  ║
+╚════════════════════════════════════════════════════════════════════╝
+ 
+ Creando tabla engineering.normalized_components...
+    ✓ Tabla normalized_components creada
+    ✓ 3 índices creados
+ Creando tabla engineering.component_supplier_alternatives...
+    ✓ Tabla component_supplier_alternatives creada
+    ✓ 3 índices creados
+ Creando tabla engineering.normalized_component_attachments...
+    ✓ Tabla normalized_component_attachments creada
+    ✓ 3 índices creados
+ Creando tabla maintenance.component_price_history...
+    ✓ Tabla component_price_history creada
+    ✓ 4 índices creados
+ 
+╔════════════════════════════════════════════════════════════════════╗
+║ MIGRACIÓN 187 COMPLETADA EXITOSAMENTE                              ║
+╚════════════════════════════════════════════════════════════════════╝
+ 
+Tablas creadas:
+  1. engineering.normalized_components (componentes normalizados)
+  2. engineering.component_supplier_alternatives (proveedores)
+  3. engineering.normalized_component_attachments (adjuntos)
+  4. maintenance.component_price_history (histórico precios)
+ 
+Características:
+  ✓ RLS por company_id
+  ✓ Auditoría completa (created_at, created_by, modified_at, modified_by)
+  ✓ UUIDs como PKs
+  ✓ Índices para performance
+  ✓ Adjuntos acumulativos (múltiples por componente)
+  ✓ Histórico de precios con fecha y proveedor
+ 
+ Migración 187 ejecutada correctamente

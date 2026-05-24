@@ -1,0 +1,125 @@
+Text
+----
+
+CREATE   VIEW quality.v_ppap_completeness AS
+SELECT
+  p.id               AS ppap_id,
+  p.ppap_code,
+  p.product_name,
+  p.customer_name,
+  p.status,
+  p.ppap_level,
+  p.customer_response,
+  COUNT(e.id)        AS total_elements,
+  SUM(CASE WHEN e.is_requi
+red = 1 THEN 1 ELSE 0 END) AS required_elements,
+  SUM(CASE WHEN e.status IN ('disponible','aprobado') THEN 1 ELSE 0 END) AS complete_elements,
+  SUM(CASE WHEN e.status IN ('disponible','aprobado') AND e.is_required = 1 THEN 1 ELSE 0 END) AS required_comp
+lete,
+  SUM(CASE WHEN e.status = 'no_aplica' THEN 1 ELSE 0 END) AS na_elements,
+  SUM(CASE WHEN e.source_type = 'auto' AND e.status IN ('disponible','aprobado') THEN 1 ELSE 0 END) AS auto_found,
+  SUM(CASE WHEN e.status = 'pendiente' AND e.is_required = 1
+ THEN 1 ELSE 0 END) AS manual_needed,
+  CAST(
+    CASE
+      WHEN SUM(CASE WHEN e.is_required = 1 THEN 1 ELSE 0 END) - SUM(CASE WHEN e.status = 'no_aplica' AND e.is_required = 1 THEN 1 ELSE 0 END) = 0 THEN 100.0
+      ELSE 100.0 * SUM(CASE WHEN e.status I
+N ('disponible','aprobado') AND e.is_required = 1 THEN 1 ELSE 0 END)
+           / NULLIF(SUM(CASE WHEN e.is_required = 1 THEN 1 ELSE 0 END) - SUM(CASE WHEN e.status = 'no_aplica' AND e.is_required = 1 THEN 1 ELSE 0 END), 0)
+    END AS DECIMAL(5,1)
+  ) AS 
+complete_pct,
+  p.created_at,
+  p.modified_at
+FROM quality.ppap_submissions p
+LEFT JOIN quality.ppap_elements e ON e.ppap_id = p.id
+WHERE p.is_active = 1
+GROUP BY p.id, p.ppap_code, p.product_name, p.customer_name, p.status,
+         p.ppap_level, p.custo
+mer_response, p.created_at, p.modified_at;
+
+sep
+---
+---8d---
+Text
+----
+
+CREATE VIEW quality.v_8d_dashboard AS
+SELECT
+    r.report_id,
+    r.report_code,
+    r.title,
+    r.priority,
+    r.source,
+    r.current_step,
+    CASE r.current_step
+        WHEN 0 THEN 'D0-Awareness'
+        WHEN 1 THEN 'D1-Team'
+        WHEN 2 THEN '
+D2-Problem'
+        WHEN 3 THEN 'D3-Containment'
+        WHEN 4 THEN 'D4-Root Cause'
+        WHEN 5 THEN 'D5-Corrective'
+        WHEN 6 THEN 'D6-Validation'
+        WHEN 7 THEN 'D7-Prevention'
+        WHEN 8 THEN 'D8-Closed'
+    END AS step_name,
+    r.co
+mpany_id,
+    r.created_at,
+    r.d8_closed_at,
+    DATEDIFF(DAY, r.created_at, ISNULL(r.d8_closed_at, GETUTCDATE())) AS days_open,
+    r.d1_team_leader_id
+FROM quality.problem_reports_8d r;
+
+sep
+---
+---compliance dash---
+Text
+----
+
+CREATE   VIEW compliance.v_compliance_dashboard AS
+SELECT
+    s.id AS standard_id,
+    s.standard_code,
+    s.standard_name,
+    s.version,
+    s.issuing_body,
+    s.scope,
+    s.status AS cert_status,
+    s.audit_frequency_months,
+    s.last_certificati
+on_date,
+    s.next_certification_date,
+    s.certification_body,
+    s.certificate_number,
+    tc.total_clausulas,
+    tc.conformes,
+    tc.no_conformes,
+    tc.parciales,
+    CASE
+        WHEN tc.total_clausulas = 0 THEN 0
+        ELSE CAST(ROUND(tc.con
+formes * 100.0 / tc.total_clausulas, 1) AS DECIMAL(5,1))
+    END AS compliance_pct,
+    CASE
+        WHEN tc.total_clausulas = 0 THEN 'sin_datos'
+        WHEN tc.conformes = tc.total_clausulas THEN 'cumple'
+        WHEN CAST(tc.conformes * 100.0 / tc.tota
+l_clausulas AS DECIMAL(5,1)) >= 70 THEN 'parcial'
+        ELSE 'no_cumple'
+    END AS compliance_status
+FROM compliance.standards s
+OUTER APPLY (
+    SELECT
+        COUNT(*) AS total_clausulas,
+        SUM(CASE WHEN cm.compliance_level = 'conforme' THEN 1
+ ELSE 0 END) AS conformes,
+        SUM(CASE WHEN cm.compliance_level = 'no_conforme' THEN 1 ELSE 0 END) AS no_conformes,
+        SUM(CASE WHEN cm.compliance_level NOT IN ('conforme','no_conforme') THEN 1 ELSE 0 END) AS parciales
+    FROM compliance.compli
+ance_matrix cm
+    WHERE cm.standard_id = s.id AND cm.is_active = 1
+) tc
+WHERE s.is_active = 1;
+

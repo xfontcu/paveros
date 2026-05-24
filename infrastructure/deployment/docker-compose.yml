@@ -1,0 +1,118 @@
+# PaverBD Omega v27 — Docker Compose Production
+# Uso: docker-compose up -d
+# Prereq: SQL Server externo (no containerizado — usa Windows Auth o credenciales en .env)
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: paverbd-backend
+    restart: unless-stopped
+    ports:
+      - "8002:8002"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Redis para rate-limit distribuido + auth cache compartido
+      REDIS_URL: redis://redis:6379/0
+      # OpenTelemetry → otel-collector (si stack observability arriba)
+      OTEL_ENABLED: 'false'  # poner true cuando observability stack esté UP
+      OTEL_EXPORTER_ENDPOINT: http://otel-collector:4318/v1/traces
+      LOG_JSON: 'true'
+    volumes:
+      - backend-storage:/app/storage
+    networks:
+      - paverbd-net
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+        reservations:
+          memory: 512M
+          cpus: "0.5"
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 100
+    cap_drop:
+      - "ALL"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: paverbd-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - paverbd-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+    security_opt:
+      - "no-new-privileges:true"
+    pids_limit: 100
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    container_name: paverbd-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly no
+    ports:
+      - "6379:6379"
+    networks:
+      - paverbd-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+          cpus: "0.3"
+    security_opt:
+      - "no-new-privileges:true"
+
+volumes:
+  backend-storage:
+    driver: local
+
+networks:
+  paverbd-net:
+    driver: bridge

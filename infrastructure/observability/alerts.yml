@@ -1,0 +1,28 @@
+groups:
+  - name: paverbd_workers
+    interval: 30s
+    rules:
+      - alert: WorkerDown
+        expr: paverbd_worker_up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Worker {{ $labels.name }} caído ≥2min'
+          description: 'El worker background {{ $labels.name }} no está respondiendo en {{ $labels.instance }}'
+
+      - alert: AllWorkersDown
+        expr: paverbd_worker_healthy == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'TODOS los workers caídos'
+
+      - alert: APIDown
+        expr: up{job="paverbd_backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Backend PaverBD no responde'

@@ -1,0 +1,126 @@
+schema_name	table_name	col	data_type
+-----------	----------	---	---------
+dbo	ninety_day_monitoring_plan	expected_outcomes	nvarchar
+ai	decision_rationales	actual_outcome	nvarchar
+ai	decision_rationales	expected_outcome	nvarchar
+ai	decision_rationales	outcome_assessed_at	datetime2
+knowledge	meeting_agenda_items	outcome	nvarchar
+ai	learning_feedback	outcome_description	nvarchar
+ai	learning_feedback	outcome_type	varchar
+engineering	strip_designs	quality_outcome	varchar
+knowledge	meetings	expected_outcomes	nvarchar
+sep
+---
+---die_tco---
+Text
+----
+
+CREATE VIEW costing.v_die_tco AS
+WITH machining_costs AS (
+    SELECT wo.die_id,
+        SUM(ISNULL(woo.actual_minutes, 0)) / 60.0 AS internal_hours,
+        SUM(ISNULL(woo.labor_cost_eur, 0) + ISNULL(woo.machine_cost_eur, 0) + ISNULL(woo.external_cost_e
+ur, 0)) AS internal_machining_eur
+    FROM maintenance.work_orders wo
+    JOIN maintenance.work_order_operations woo ON woo.work_order_id = wo.id
+    WHERE wo.die_id IS NOT NULL AND wo.status != 'cancelled'
+    GROUP BY wo.die_id
+),
+spare_costs AS (
+    S
+ELECT cl.die_id, COUNT(DISTINCT cl.id) AS spare_changes, COUNT(*) AS spare_events
+    FROM maintenance.component_lifecycle_log cl
+    WHERE cl.die_id IS NOT NULL AND cl.event_type IN ('replaced','installed')
+    GROUP BY cl.die_id
+),
+sharpen_costs AS (
+  
+  SELECT cl.die_id, COUNT(*) AS sharpen_count
+    FROM maintenance.component_lifecycle_log cl
+    WHERE cl.die_id IS NOT NULL AND cl.event_type = 'ground'
+    GROUP BY cl.die_id
+),
+subcontract_agg AS (
+    SELECT wo.die_id, SUM(ISNULL(st.actual_cost_eur, 
+st.quoted_cost_eur)) AS subcontract_eur
+    FROM maintenance.subcontract_tracking st
+    JOIN maintenance.work_order_operations woo ON woo.id = st.phase_id
+    JOIN maintenance.work_orders wo ON wo.id = woo.work_order_id
+    WHERE wo.die_id IS NOT NULL AN
+D st.status != 'cancelled'
+    GROUP BY wo.die_id
+),
+downtime_costs AS (
+    SELECT os.die_id,
+        SUM(ISNULL(os.downtime_minutes, 0)) AS downtime_minutes,
+        SUM(ISNULL(os.downtime_minutes, 0)) / 60.0 AS downtime_hours
+    FROM telemetry.oee_shi
+fts os
+    WHERE os.die_id IS NOT NULL AND os.downtime_minutes > 0
+    GROUP BY os.die_id
+),
+production_stats AS (
+    SELECT os.die_id,
+        SUM(ISNULL(os.total_strokes, 0)) AS total_strokes,
+        SUM(ISNULL(os.good_parts, 0)) AS good_parts,
+      
+  SUM(ISNULL(os.scrap_parts, 0)) AS scrap_parts,
+        MIN(os.shift_date) AS first_production,
+        MAX(os.shift_date) AS last_production
+    FROM telemetry.oee_shifts os WHERE os.die_id IS NOT NULL GROUP BY os.die_id
+)
+SELECT
+    d.id AS die_id, d.d
+ie_number, d.company_id,
+    ISNULL(db.total_eur, 0) AS budget_eur,
+    ISNULL(mc.internal_hours, 0) AS internal_hours,
+    ISNULL(mc.internal_machining_eur, 0) AS machining_eur,
+    ISNULL(sc.spare_changes, 0) AS spare_changes,
+    ISNULL(sc.spare_events
+, 0) AS spare_events,
+    ISNULL(sh.sharpen_count, 0) AS sharpen_count,
+    ISNULL(sub.subcontract_eur, 0) AS subcontract_eur,
+    ISNULL(dt.downtime_minutes, 0) AS downtime_minutes,
+    ISNULL(dt.downtime_hours, 0) * ISNULL(hr.calculated_hourly_rate_eur,
+ 45) AS downtime_cost_eur,
+    ISNULL(mc.internal_machining_eur, 0) + ISNULL(sub.subcontract_eur, 0)
+    + ISNULL(dt.downtime_hours, 0) * ISNULL(hr.calculated_hourly_rate_eur, 45)
+    AS tco_total_eur,
+    ISNULL(ps.total_strokes, 0) AS total_strokes,
+   
+ ISNULL(ps.good_parts, 0) AS good_parts,
+    ISNULL(ps.scrap_parts, 0) AS scrap_parts,
+    ps.first_production, ps.last_production,
+    CASE WHEN ISNULL(ps.total_strokes, 0) > 0
+        THEN (ISNULL(mc.internal_machining_eur, 0) + ISNULL(sub.subcontract_e
+ur, 0)
+              + ISNULL(dt.downtime_hours, 0) * ISNULL(hr.calculated_hourly_rate_eur, 45)) / ps.total_strokes
+        ELSE NULL END AS cost_per_stroke_eur,
+    CASE WHEN ISNULL(ps.good_parts, 0) > 0
+        THEN (ISNULL(mc.internal_machining_eur, 0)
+ + ISNULL(sub.subcontract_eur, 0)
+              + ISNULL(dt.downtime_hours, 0) * ISNULL(hr.calculated_hourly_rate_eur, 45)) / ps.good_parts
+        ELSE NULL END AS cost_per_good_part_eur,
+    CASE WHEN ISNULL(db.total_eur, 0) > 0
+        THEN ROUND(((ISN
+ULL(mc.internal_machining_eur, 0) + ISNULL(sub.subcontract_eur, 0)
+              + ISNULL(dt.downtime_hours, 0) * ISNULL(hr.calculated_hourly_rate_eur, 45)) - db.total_eur) / db.total_eur * 100, 2)
+        ELSE NULL END AS budget_deviation_pct,
+    d.curr
+ent_strokes AS wear_total_hits,
+    d.strokes_since_sharpen AS wear_strokes_since_sharpen,
+    d.status AS die_status
+FROM engineering.dies d
+LEFT JOIN engineering.die_budgets db ON db.die_id = d.id
+LEFT JOIN machining_costs mc ON mc.die_id = d.id
+LEFT JO
+IN spare_costs sc ON sc.die_id = d.id
+LEFT JOIN sharpen_costs sh ON sh.die_id = d.id
+LEFT JOIN subcontract_agg sub ON sub.die_id = d.id
+LEFT JOIN downtime_costs dt ON dt.die_id = d.id
+LEFT JOIN production_stats ps ON ps.die_id = d.id
+OUTER APPLY (
+    SEL
+ECT TOP 1 calculated_hourly_rate_eur FROM costing.v_hourly_rate_calculation WHERE company_id = d.company_id
+) hr;
+

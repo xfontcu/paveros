@@ -1,0 +1,18 @@
+# Pre-commit hooks PaverOS — instalar con `pip install pre-commit && pre-commit install`
+#
+# Para correr manualmente sobre todo el repo:
+#   pre-commit run --all-files
+#
+# Para correr un hook específico:
+#   pre-commit run optimistic-lock-coverage --all-files
+
+repos:
+  - repo: local
+    hooks:
+      - id: optimistic-lock-coverage
+        name: INV V408 endpoint coverage (static, sin BD)
+        description: Verifica que cada validate_if_match_for() referencia tabla registrada en OPTIMISTIC_LOCKING_TABLES.
+        entry: python backend/scripts/inv_endpoint_static_scanner.py
+        language: system
+        pass_filenames: false
+        files: ^backend/app/(api/routes/.*\.py|utils/optimistic_locking_tables\.py)$

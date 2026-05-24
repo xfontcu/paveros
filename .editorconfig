@@ -1,0 +1,43 @@
+# EditorConfig - garantiza encoding UTF-8 consistente en todos los editores
+# https://editorconfig.org/
+#
+# Creado 2026-05-19 para prevenir regresión de mojibake en CLAUDE.md y otros .md/.txt
+# (lección de la sesión de cierre de hilos abiertos #3).
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Markdown: respeta espacios al final (break lines)
+[*.md]
+trim_trailing_whitespace = false
+
+# PowerShell: CRLF nativo Windows + UTF-8 (sin BOM para compat PS 7, con BOM solo si se requiere PS 5.1 con caracteres no-ASCII)
+[*.ps1]
+end_of_line = crlf
+
+# Batch: CRLF
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# Python: 4 espacios PEP 8
+[*.py]
+indent_size = 4
+
+# SQL: 4 espacios convencional
+[*.sql]
+indent_size = 4
+
+# YAML: 2 espacios estricto
+[*.{yml,yaml}]
+indent_size = 2
+
+# JSON: 2 espacios
+[*.json]
+indent_size = 2

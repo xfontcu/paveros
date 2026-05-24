@@ -1,0 +1,70 @@
+Text
+----
+
+-- ============================================================================
+-- BLOQUE 6: SP nexus.sp_detect_bottleneck_and_balance â€” Nivel 2
+-- ============================================================================
+
+CREATE   PROCEDURE nexus.s
+p_detect_bottleneck_and_balance
+    @company_id  UNIQUEIDENTIFIER,
+    @threshold   INT = 20  -- numero de tareas pendientes para considerar cuello de botella
+AS
+BEGIN
+    SET NOCOUNT ON;
+    BEGIN TRY
+        
+    SET NOCOUNT ON;
+
+    -- Identificar depa
+rtamentos con cola pendiente excesiva
+    ;WITH pendientes AS (
+        SELECT
+            d.id                AS dept_id,
+            d.department_code,
+            d.department_type,
+            COUNT(q.id)         AS pendientes
+        FROM master.depa
+rtments d
+        LEFT JOIN nexus.department_queues q
+            ON q.department_id = d.id AND q.status = 'pending'
+        WHERE d.company_id = @company_id AND d.is_active = 1
+        GROUP BY d.id, d.department_code, d.department_type
+    )
+    INSERT 
+INTO nexus.company_queues
+        (company_id, originating_dept_id, task_type, status,
+         bottleneck_detected, priority, payload_json)
+    SELECT
+        @company_id,
+        p.dept_id,
+        'BOTTLENECK_BALANCE_REQUEST',
+        'pending',
+      
+  1,
+        2, -- alta prioridad
+        CONCAT(N'{"dept_code":"', p.department_code,
+               N'","pendientes":', CAST(p.pendientes AS NVARCHAR(10)),
+               N',"threshold":', CAST(@threshold AS NVARCHAR(10)), N'}')
+    FROM pendientes p
+  
+  WHERE p.pendientes >= @threshold
+      AND NOT EXISTS (
+          SELECT 1 FROM nexus.company_queues cq
+          WHERE cq.company_id = @company_id
+            AND cq.originating_dept_id = p.dept_id
+            AND cq.status IN ('pending','balancing')
+ 
+           AND cq.task_type = 'BOTTLENECK_BALANCE_REQUEST'
+      );
+
+    SELECT @@ROWCOUNT AS bottlenecks_detectados;
+
+    END TRY
+    BEGIN CATCH
+        INSERT INTO dbo.sp_error_log (sp_schema, sp_name, error_number, error_severity, error_state, error_l
+ine, error_message)
+        VALUES ('nexus', 'sp_detect_bottleneck_and_balance', ERROR_NUMBER(), ERROR_SEVERITY(), ERROR_STATE(), ERROR_LINE(), ERROR_MESSAGE());
+        THROW;
+    END CATCH
+END

@@ -1,0 +1,139 @@
+Text
+----
+
+CREATE PROCEDURE quality.sp_cpk_rolling_evaluation
+    @window_size INT = 25,
+    @cpk_warning DECIMAL(4,2) = 1.33,
+    @cpk_critical DECIMAL(4,2) = 1.00,
+    @auto_block BIT = 1
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @engine_start DATETIME2 = SYSUTCD
+ATETIME();
+    DECLARE @violations INT = 0, @blocks INT = 0;
+
+    CREATE TABLE #cpk_results (
+        char_id UNIQUEIDENTIFIER,
+        die_id UNIQUEIDENTIFIER,
+        characteristic_name NVARCHAR(200),
+        sample_count INT,
+        process_mean DECI
+MAL(18,6),
+        process_stddev DECIMAL(18,6),
+        cpk DECIMAL(8,4),
+        cp DECIMAL(8,4),
+        we_rule_violated VARCHAR(50) NULL,
+        severity VARCHAR(20)
+    );
+
+    -- Cpk rolling por caracteristica
+    INSERT INTO #cpk_results (char_id
+, die_id, characteristic_name, sample_count, process_mean, process_stddev, cpk, cp, severity)
+    SELECT
+        sm.control_plan_char_id,
+        sm.die_id,
+        sm.characteristic_name,
+        COUNT(*),
+        AVG(sm.measured_value),
+        CASE WHE
+N COUNT(*) > 1 THEN STDEV(sm.measured_value) ELSE 0 END,
+        CASE WHEN COUNT(*) > 1 AND STDEV(sm.measured_value) > 0
+            THEN ROUND(
+                CASE
+                    WHEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.measur
+ed_value))
+                         < (AVG(sm.measured_value) - sm.lower_limit) / (3 * STDEV(sm.measured_value))
+                    THEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.measured_value))
+                    ELSE (AVG(sm.measured_
+value) - sm.lower_limit) / (3 * STDEV(sm.measured_value))
+                END, 4)
+            ELSE 999 END,
+        CASE WHEN COUNT(*) > 1 AND STDEV(sm.measured_value) > 0
+            THEN ROUND((sm.upper_limit - sm.lower_limit) / (6 * STDEV(sm.measured_v
+alue)), 4)
+            ELSE 999 END,
+        CASE
+            WHEN COUNT(*) > 1 AND STDEV(sm.measured_value) > 0
+                AND CASE
+                    WHEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.measured_value))
+                 
+        < (AVG(sm.measured_value) - sm.lower_limit) / (3 * STDEV(sm.measured_value))
+                    THEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.measured_value))
+                    ELSE (AVG(sm.measured_value) - sm.lower_limit) / (
+3 * STDEV(sm.measured_value))
+                END < @cpk_critical THEN 'critical'
+            WHEN COUNT(*) > 1 AND STDEV(sm.measured_value) > 0
+                AND CASE
+                    WHEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.me
+asured_value))
+                         < (AVG(sm.measured_value) - sm.lower_limit) / (3 * STDEV(sm.measured_value))
+                    THEN (sm.upper_limit - AVG(sm.measured_value)) / (3 * STDEV(sm.measured_value))
+                    ELSE (AVG(sm.measu
+red_value) - sm.lower_limit) / (3 * STDEV(sm.measured_value))
+                END < @cpk_warning THEN 'warning'
+            ELSE 'ok'
+        END
+    FROM quality.spc_measurements sm
+    WHERE sm.measurement_date >= DATEADD(DAY, -7, GETDATE())
+        AND
+ sm.upper_limit IS NOT NULL AND sm.lower_limit IS NOT NULL
+    GROUP BY sm.control_plan_char_id, sm.die_id, sm.characteristic_name, sm.upper_limit, sm.lower_limit
+    HAVING COUNT(*) >= @window_size;
+
+    -- WE Rule 1: 1 punto fuera 3sigma
+    UPDATE cr
+ 
+   SET we_rule_violated = 'WE_RULE_1_3SIGMA'
+    FROM #cpk_results cr
+    WHERE EXISTS (
+        SELECT 1 FROM quality.spc_measurements sm
+        WHERE sm.control_plan_char_id = cr.char_id
+            AND sm.measurement_date >= DATEADD(DAY, -1, GETDATE()
+)
+            AND ABS(sm.measured_value - cr.process_mean) > 3 * cr.process_stddev
+            AND cr.process_stddev > 0
+    );
+
+    SELECT @violations = COUNT(*) FROM #cpk_results WHERE severity IN ('critical', 'warning') OR we_rule_violated IS NOT NULL;
+
+
+    -- Auto-block: emit events via event_bus (using payload_json for details)
+    IF @auto_block = 1
+    BEGIN
+        INSERT INTO nexus.event_bus (event_type, event_category, source_entity_type, source_entity_id, payload_json, emitted_by)
+        SELEC
+T
+            'SPC_OUT_OF_CONTROL',
+            'quality',
+            'die',
+            CAST(cr.die_id AS VARCHAR(36)),
+            CONCAT('{"severity":"', CASE WHEN cr.severity = 'critical' THEN 'critical' ELSE 'high' END,
+                   '","cpk":'
+, cr.cpk,
+                   ',"characteristic":"', cr.characteristic_name,
+                   '","we_rules":"', ISNULL(cr.we_rule_violated, 'none'),
+                   '","samples":', cr.sample_count, '}'),
+            'sp_cpk_rolling_evaluation'
+       
+ FROM #cpk_results cr
+        WHERE cr.severity = 'critical' OR cr.we_rule_violated LIKE '%RULE_1%';
+
+        SET @blocks = @@ROWCOUNT;
+    END
+
+    -- Log
+    INSERT INTO dome_core.engine_execution_log
+        (engine_id, execution_ms, output_summary, ro
+ws_affected, triggered_by)
+    SELECT id, DATEDIFF(MILLISECOND, @engine_start, SYSUTCDATETIME()),
+           CONCAT(@violations, ' violations, ', @blocks, ' blocks. Window=', @window_size),
+           @violations, 'automation'
+    FROM dome_core.calculati
+on_engines WHERE engine_code = 'CPK_ROLLING';
+
+    SELECT * FROM #cpk_results ORDER BY severity DESC, cpk ASC;
+    DROP TABLE #cpk_results;
+END
+

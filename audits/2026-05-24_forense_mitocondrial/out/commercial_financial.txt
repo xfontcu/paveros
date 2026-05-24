@@ -1,0 +1,58 @@
+schema_name	view_name
+-----------	---------
+commercial	v_claim_traceability
+commercial	v_inter_company_summary
+commercial	v_margin_by_company
+commercial	v_order_profitability_auto
+commercial	v_order_status
+commercial	v_order_tracking
+commercial	v_profitability_by_customer
+commercial	v_profitability_by_product
+commercial	v_project_360
+commercial	v_project_workload
+commercial	v_quotation_pipeline
+commercial	v_sales_pipeline
+financial	v_accounts_receivable
+financial	v_budget_vs_actual
+financial	v_controller_summary
+financial	v_die_profitability
+financial	v_project_margin
+financial	v_revenue_by_customer
+financial	v_staff_cost_detail
+sep
+---
+---accounts receivable---
+Text
+----
+CREATE VIEW financial.v_accounts_receivable AS
+SELECT
+    inv.id AS invoice_id, inv.invoice_number, inv.company_id, inv.customer_id,
+    c.customer_name, inv.invoice_date, inv.due_date,
+    inv.total_with_tax_eur AS invoice_total_eur, inv.status, inv.sage
+_reference,
+    ISNULL(pay.total_paid_eur, 0) AS total_paid_eur,
+    inv.total_with_tax_eur - ISNULL(pay.total_paid_eur, 0) AS outstanding_eur,
+    DATEDIFF(DAY, inv.invoice_date, CAST(SYSDATETIME() AS DATE)) AS days_since_invoice,
+    CASE WHEN inv.due_d
+ate IS NOT NULL
+        THEN DATEDIFF(DAY, inv.due_date, CAST(SYSDATETIME() AS DATE)) ELSE NULL
+    END AS days_overdue,
+    CASE
+        WHEN inv.due_date IS NULL THEN 'sin_vencimiento'
+        WHEN DATEDIFF(DAY, inv.due_date, CAST(SYSDATETIME() AS DATE)
+) <= 0 THEN 'no_vencida'
+        WHEN DATEDIFF(DAY, inv.due_date, CAST(SYSDATETIME() AS DATE)) <= 30 THEN '1-30_dias'
+        WHEN DATEDIFF(DAY, inv.due_date, CAST(SYSDATETIME() AS DATE)) <= 60 THEN '31-60_dias'
+        WHEN DATEDIFF(DAY, inv.due_date, CA
+ST(SYSDATETIME() AS DATE)) <= 90 THEN '61-90_dias'
+        ELSE 'mas_90_dias'
+    END AS aging_bucket
+FROM commercial.invoices inv
+LEFT JOIN engineering.customers c ON c.id = inv.customer_id
+LEFT JOIN (
+    SELECT p.invoice_id, SUM(p.amount_eur) AS total_
+paid_eur
+    FROM financial.payments p WHERE p.is_active = 1 GROUP BY p.invoice_id
+) pay ON pay.invoice_id = inv.id
+WHERE inv.is_active = 1 AND inv.status NOT IN ('borrador', 'anulada');
+

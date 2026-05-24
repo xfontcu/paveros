@@ -1,0 +1,116 @@
+schema_name|table_name|column_name|is_persisted|is_nullable|def_short|domain
+-----------|----------|-----------|------------|-----------|---------|------
+commercial|client_claims|cost_total_eur|0|1|(isnull([cost_credit_eur],(0))+isnull([cost_sorting_eur],(0)))|COMMERCIAL
+commercial|client_orders|total_eur|1|1|(CONVERT([decimal](12,2),[quantity])*[unit_price_eur])|COMMERCIAL
+commercial|die_cost_breakdown|selling_price_eur|1|1|(([quantity]*[unit_cost_eur])*((1)+[margin_pct]/(100.0)))|COMMERCIAL
+commercial|die_cost_breakdown|total_cost_eur|1|1|([quantity]*[unit_cost_eur])|COMMERCIAL
+commercial|internal_invoices|total_eur|0|1|([quantity]*[unit_price_eur])|COMMERCIAL
+commercial|invoices|subtotal_eur|1|1|(CONVERT([decimal](12,2),[quantity])*[unit_price_eur])|COMMERCIAL
+commercial|invoices|tax_eur|0|1|(((CONVERT([decimal](12,2),[quantity])*[unit_price_eur])*[tax_rate])/(100.0))|COMMERCIAL
+commercial|invoices|total_eur|0|1|((CONVERT([decimal](12,2),[quantity])*[unit_price_eur])*((1)+[tax_rate]/(100.0)))|COMMERCIAL
+commercial|piece_cost_breakdown|annual_cost_eur|1|1|([cost_per_piece_eur]*[annual_volume])|COMMERCIAL
+commercial|profitability_analysis|cost_total_eur|1|1|((((([cost_material_eur]+[cost_stamping_eur])+[cost_labor_eur])+[cost_tooling_eur])+[cost_subcontract_eur])+[cost_quality_eur])|COMMERCIAL
+commercial|profitability_analysis|margin_eur|1|1|([revenue_eur]-((((([cost_material_eur]+[cost_stamping_eur])+[cost_labor_eur])+[cost_tooling_eur])+[cost_subcontract_eur])+[cost_quality_eur]))|COMMERCIAL
+commercial|profitability_analysis|margin_pct|0|1|(case when [revenue_eur]>(0) then (([revenue_eur]-((((([cost_material_eur]+[cost_stamping_eur])+[cost_labor_eur])+[cost_tooling_eur])+[cost_subcontract_eur])+[cost_quality_eur]))/[revenue_eur])*(100.0|COMMERCIAL
+commercial|projects|project_code|1|1|('PRJ-'+right('000000'+CONVERT([varchar](6),[project_seq]),(6)))|COMMERCIAL
+commercial|quotations|valid_until|1|1|(dateadd(day,[validity_days],[quotation_date]))|COMMERCIAL
+compliance|data_retention_policies|next_review_date|0|1|(dateadd(month,[review_frequency_months],isnull([last_review_date],getdate())))|COMPLIANCE
+costing|gct_assets|annual_depreciation_eur|1|1|(case when [useful_life_years]>(0) then CONVERT([decimal](12,2),[purchase_price_eur]/[useful_life_years]) else CONVERT([decimal](12,2),(0.00)) end)|FINANCIAL
+costing|gct_staff_costs|social_security_eur|1|1|(CONVERT([decimal](12,2),([annual_gross_salary_eur]*[social_security_pct])/(100.0)))|FINANCIAL
+costing|gct_staff_costs|total_cost_eur|1|1|(CONVERT([decimal](12,2),[annual_gross_salary_eur]+([annual_gross_salary_eur]*[social_security_pct])/(100.0)))|FINANCIAL
+financial|invoice_lines|total_eur|1|1|([quantity]*[unit_price_eur])|FINANCIAL
+financial|project_profitability|margin_eur|1|1|((((((((([revenue_pieces_eur]+[revenue_tooling_eur])+[revenue_extras_eur])-[material_cost_eur])-[labor_cost_eur])-[machine_cost_eur])-[subcontract_cost_eur])-[overhead_cost_eur])-[scrap_cost_eur])-[qu|FINANCIAL
+financial|project_profitability|total_cost_eur|1|1|(((((([material_cost_eur]+[labor_cost_eur])+[machine_cost_eur])+[subcontract_cost_eur])+[overhead_cost_eur])+[scrap_cost_eur])+[quality_cost_eur])|FINANCIAL
+financial|project_profitability|total_revenue_eur|1|1|(([revenue_pieces_eur]+[revenue_tooling_eur])+[revenue_extras_eur])|FINANCIAL
+costing|rate_factor_feedback|deviation_pct|1|1|(round(case when [estimated_minutes]>(0) then (([actual_minutes]-[estimated_minutes])/[estimated_minutes])*(100) else (0) end,(2)))|FINANCIAL
+costing|salary_components|social_security_eur|1|1|(([base_salary_eur]*[social_security_pct])/(100.0))|FINANCIAL
+logistics|delivery_schedules|quantity_remaining|0|1|([quantity]-[quantity_shipped])|LOGISTICS
+logistics|packing_lists|packing_code|1|1|('PKL-'+right('000000'+CONVERT([varchar](6),[packing_seq]),(6)))|LOGISTICS
+procurement|purchase_order_lines|total_price|1|1|([quantity]*[unit_price])|LOGISTICS
+procurement|purchase_requisitions|requisition_code|1|1|('REQ-'+right('000000'+CONVERT([varchar](6),[req_seq]),(6)))|LOGISTICS
+procurement|requisition_lines|estimated_total_eur|1|1|([quantity]*isnull([estimated_unit_price_eur],(0)))|LOGISTICS
+procurement|supplier_ratings|overall_score|0|1|((([quality_score]*(0.4)+[delivery_score]*(0.3))+[price_score]*(0.2))+[communication_score]*(0.1))|LOGISTICS
+maintenance|asset_condition_assessments|overall_score|0|1|((([visual_score]+[performance_score])+[safety_score])/(3))|MAINTENANCE
+maintenance|checklist_executions|completion_pct|1|1|(case when [total_items]>(0) then CONVERT([decimal](5,1),(([ok_items]+[nok_items])*(100.0))/[total_items]) else (0) end)|MAINTENANCE
+maintenance|machine_oee_snapshots|availability_pct|1|1|(case when [planned_minutes]>(0) then CONVERT([decimal](6,2),(([planned_minutes]-[downtime_minutes])/[planned_minutes])*(100)) else (0) end)|MAINTENANCE
+maintenance|machine_oee_snapshots|quality_pct|1|1|(case when [total_pieces]>(0) then CONVERT([decimal](6,2),(CONVERT([decimal](10,2),[good_pieces])/[total_pieces])*(100)) else (100.00) end)|MAINTENANCE
+maintenance|of_time_sessions|duration_minutes|0|1|(datediff(minute,[started_at],isnull([ended_at],sysdatetime())))|MAINTENANCE
+maintenance|phase_consumables|total_cost_eur|1|1|([quantity]*[unit_cost_eur])|MAINTENANCE
+maintenance|purchase_order_drafts|total_cost_eur|1|1|([quantity_needed]*[unit_cost_eur])|MAINTENANCE
+maintenance|spare_part_inventory|cost_total_live_eur|0|1|((((isnull([cost_material_eur],(0))+isnull([cost_machining_eur],(0)))+isnull([cost_subcontract_eur],(0)))+isnull([cost_sharpenings_eur],(0)))+isnull([cost_coatings_eur],(0)))|MAINTENANCE
+maintenance|spare_part_inventory|life_remaining_pct|0|1|(case when [max_strokes]>(0) then CONVERT([decimal](5,1),(([max_strokes]-[current_strokes])*(100.0))/[max_strokes]) else (100.0) end)|MAINTENANCE
+maintenance|spare_part_inventory|v64_code|0|1|(((((([position_code]+'-')+isnull([revision_code],'00'))+'-')+isnull([die_number_v64],'0000'))+'-')+isnull([lot_number],'00'))|MAINTENANCE
+maintenance|stock_levels|available_quantity|1|1|([current_quantity]-[reserved_quantity])|MAINTENANCE
+maintenance|subcontract_tracking|cost_variance_eur|0|1|(isnull([actual_cost_eur],(0))-isnull([quoted_cost_eur],(0)))|MAINTENANCE
+maintenance|subcontract_tracking|days_delay|0|1|(case when [actual_return]>[expected_return] then datediff(day,[expected_return],[actual_return]) else (0) end)|MAINTENANCE
+maintenance|task_queue|actual_minutes|0|1|(datediff(minute,[started_at],[completed_at]))|MAINTENANCE
+engineering|die_budgets|margin_eur|0|1|(((((((((isnull([material_cost_eur],(0))+isnull([machining_cost_eur],(0)))+isnull([heat_treatment_cost_eur],(0)))+isnull([coating_cost_eur],(0)))+isnull([other_subcontract_eur],(0)))+isnull([purchased|MFG
+engineering|die_budgets|subcontract_total_eur|0|1|((isnull([heat_treatment_cost_eur],(0))+isnull([coating_cost_eur],(0)))+isnull([other_subcontract_eur],(0)))|MFG
+engineering|die_budgets|subtotal_eur|0|1|(((((((isnull([material_cost_eur],(0))+isnull([machining_cost_eur],(0)))+isnull([heat_treatment_cost_eur],(0)))+isnull([coating_cost_eur],(0)))+isnull([other_subcontract_eur],(0)))+isnull([purchased_c|MFG
+engineering|die_budgets|total_eur|0|1|((((((((isnull([material_cost_eur],(0))+isnull([machining_cost_eur],(0)))+isnull([heat_treatment_cost_eur],(0)))+isnull([coating_cost_eur],(0)))+isnull([other_subcontract_eur],(0)))+isnull([purchased_|MFG
+engineering|die_components|grinding_allowance_mm|1|1|([nominal_length_mm]-[minimum_safe_length_mm])|MFG
+engineering|die_components|smart_code_base|1|1|(((([position_code]+'-')+[revision_code])+'-')+right(isnull([die_number_cache],'0000'),(4)))|MFG
+engineering|die_improvement_actions|improvement_code|1|1|('IMP-'+right('000000'+CONVERT([varchar](6),[imp_seq]),(6)))|MFG
+engineering|die_modifications|mod_code|1|1|('MOD-'+right('000000'+CONVERT([varchar](6),[mod_seq]),(6)))|MFG
+engineering|die_wear_counters|life_index_pct|0|1|((CONVERT([decimal](18,6),[total_sharpens])/nullif([max_sharpens],(0)))*(100))|MFG
+engineering|die_wear_counters|wear_index_pct|0|1|((CONVERT([decimal](18,6),[hits_since_sharpen])/nullif([hits_before_sharpen],(0)))*(100))|MFG
+production|downtime_events|duration_minutes|0|1|(datediff(minute,[start_at],isnull([end_at],getdate())))|MFG
+engineering|feasibility_studies|study_code|1|1|('FEAS-'+right('000000'+CONVERT([varchar](6),[study_seq]),(6)))|MFG
+engineering|feature_rules|accuracy_pct|1|1|(case when [times_matched]>(0) then CONVERT([decimal](5,1),([times_confirmed]*(100.0))/[times_matched]) else (0) end)|MFG
+production|incident_quick_report|report_code|1|1|('INC-'+right('000000'+CONVERT([varchar](6),[report_seq]),(6)))|MFG
+production|incident_quick_report|stop_duration_min|0|1|(datediff(minute,[stop_start_at],[stop_end_at]))|MFG
+engineering|machining_phase_estimates|est_cost_eur|1|1|(round((([est_setup_min]+[est_machining_min])/(60.0))*isnull([machine_rate_eur_hr],(0)),(2)))|MFG
+engineering|machining_phase_estimates|est_total_min|1|1|([est_setup_min]+[est_machining_min])|MFG
+production|micro_stops|duration_seconds|1|1|(datediff(second,[started_at],[ended_at]))|MFG
+production|operator_machine_sessions|duration_minutes|0|1|(datediff(minute,[started_at],isnull([ended_at],sysutcdatetime())))|MFG
+production|operator_machine_sessions|idle_seconds|1|1|(case when [operator_checkout_at] IS NULL then NULL when [machine_end_at] IS NULL then NULL when [operator_checkout_at]<[machine_end_at] then (0) else datediff(second,[machine_end_at],[operator_checko|MFG
+production|operator_machine_sessions|productive_seconds|1|1|(case when [machine_start_at] IS NULL OR [machine_end_at] IS NULL then NULL when [machine_end_at]<[machine_start_at] then (0) else datediff(second,[machine_start_at],[machine_end_at]) end)|MFG
+production|operator_machine_sessions|setup_seconds|1|1|(case when [machine_start_at] IS NULL OR [operator_checkin_at] IS NULL then NULL when [machine_start_at]<[operator_checkin_at] then (0) else datediff(second,[operator_checkin_at],[machine_start_at]) e|MFG
+production|operator_machine_sessions|total_session_seconds|0|1|(case when [operator_checkin_at] IS NULL then NULL else datediff(second,[operator_checkin_at],isnull([operator_checkout_at],sysutcdatetime())) end)|MFG
+production|production_orders|quantity_good|1|1|([quantity_produced]-[quantity_scrap])|MFG
+production|production_runs|pieces_good|1|1|([pieces_produced]-[pieces_scrap])|MFG
+production|shifts|effective_minutes|1|1|(datediff(minute,[start_time],[end_time])-[break_minutes])|MFG
+production|smed_changeovers|actual_minutes|1|1|(datediff(minute,[actual_start],[actual_end]))|MFG
+production|smed_changeovers|deviation_pct|1|1|(case when [planned_minutes]>(0) AND [actual_end] IS NOT NULL then CONVERT([decimal](5,1),((datediff(minute,[actual_start],[actual_end])-[planned_minutes])*(100.0))/[planned_minutes])  end)|MFG
+production|three_button_sessions|duration_min|0|1|(datediff(minute,[started_at],[ended_at]))|MFG
+production|three_button_sessions|parts_produced|0|1|(isnull([parts_at_end],(0))-isnull([parts_at_start],(0)))|MFG
+production|time_entries|duration_minutes|0|1|(datediff(minute,[start_at],isnull([end_at],getdate())))|MFG
+engineering|tolerance_feedback|deviation|0|1|([measured_value]-[nominal_value])|MFG
+engineering|tolerance_feedback|is_within_tolerance|0|0|(case when [measured_value]>=([nominal_value]+[tolerance_lower]) AND [measured_value]<=([nominal_value]+[tolerance_upper]) then (1) else (0) end)|MFG
+engineering|tryout_measurements|deviation|1|1|([measured_value]-[nominal_value])|MFG
+engineering|tryout_measurements|in_tolerance|1|0|(case when [measured_value]>=[tolerance_lower] AND [measured_value]<=[tolerance_upper] then (1) else (0) end)|MFG
+engineering|tryout_sessions|scrap_pct|0|1|(case when [parts_produced]>(0) then (CONVERT([decimal](5,2),[parts_nok])/[parts_produced])*(100)  end)|MFG
+engineering|visi_color_standards|color_hex|1|1|((('#'+right('0'+CONVERT([varchar](2),CONVERT([varbinary](1),[color_r]),(2)),(2)))+right('0'+CONVERT([varchar](2),CONVERT([varbinary](1),[color_g]),(2)),(2)))+right('0'+CONVERT([varchar](2),CONVERT([v|MFG
+engineering|wire_edm_calculations|cut_area_mm2|1|1|([wire_cut_perimeter_mm]*[piece_height_mm])|MFG
+engineering|wire_edm_calculations|cut_time_min|1|1|(([wire_cut_perimeter_mm]*[piece_height_mm])/nullif([avg_speed_mm2_min],(0)))|MFG
+nexus|internal_service_orders|total_cost|1|1|(isnull([actual_hours],[estimated_hours])*isnull([chr_rate],(0))+isnull([material_cost],(0)))|OBSERVABILITY
+automation|five_s_zone_scores|total_score|0|1|(((([seiri_score]+[seiton_score])+[seiso_score])+[seiketsu_score])+[shitsuke_score])|OTHER_automation
+integration|chronos_capacity|load_pct|1|1|(case when [available_minutes]>(0) then (CONVERT([decimal],[scheduled_minutes])/[available_minutes])*(100) else (0) end)|OTHER_integration
+integration|chronos_capacity|remaining_minutes|1|1|([available_minutes]-[scheduled_minutes])|OTHER_integration
+isa95|equipment_hierarchy|level_name|0|1|(case [level] when (0) then 'Enterprise' when (1) then 'Site' when (2) then 'Area' when (3) then 'WorkCenter' when (4) then 'WorkUnit'  end)|OTHER_isa95
+master|machine_cost_breakdown|total_eur_hour|1|1|((((([amortization_eur_hour]+[energy_eur_hour])+[maintenance_eur_hour])+[insurance_eur_hour])+[tooling_eur_hour])+[other_eur_hour])|OTHER_master
+rdi|project_budget|deviation_eur|1|1|([actual_eur]-[budget_eur])|OTHER_rdi
+rdi|project_budget|deviation_pct|1|1|(case when [budget_eur]>(0) then CONVERT([decimal](6,2),(([actual_eur]-[budget_eur])*(100.0))/[budget_eur]) else (0) end)|OTHER_rdi
+rdi|research_projects|budget_consumed_pct|1|1|(case when [budget_total_eur]>(0) then CONVERT([decimal](5,1),([actual_cost_eur]*(100.0))/[budget_total_eur]) else (0) end)|OTHER_rdi
+sustainability|supplier_esg_scores|overall_esg|1|1|(CONVERT([decimal](5,2),((isnull([environmental_score],(0))+isnull([social_score],(0)))+isnull([governance_score],(0)))/(3.0)))|OTHER_sustainability
+sustainability|sustainability_targets|on_track|0|1|(case when [current_value] IS NULL then CONVERT([bit],NULL) when [current_value]<=([target_value]+(([baseline_value]-[target_value])*CONVERT([decimal](18,6),isnull([current_year],datepart(year,getutcd|OTHER_sustainability
+sustainability|sustainability_targets|reduction_pct|1|1|(case when [baseline_value]>(0) then CONVERT([decimal](5,2),(([baseline_value]-isnull([current_value],[baseline_value]))*(100.0))/[baseline_value]) else CONVERT([decimal](5,2),(0)) end)|OTHER_sustainability
+quality|amfe_lines|new_rpn|1|1|((isnull([new_severity],[severity])*isnull([new_occurrence],[occurrence]))*isnull([new_detection],[detection]))|QUALITY
+quality|amfe_lines|rpn|1|1|(([severity]*[occurrence])*[detection])|QUALITY
+quality|customer_claims|claim_number|1|1|('CLM-'+right('000000'+CONVERT([varchar](6),[claim_seq]),(6)))|QUALITY
+quality|customer_claims|days_open|0|1|(datediff(day,[claim_date],isnull(CONVERT([date],[closed_at]),CONVERT([date],getutcdate()))))|QUALITY
+quality|die_quality_incidents|incident_code|1|1|('DQI-'+right('000000'+CONVERT([varchar](6),[incident_seq]),(6)))|QUALITY
+quality|fmea_items|new_rpn|1|1|((isnull(CONVERT([int],[new_severity]),(0))*isnull(CONVERT([int],[new_occurrence]),(0)))*isnull(CONVERT([int],[new_detection]),(0)))|QUALITY
+quality|fmea_items|rpn|1|1|((CONVERT([int],[severity])*CONVERT([int],[occurrence]))*CONVERT([int],[detection]))|QUALITY
+quality|lot_certificates|rejected_quantity|1|1|([inspected_quantity]-[accepted_quantity])|QUALITY
+quality|msa_studies|tolerance|1|1|([usl]-[lsl])|QUALITY
+quality|non_conformities|cost_total_eur|0|1|((isnull([cost_scrap_eur],(0))+isnull([cost_rework_eur],(0)))+isnull([cost_sorting_eur],(0)))|QUALITY
+quality|spc_measurements|deviation_from_nominal|1|1|([measured_value]-[nominal_value])|QUALITY
+quality|spc_measurements|is_in_spec|1|0|(case when [measured_value]>=[lower_limit] AND [measured_value]<=[upper_limit] then (1) else (0) end)|QUALITY
+quality|vision_measurement_points|deviation|1|1|([measured_value]-[nominal_value])|QUALITY
+quality|vision_measurement_points|is_in_tolerance|1|0|(case when [measured_value]>=[lower_tolerance] AND [measured_value]<=[upper_tolerance] then (1) else (0) end)|QUALITY
+rrhh|pgo_improvement_proposals|proposal_code|1|1|('KZN-'+right('000000'+CONVERT([varchar],[proposal_number]),(6)))|RRHH
+rrhh|risk_assessments|residual_risk_score|0|1|([residual_probability]*[residual_severity])|RRHH
+rrhh|risk_assessments|risk_level|1|0|(case when ([probability]*[severity_score])*[exposure]>=(60) then 'intolerable' when ([probability]*[severity_score])*[exposure]>=(30) then 'high' when ([probability]*[severity_score])*[exposure]>=(10|RRHH
+rrhh|risk_assessments|risk_score|1|1|(([probability]*[severity_score])*[exposure])|RRHH
+rrhh|salary_groups|total_annual_eur|1|1|([base_salary_annual_eur]+[extra_payment_amount_eur]*[extra_payments_count])|RRHH

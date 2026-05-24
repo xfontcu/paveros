@@ -1,0 +1,61 @@
+Text
+----
+
+-- 5.4 fn_calculate_anomaly_score â€” Score dinÃ¡mico por usuario [SEC-10]
+-- Usa: dome_iam.behavioral_profiles/device_fingerprints/session_anomaly_log (user_id INT â€” OK)
+CREATE   FUNCTION [dome_sec].[fn_calculate_anomaly_score](
+    @user_id INT,
+    
+@ip_address VARCHAR(45),
+    @action VARCHAR(50),
+    @current_hour INT
+)
+RETURNS DECIMAL(5,2)
+AS
+BEGIN
+    DECLARE @score DECIMAL(5,2) = 0.00
+    DECLARE @avg_hour DECIMAL(4,2)
+    DECLARE @known_ip BIT = 0
+
+    -- Factor 1: Hora inusual (+30)
+    SELECT
+ @avg_hour = avg_login_hour
+    FROM [dome_iam].[behavioral_profiles]
+    WHERE user_id = @user_id
+
+    IF @avg_hour IS NOT NULL AND ABS(@current_hour - @avg_hour) > 4
+        SET @score = @score + 30.00
+
+    -- Factor 2: IP desconocida (+25)
+    IF EXIST
+S (SELECT 1 FROM [dome_iam].[device_fingerprints] WHERE user_id = @user_id AND is_trusted = 1)
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM [dome_iam].[device_fingerprints]
+            WHERE user_id = @user_id
+              AND fingerprint_
+hash = HASHBYTES('SHA2_256', CAST(@ip_address AS NVARCHAR(45)))
+              AND is_trusted = 1
+        )
+            SET @score = @score + 25.00
+    END
+
+    -- Factor 3: Alta frecuencia reciente (+20 si >50 en 5 min)
+    DECLARE @recent_count INT = 0
+ 
+   SELECT @recent_count = COUNT(*)
+    FROM [dome_iam].[session_anomaly_log]
+    WHERE user_id = @user_id
+      AND created_at > DATEADD(MINUTE, -5, SYSUTCDATETIME())
+
+    IF @recent_count > 50
+        SET @score = @score + 20.00
+
+    -- Factor 4: AcciÃ³n
+ sensible (+15)
+    IF @action IN ('DELETE','DROP','ALTER','TRUNCATE','EXPORT','BULK_READ')
+        SET @score = @score + 15.00
+
+    RETURN @score
+END
+

@@ -1,0 +1,250 @@
+Text
+----
+
+CREATE PROCEDURE telemetry.sp_record_oee_shift
+    @machine_id             UNIQUEIDENTIFIER,
+    @company_id             UNIQUEIDENTIFIER,
+    @shift_date             DATE,
+    @shift_number           TINYINT,
+    @total_strokes          BIGINT,
+    @upt
+ime_minutes         SMALLINT,
+    @downtime_minutes       SMALLINT,
+    @setup_minutes          SMALLINT          = 0,
+    @shift_duration_minutes SMALLINT          = 480,
+    @total_parts_produced   INT               = NULL,
+    @good_parts             I
+NT               = NULL,
+    @scrap_parts            INT               = NULL,
+    @data_input_type        VARCHAR(20)       = 'aggregator',
+    @source_file_path       NVARCHAR(500)     = NULL,
+    @source_file_hash       VARCHAR(64)       = NULL,
+    @r
+ecorded_by            NVARCHAR(100)     = 'aggregator-service'
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @nominal_spm    SMALLINT       = 70,
+            @machine_rate   DECIMAL(18,4)  = 0,
+            @shift_start_t  TIME;
+
+    SELECT @nominal_spm  = pc.
+nominal_strokes_per_minute,
+           @machine_rate = ISNULL(m.machine_rate_eur_hour, 0),
+           @shift_start_t = CASE @shift_number
+                WHEN 1 THEN pc.shift_1_start
+                WHEN 2 THEN pc.shift_2_start
+                WHEN 3 THEN
+ pc.shift_3_start
+           END
+    FROM   telemetry.press_configurations pc
+    JOIN   master.machines m ON m.id = pc.machine_id
+    WHERE  pc.machine_id = @machine_id AND pc.is_active = 1;
+
+    IF @shift_start_t IS NULL
+        SET @shift_start_t = CAS
+E @shift_number WHEN 1 THEN '06:00' WHEN 2 THEN '14:00' ELSE '22:00' END;
+
+    DECLARE @shift_start DATETIME2 = DATEADD(MINUTE,
+        DATEDIFF(MINUTE, CAST('00:00' AS TIME), @shift_start_t),
+        CAST(@shift_date AS DATETIME2));
+
+    DECLARE @effecti
+ve_time SMALLINT = @shift_duration_minutes - @setup_minutes;
+    DECLARE @target_strokes BIGINT   = CAST(@nominal_spm AS BIGINT) * @uptime_minutes;
+
+    DECLARE @avail DECIMAL(5,2) = NULL,
+            @perf  DECIMAL(5,2) = NULL,
+            @qual  DECIMAL
+(5,2) = NULL,
+            @oee   DECIMAL(5,2) = NULL;
+
+    IF @effective_time > 0
+        SET @avail = CAST(@uptime_minutes AS DECIMAL(10,4)) / @effective_time * 100;
+
+    IF @target_strokes > 0
+        SET @perf = CAST(@total_strokes AS DECIMAL(18,4)) / 
+@target_strokes * 100;
+    IF @perf > 200 SET @perf = 200;
+
+    IF @total_parts_produced IS NOT NULL AND @total_parts_produced > 0 AND @good_parts IS NOT NULL
+        SET @qual = CAST(@good_parts AS DECIMAL(10,4)) / @total_parts_produced * 100;
+
+    IF @a
+vail IS NOT NULL AND @perf IS NOT NULL AND @qual IS NOT NULL
+        SET @oee = (@avail / 100.0) * (@perf / 100.0) * (@qual / 100.0) * 100;
+
+    DECLARE @machine_cost DECIMAL(18,4) = NULL;
+    IF @machine_rate > 0
+        SET @machine_cost = CAST(@uptime_
+minutes AS DECIMAL(18,4)) / 60.0 * @machine_rate;
+
+    DECLARE @die_id UNIQUEIDENTIFIER = NULL,
+            @mo_id  UNIQUEIDENTIFIER = NULL;
+
+    SELECT TOP 1 @die_id = mo.die_id, @mo_id = mo.id
+    FROM   maintenance.manufacturing_orders mo
+    WHERE  mo
+.press_line_id = @machine_id
+      AND  mo.status IN ('active','in_progress')
+      AND  mo.is_active = 1
+    ORDER BY mo.created_at DESC;
+
+    DECLARE @already_synced BIGINT = 0;
+    SELECT @already_synced = ISNULL(die_strokes_synced, 0)
+    FROM   telem
+etry.oee_shifts
+    WHERE  machine_id = @machine_id AND shift_date = @shift_date AND shift_number = @shift_number;
+
+    IF EXISTS (SELECT 1 FROM telemetry.oee_shifts WHERE machine_id = @machine_id AND shift_date = @shift_date AND shift_number = @shift_num
+ber)
+    BEGIN
+        UPDATE telemetry.oee_shifts SET
+            total_strokes           = @total_strokes,
+            target_strokes          = @target_strokes,
+            shift_duration_minutes  = @shift_duration_minutes,
+            uptime_minutes  
+        = @uptime_minutes,
+            downtime_minutes        = @downtime_minutes,
+            setup_minutes           = @setup_minutes,
+            availability_pct        = @avail,
+            performance_pct         = @perf,
+            quality_pct   
+          = @qual,
+            oee_pct                 = @oee,
+            total_parts_produced    = @total_parts_produced,
+            good_parts              = @good_parts,
+            scrap_parts             = @scrap_parts,
+            machine_cost_eur
+        = @machine_cost,
+            die_id                  = ISNULL(@die_id, die_id),
+            manufacturing_order_id  = ISNULL(@mo_id, manufacturing_order_id),
+            die_strokes_synced      = @total_strokes,
+            source_file_path       
+ = ISNULL(@source_file_path, source_file_path),
+            source_file_hash        = ISNULL(@source_file_hash, source_file_hash),
+            recorded_at             = GETDATE()
+        WHERE machine_id = @machine_id AND shift_date = @shift_date AND shif
+t_number = @shift_number;
+    END
+    ELSE
+    BEGIN
+        INSERT INTO telemetry.oee_shifts (
+            machine_id, company_id, die_id, manufacturing_order_id,
+            shift_date, shift_number, shift_start,
+            total_strokes, target_stroke
+s,
+            shift_duration_minutes, uptime_minutes, downtime_minutes, setup_minutes,
+            availability_pct, performance_pct, quality_pct, oee_pct,
+            total_parts_produced, good_parts, scrap_parts,
+            machine_cost_eur, die_strok
+es_synced,
+            data_input_type, source_file_path, source_file_hash, recorded_by
+        ) VALUES (
+            @machine_id, @company_id, @die_id, @mo_id,
+            @shift_date, @shift_number, @shift_start,
+            @total_strokes, @target_str
+okes,
+            @shift_duration_minutes, @uptime_minutes, @downtime_minutes, @setup_minutes,
+            @avail, @perf, @qual, @oee,
+            @total_parts_produced, @good_parts, @scrap_parts,
+            @machine_cost, @total_strokes,
+            @da
+ta_input_type, @source_file_path, @source_file_hash, @recorded_by
+        );
+    END
+
+    DECLARE @delta_strokes BIGINT = @total_strokes - @already_synced;
+
+    IF @die_id IS NOT NULL AND @delta_strokes > 0
+    BEGIN
+        UPDATE engineering.dies SET
+  
+          current_strokes         = current_strokes + @delta_strokes,
+            strokes_since_sharpen   = strokes_since_sharpen + @delta_strokes,
+            total_strokes_lifetime  = total_strokes_lifetime + @delta_strokes,
+            modified_at     
+        = GETDATE()
+        WHERE id = @die_id;
+
+        DECLARE @strokes_since BIGINT, @sharpen_limit BIGINT;
+        SELECT @strokes_since = strokes_since_sharpen, @sharpen_limit = sharpen_limit_strokes
+        FROM   engineering.dies WHERE id = @die_id
+;
+
+        IF @sharpen_limit IS NOT NULL AND @strokes_since >= @sharpen_limit
+        BEGIN
+            DECLARE @die_payload NVARCHAR(MAX) = (
+                SELECT @die_id AS die_id, @strokes_since AS strokes_since,
+                       @sharpen_limit
+ AS sharpen_limit, @machine_id AS machine_id
+                FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
+            );
+            INSERT INTO nexus.event_bus (
+                id, event_type, event_category,
+                source_scope_type, source_scope_id,
+
+                source_entity_type, source_entity_id,
+                payload_json, status, emitted_at,
+                data_source_type, data_source_priority, routed_via_cupula
+            )
+            SELECT TOP 1 NEWID(), 'die.sharpen_needed', 'operat
+ional',
+                cs.scope_type, cs.scope_id,
+                'die', @die_id,
+                @die_payload, 'pending', GETDATE(),
+                'telemetry', 3, 1
+            FROM dome_core.cupula_scopes cs
+            WHERE cs.scope_type = 'depart
+ment' AND cs.company_id = @company_id
+              AND cs.scope_name LIKE N'%Producci%' AND cs.is_active = 1;
+        END
+    END
+
+    IF @oee IS NOT NULL
+    BEGIN
+        DECLARE @oee_warn DECIMAL(5,2) = 60, @oee_crit DECIMAL(5,2) = 40, @oee_emerg DECI
+MAL(5,2) = 20;
+
+        SELECT @oee_warn = oee_warning_pct, @oee_crit = oee_critical_pct, @oee_emerg = oee_emergency_pct
+        FROM   telemetry.press_configurations WHERE machine_id = @machine_id AND is_active = 1;
+
+        DECLARE @severity VARCHAR(20)
+ = NULL;
+        IF      @oee < @oee_emerg SET @severity = 'emergency';
+        ELSE IF @oee < @oee_crit  SET @severity = 'critical';
+        ELSE IF @oee < @oee_warn  SET @severity = 'warning';
+
+        IF @severity IS NOT NULL
+        BEGIN
+            
+DECLARE @oee_payload NVARCHAR(MAX) = (
+                SELECT @machine_id AS machine_id, @oee AS oee_pct, @severity AS severity,
+                       @shift_date AS shift_date, @shift_number AS shift_number
+                FOR JSON PATH, WITHOUT_ARRAY_W
+RAPPER
+            );
+            INSERT INTO nexus.event_bus (
+                id, event_type, event_category,
+                source_scope_type, source_scope_id,
+                source_entity_type, source_entity_id,
+                payload_json, status,
+ emitted_at,
+                data_source_type, data_source_priority, routed_via_cupula
+            )
+            SELECT TOP 1 NEWID(), 'telemetry.oee_alert', 'operational',
+                cs.scope_type, cs.scope_id,
+                'machine', @machine_id
+,
+                @oee_payload, 'pending', GETDATE(),
+                'telemetry', 3, 1
+            FROM dome_core.cupula_scopes cs
+            WHERE cs.scope_type = 'department' AND cs.company_id = @company_id
+              AND cs.scope_name LIKE N'%Prod
+ucci%' AND cs.is_active = 1;
+        END
+    END
+
+    PRINT '[OK] OEE registrado: ' + CAST(@oee AS VARCHAR(10)) + '% | Strokes delta: ' + CAST(@delta_strokes AS VARCHAR(20));
+END

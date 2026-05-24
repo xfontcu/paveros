@@ -1,0 +1,92 @@
+Text
+----
+
+CREATE TRIGGER engineering.TR_dies_recalc_next_maintenance
+ON engineering.dies
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT (UPDATE(total_strokes_lifetime) OR UPDATE(current_strokes))
+        RETURN;
+
+    UPDATE d
+    SET d.next_maintenance_due 
+=
+        CASE
+            WHEN mr.trigger_value IS NOT NULL AND mr.trigger_value > 0
+            THEN DATEADD(DAY,
+                    CASE
+                        WHEN d.total_strokes_lifetime > 0
+                             AND DATEDIFF(DAY, d.commiss
+ioning_date, GETDATE()) > 0
+                        THEN CAST(
+                            (mr.trigger_value - (d.current_strokes % mr.trigger_value))
+                            / NULLIF(
+                                CAST(d.total_strokes_lifetime AS F
+LOAT)
+                                / DATEDIFF(DAY, d.commissioning_date, GETDATE()), 0)
+                            AS INT)
+                        ELSE mr.trigger_interval_days
+                    END,
+                    CAST(GETDATE() AS DATE))
+    
+        ELSE d.next_maintenance_due
+        END,
+        d.modified_at = SYSDATETIME()
+    FROM engineering.dies d
+    INNER JOIN inserted i ON d.id = i.id
+    INNER JOIN deleted  del ON d.id = del.id
+    OUTER APPLY (
+        SELECT TOP 1 mr2.trigger_val
+ue, mr2.trigger_interval_days
+        FROM maintenance.maintenance_rules mr2
+        WHERE (mr2.die_id = d.id OR mr2.die_id IS NULL)
+          AND mr2.trigger_type = 'stroke_count'
+          AND mr2.is_active = 1
+        ORDER BY mr2.priority ASC
+    ) mr
+
+    WHERE i.total_strokes_lifetime <> del.total_strokes_lifetime
+       OR i.current_strokes <> del.current_strokes;
+END
+sep
+---
+---iluo_qual---
+Text
+----
+
+CREATE TRIGGER rrhh.TR_iluo_qual_auto_badge
+ON rrhh.iluo_qualifications
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @badge_id UNIQUEIDENTIFIER;
+    SELECT @badge_id = id FROM rrhh.reputation_badges WHERE badge_code='PGO-MENTOR' AND is_a
+ctive=1;
+    IF @badge_id IS NULL RETURN;
+    DECLARE @staff_id UNIQUEIDENTIFIER, @company_id UNIQUEIDENTIFIER, @o_count INT;
+    DECLARE cand_cur CURSOR LOCAL FAST_FORWARD FOR
+        SELECT DISTINCT i.staff_id, s.company_id
+        FROM inserted i INNER
+ JOIN box00_adn.staff s ON s.id=i.staff_id
+        WHERE i.level='O' AND i.is_active=1;
+    OPEN cand_cur;
+    FETCH NEXT FROM cand_cur INTO @staff_id, @company_id;
+    WHILE @@FETCH_STATUS=0
+    BEGIN
+        SELECT @o_count=COUNT(*) FROM rrhh.iluo_quali
+fications WHERE staff_id=@staff_id AND level='O' AND is_active=1;
+        IF @o_count>=5 AND NOT EXISTS (SELECT 1 FROM rrhh.staff_badges WHERE staff_id=@staff_id AND badge_id=@badge_id AND is_active=1)
+        BEGIN
+            INSERT INTO rrhh.staff_badg
+es (staff_id,badge_id,awarded_at,award_context,related_entity_type,company_id,is_active)
+            VALUES (@staff_id,@badge_id,SYSDATETIME(),N'Auto: nivel O en '+CAST(@o_count AS NVARCHAR)+N' fases','iluo_qualifications',@company_id,1);
+        END;
+   
+     FETCH NEXT FROM cand_cur INTO @staff_id, @company_id;
+    END;
+    CLOSE cand_cur; DEALLOCATE cand_cur;
+END
