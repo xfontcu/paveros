@@ -1,0 +1,679 @@
+"""Rutas API para Troqueles - PaverBD v27"""
+from typing import Optional
+from uuid import UUID
+from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form, Request, Response
+from app.database import Database, get_db
+from app.schemas.dies import DieCreate, DieUpdate, DieResponse, DieListItem, DieBomCreate, DieBomUpdate
+from app.schemas.common import PaginatedResponse
+from app.services.die_number_generator import generate_die_number
+from app.services.csv_import_service import import_components_from_csv
+from app.api.dependencies import get_current_user, require_permission, rls_company_filter
+from app.api.error_handler import handle_api_error
+from app.api.error_handler_fixed import catch_api_errors
+from app.api.pagination import PaginationParams, get_pagination, paginated_response
+from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
+
+router = APIRouter()
+
+# Campos permitidos en UPDATE para evitar inyección SQL
+_DIE_UPDATE_FIELDS = {
+    "process_type_id", "press_line_id", "shut_height_mm", "strip_width_mm",
+    "progression_mm", "num_stages", "status", "notes",
+}
+
+@router.get("/")
+@catch_api_errors
+def list_dies(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    status: Optional[str] = None,
+    search: Optional[str] = None,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar troqueles con paginación y filtros (RLS por company_id)"""
+    conditions = ["d.is_active = 1"]
+    params: list = []
+
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    conditions.append(rls_sql)
+    params.extend(rls_params)
+
+    if status:
+        conditions.append("d.status = ?")
+        params.append(status)
+    if search:
+        conditions.append("(d.die_number LIKE ? OR d.notes LIKE ?)")
+        params.extend([f"%{search}%", f"%{search}%"])
+
+    where = " AND ".join(conditions)
+
+    count_sql = f"SELECT COUNT(*) AS total FROM engineering.dies d WHERE {where}"
+    total = db.execute_scalar(count_sql, params or None)
+
+    offset = (page - 1) * page_size
+    sql = f"""
+        SELECT d.id, d.company_id, d.die_number, d.status, d.num_stages,
+               d.current_strokes, d.total_strokes_lifetime,
+               d.last_maintenance_date, d.next_maintenance_due,
+               pt.name AS process_type_name,
+               pl.name AS press_line_name,
+               d.created_at, d.modified_at
+        FROM engineering.dies d
+        LEFT JOIN engineering.process_types pt ON pt.id = d.process_type_id
+        LEFT JOIN engineering.press_lines pl ON pl.id = d.press_line_id
+        WHERE {where}
+        ORDER BY d.die_number DESC
+        OFFSET {int(offset)} ROWS FETCH NEXT {int(page_size)} ROWS ONLY
+    """
+    items = db.execute_query(sql, params or None)
+
+    return {"items": items, "total": total or 0, "page": page, "page_size": page_size}
+
+# ============================================================================
+# Preventive maintenance endpoint (must be before /{die_id} to avoid route conflict)
+# ============================================================================
+
+@router.get("/maintenance-due", response_model=None)
+@handle_api_error
+@catch_api_errors
+def list_dies_maintenance_due(
+    days_ahead: int = Query(7, ge=0, le=365, description="Dias de anticipación"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar troqueles que necesitan mantenimiento preventivo.
+
+    Devuelve troqueles donde:
+    - next_maintenance_due <= hoy + days_ahead días, o
+    - strokes_since_sharpen >= sharpen_limit_strokes (umbral afilado alcanzado)
+    """
+    conditions = ["d.is_active = 1", "d.status NOT IN ('scrapped', 'inactive')"]
+    params = []
+
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    conditions.append(rls_sql)
+    params.extend(rls_params)
+
+    conditions.append("""(
+        (d.next_maintenance_due IS NOT NULL AND d.next_maintenance_due <= DATEADD(DAY, ?, GETDATE()))
+        OR
+        (d.sharpen_limit_strokes IS NOT NULL AND d.strokes_since_sharpen >= d.sharpen_limit_strokes)
+    )""")
+    params.append(days_ahead)
+
+    where = " AND ".join(conditions)
+    sql = f"""
+        SELECT d.id, d.die_number, d.status, d.current_strokes,
+               d.total_strokes_lifetime, d.next_maintenance_due,
+               d.sharpen_limit_strokes AS next_maintenance_strokes,
+               d.strokes_since_sharpen,
+               d.last_maintenance_date,
+               pt.name AS process_type_name,
+               pl.name AS press_line_name,
+               CASE
+                   WHEN d.next_maintenance_due IS NOT NULL AND d.next_maintenance_due <= GETDATE()
+                       THEN 'overdue'
+                   WHEN d.sharpen_limit_strokes IS NOT NULL AND d.strokes_since_sharpen >= d.sharpen_limit_strokes
+                       THEN 'strokes_exceeded'
+                   ELSE 'upcoming'
+               END AS urgency
+        FROM engineering.dies d
+        LEFT JOIN engineering.process_types pt ON pt.id = d.process_type_id
+        LEFT JOIN engineering.press_lines pl ON pl.id = d.press_line_id
+        WHERE {where}
+        ORDER BY
+            CASE WHEN d.next_maintenance_due <= GETDATE() THEN 0 ELSE 1 END,
+            d.next_maintenance_due ASC
+    """
+    items = db.execute_query(sql, params)
+    return {"items": items, "total": len(items)}
+
+@router.get("/check-number")
+@catch_api_errors
+def check_die_number(
+    die_number: str = Query(..., min_length=1),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Verificar si un die_number ya existe. Acepta número completo (M-1234) o solo dígitos + prefix."""
+    # RLS: unicidad per-company (cada empresa puede tener su numeración)
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    row = db.execute_query(
+        f"SELECT id, die_number FROM engineering.dies WHERE die_number = ? AND is_active = 1 AND {rls_sql}",
+        [die_number, *rls_params]
+    )
+    return {"exists": len(row) > 0, "die_number": die_number}
+
+
+@router.get("/next-number")
+@catch_api_errors
+def next_die_number(
+    prefix: str = Query("M", pattern="^[MC]$"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Obtener el siguiente die_number auto-generado. prefix=M (troquel) o C (calibre)."""
+    return {"die_number": generate_die_number(db, prefix)}
+
+
+@router.get("/{die_id}")
+@catch_api_errors
+def get_die(
+    die_id: UUID,
+    response: Response,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Obtener detalle de un troquel. Incluye ETag para bloqueo optimista."""
+    # RLS: company_id filter sobre la tabla principal d (no dc, que es un subquery)
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    sql = f"""
+        SELECT d.*, pt.name AS process_type_name, pt.code AS process_type_code,
+               pl.name AS press_line_name, pl.tonnage_tons,
+               (SELECT COUNT(*) FROM engineering.die_components dc WHERE dc.die_id = d.id AND dc.is_active = 1) AS components_count,
+               (SELECT COUNT(*) FROM maintenance.work_orders wo WHERE wo.die_id = d.id AND wo.status NOT IN ('completed','cancelled')) AS active_wos
+        FROM engineering.dies d
+        LEFT JOIN engineering.process_types pt ON pt.id = d.process_type_id
+        LEFT JOIN engineering.press_lines pl ON pl.id = d.press_line_id
+        WHERE d.id = ? AND d.is_active = 1
+    AND {rls_sql}
+    """
+    result = db.execute_query(sql, [str(die_id)] + rls_params)
+    if not result:
+        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+    return set_etag_from_row(response, result[0], lock_column="concurrency_token")
+
+
+@router.post("/", status_code=201)
+@catch_api_errors
+def create_die(data: DieCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+    """Crear nuevo troquel. die_number = prefijo + dígitos (ej: M-1234, C-12345)."""
+    die_number = data.die_number.strip() if data.die_number else None
+    if die_number:
+        # Validar unicidad per-company
+        existing = db.execute_query(
+            "SELECT id FROM engineering.dies WHERE die_number = ? AND is_active = 1 AND company_id = ?",
+            [die_number, current_user["company_id"]]
+        )
+        if existing:
+            raise HTTPException(status_code=409, detail=f"El número '{die_number}' ya existe")
+    else:
+        die_number = generate_die_number(db)
+    sql = """
+        INSERT INTO engineering.dies
+            (company_id, die_number, process_type_id, press_line_id,
+             shut_height_mm, strip_width_mm, progression_mm, num_stages,
+             status, notes, created_by)
+        OUTPUT INSERTED.id, INSERTED.die_number
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    params = [
+        current_user["company_id"], die_number, str(data.process_type_id),
+        str(data.press_line_id) if data.press_line_id else None,
+        data.shut_height_mm, data.strip_width_mm, data.progression_mm,
+        data.num_stages,
+        data.status.value if data.status else "design",
+        data.notes,
+        current_user["staff_id"],
+    ]
+    result = db.execute_query(sql, params)
+    if not result:
+        raise HTTPException(status_code=500, detail="Error al crear troquel")
+    return {"id": result[0]["id"], "die_number": result[0]["die_number"]}
+
+
+# --- Productos vinculados a un troquel ---
+
+@router.get("/{die_id}/products")
+@catch_api_errors
+def list_die_products(
+    die_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar productos que fabrica un troquel"""
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    sql = f"""
+        SELECT dm.id AS map_id, dm.die_id, dm.product_id,
+               p.internal_code AS part_number, p.name AS product_name,
+               p.customer_part_number, p.image_url, p.description,
+               c.customer_name, c.id AS customer_id,
+               dm.cavities, dm.parts_per_stroke, dm.strokes_per_minute_target,
+               dm.pitch_mm, dm.is_primary, dm.valid_from, dm.valid_to,
+               pv.drawing_url, pv.change_level
+        FROM engineering.die_production_map dm
+        JOIN engineering.products p ON p.id = dm.product_id
+        JOIN engineering.dies d ON d.id = dm.die_id
+        LEFT JOIN engineering.customers c ON c.id = p.customer_id
+        LEFT JOIN engineering.product_versions pv
+            ON pv.product_id = p.id AND pv.is_current = 1 AND pv.is_active = 1
+        WHERE dm.die_id = ? AND dm.is_active = 1 AND {rls_sql}
+        ORDER BY dm.is_primary DESC, p.internal_code
+    """
+    return db.execute_query(sql, [str(die_id)] + rls_params) or []
+
+
+@router.post("/{die_id}/products", status_code=201)
+@catch_api_errors
+def add_die_product(
+    die_id: UUID,
+    product_id: str = Query(...),
+    cavities: int = Query(1, ge=1, le=20),
+    parts_per_stroke: int = Query(1, ge=1, le=20),
+    is_primary: bool = Query(False),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Vincular un producto a un troquel"""
+    # RLS: validar troquel y producto pertenecen a la company del usuario
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    die = db.execute_query(
+        f"SELECT id FROM engineering.dies WHERE id = ? AND is_active = 1 AND {rls_sql}",
+        [str(die_id), *rls_params]
+    )
+    if not die:
+        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+    prod = db.execute_query(
+        f"SELECT id FROM engineering.products WHERE id = ? AND is_active = 1 AND {rls_sql}",
+        [product_id, *rls_params]
+    )
+    if not prod:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    # Verificar duplicado
+    dup = db.execute_query(
+        "SELECT id FROM engineering.die_production_map WHERE die_id = ? AND product_id = ? AND is_active = 1",
+        [str(die_id), product_id]
+    )
+    if dup:
+        raise HTTPException(status_code=409, detail="Este producto ya está vinculado a este troquel")
+    sql = """
+        INSERT INTO engineering.die_production_map (die_id, product_id, cavities, parts_per_stroke, is_primary)
+        OUTPUT INSERTED.id
+        VALUES (?, ?, ?, ?, ?)
+    """
+    result = db.execute_query(sql, [str(die_id), product_id, cavities, parts_per_stroke, 1 if is_primary else 0])
+    if not result:
+        raise HTTPException(status_code=500, detail="Error al vincular producto")
+    return {"id": result[0]["id"], "message": "Producto vinculado correctamente"}
+
+
+@router.delete("/{die_id}/products/{map_id}")
+@catch_api_errors
+def remove_die_product(
+    die_id: UUID,
+    map_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Desvincular un producto de un troquel"""
+    db.execute_query(
+        "UPDATE engineering.die_production_map SET is_active = 0, modified_at = SYSDATETIME() WHERE id = ? AND die_id = ?",
+        [str(map_id), str(die_id)]
+    )
+    return {"message": "Producto desvinculado"}
+
+
+@router.put("/{die_id}")
+@catch_api_errors
+def update_die(
+    die_id: UUID,
+    data: DieUpdate,
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("engineering.write")),
+):
+    """Actualizar troquel (die_number es inmutable).
+
+    Soporta bloqueo optimista via If-Match / ETag (ADR-014).
+    Si se envia If-Match y no coincide con el token actual en BD, retorna 409.
+    Si no se envia If-Match, se permite la actualizacion con warning en log.
+    """
+    # Bloqueo optimista: validar If-Match antes de ejecutar el UPDATE
+    validate_if_match_for(request, db, "engineering.dies", str(die_id))
+
+    updates = []
+    params = []
+    for field, value in data.model_dump(exclude_unset=True).items():
+        if field not in _DIE_UPDATE_FIELDS:
+            continue
+        updates.append(f"{field} = ?")
+        if isinstance(value, UUID):
+            params.append(str(value))
+        elif hasattr(value, "value"):
+            params.append(value.value)
+        else:
+            params.append(value)
+
+    if not updates:
+        raise HTTPException(status_code=400, detail="Sin campos para actualizar")
+
+    updates.append("modified_at = SYSDATETIME()")
+    updates.append("modified_by = ?")
+    params.append(current_user["staff_id"])
+    params.append(str(die_id))
+
+    sql = f"UPDATE engineering.dies SET {', '.join(updates)} WHERE id = ? AND is_active = 1"
+    db.execute_non_query(sql, params)
+    return {"message": "Troquel actualizado"}
+
+@router.get("/{die_id}/components")
+@catch_api_errors
+def get_die_components(
+    die_id: UUID,
+    pagination: PaginationParams = Depends(get_pagination),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "ci.")
+    f"""Componentes de un troquel con instancias instaladas"""
+    did = str(die_id)
+    total = db.execute_scalar(
+        "SELECT COUNT(*) FROM engineering.die_components WHERE die_id = ? AND is_active = 1", [did]
+    ) or 0
+    # Refactor N+1 -> 1 query: obtener todas las instancias en un solo SELECT con FOR JSON PATH
+    rls_ci_sql = rls_sql  # prefijo ci. ya incluido
+    sql_with_json = f"""
+        SELECT dc.id, dc.position_code, dc.revision_code, dc.component_category,
+               m.name AS material_name, c.name AS coating_name,
+               dc.nominal_length_mm, dc.minimum_safe_length_mm,
+               dc.unit_cost_eur, dc.min_stock_level,
+               (SELECT COUNT(*) FROM engineering.component_instances ci_cnt
+                WHERE ci_cnt.component_def_id = dc.id AND ci_cnt.is_active = 1) AS instances_count,
+               (
+                   SELECT ci.id, ci.barcode_id, ci.status, ci.current_length_mm,
+                          ci.regrind_count, ci.total_strokes, ci.installed_at,
+                          ci.manufacturing_batch, ci.serial_number, ci.installed_position,
+                          ci.smart_code_instance, ci.supplier_batch_number,
+                          ci.tuning_tolerance_mm, ci.certificate_number,
+                          CONCAT(s.first_name, ' ', s.last_name) AS installed_by_name
+                   FROM engineering.component_instances ci
+                   LEFT JOIN box00_adn.staff s ON s.id = ci.installed_by
+                   WHERE ci.component_def_id = dc.id AND ci.is_active = 1
+                   AND {rls_ci_sql}
+                   ORDER BY ci.status, ci.installed_at DESC
+                   FOR JSON PATH
+               ) AS instances_json
+        FROM engineering.die_components dc
+        LEFT JOIN master.materials m ON m.id = dc.material_id
+        LEFT JOIN master.coatings c ON c.id = dc.coating_id
+        WHERE dc.die_id = ? AND dc.is_active = 1
+        ORDER BY dc.position_code
+        {pagination.sql_clause}
+    """
+    import json as _json
+    items = db.execute_query(sql_with_json, rls_params + [did])
+    for item in items:
+        raw = item.pop("instances_json", None)
+        instances = _json.loads(raw) if raw else []
+        item["instances"] = instances
+        installed = [i for i in instances if i.get("status") == "installed"]
+        item["installed_instance"] = installed[0] if installed else None
+
+    return paginated_response(items, total, pagination)
+
+@router.get("/{die_id}/bom")
+@catch_api_errors
+def get_die_bom(
+    die_id: UUID,
+    pagination: PaginationParams = Depends(get_pagination),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "b.")
+    f"""BOM (Bill of Materials) de un troquel con paginacion"""
+    did = str(die_id)
+    total = db.execute_scalar(
+        "SELECT COUNT(*) FROM engineering.die_bom WHERE die_id = ? AND is_active = 1", [did]
+    ) or 0
+    sql = f"""
+        SELECT b.id, b.stage_number, b.position_in_stage, b.quantity_required,
+               b.is_critical, b.notes,
+               dc.position_code, dc.component_category,
+               m.name AS material_name
+        FROM engineering.die_bom b
+        JOIN engineering.die_components dc ON dc.id = b.component_def_id
+        LEFT JOIN master.materials m ON m.id = dc.material_id
+        WHERE b.die_id = ? AND b.is_active = 1
+        AND {rls_sql}
+        ORDER BY b.stage_number, b.position_in_stage
+        {pagination.sql_clause}
+    """
+    items = db.execute_query(sql, [did] + rls_params)
+    return paginated_response(items, total, pagination)
+
+@router.get("/{die_id}/work-orders")
+@catch_api_errors
+def get_die_work_orders(
+    die_id: UUID,
+    pagination: PaginationParams = Depends(get_pagination),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "wo.")
+    f"""Ordenes de trabajo de un troquel con paginacion"""
+    did = str(die_id)
+    total = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.work_orders WHERE die_id = ? AND is_active = 1", [did]
+    ) or 0
+    sql = f"""
+        SELECT wo.id, wo.wo_number, wo.maintenance_type, wo.status, wo.priority,
+               wo.scheduled_date, wo.completed_at, wo.total_cost,
+               CONCAT(s.first_name, ' ', s.last_name) AS assigned_to_name
+        FROM maintenance.work_orders wo
+        LEFT JOIN box00_adn.staff s ON s.id = wo.assigned_to
+        WHERE wo.die_id = ? AND wo.is_active = 1
+        AND {rls_sql}
+        ORDER BY wo.created_at DESC
+        {pagination.sql_clause}
+    """
+    items = db.execute_query(sql, [did] + rls_params)
+    return paginated_response(items, total, pagination)
+
+@router.get("/{die_id}/lifecycle")
+@catch_api_errors
+def get_die_lifecycle(
+    die_id: UUID,
+    pagination: PaginationParams = Depends(get_pagination),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "cl.")
+    f"""Historial de eventos del troquel con paginacion"""
+    did = str(die_id)
+    total = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.component_lifecycle_log WHERE die_id = ?", [did]
+    ) or 0
+    sql = f"""
+        SELECT cl.id, cl.event_type, cl.strokes_at_event, cl.length_at_event_mm,
+               cl.event_notes, cl.created_at,
+               ci.barcode_id,
+               CONCAT(s.first_name, ' ', s.last_name) AS performed_by_name
+        FROM maintenance.component_lifecycle_log cl
+        LEFT JOIN engineering.component_instances ci ON ci.id = cl.component_instance_id
+        LEFT JOIN box00_adn.staff s ON s.id = cl.performed_by
+        WHERE cl.die_id = ?
+        AND {rls_sql}
+        ORDER BY cl.created_at DESC
+        {pagination.sql_clause}
+    """
+    items = db.execute_query(sql, [did] + rls_params)
+    return paginated_response(items, total, pagination)
+
+@router.post("/{die_id}/import-components", status_code=201)
+@catch_api_errors
+async def import_die_components(
+    die_id: UUID,
+    file: UploadFile = File(...),
+    delimiter: str = Form(default=";"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.admin")),
+):
+    """Importar componentes desde CSV VISI a un troquel.
+
+    Formato CSV esperado (separador ';'):
+    Posición;Descripción;Revisión;Cantidad;Material;Tratamiento;Acabado;Proveedor;Codigo;Medidas Brutas;Medidas Netas;Util Nº
+
+    El endpoint:
+    - Resuelve material, coating y supplier por nombre contra tablas master
+    - Infiere component_category de la descripción
+    - Extrae dimensiones Z del formato 'X66 x Y20 x Z27'
+    - Crea entradas en die_components y die_bom
+    - Salta posiciones que ya existan en el troquel
+    """
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="El archivo debe ser CSV")
+
+    # Leer contenido del archivo con encoding flexible
+    raw = await file.read()
+    for encoding in ("utf-8", "latin-1", "cp1252", "iso-8859-1"):
+        try:
+            content = raw.decode(encoding)
+            break
+        except (UnicodeDecodeError, LookupError):
+            continue
+    else:
+        raise HTTPException(status_code=400, detail="No se pudo decodificar el archivo CSV")
+
+    result = import_components_from_csv(
+        db=db,
+        die_id=str(die_id),
+        csv_content=content,
+        staff_id=current_user["staff_id"],
+        delimiter=delimiter,
+    )
+
+    if result.total_rows == 0 and result.errors:
+        raise HTTPException(status_code=400, detail=result.errors[0])
+
+    return {
+        "message": f"Importación completada: {result.imported} componentes creados, {result.skipped} saltados",
+        "total_rows": result.total_rows,
+        "imported": result.imported,
+        "skipped": result.skipped,
+        "bom_entries": result.bom_entries_created,
+        "errors": result.errors,
+        "components": result.components_created,
+    }
+
+# ============================================================================
+# BOM CRUD endpoints
+# ============================================================================
+
+_BOM_UPDATE_FIELDS = {
+    "component_def_id", "stage_number", "position_in_stage",
+    "quantity_required", "is_critical", "notes",
+}
+
+@router.post("/{die_id}/bom", status_code=201)
+@handle_api_error
+@catch_api_errors
+def create_bom_entry(
+    die_id: UUID,
+    data: DieBomCreate,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Añadir componente al BOM de un troquel"""
+    did = str(die_id)
+
+    # Verificar que el troquel existe
+    die_exists = db.execute_scalar(
+        "SELECT COUNT(*) FROM engineering.dies WHERE id = ? AND is_active = 1", [did]
+    )
+    if not die_exists:
+        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+
+    # Verificar que el componente pertenece al troquel
+    comp_exists = db.execute_scalar(
+        "SELECT COUNT(*) FROM engineering.die_components WHERE id = ? AND die_id = ? AND is_active = 1",
+        [str(data.component_def_id), did],
+    )
+    if not comp_exists:
+        raise HTTPException(status_code=400, detail="Componente no pertenece a este troquel")
+
+    sql = """
+        INSERT INTO engineering.die_bom
+            (die_id, component_def_id, stage_number, position_in_stage,
+             quantity_required, is_critical, notes, created_by)
+        OUTPUT INSERTED.id
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    params = [
+        did, str(data.component_def_id), data.stage_number,
+        data.position_in_stage, data.quantity_required,
+        1 if data.is_critical else 0, data.notes,
+        current_user["staff_id"],
+    ]
+    result = db.execute_query(sql, params)
+    if not result:
+        raise HTTPException(status_code=500, detail="Error al crear entrada BOM")
+    return {"id": result[0]["id"], "message": "Entrada BOM creada"}
+
+@router.put("/{die_id}/bom/{bom_id}")
+@handle_api_error
+@catch_api_errors
+def update_bom_entry(
+    die_id: UUID,
+    bom_id: UUID,
+    data: DieBomUpdate,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Actualizar entrada BOM de un troquel"""
+    updates = []
+    params = []
+    for field, value in data.model_dump(exclude_unset=True).items():
+        if field not in _BOM_UPDATE_FIELDS:
+            continue
+        updates.append(f"{field} = ?")
+        if isinstance(value, UUID):
+            params.append(str(value))
+        elif isinstance(value, bool):
+            params.append(1 if value else 0)
+        else:
+            params.append(value)
+
+    if not updates:
+        raise HTTPException(status_code=400, detail="Sin campos para actualizar")
+
+    updates.append("modified_at = SYSDATETIME()")
+    updates.append("modified_by = ?")
+    params.append(current_user["staff_id"])
+    params.extend([str(bom_id), str(die_id)])
+
+    sql = f"""
+        UPDATE engineering.die_bom
+        SET {', '.join(updates)}
+        WHERE id = ? AND die_id = ? AND is_active = 1
+    """
+    rows = db.execute_non_query(sql, params)
+    if rows == 0:
+        raise HTTPException(status_code=404, detail="Entrada BOM no encontrada")
+    return {"message": "Entrada BOM actualizada"}
+
+@router.delete("/{die_id}/bom/{bom_id}")
+@handle_api_error
+@catch_api_errors
+def delete_bom_entry(
+    die_id: UUID,
+    bom_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Soft delete de entrada BOM"""
+    sql = """
+        UPDATE engineering.die_bom
+        SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ?
+        WHERE id = ? AND die_id = ? AND is_active = 1
+    """
+    rows = db.execute_non_query(sql, [current_user["staff_id"], str(bom_id), str(die_id)])
+    if rows == 0:
+        raise HTTPException(status_code=404, detail="Entrada BOM no encontrada")
+    return {"message": "Entrada BOM eliminada"}

@@ -1,0 +1,828 @@
+"""
+Punto de entrada principal de la aplicación PaverBD - GMAO API.
+Configura FastAPI, middleware CORS, routers y eventos de ciclo de vida.
+"""
+
+import os
+import asyncio
+import logging
+import logging.handlers
+import psutil
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Header
+from fastapi.exceptions import HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.config import settings
+from app.logging_config import setup_logging
+setup_logging(debug=settings.DEBUG, log_file=settings.LOG_FILE)
+
+from app.database import db
+# Pagination utilities available for all routers:
+#   from app.api.pagination import PaginationParams, get_pagination, paginate_query, paginated_response
+from app.middleware.audit import AuditMiddleware
+from app.middleware.error_handler import ErrorHandlerMiddleware
+from app.middleware.sanitize import SanitizeMiddleware
+from app.middleware.session_context import SessionContextMiddleware
+from app.workers.event_worker import event_worker_loop
+from app.workers.telemetry_aggregator import telemetry_aggregator_loop
+from app.workers.visi_watcher import visi_watcher_loop
+from app.workers.geometry_watcher import geometry_watcher_loop
+from app.workers.reminder_worker import reminder_worker_loop
+from app.workers.health_monitor import health_monitor_loop, get_health_monitor_state
+from app.workers.pool_watchdog import pool_watchdog_loop  # ADR-011
+from app.workers.ai_warmup import ai_warmup_once  # ADR-012
+from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
+from app.middleware.security import SecurityHeadersMiddleware
+from app.middleware.cache import CacheHeadersMiddleware
+from app.middleware.rate_limit import limiter, rate_limit_exceeded_handler, PathRateLimitMiddleware
+from app.middleware.feature_usage import FeatureUsageMiddleware
+from slowapi.errors import RateLimitExceeded
+from app.services.resilience import init_resilience
+from app.services.mqtt_bridge import mqtt_bridge
+from app.api.routes import (
+    accounting,
+    auth,
+    behavioral,
+    dies,
+    components,
+    work_orders,
+    work_order_operations,
+    stock,
+    masters,
+    dashboard,
+    dome,
+    exports,
+    users,
+    bulk,
+    crud_generic,
+    i18n,
+    sidebar,
+    traceability,
+    iot,
+    work_cells,
+    manufacturing_orders,
+    incidents,
+    oee,
+    cnc_programs,
+    emergency,
+    inspections,
+    dimensional_reports,
+    phases,
+    documents,
+    ai,
+    rrhh,
+    rrhh_empleados,
+    history,
+    machines,
+    mtm,
+    quality_flags,
+    telemetry,
+    products,
+    images,
+    knowledge,
+    meetings,
+    external_projects,
+    visi_integration,
+    product_versions,
+    raw_materials,
+    commercial_legacy as commercial,  # DEPRECATED: usar commercial_v2 — mantener para backwards compatibility
+    quality_module,
+    production_module,
+    docvault,
+    costing_module,
+    logistics_module,
+    financial_module,
+    strip_designs,
+    gct,
+    compliance,
+    sustainability,
+    procurement,
+    security,
+    engineering,
+    quality_advanced,
+    supply_chain,
+    sustainability_esg,
+    digital_thread,
+    lifecycle,
+    financial_controller,
+    ai_db_admin,
+    ai_analysis,
+    ai_chat,
+    ai_sql_sandbox,
+    ai_vision,
+    ai_m365,
+    ai_copilot,
+    rdi,
+    him,
+    audit_portal,
+    suggestions,
+    notifications,
+    sage,
+    geometry,
+    master_data,
+    kanban,
+    maintenance_kanban,
+    machining_templates,
+    approvals,
+    document_chain,
+    production_kiosk,
+    quality_reactive,
+    engineering_workflow,
+    commercial_v2,
+    ppap,
+    subcontracting,
+    operator_machines,
+    reports,
+    suppliers,
+    spare_parts,
+    department_relations,
+    tutorials,
+    data_quality,
+    design_projects,
+    finished_goods,
+    payment_tracking,
+    epi_management,
+    it_tickets,
+    incoming_quality,
+    supplier_contracts,
+    shipping,
+    inter_company,
+    cannibalism,
+    normalized_components,
+    concilio_v27,
+    simulations,
+    claude_sync,
+    health,
+    cascade,
+    backup,
+    automation,
+    calculation_engines,
+    staff_management,
+    convenio,
+    maintenance_bd,
+    maintenance_reports,
+    ai_health,
+    rrhh_iluo,
+    rrhh_training,
+    rrhh_wellbeing,
+    rrhh_assignments,
+    cam_integration,
+    isa95_vda,
+    gmao,
+    wire_edm,
+    admin_database,
+    rbac,
+    gap9_batches,
+    gap6_clustering,
+    gap7_compliance,
+    triple_check,
+    andon_iot,
+    visual_management,
+    plc_endpoints,
+    nexus_queues,
+    notary_timestamps,
+    dashboards_v243,
+    webauthn_real,
+    gdpr,
+    tipificacion_tiempo,
+    ai_hitl,
+    workers_health,
+    companies as companies_router,
+    ui_matrix,
+)
+# PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
+from app.api.routes.paveros import router as paveros_router
+
+# Logging is now configured via app.logging_config.setup_logging (called above)
+logger = logging.getLogger(__name__)
+
+
+# TEMPORARY WORKAROUND: Use event handlers instead of lifespan (fixes infinite cycle)
+startup_done = False
+_worker_tasks = []
+
+async def startup_handler():
+    """Startup event handler."""
+    global startup_done, _worker_tasks
+    logger.info("Iniciando PaverBD API...")
+
+    # ✅ Inicializar pool de conexiones BD en thread separado (no bloquea event loop)
+    try:
+        await asyncio.to_thread(db.ensure_pool_initialized)
+        logger.info("Pool de conexiones BD inicializado correctamente.")
+        await asyncio.to_thread(db.test_connection)
+        logger.info("Test de conexión a BD completado correctamente.")
+    except Exception as e:
+        logger.critical("No se pudo inicializar pool o verificar conexión: %s", e)
+        raise
+
+    if True:  # Pool y conexión ya verificados arriba
+        logger.info("Conexion a SQL Server establecida correctamente.")
+        try:
+            init_resilience(db)
+            logger.info("Servicios de resilencia inicializados")
+        except Exception as e:
+            logger.warning("Resilencia parcialmente inicializada: %s", e)
+    else:
+        logger.warning("No se pudo conectar a SQL Server. Verifique la configuracion.")
+
+    # Crear directorios
+    for directory in [os.path.join(settings.STORAGE_ROOT, settings.MODELS_3D_DIR),
+                      os.path.join(settings.STORAGE_ROOT, settings.DOCUMENTS_DIR),
+                      settings.VISI_STRIP_DESIGNS_PATH]:
+        os.makedirs(directory, exist_ok=True)
+
+    for visi_subdir in ("analyses", "images", "stl", "csv"):
+        os.makedirs(os.path.join(settings.VISI_STORAGE_ROOT, visi_subdir), exist_ok=True)
+
+    logger.info("Directorios de almacenamiento verificados")
+
+    # ── Activar Workers Background ──────────────────────────────────────────────
+    if settings.WORKERS_ENABLED:
+        logger.info("Activando workers background...")
+
+        # Worker 1: Event Worker (nexus.event_bus)
+        try:
+            t = asyncio.create_task(event_worker_loop(), name="nexus_event_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [event_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [event_worker] no pudo iniciarse: %s", e)
+
+        # Worker 2: Telemetry Aggregator
+        try:
+            t = asyncio.create_task(telemetry_aggregator_loop(), name="telemetry_aggregator")
+            _worker_tasks.append(t)
+            logger.info("Worker [telemetry_aggregator] iniciado.")
+        except Exception as e:
+            logger.error("Worker [telemetry_aggregator] no pudo iniciarse: %s", e)
+
+        # Worker 3: VISI File Watcher
+        try:
+            t = asyncio.create_task(visi_watcher_loop(), name="visi_watcher")
+            _worker_tasks.append(t)
+            logger.info("Worker [visi_watcher] iniciado.")
+        except Exception as e:
+            logger.error("Worker [visi_watcher] no pudo iniciarse: %s", e)
+
+        # Worker 4: Geometry File Watcher
+        try:
+            t = asyncio.create_task(geometry_watcher_loop(), name="geometry_watcher")
+            _worker_tasks.append(t)
+            logger.info("Worker [geometry_watcher] iniciado.")
+        except Exception as e:
+            logger.error("Worker [geometry_watcher] no pudo iniciarse: %s", e)
+
+        # Worker 5: Reminder Worker
+        try:
+            t = asyncio.create_task(reminder_worker_loop(), name="reminder_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [reminder_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [reminder_worker] no pudo iniciarse: %s", e)
+
+        # Worker 6: Health Monitor IT
+        try:
+            t = asyncio.create_task(health_monitor_loop(), name="health_monitor")
+            _worker_tasks.append(t)
+            logger.info("Worker [health_monitor] iniciado.")
+        except Exception as e:
+            logger.error("Worker [health_monitor] no pudo iniciarse: %s", e)
+
+        # Worker 7: Pool Watchdog (ADR-011, 2026-05-20)
+        # Detecta y libera conexiones zombie del pool (threads de event_worker
+        # que se cuelgan tras asyncio.wait_for timeout). Defensa estructural
+        # contra exhaustion del pool por leaks.
+        try:
+            t = asyncio.create_task(pool_watchdog_loop(), name="pool_watchdog")
+            _worker_tasks.append(t)
+            logger.info("Worker [pool_watchdog] iniciado.")
+        except Exception as e:
+            logger.error("Worker [pool_watchdog] no pudo iniciarse: %s", e)
+
+        # One-shot 8: AI Warmup (ADR-012, 2026-05-20)
+        # Precarga modelos Ollama clave (qwen2.5-coder:7b, paverbd-experts:7b) en
+        # VRAM al startup para eliminar la latencia 8-9s del primer request usuario
+        # al AiPanel. Es un one-shot (no loop): se ejecuta una vez y termina.
+        try:
+            t = asyncio.create_task(ai_warmup_once(), name="ai_warmup")
+            _worker_tasks.append(t)
+            logger.info("One-shot [ai_warmup] iniciado.")
+        except Exception as e:
+            logger.error("One-shot [ai_warmup] no pudo iniciarse: %s", e)
+
+        active = sum(1 for t in _worker_tasks if not t.done())
+        logger.info("Workers/one-shots activos: %d / 8", active)
+    else:
+        logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
+
+    # ── ADR-014 V406: auto-sync registry endpoints optimistic locking ──────────
+    try:
+        await asyncio.to_thread(_ol_startup_sync, app, db)
+    except Exception as e:
+        logger.warning("Optimistic locking startup sync failed: %s", e)
+
+    # Iniciar MQTT Bridge (Sprint 2) — no arranca si MQTT_DISABLED=true
+    try:
+        mqtt_bridge.start()
+    except Exception as e:
+        logger.warning("MQTT Bridge no se pudo iniciar: %s", e)
+
+    startup_done = True
+
+async def shutdown_handler():
+    """Shutdown event handler."""
+    global _worker_tasks, startup_done
+    logger.info("Cerrando PaverBD API...")
+    for task in _worker_tasks:
+        if task and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+    # Detener MQTT Bridge (Sprint 2)
+    try:
+        mqtt_bridge.stop()
+    except Exception as e:
+        logger.debug("MQTT Bridge shutdown: %s", e)
+    db.close()
+    logger.info("Pool de conexiones cerrado.")
+    # SONNET FIX: Sleep 1s para permitir que Windows libere el socket antes de rebind
+    await asyncio.sleep(1)
+
+
+# Crear instancia de FastAPI (sin lifespan - usando event handlers para evitar infinite cycle)
+_fastapi_kwargs = dict(
+    title=settings.APP_TITLE,
+    version=settings.APP_VERSION,
+    description="API GMAO para gestión de troqueles, componentes, órdenes de trabajo y stock.",
+)
+if not settings.DEBUG:
+    _fastapi_kwargs["docs_url"] = None
+    _fastapi_kwargs["redoc_url"] = None
+    _fastapi_kwargs["openapi_url"] = None
+
+app = FastAPI(**_fastapi_kwargs)
+
+# JSON structured logging + OpenTelemetry tracing (opt-in via .env)
+try:
+    from app.core.logging_json import setup_json_logging
+    setup_json_logging()
+except Exception as _e:
+    logger.warning("logging_json setup failed: %s", _e)
+
+try:
+    from app.core.tracing import setup_tracing
+    setup_tracing(app)
+except Exception as _e:
+    logger.warning("OTEL setup failed: %s", _e)
+
+# Register event handlers instead of lifespan (fixes infinite cycle)
+app.add_event_handler("startup", startup_handler)
+app.add_event_handler("shutdown", shutdown_handler)
+
+# Timestamp de arranque para cálculo de uptime
+import time as _time_mod
+_app_start_time = _time_mod.time()
+
+# --- Middleware CORS (acepta red local 192.168.x.x automáticamente) ---
+import re as _re
+_cors_origins = list(settings.CORS_ORIGINS)
+# Añadir dinámicamente IPs de la red local del servidor
+try:
+    import socket
+    _hostname = socket.gethostname()
+    _local_ips = socket.getaddrinfo(_hostname, None, socket.AF_INET)
+    _all_ports = [3000, 3001, 5173, 8002, 8005, 8006, 8007]
+    for _ip_info in _local_ips:
+        _ip = _ip_info[4][0]
+        if _ip.startswith("192.168.") or _ip.startswith("10.") or _ip.startswith("172."):
+            for _port in _all_ports:
+                _origin = f"http://{_ip}:{_port}"
+                if _origin not in _cors_origins:
+                    _cors_origins.append(_origin)
+    # También por hostname
+    for _port in _all_ports:
+        _origin = f"http://{_hostname}:{_port}"
+        if _origin not in _cors_origins:
+            _cors_origins.append(_origin)
+    logger.info("CORS origins dinámicos: %s", [o for o in _cors_origins if "192." in o or _hostname in o])
+except Exception as e:
+    logger.debug("CORS dynamic IPs detection: %s", e)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    # Explicit allowlist only — no regex wildcard. Dynamic IPs added above from local network.
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
+# --- Rate Limiting ---
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
+
+# --- Path-based Rate Limiting (AI, SQL sandbox, uploads, auth, resource creation) ---
+app.add_middleware(PathRateLimitMiddleware)
+
+# --- Middleware de Seguridad HTTP ---
+app.add_middleware(SecurityHeadersMiddleware)
+
+# --- Middleware de Cache Headers ---
+app.add_middleware(CacheHeadersMiddleware)
+
+# --- Middleware de Sanitización de Inputs (TRIM + control chars) ---
+app.add_middleware(SanitizeMiddleware)
+
+# --- DOME SEC-05/06: SESSION_CONTEXT para RLS en SQL Server ---
+# Resuelve JWT y establece user_id/company_id/security_level en la sesión SQL.
+# Las RLS policies leen estos valores con SESSION_CONTEXT(N'key').
+app.add_middleware(SessionContextMiddleware)
+
+# --- Middleware de Auditoría ---
+app.add_middleware(AuditMiddleware)
+
+# --- Middleware de Feature Usage Tracking (cierre obsesiones #15 + #21) ---
+# Fire-and-forget: registra cada request autenticada en analytics.feature_usage.
+# NUNCA bloquea ni rompe respuestas al usuario.
+app.add_middleware(FeatureUsageMiddleware)
+
+# --- Middleware de Error Handler (OUTERMOST — último en registrarse = primero en capturar) ---
+app.add_middleware(ErrorHandlerMiddleware)
+
+# --- Registrar Routers ---
+app.include_router(auth.router, prefix=settings.API_PREFIX, tags=["Autenticación"])
+app.include_router(behavioral.router, prefix=settings.API_PREFIX, tags=["Biometric Behavioral Learning"])
+app.include_router(rbac.router, prefix=settings.API_PREFIX, tags=["RBAC"])
+app.include_router(accounting.router, prefix=f"{settings.API_PREFIX}", tags=["Contabilidad y Fiscal"])
+app.include_router(crud_generic.router, prefix=f"{settings.API_PREFIX}", tags=["CRUD Master Data"])
+app.include_router(i18n.router, prefix=f"{settings.API_PREFIX}/i18n", tags=["i18n Overrides"])
+app.include_router(sidebar.router, prefix=f"{settings.API_PREFIX}/sidebar", tags=["Sidebar Editor"])
+app.include_router(dies.router, prefix=f"{settings.API_PREFIX}/dies", tags=["Troqueles"])
+app.include_router(components.router, prefix=f"{settings.API_PREFIX}/components", tags=["Componentes"])
+app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
+app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
+app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])
+app.include_router(masters.router, prefix=f"{settings.API_PREFIX}/masters", tags=["Maestros"])
+app.include_router(dashboard.router, prefix=f"{settings.API_PREFIX}/dashboard", tags=["Dashboard"])
+app.include_router(dome.router, prefix=settings.API_PREFIX, tags=["Cúpula Cuántica"])
+app.include_router(exports.router, prefix=f"{settings.API_PREFIX}/exports", tags=["Exportación"])
+app.include_router(users.router, prefix=f"{settings.API_PREFIX}/users", tags=["Usuarios"])
+app.include_router(bulk.router, prefix=settings.API_PREFIX, tags=["Operaciones Masivas"])
+app.include_router(traceability.router, prefix=f"{settings.API_PREFIX}/traceability", tags=["Trazabilidad"])
+app.include_router(iot.router, prefix=f"{settings.API_PREFIX}/iot", tags=["IoT Heartbeat"])
+app.include_router(work_cells.router, prefix=f"{settings.API_PREFIX}/work-cells", tags=["Células de Trabajo"])
+app.include_router(manufacturing_orders.router, prefix=f"{settings.API_PREFIX}/manufacturing-orders", tags=["Ordenes de Fabricación"])
+app.include_router(incidents.router, prefix=f"{settings.API_PREFIX}/incidents", tags=["Incidencias ACR"])
+app.include_router(oee.router, prefix=f"{settings.API_PREFIX}/oee", tags=["OEE"])
+app.include_router(cnc_programs.router, prefix=f"{settings.API_PREFIX}/cnc-programs", tags=["Programas CNC"])
+app.include_router(emergency.router, prefix=f"{settings.API_PREFIX}/emergency", tags=["Emergencia Break-the-Glass"])
+app.include_router(inspections.router, prefix=f"{settings.API_PREFIX}/manufacturing-orders", tags=["Inspección Dimensional"])
+app.include_router(dimensional_reports.router, prefix=f"{settings.API_PREFIX}/quality", tags=["Informes Dimensionales"])
+app.include_router(phases.router, prefix=settings.API_PREFIX, tags=["Fases de Fabricación"])
+app.include_router(documents.router, prefix=f"{settings.API_PREFIX}/documents", tags=["Gestión Documental"])
+app.include_router(ai.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Asistente"])
+app.include_router(rrhh.router, prefix=f"{settings.API_PREFIX}/rrhh", tags=["RRHH Integral"])
+app.include_router(rrhh_empleados.router, prefix=settings.API_PREFIX, tags=["RRHH - Empleados PII"])
+app.include_router(rrhh_iluo.router, prefix=f"{settings.API_PREFIX}/rrhh", tags=["RRHH ILUO"])
+app.include_router(rrhh_training.router, prefix=f"{settings.API_PREFIX}/rrhh", tags=["RRHH Training"])
+app.include_router(rrhh_wellbeing.router, prefix=f"{settings.API_PREFIX}/rrhh", tags=["RRHH Wellbeing"])
+app.include_router(rrhh_assignments.router, prefix=f"{settings.API_PREFIX}/rrhh", tags=["RRHH Assignments"])
+app.include_router(history.router, prefix=f"{settings.API_PREFIX}/history", tags=["History & Time-Travel"])
+app.include_router(machines.router, prefix=f"{settings.API_PREFIX}/machines", tags=["Parque de Maquinaria"])
+app.include_router(mtm.router, prefix=settings.API_PREFIX, tags=["MTM Standard Times"])
+app.include_router(quality_flags.router, prefix=settings.API_PREFIX, tags=["Quality Flags"])
+app.include_router(telemetry.router, prefix=settings.API_PREFIX, tags=["Telemetría IoT"])
+app.include_router(products.router, prefix=f"{settings.API_PREFIX}/products", tags=["Productos / Ingeniería"])
+app.include_router(images.router, prefix=f"{settings.API_PREFIX}/images", tags=["Gestión de Imágenes"])
+app.include_router(knowledge.router, prefix=f"{settings.API_PREFIX}/knowledge", tags=["Know-How"])
+app.include_router(meetings.router, prefix=f"{settings.API_PREFIX}/meetings", tags=["Reuniones"])
+app.include_router(external_projects.router, prefix=f"{settings.API_PREFIX}/external-projects", tags=["Proyectos Externos"])
+app.include_router(visi_integration.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Integración"])
+app.include_router(product_versions.router, prefix=settings.API_PREFIX, tags=["Revisiones Pieza/Troquel"])
+app.include_router(raw_materials.router, prefix=f"{settings.API_PREFIX}/raw-materials", tags=["Materia Prima"])
+# DEPRECATED: commercial_legacy.py — endpoints migrados a commercial_v2.py bajo /v1/*
+# Mantener registrado para backwards compatibility del frontend (rutas /api/commercial/*)
+app.include_router(commercial.router, prefix=f"{settings.API_PREFIX}/commercial", tags=["Comercial (legacy)"])
+app.include_router(commercial_v2.router, prefix=f"{settings.API_PREFIX}/commercial/v2", tags=["Comercial v2"])
+app.include_router(quality_module.router, prefix=f"{settings.API_PREFIX}/quality", tags=["Módulo Calidad"])
+app.include_router(production_module.router, prefix=f"{settings.API_PREFIX}/production", tags=["Módulo Producción"])
+app.include_router(docvault.router, prefix=f"{settings.API_PREFIX}/docvault", tags=["DocVault"])
+app.include_router(costing_module.router, prefix=settings.API_PREFIX, tags=["Motor Hermes Costing"])
+app.include_router(logistics_module.router, prefix=f"{settings.API_PREFIX}/logistics", tags=["Logística"])
+app.include_router(financial_module.router, prefix=f"{settings.API_PREFIX}/financial", tags=["Financiero"])
+app.include_router(financial_controller.router, prefix=f"{settings.API_PREFIX}/controller", tags=["Controller Financiero"])
+app.include_router(strip_designs.router, prefix=f"{settings.API_PREFIX}/strip-designs", tags=["Diseno de Banda"])
+app.include_router(gct.router, prefix=f"{settings.API_PREFIX}/gct", tags=["GCT Precio Hora"])
+app.include_router(compliance.router, prefix=f"{settings.API_PREFIX}/compliance", tags=["Compliance RGPD"])
+app.include_router(sustainability.router, prefix=f"{settings.API_PREFIX}/sustainability", tags=["Sostenibilidad CO2"])
+app.include_router(procurement.router, prefix=f"{settings.API_PREFIX}/procurement", tags=["Compras"])
+app.include_router(security.router, prefix=f"{settings.API_PREFIX}/security", tags=["Seguridad AEGIS"])
+app.include_router(engineering.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Ingeniería & Operaciones"])
+app.include_router(quality_advanced.router, prefix=settings.API_PREFIX, tags=["Quality SPC/FMEA/8D"])
+app.include_router(supply_chain.router, prefix=settings.API_PREFIX, tags=["Supply Chain"])
+app.include_router(sustainability_esg.router, prefix=settings.API_PREFIX, tags=["Sustainability ESG"])
+app.include_router(digital_thread.router, prefix=settings.API_PREFIX, tags=["Digital Thread & System"])
+app.include_router(lifecycle.router, prefix=f"{settings.API_PREFIX}/lifecycle", tags=["Ciclo de Vida Completo"])
+app.include_router(ai_db_admin.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Admin BD 32B"])
+app.include_router(ai_analysis.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Análisis Archivos"])
+app.include_router(ai_chat.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Chat Conversacional"])
+app.include_router(ai_sql_sandbox.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA SQL Sandbox"])
+app.include_router(ai_vision.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Vision Inspeccion"])
+app.include_router(ai_m365.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Microsoft 365"])
+app.include_router(ai_copilot.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Copilot Gateway"])
+app.include_router(ai_health.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA System Health"])
+app.include_router(rdi.router, prefix=f"{settings.API_PREFIX}/rdi", tags=["I+D+i Investigación"])
+app.include_router(him.router, prefix=f"{settings.API_PREFIX}/him", tags=["HIM Intervenciones Matricería"])
+app.include_router(audit_portal.router, prefix=f"{settings.API_PREFIX}/audit-portal", tags=["Portal de Auditorias"])
+app.include_router(suggestions.router, prefix=f"{settings.API_PREFIX}/suggestions", tags=["Buzon de Sugerencias"])
+app.include_router(notifications.router, prefix=settings.API_PREFIX, tags=["Notificaciones In-App"])
+app.include_router(sage.router, prefix=f"{settings.API_PREFIX}/sage", tags=["Sage ERP Integration"])
+app.include_router(geometry.router, prefix=f"{settings.API_PREFIX}/geometry", tags=["Geometry Analysis"])
+app.include_router(master_data.router, prefix=f"{settings.API_PREFIX}/master-data", tags=["Datos Maestros"])
+app.include_router(kanban.router, prefix=f"{settings.API_PREFIX}/kanban", tags=["Kanban Board"])
+app.include_router(maintenance_kanban.router, prefix=f"{settings.API_PREFIX}/maintenance-kanban", tags=["Kanban Mantenimiento"])
+app.include_router(machining_templates.router, prefix=f"{settings.API_PREFIX}/machining", tags=["Plantillas Mecanizado"])
+app.include_router(approvals.router, prefix=f"{settings.API_PREFIX}/approvals", tags=["Approval Engine"])
+app.include_router(document_chain.router, prefix=f"{settings.API_PREFIX}", tags=["Document Cascade Chain"])
+app.include_router(production_kiosk.router, prefix=f"{settings.API_PREFIX}/production-kiosk", tags=["Kiosk Production Controls"])
+app.include_router(quality_reactive.router, prefix=settings.API_PREFIX, tags=["Quality Reactive SPC/NC/8D/AQL"])
+app.include_router(engineering_workflow.router, prefix=f"{settings.API_PREFIX}/engineering-workflow", tags=["Engineering Workflows"])
+app.include_router(ppap.router, prefix=settings.API_PREFIX, tags=["PPAP Generator"])
+app.include_router(subcontracting.router, prefix=settings.API_PREFIX, tags=["Subcontracting Module"])
+app.include_router(operator_machines.router, prefix=f"{settings.API_PREFIX}/operator-machines", tags=["Multi-Machine Operator Control"])
+app.include_router(reports.router, prefix=f"{settings.API_PREFIX}/reports", tags=["Report Generator"])
+app.include_router(suppliers.router, prefix=f"{settings.API_PREFIX}/suppliers", tags=["Gestión Proveedores"])
+app.include_router(spare_parts.router, prefix=f"{settings.API_PREFIX}/spare-parts", tags=["Spare Parts Management"])
+app.include_router(department_relations.router, prefix=settings.API_PREFIX, tags=["Department Relations & CHR"])
+app.include_router(tutorials.router, prefix=settings.API_PREFIX, tags=["Tutorials & Dashboard Personalization"])
+app.include_router(data_quality.router, prefix=settings.API_PREFIX, tags=["Data Quality Dashboard"])
+app.include_router(design_projects.router, prefix=f"{settings.API_PREFIX}/design-projects", tags=["Design Project Management"])
+app.include_router(finished_goods.router, prefix=f"{settings.API_PREFIX}/finished-goods", tags=["Finished Goods Warehouse"])
+app.include_router(payment_tracking.router, prefix=f"{settings.API_PREFIX}/payments", tags=["Payment Tracking"])
+app.include_router(epi_management.router, prefix=f"{settings.API_PREFIX}/epis", tags=["EPI Safety Equipment"])
+app.include_router(it_tickets.router, prefix=f"{settings.API_PREFIX}/it/tickets", tags=["IT Ticketing"])
+app.include_router(incoming_quality.router, prefix=f"{settings.API_PREFIX}/quality/incoming", tags=["Incoming Quality Control"])
+app.include_router(supplier_contracts.router, prefix=f"{settings.API_PREFIX}/procurement/contracts", tags=["Supplier Contracts"])
+app.include_router(shipping.router, prefix=f"{settings.API_PREFIX}/logistics/shipping", tags=["Shipping Expeditions"])
+app.include_router(inter_company.router, prefix=settings.API_PREFIX, tags=["Inter-Company & Internal Invoicing"])
+app.include_router(cannibalism.router, prefix=f"{settings.API_PREFIX}/spare-parts/cannibalism", tags=["Component Cannibalism"])
+app.include_router(normalized_components.router, prefix=f"{settings.API_PREFIX}/normalized-components", tags=["Normalized Components"])
+app.include_router(concilio_v27.router, prefix=f"{settings.API_PREFIX}", tags=["Concilio V27 Compliance"])
+app.include_router(automation.router, prefix=f"{settings.API_PREFIX}/automation", tags=["Automation 5S Engine"])
+app.include_router(calculation_engines.router, prefix=f"{settings.API_PREFIX}", tags=["10 Motores de Cálculo"])
+app.include_router(staff_management.router, prefix=f"{settings.API_PREFIX}", tags=["Staff Management"])
+app.include_router(convenio.router, prefix=settings.API_PREFIX, tags=["Convenio Colectivo Siderometalúrgico"])
+app.include_router(simulations.router, prefix=f"{settings.API_PREFIX}/simulations", tags=["Simulaciones What-If"])
+app.include_router(claude_sync.router, prefix=f"{settings.API_PREFIX}/ai", tags=["Claude Session Sync"])
+app.include_router(health.router, prefix=settings.API_PREFIX, tags=["System Health & Display"])
+app.include_router(admin_database.router, prefix=settings.API_PREFIX, tags=["Admin Database Management"])
+app.include_router(cascade.router, prefix=settings.API_PREFIX, tags=["Document Cascade 5.5 Levels"])
+app.include_router(backup.router, prefix=settings.API_PREFIX, tags=["Backup & Restore"])
+app.include_router(maintenance_bd.router, prefix=f"{settings.API_PREFIX}/maintenance-bd", tags=["BD Maintenance Dashboard"])
+app.include_router(maintenance_reports.router, prefix=f"{settings.API_PREFIX}", tags=["Reportes de Mantenimiento"])
+app.include_router(cam_integration.router, prefix=f"{settings.API_PREFIX}/cam", tags=["CAM Integration PEW/WorkNC"])
+app.include_router(isa95_vda.router, prefix=settings.API_PREFIX, tags=["ISA-95 & VDA 6.3 & ISO 55001 & MFA"])
+app.include_router(gmao.router, prefix=settings.API_PREFIX, tags=["GMAO / CMMS"])
+app.include_router(wire_edm.router, prefix=f"{settings.API_PREFIX}/wire-edm", tags=["Wire EDM"])
+app.include_router(gap9_batches.router, tags=["GAP 9 - Material Batch Management"])  # tiene prefix='/api/gap9' built-in
+app.include_router(gap6_clustering.router, prefix="/api", tags=["GAP 6 - Geometric Clustering"])  # frontend espera /api/gap6/...
+app.include_router(gap7_compliance.router, prefix="/api", tags=["GAP 7 - Compliance/GDPR/Audit"])  # frontend espera /api/gap7/...
+app.include_router(triple_check.router, prefix=f"{settings.API_PREFIX}/triple-check", tags=["Triple Check V245/V251"])
+app.include_router(andon_iot.router, prefix=f"{settings.API_PREFIX}/andon", tags=["Andon IoT V246/V241"])
+app.include_router(visual_management.router, prefix=f"{settings.API_PREFIX}/visual", tags=["Visual Management LED V254"])
+app.include_router(plc_endpoints.router, prefix=f"{settings.API_PREFIX}/plc", tags=["PLC & Edge AI V252"])
+app.include_router(nexus_queues.router, prefix=f"{settings.API_PREFIX}/nexus", tags=["Nexus Fractal Queues Sprint3"])
+app.include_router(notary_timestamps.router, prefix=f"{settings.API_PREFIX}/notary", tags=["Notary RFC3161 Sprint3"])
+app.include_router(dashboards_v243.router, prefix=f"{settings.API_PREFIX}/dashboard", tags=["Dashboards V243 Fractal Sprint3"])
+
+# ── Sprint 4: WebAuthn REAL + GDPR + V247 ──────────────────────────────────
+app.include_router(webauthn_real.router, prefix=settings.API_PREFIX, tags=["WebAuthn FIDO2 Real Sprint4"])
+app.include_router(gdpr.router, prefix=settings.API_PREFIX, tags=["GDPR Workflow Sprint4"])
+app.include_router(tipificacion_tiempo.router, prefix=settings.API_PREFIX, tags=["Tipificación Tiempo V247 Sprint4"])
+app.include_router(ai_hitl.router, prefix=settings.API_PREFIX, tags=["IA HITL V247 Sprint4"])
+
+# ── Workers health (Prometheus + JSON) ──────────────────────────────────────
+app.include_router(workers_health.router, prefix="/healthz", tags=["Workers Health"])
+
+# ── Companies/Departments MDM ───────────────────────────────────────────────
+app.include_router(companies_router.router, prefix=settings.API_PREFIX, tags=["Companies / Departments MDM"])
+
+# ── PaverOS Fase 1 Recambios (ADR-004, V001-V008 PROD 2026-05-17) ────────────
+# 11 sub-routers: categories, manufacturers, master_data_paveros,
+# component_instances_paveros, control_fixtures, minimum_stock_levels,
+# inter_company_loans, consumable_batches, tools_inventory,
+# zero_typing, admin_jobs.
+app.include_router(paveros_router, prefix=f"{settings.API_PREFIX}/paveros", tags=["PaverOS Fase 1 Recambios"])
+
+# ── ADR-015 UI Matrix: sidebar extendido, validaciones, device profiles, AI widgets, badge-login
+app.include_router(ui_matrix.router, prefix=settings.API_PREFIX, tags=["UI Matrix ADR-015"])
+
+
+@app.get(f"{settings.API_PREFIX}/controller/test-alive", tags=["Controller Financiero"])
+async def controller_test():
+    """Test del controller financiero."""
+    return {"status": "controller_alive"}
+
+
+@app.get("/", tags=["Root"])
+async def root():
+    """Endpoint raíz con información de la API."""
+    return {
+        "application": settings.APP_TITLE,
+        "version": settings.APP_VERSION,
+        "status": "running",
+        "docs": "/docs",
+    }
+
+
+@app.get("/health", tags=["Health"])
+async def health_check():
+    """Verificación de estado de la API — BD, tablas críticas, workers, uptime."""
+    import time as _time
+    db_ok = False
+    error_msg = None
+    workers_count = 0
+
+    # Comprobar conectividad BD
+    try:
+        result = db.execute_query("SELECT 1 AS ok")
+        db_ok = bool(result)
+    except Exception as exc:
+        error_msg = str(exc)
+
+    # Comprobar tablas críticas
+    if db_ok:
+        try:
+            check = db.execute_query("""
+                SELECT COUNT(*) AS cnt FROM (
+                    SELECT s.name AS sn, t.name AS tn FROM sys.tables t
+                    JOIN sys.schemas s ON t.schema_id = s.schema_id
+                    WHERE CONCAT(s.name, '.', t.name) IN ('master.machines', 'maintenance.quality_flags')
+                    UNION
+                    SELECT s.name, sy.name FROM sys.synonyms sy
+                    JOIN sys.schemas s ON sy.schema_id = s.schema_id
+                    WHERE CONCAT(s.name, '.', sy.name) IN ('master.machines', 'maintenance.quality_flags')
+                ) x
+            """)
+            tables_ok = check and check[0].get("cnt", 0) == 2
+            if not tables_ok:
+                error_msg = "Tablas críticas no encontradas (master.machines, maintenance.quality_flags)"
+                db_ok = False
+        except Exception as exc:
+            error_msg = str(exc)
+            db_ok = False
+
+    # Contar workers activos
+    try:
+        import asyncio
+        for task in asyncio.all_tasks():
+            if task.get_name() in (
+                "nexus_event_worker", "telemetry_aggregator",
+                "visi_watcher", "geometry_watcher", "reminder_worker",
+            ):
+                if not task.done():
+                    workers_count += 1
+    except Exception as e:
+        logger.debug("Worker count check: %s", e)
+
+    # Calcular uptime
+    uptime = _time.time() - _app_start_time
+
+    if db_ok:
+        return {
+            "status": "healthy",
+            "db": True,
+            "workers": workers_count,
+            "uptime_seconds": round(uptime, 1),
+        }
+    else:
+        from starlette.responses import JSONResponse
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "db": False,
+                "error": error_msg or "No se pudo conectar a la base de datos",
+                "workers": workers_count,
+                "uptime_seconds": round(uptime, 1),
+            },
+        )
+
+
+@app.get("/health/pool", tags=["Health"])
+async def pool_metrics():
+    """Métricas del pool de conexiones a SQL Server."""
+    return {
+        "status": "ok",
+        "pool": db.get_pool_metrics(),
+    }
+
+
+@app.get("/health/deep", tags=["Health"])
+async def deep_health_check():
+    """Health check profundo — verifica BD, Service Broker, Query Store, filegroups, GDPR, AI.
+
+    Ejecuta nexus.sp_deep_health_check (Migración 37).
+    """
+    try:
+        results = db.execute_query("EXEC nexus.sp_deep_health_check")
+        if not results:
+            return {"status": "unknown", "checks": []}
+        # El SP retorna 2 result sets: primero overall, luego checks
+        # execute_query devuelve el primer result set
+        overall = results[0].get("overall_status", "unknown") if results else "unknown"
+        # Si solo hay 1 result set con los checks
+        checks = results if not results[0].get("overall_status") else []
+        return {
+            "status": overall,
+            "checks": checks,
+        }
+    except Exception as e:
+        logger.warning("Deep health check failed: %s", e)
+        return {"status": "error", "error": str(e)}
+
+
+@app.get("/health/it-monitor", tags=["Health", "IT"])
+async def it_monitor_status():
+    """Estado del Health Monitor IT — auto-diagnóstico y auto-reparación.
+
+    Devuelve: checks totales, issues encontrados, auto-fixes aplicados,
+    últimos problemas detectados, y estado del monitor.
+    """
+    state = get_health_monitor_state()
+    # Obtener últimas entradas del log de BD
+    try:
+        recent = db.execute_query("""
+            SELECT TOP 20 check_name, status, detail, auto_fix,
+                   FORMAT(checked_at, 'yyyy-MM-dd HH:mm:ss') AS checked_at
+            FROM compliance.it_health_log
+            ORDER BY checked_at DESC
+        """)
+    except Exception as e:
+        recent = []
+
+    return {
+        "monitor": state,
+        "recent_log": recent,
+    }
+
+
+@app.get("/health/it-monitor/summary", tags=["Health", "IT"])
+async def it_monitor_summary():
+    """Resumen 24h del Health Monitor para dashboard IT."""
+    try:
+        summary = db.execute_query("""
+            SELECT check_name, status, occurrences_24h, last_seen, last_detail, last_auto_fix
+            FROM compliance.v_it_health_summary
+            ORDER BY CASE status WHEN 'critical' THEN 0 WHEN 'warning' THEN 1 ELSE 2 END,
+                     occurrences_24h DESC
+        """)
+    except Exception as e:
+        summary = []
+
+    return {"summary_24h": summary}
+
+
+@app.get("/health/metrics", tags=["Health", "K8s"])
+async def health_metrics_endpoint(prometheus_key: str = Header(None)):
+    """Prometheus metrics endpoint — memory, CPU, database, connection pool."""
+    # Validate Prometheus API key FIRST (before get_db)
+    if prometheus_key != settings.PROMETHEUS_API_KEY:
+        logger.warning("Unauthorized Prometheus metrics access attempt (invalid key)")
+        raise HTTPException(status_code=403, detail="Invalid Prometheus API key")
+
+    try:
+        metrics = {}
+
+        # Memory metrics
+        mem = psutil.virtual_memory()
+        metrics["memory_pct_used"] = mem.percent
+        metrics["memory_available_gb"] = mem.available / (1024**3)
+        metrics["memory_total_gb"] = mem.total / (1024**3)
+
+        # CPU metrics
+        cpu_pct = psutil.cpu_percent(interval=1)
+        metrics["cpu_pct"] = cpu_pct
+
+        # Database checks
+        try:
+            pool_size = db.pool.size() if hasattr(db.pool, 'size') else 0
+            pool_checkedout = db.pool.checkedout() if hasattr(db.pool, 'checkedout') else 0
+            metrics["db_pool_size"] = pool_size
+            metrics["db_pool_checked_out"] = pool_checkedout
+            metrics["db_pool_available"] = pool_size - pool_checkedout
+        except Exception as e:
+            logger.warning("DB metrics failed: %s", e)
+            metrics["db_metrics_error"] = str(e)[:100]
+
+        return metrics
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Metrics endpoint error: %s", e)
+        raise HTTPException(status_code=500, detail="Internal server error")

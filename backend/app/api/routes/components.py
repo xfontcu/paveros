@@ -1,0 +1,1165 @@
+"""Rutas API para Componentes - PaverBD v27
+Fase 3: Incluye rectificado (grind) con control de desgaste.
+Fase 4: Modelos 3D (WKF/STL/STEP) para vision artificial."""
+import os
+import hashlib
+import logging
+from datetime import datetime
+from typing import Optional
+from decimal import Decimal
+from uuid import UUID, uuid4
+from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form, Request, Response
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from app.config import settings
+from app.database import Database, get_db
+from app.schemas.components import (
+    ComponentDefCreate, ComponentDefUpdate, ComponentDefResponse,
+    ComponentInstanceCreate, ComponentInstanceResponse,
+)
+from app.services.smart_coding import generate_smart_code_base, generate_instance_code
+from app.api.dependencies import get_current_user, require_permission, rls_company_filter
+from app.api.error_handler_fixed import catch_api_errors
+from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
+
+class GrindRequest(BaseModel):
+    """Datos para registrar un rectificado."""
+    removal_mm: Decimal = Field(..., gt=0, description="Material retirado en mm")
+    work_order_id: Optional[UUID] = None
+    notes: Optional[str] = None
+
+router = APIRouter()
+
+# Campos permitidos en UPDATE para evitar inyección SQL
+_COMPONENT_UPDATE_FIELDS = {
+    "component_category", "material_id", "coating_id", "nominal_length_mm",
+    "minimum_safe_length_mm", "max_regrind_cycles", "supplier_id", "supplier_ref",
+    "unit_cost_eur", "min_stock_level", "reorder_quantity",
+}
+
+@router.get("/")
+@catch_api_errors
+def list_components(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    die_id: Optional[UUID] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    search: Optional[str] = None,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar catálogo de componentes (RLS por company_id)"""
+    conditions = ["dc.is_active = 1"]
+    params = []
+
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "ci.")
+    conditions.append(rls_sql)
+    params.extend(rls_params)
+
+    # RLS: filtro por company_id del die (el company_id está en dies)
+
+    if die_id:
+        conditions.append("dc.die_id = ?")
+        params.append(str(die_id))
+    if category:
+        conditions.append("dc.component_category = ?")
+        params.append(category)
+    if search:
+        conditions.append("(dc.position_code LIKE ? OR d.die_number LIKE ?)")
+        params.extend([f"%{search}%", f"%{search}%"])
+
+    where = " AND ".join(conditions)
+    offset = (page - 1) * page_size
+
+    sql = f"""
+        SELECT dc.id, dc.die_id, dc.position_code, dc.revision_code,
+               dc.component_category, dc.nominal_length_mm, dc.minimum_safe_length_mm,
+               dc.unit_cost_eur, dc.min_stock_level,
+               d.die_number, m.name AS material_name, c.name AS coating_name,
+               (SELECT COUNT(*) FROM engineering.component_instances ci
+                WHERE ci.component_def_id = dc.id AND ci.is_active = 1) AS instances_count
+        FROM engineering.die_components dc
+        JOIN engineering.dies d ON d.id = dc.die_id
+        LEFT JOIN master.materials m ON m.id = dc.material_id
+        LEFT JOIN master.coatings c ON c.id = dc.coating_id
+        WHERE {where}
+        ORDER BY d.die_number, dc.position_code
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+    """
+    params.extend([offset, page_size])
+    return db.execute_query(sql, params)
+
+@router.get("/instances/warehouse")
+@catch_api_errors
+def warehouse_inventory(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    die_id: Optional[UUID] = None,
+    location: Optional[str] = None,
+    search: Optional[str] = None,
+    sort_by: Optional[str] = Query("barcode_id", pattern="^(barcode_id|status|regrind_count|current_length_mm|total_strokes|installed_at|created_at)$"),
+    sort_dir: Optional[str] = Query("asc", pattern="^(asc|desc)$"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Inventario completo de almacen: TODAS las instancias fisicas con filtros."""
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "ci.")
+    conditions = ["ci.is_active = 1"]
+    params: list = []
+
+    if status:
+        conditions.append("ci.status = ?")
+        params.append(status)
+    if category:
+        conditions.append("dc.component_category = ?")
+        params.append(category)
+    if die_id:
+        conditions.append("dc.die_id = ?")
+        params.append(str(die_id))
+    if location:
+        conditions.append("(l.name LIKE ? OR l.code LIKE ?)")
+        params.extend([f"%{location}%", f"%{location}%"])
+    if search:
+        conditions.append("""(ci.barcode_id LIKE ? OR ci.smart_code_instance LIKE ?
+            OR ci.manufacturing_batch LIKE ? OR dc.position_code LIKE ?
+            OR d.die_number LIKE ? OR ci.serial_number LIKE ?)""")
+        params.extend([f"%{search}%"] * 6)
+
+    where = " AND ".join(conditions)
+    offset = (page - 1) * page_size
+
+    # Count
+    count_sql = f"""
+        SELECT COUNT(*) AS total
+        FROM engineering.component_instances ci
+        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+        JOIN engineering.dies d ON d.id = dc.die_id
+        LEFT JOIN master.locations l ON l.id = ci.location_id
+        WHERE {where}
+    """
+    count_result = db.execute_query(count_sql, params[:])
+    total = count_result[0]["total"] if count_result else 0
+
+    # Data
+    safe_sort = sort_by if sort_by in ("barcode_id", "status", "regrind_count", "current_length_mm", "total_strokes", "installed_at", "created_at") else "barcode_id"
+    safe_dir = "DESC" if sort_dir == "desc" else "ASC"
+
+    sql = f"""
+        SELECT ci.id, ci.barcode_id, ci.manufacturing_batch, ci.serial_number,
+               ci.smart_code_instance, ci.status,
+               ci.current_length_mm, ci.regrind_count, ci.total_strokes,
+               ci.installed_at, ci.installed_position,
+               ci.created_at,
+               ci.component_def_id,
+               dc.position_code, dc.revision_code, dc.component_category,
+               dc.nominal_length_mm, dc.minimum_safe_length_mm,
+               dc.max_regrind_cycles, dc.unit_cost_eur, dc.min_stock_level,
+               d.id AS die_id, d.die_number,
+               cd.die_number AS current_die_number,
+               l.name AS location_name,
+               m.name AS material_name, co.name AS coating_name,
+               CONCAT(sb.first_name, ' ', sb.last_name) AS installed_by_name,
+               -- Fabrication summary (OF that created this instance)
+               (SELECT TOP 1 mo.of_number
+                FROM maintenance.of_components oc
+                JOIN maintenance.manufacturing_orders mo ON mo.id = oc.of_id
+                WHERE oc.component_def_id = ci.component_def_id
+                  AND mo.status IN ('completed', 'active')
+                AND {rls_sql}
+                ORDER BY mo.created_at DESC) AS fabrication_of_number,
+               -- Subcontracted phases count
+               (SELECT COUNT(*)
+                FROM maintenance.of_components oc2
+                JOIN maintenance.of_component_phases ocp ON ocp.of_component_id = oc2.id
+                WHERE oc2.component_def_id = ci.component_def_id
+                  AND ocp.is_subcontracted = 1) AS subcontracted_phases_count,
+               -- Total machining time
+               (SELECT ISNULL(SUM(ocp2.actual_minutes), 0)
+                FROM maintenance.of_components oc3
+                JOIN maintenance.of_component_phases ocp2 ON ocp2.of_component_id = oc3.id
+                WHERE oc3.component_def_id = ci.component_def_id
+                  AND ocp2.status = 'completed') AS total_machining_minutes
+        FROM engineering.component_instances ci
+        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+        JOIN engineering.dies d ON d.id = dc.die_id
+        LEFT JOIN engineering.dies cd ON cd.id = ci.current_die_id
+        LEFT JOIN master.locations l ON l.id = ci.location_id
+        LEFT JOIN master.materials m ON m.id = dc.material_id
+        LEFT JOIN master.coatings co ON co.id = dc.coating_id
+        LEFT JOIN box00_adn.staff sb ON sb.id = ci.installed_by
+        WHERE {where}
+        ORDER BY ci.{safe_sort} {safe_dir}
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+    """
+    params.extend([offset, page_size])
+    items = db.execute_query(sql, params)
+
+    return {"items": items, "total": total, "page": page, "page_size": page_size}
+
+@router.get("/{component_id}")
+@catch_api_errors
+def get_component(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Detalle de definición de componente"""
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "dc.")
+    sql = f"""
+        SELECT dc.*, d.die_number, m.name AS material_name, m.code AS material_code,
+               c.name AS coating_name, s.name AS supplier_name
+        FROM engineering.die_components dc
+        JOIN engineering.dies d ON d.id = dc.die_id
+        LEFT JOIN master.materials m ON m.id = dc.material_id
+        LEFT JOIN master.coatings c ON c.id = dc.coating_id
+        LEFT JOIN master.suppliers s ON s.id = dc.supplier_id
+        WHERE dc.id = ? AND dc.is_active = 1 AND {rls_sql}
+    """
+    result = db.execute_query(sql, [str(component_id)])
+    if not result:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+    return result[0]
+
+@router.post("/", status_code=201)
+@catch_api_errors
+def create_component(data: ComponentDefCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+    """Crear definición de componente"""
+    # Obtener die_number para smart_code
+    die = db.execute_query(
+        "SELECT die_number FROM engineering.dies WHERE id = ?", [str(data.die_id)]
+    )
+    if not die:
+        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+
+    smart_code = generate_smart_code_base(data.position_code, data.revision_code, die[0]["die_number"])
+
+    sql = """
+        INSERT INTO engineering.die_components
+            (die_id, position_code, revision_code, component_category,
+             material_id, coating_id, nominal_length_mm, minimum_safe_length_mm,
+             max_regrind_cycles, supplier_id, supplier_ref,
+             unit_cost_eur, min_stock_level, reorder_quantity, created_by)
+        OUTPUT INSERTED.id
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    params = [
+        str(data.die_id), data.position_code, data.revision_code,
+        data.component_category.value, str(data.material_id),
+        str(data.coating_id) if data.coating_id else None,
+        data.nominal_length_mm, data.minimum_safe_length_mm,
+        data.max_regrind_cycles, str(data.supplier_id) if data.supplier_id else None,
+        data.supplier_ref, data.unit_cost_eur, data.min_stock_level,
+        data.reorder_quantity, current_user["staff_id"],
+    ]
+    result = db.execute_query(sql, params)
+    return {"id": result[0]["id"], "smart_code_base": smart_code}
+
+@router.put("/{component_id}")
+@catch_api_errors
+def update_component(component_id: UUID, data: ComponentDefUpdate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+    """Actualizar definición de componente"""
+    updates = []
+    params = []
+    for field, value in data.model_dump(exclude_unset=True).items():
+        if field not in _COMPONENT_UPDATE_FIELDS:
+            continue
+        updates.append(f"{field} = ?")
+        if isinstance(value, UUID):
+            params.append(str(value))
+        elif hasattr(value, "value"):
+            params.append(value.value)
+        else:
+            params.append(value)
+
+    if not updates:
+        raise HTTPException(status_code=400, detail="Sin campos para actualizar")
+
+    updates.append("modified_at = SYSDATETIME()")
+    updates.append("modified_by = ?")
+    params.append(current_user["staff_id"])
+    params.append(str(component_id))
+    sql = f"UPDATE engineering.die_components SET {', '.join(updates)} WHERE id = ? AND is_active = 1"
+    db.execute_non_query(sql, params)
+    return {"message": "Componente actualizado"}
+
+@router.get("/{component_id}/instances")
+@catch_api_errors
+def list_instances(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Instancias físicas de un componente"""
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "ci.")
+    sql = f"""
+        SELECT ci.id, ci.barcode_id, ci.manufacturing_batch, ci.smart_code_instance,
+               ci.status, ci.current_length_mm, ci.regrind_count, ci.total_strokes,
+               ci.installed_at, ci.installed_position,
+               d.die_number AS current_die_number,
+               l.name AS location_name,
+               CONCAT(s.first_name, ' ', s.last_name) AS installed_by_name
+        FROM engineering.component_instances ci
+        LEFT JOIN engineering.dies d ON d.id = ci.current_die_id
+        LEFT JOIN master.locations l ON l.id = ci.location_id
+        LEFT JOIN box00_adn.staff s ON s.id = ci.installed_by
+        WHERE ci.component_def_id = ? AND ci.is_active = 1
+        AND {rls_sql}
+        ORDER BY ci.barcode_id
+    """
+    return db.execute_query(sql, [str(component_id)] + rls_params)
+
+@router.post("/{component_id}/instances", status_code=201)
+@catch_api_errors
+def create_instance(component_id: UUID, data: ComponentInstanceCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("stock.write"))):
+    """Crear instancia física con barcode auto-generado"""
+    # Obtener smart_code_base
+    comp = db.execute_query("""
+        SELECT dc.position_code, dc.revision_code, dc.nominal_length_mm, d.die_number
+        FROM engineering.die_components dc
+        JOIN engineering.dies d ON d.id = dc.die_id
+        WHERE dc.id = ?
+    """, [str(component_id)])
+    if not comp:
+        raise HTTPException(status_code=404, detail="Definición de componente no encontrada")
+
+    c = comp[0]
+    smart_base = generate_smart_code_base(c["position_code"], c["revision_code"], c["die_number"])
+    smart_instance = generate_instance_code(smart_base, data.manufacturing_batch)
+    barcode_id = f"BC-{uuid4().hex[:12].upper()}"
+
+    sql = """
+        INSERT INTO engineering.component_instances
+            (component_def_id, barcode_id, manufacturing_batch, smart_code_instance,
+             status, current_length_mm, location_id, created_by)
+        OUTPUT INSERTED.id, INSERTED.barcode_id
+        VALUES (?, ?, ?, ?, 'in_stock', ?, ?, ?)
+    """
+    params = [
+        str(component_id), barcode_id, data.manufacturing_batch,
+        smart_instance, data.current_length_mm or c["nominal_length_mm"],
+        str(data.location_id) if data.location_id else None,
+        current_user["staff_id"],
+    ]
+    result = db.execute_query(sql, params)
+    return {"id": result[0]["id"], "barcode_id": result[0]["barcode_id"], "smart_code": smart_instance}
+
+@router.post("/instances/{instance_id}/install")
+@catch_api_errors
+def install_instance(instance_id: UUID, die_id: UUID, position: str, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+    """Instalar instancia en un troquel.
+
+    Operación atómica: actualiza instancia, ajusta stock_levels y registra lifecycle.
+    """
+    instance_id_str = str(instance_id)
+    die_id_str = str(die_id)
+    staff_id = current_user["staff_id"]
+
+    with db.transaction() as tx:
+        # 1. Obtener datos de la instancia antes de actualizar
+        tx.execute("""
+            SELECT ci.component_def_id, ci.location_id, d.company_id
+            FROM engineering.component_instances ci
+            JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+            JOIN engineering.dies d ON d.id = dc.die_id
+            WHERE ci.id = ? AND ci.status = 'in_stock' AND ci.is_active = 1
+        """, [instance_id_str])
+        cols = [desc[0] for desc in tx.description] if tx.description else []
+        row = tx.fetchone()
+        if not row:
+            raise HTTPException(status_code=400, detail="Instancia no disponible para instalar")
+        inst_data = dict(zip(cols, row))
+
+        # 2. Actualizar estado de la instancia
+        tx.execute("""
+            UPDATE engineering.component_instances
+            SET status = 'installed', current_die_id = ?, installed_position = ?,
+                installed_at = SYSDATETIME(), installed_by = ?,
+                modified_at = SYSDATETIME(), modified_by = ?
+            WHERE id = ? AND status = 'in_stock' AND is_active = 1
+        """, [die_id_str, position, staff_id, staff_id, instance_id_str])
+        if tx.rowcount == 0:
+            raise HTTPException(status_code=400, detail="Instancia no disponible para instalar (conflicto concurrente)")
+
+        # 3. Descontar del stock_levels de la ubicación origen (si tiene)
+        if inst_data.get("location_id"):
+            tx.execute("""
+                MERGE INTO maintenance.stock_levels WITH (HOLDLOCK) AS target
+                USING (SELECT ? AS cdi, ? AS li) AS source (cdi, li)
+                ON target.component_def_id = source.cdi AND target.location_id = source.li
+                WHEN MATCHED THEN
+                    UPDATE SET current_quantity = current_quantity - 1,
+                               last_movement_at = SYSDATETIME(),
+                               modified_at = SYSDATETIME()
+                WHEN NOT MATCHED THEN
+                    INSERT (company_id, component_def_id, location_id, current_quantity, last_movement_at)
+                    VALUES (?, ?, ?, -1, SYSDATETIME());
+            """, [
+                str(inst_data["component_def_id"]),
+                str(inst_data["location_id"]),
+                inst_data["company_id"],
+                str(inst_data["component_def_id"]),
+                str(inst_data["location_id"]),
+            ])
+
+        # 4. Registrar en lifecycle
+        tx.execute("""
+            INSERT INTO maintenance.component_lifecycle_log
+                (component_instance_id, event_type, die_id, performed_by, event_notes)
+            VALUES (?, 'installed', ?, ?, 'Instalación en troquel')
+        """, [instance_id_str, die_id_str, staff_id])
+
+    return {"message": "Instancia instalada"}
+
+@router.post("/instances/{instance_id}/remove")
+@catch_api_errors
+def remove_instance(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+    """Retirar instancia de un troquel.
+
+    Operación atómica: actualiza instancia, ajusta stock_levels y registra lifecycle.
+    """
+    instance_id_str = str(instance_id)
+    staff_id = current_user["staff_id"]
+
+    with db.transaction() as tx:
+        # 1. Capturar datos actuales de la instancia instalada
+        tx.execute("""
+            SELECT ci.current_die_id, ci.component_def_id, ci.location_id, d.company_id
+            FROM engineering.component_instances ci
+            JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+            JOIN engineering.dies d ON d.id = dc.die_id
+            WHERE ci.id = ? AND ci.status = 'installed' AND ci.is_active = 1
+        """, [instance_id_str])
+        cols = [desc[0] for desc in tx.description] if tx.description else []
+        row = tx.fetchone()
+        if not row:
+            raise HTTPException(status_code=400, detail="Instancia no está instalada")
+        inst_data = dict(zip(cols, row))
+        die_id = inst_data.get("current_die_id")
+
+        # 2. Actualizar estado de la instancia
+        tx.execute("""
+            UPDATE engineering.component_instances
+            SET status = 'in_stock', current_die_id = NULL, installed_position = NULL,
+                installed_at = NULL, installed_by = NULL,
+                modified_at = SYSDATETIME(), modified_by = ?
+            WHERE id = ? AND status = 'installed' AND is_active = 1
+        """, [staff_id, instance_id_str])
+        if tx.rowcount == 0:
+            raise HTTPException(status_code=400, detail="Instancia no está instalada (conflicto concurrente)")
+
+        # 3. Devolver al stock_levels de la ubicación (si tiene)
+        if inst_data.get("location_id"):
+            tx.execute("""
+                MERGE INTO maintenance.stock_levels WITH (HOLDLOCK) AS target
+                USING (SELECT ? AS cdi, ? AS li) AS source (cdi, li)
+                ON target.component_def_id = source.cdi AND target.location_id = source.li
+                WHEN MATCHED THEN
+                    UPDATE SET current_quantity = current_quantity + 1,
+                               last_movement_at = SYSDATETIME(),
+                               modified_at = SYSDATETIME()
+                WHEN NOT MATCHED THEN
+                    INSERT (company_id, component_def_id, location_id, current_quantity, last_movement_at)
+                    VALUES (?, ?, ?, 1, SYSDATETIME());
+            """, [
+                str(inst_data["component_def_id"]),
+                str(inst_data["location_id"]),
+                inst_data["company_id"],
+                str(inst_data["component_def_id"]),
+                str(inst_data["location_id"]),
+            ])
+
+        # 4. Registrar en lifecycle
+        tx.execute("""
+            INSERT INTO maintenance.component_lifecycle_log
+                (component_instance_id, event_type, die_id, performed_by, event_notes)
+            VALUES (?, 'removed', ?, ?, 'Retirada de troquel')
+        """, [instance_id_str, str(die_id) if die_id else None, staff_id])
+
+    return {"message": "Instancia retirada"}
+
+@router.post("/instances/{instance_id}/grind")
+@catch_api_errors
+def grind_instance(instance_id: UUID, data: GrindRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+    """Registrar rectificado de una instancia.
+
+    Validaciones:
+    - La instancia debe estar in_stock o in_maintenance (no instalada)
+    - La longitud resultante no puede ser menor que minimum_safe_length_mm
+    - No se pueden superar max_regrind_cycles
+    """
+    # Obtener instancia + definición para validar
+    inst = db.execute_query("""
+        SELECT ci.id, ci.status, ci.current_length_mm, ci.regrind_count,
+               ci.current_die_id,
+               dc.minimum_safe_length_mm, dc.max_regrind_cycles,
+               dc.nominal_length_mm, dc.position_code, dc.die_id
+        FROM engineering.component_instances ci
+        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+        WHERE ci.id = ? AND ci.is_active = 1
+    """, [str(instance_id)])
+
+    if not inst:
+        raise HTTPException(status_code=404, detail="Instancia no encontrada")
+
+    i = inst[0]
+
+    # Validar estado
+    if i["status"] not in ("in_stock", "in_maintenance"):
+        raise HTTPException(
+            status_code=400,
+            detail=f"No se puede rectificar una instancia con estado '{i['status']}'. "
+                   "Debe estar 'in_stock' o 'in_maintenance'."
+        )
+
+    # Validar longitud resultante
+    new_length = Decimal(str(i["current_length_mm"])) - data.removal_mm
+    min_safe = Decimal(str(i["minimum_safe_length_mm"])) if i["minimum_safe_length_mm"] else Decimal("0")
+    if new_length < min_safe:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Rectificado rechazado: longitud resultante ({new_length:.2f} mm) "
+                   f"inferior al mínimo seguro ({min_safe:.2f} mm). "
+                   f"Máximo material a retirar: {Decimal(str(i['current_length_mm'])) - min_safe:.2f} mm."
+        )
+
+    # Validar ciclos de rectificado
+    current_cycles = i["regrind_count"] or 0
+    max_cycles = i["max_regrind_cycles"] or 999
+    if current_cycles + 1 > max_cycles:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Rectificado rechazado: la instancia ya ha alcanzado el máximo de "
+                   f"ciclos de rectificado ({max_cycles}). Considere descartarla."
+        )
+
+    # Aplicar rectificado
+    db.execute_non_query("""
+        UPDATE engineering.component_instances
+        SET current_length_mm = ?,
+            regrind_count = ISNULL(regrind_count, 0) + 1,
+            modified_at = SYSDATETIME(), modified_by = ?
+        WHERE id = ? AND is_active = 1
+    """, [float(new_length), current_user["staff_id"], str(instance_id)])
+
+    # Registrar en lifecycle
+    notes = f"Rectificado: -{float(data.removal_mm):.2f} mm → {float(new_length):.2f} mm (ciclo {current_cycles + 1}/{max_cycles})"
+    if data.notes:
+        notes += f". {data.notes}"
+
+    db.execute_non_query("""
+        INSERT INTO maintenance.component_lifecycle_log
+            (component_instance_id, event_type, die_id, work_order_id,
+             length_at_event_mm, performed_by, event_notes)
+        VALUES (?, 'ground', ?, ?, ?, ?, ?)
+    """, [
+        str(instance_id), str(i["die_id"]),
+        str(data.work_order_id) if data.work_order_id else None,
+        float(new_length), current_user["staff_id"], notes,
+    ])
+
+    # Alerta si queda poca vida útil (< 20% del margen original)
+    warning = None
+    nominal = Decimal(str(i["nominal_length_mm"])) if i["nominal_length_mm"] else None
+    if nominal and min_safe > 0:
+        total_allowance = nominal - min_safe
+        remaining = new_length - min_safe
+        if total_allowance > 0 and remaining / total_allowance < Decimal("0.2"):
+            warning = f"⚠ Vida útil baja: queda {float(remaining):.2f} mm de margen ({float(remaining / total_allowance * 100):.0f}%)"
+
+    return {
+        "message": "Rectificado registrado",
+        "new_length_mm": float(new_length),
+        "regrind_count": current_cycles + 1,
+        "max_regrind_cycles": max_cycles,
+        "warning": warning,
+    }
+
+@router.post("/instances/{instance_id}/discard")
+@catch_api_errors
+def discard_instance(instance_id: UUID, reason: str = "Fin de vida útil", db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+    """Descartar instancia (marcar como discarded)."""
+    inst = db.execute_query(
+        "SELECT status, current_die_id FROM engineering.component_instances WHERE id = ? AND is_active = 1",
+        [str(instance_id)]
+    )
+    if not inst:
+        raise HTTPException(status_code=404, detail="Instancia no encontrada")
+    if inst[0]["status"] == "installed":
+        raise HTTPException(status_code=400, detail="No se puede descartar una instancia instalada. Retírela primero.")
+
+    db.execute_non_query("""
+        UPDATE engineering.component_instances
+        SET status = 'discarded', modified_at = SYSDATETIME(), modified_by = ?
+        WHERE id = ? AND is_active = 1
+    """, [current_user["staff_id"], str(instance_id)])
+
+    db.execute_non_query("""
+        INSERT INTO maintenance.component_lifecycle_log
+            (component_instance_id, event_type, performed_by, event_notes)
+        VALUES (?, 'discarded', ?, ?)
+    """, [str(instance_id), current_user["staff_id"], reason])
+
+    return {"message": "Instancia descartada", "status": "discarded"}
+
+@router.get("/instances/{instance_id}/wear-history")
+@catch_api_errors
+def get_instance_wear_history(
+    instance_id: str,
+    current_user: dict = Depends(get_current_user),
+    db: Database = Depends(get_db),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "cl.")
+    f"""Historial de desgaste de una instancia — para grafico curva de vida."""
+    events = db.execute_query(f"""
+        SELECT cl.event_type, cl.created_at AS event_date, cl.event_notes,
+               cl.length_at_event_mm, cl.strokes_at_event,
+               ci.current_length_mm, ci.regrind_count,
+               dc.max_regrind_cycles, dc.nominal_length_mm AS original_length_mm,
+               ci.total_strokes
+        FROM maintenance.component_lifecycle_log cl
+        JOIN engineering.component_instances ci ON ci.id = cl.component_instance_id
+        LEFT JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+        WHERE cl.component_instance_id = ?
+        AND {rls_sql}
+        ORDER BY cl.created_at ASC
+    """, [instance_id] + rls_params)
+
+    return {"instance_id": instance_id, "events": events}
+
+@router.get("/instances/{instance_id}/fabrication-history")
+@catch_api_errors
+def instance_fabrication_history(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Historial completo de fabricación: OFs, fases, tiempos, subcontratación, costes."""
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "ci.")
+    iid = str(instance_id)
+
+    # Get instance + component_def_id
+    inst = db.execute_query(f"""
+        SELECT ci.id, ci.component_def_id, ci.barcode_id, ci.manufacturing_batch,
+               ci.smart_code_instance, ci.created_at AS instance_created_at,
+               dc.position_code, dc.component_category, dc.die_id,
+               d.die_number
+        FROM engineering.component_instances ci
+        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+        JOIN engineering.dies d ON d.id = dc.die_id
+        WHERE ci.id = ? AND ci.is_active = 1
+        AND {rls_sql}
+    """, [iid] + rls_params)
+    if not inst:
+        raise HTTPException(status_code=404, detail="Instancia no encontrada")
+
+    comp_def_id = inst[0]["component_def_id"]
+
+    # Manufacturing orders that fabricated this component definition
+    ofs = db.execute_query(f"""
+        SELECT mo.id AS of_id, mo.of_number, mo.status AS of_status,
+               mo.planned_start, mo.planned_end, mo.actual_start, mo.actual_end,
+               mo.estimated_cost, mo.actual_cost,
+               oc.id AS of_component_id, oc.quantity_planned, oc.quantity_completed,
+               oc.manufacturing_method, oc.line_status
+        FROM maintenance.of_components oc
+        JOIN maintenance.manufacturing_orders mo ON mo.id = oc.of_id
+        WHERE oc.component_def_id = ?
+        AND {rls_sql}
+        ORDER BY mo.created_at DESC
+    """, [str(comp_def_id)] + rls_params)
+
+    # Phases for each OF component
+    of_component_ids = [str(o["of_component_id"]) for o in ofs if o.get("of_component_id")]
+    phases = []
+    if of_component_ids:
+        placeholders = ",".join(["?"] * len(of_component_ids))
+        phases = db.execute_query(f"""
+            SELECT ocp.id, ocp.of_component_id, ocp.sequence_order,
+                   ocp.status AS phase_status,
+                   ocp.estimated_minutes, ocp.actual_minutes,
+                   ocp.started_at, ocp.completed_at,
+                   ocp.is_subcontracted, ocp.subcontract_cost, ocp.subcontract_po_number,
+                   ocp.labor_cost_eur, ocp.machine_cost_eur, ocp.consumables_cost_eur,
+                   ocp.total_cost_eur,
+                   ocp.supplier_delivery_date, ocp.supplier_actual_delivery,
+                   pt.code AS phase_code, pt.name AS phase_name,
+                   pt.is_subcontractable,
+                   s.name AS supplier_name,
+                   CONCAT(op.first_name, ' ', op.last_name) AS operator_name
+            FROM maintenance.of_component_phases ocp
+            JOIN master.manufacturing_phase_types pt ON pt.id = ocp.phase_type_id
+            LEFT JOIN master.suppliers s ON s.id = ocp.supplier_id
+            LEFT JOIN box00_adn.staff op ON op.id = ocp.operator_id
+            WHERE ocp.of_component_id IN ({placeholders})
+            AND {rls_sql}
+            ORDER BY ocp.of_component_id, ocp.sequence_order
+        """, of_component_ids)
+
+    # Subcontracting orders for this component
+    subcontracts = db.execute_query(f"""
+        SELECT so.id, so.order_code, so.service_type, so.specification,
+               so.supplier_name, so.quantity, so.unit_price_eur, so.total_eur,
+               so.status AS subcontract_status,
+               so.delivery_date_requested, so.delivery_date_confirmed,
+               wo.wo_number AS source_wo_number
+        FROM procurement.subcontract_orders so
+        LEFT JOIN maintenance.work_orders wo ON wo.id = so.wo_id
+        WHERE so.component_def_id = ?
+        AND {rls_sql}
+        ORDER BY so.created_at DESC
+    """, [str(comp_def_id)] + rls_params)
+
+    # Material traceability
+    traceability = db.execute_query(f"""
+        SELECT mt.id, mt.hardness_hrc, mt.hardness_measured_at,
+               mt.thermal_treatment_type, mt.thermal_validated,
+               mt.material_code, mt.heat_lot,
+               mt.spectrometry_verified, mt.spectrometry_date
+        FROM maintenance.material_traceability mt
+        WHERE mt.component_instance_id = ?
+        AND {rls_sql}
+        ORDER BY mt.created_at DESC
+    """, [iid] + rls_params)
+
+    # Subcontract certificates
+    certificates = db.execute_query(f"""
+        SELECT sc.id, sc.certificate_type, sc.certificate_code,
+               sc.result_value, sc.result_ok, sc.specification_met,
+               so.supplier_name, so.service_type
+        FROM procurement.subcontract_certificates sc
+        JOIN procurement.subcontract_orders so ON so.id = sc.order_id
+        WHERE so.component_def_id = ?
+        AND {rls_sql}
+        ORDER BY sc.created_at DESC
+    """, [str(comp_def_id)] + rls_params)
+
+    # Group phases by of_component_id
+    phases_by_oc: dict = {}
+    for p in phases:
+        oc_id = str(p["of_component_id"])
+        if oc_id not in phases_by_oc:
+            phases_by_oc[oc_id] = []
+        phases_by_oc[oc_id].append(p)
+
+    # Enrich OFs with their phases
+    for of in ofs:
+        oc_id = str(of["of_component_id"]) if of.get("of_component_id") else None
+        of["phases"] = phases_by_oc.get(oc_id, [])
+        of["total_actual_minutes"] = sum(p.get("actual_minutes") or 0 for p in of["phases"])
+        of["total_estimated_minutes"] = sum(p.get("estimated_minutes") or 0 for p in of["phases"])
+        of["total_cost"] = sum(p.get("total_cost_eur") or 0 for p in of["phases"])
+        of["subcontracted_count"] = sum(1 for p in of["phases"] if p.get("is_subcontracted"))
+
+    return {
+        "instance": inst[0],
+        "manufacturing_orders": ofs,
+        "subcontracts": subcontracts,
+        "material_traceability": traceability,
+        "certificates": certificates,
+    }
+
+@router.get("/instances/{instance_id}/history")
+@catch_api_errors
+def instance_history(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+    """Historial de una instancia"""
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "cl.")
+    sql = f"""
+        SELECT cl.id, cl.component_instance_id, cl.event_type, cl.die_id,
+               cl.work_order_id, cl.location_id, cl.strokes_at_event,
+               cl.length_at_event_mm, cl.performed_by, cl.event_notes,
+               cl.stamped_material_id, cl.strokes_since_last_event, cl.length_loss_mm,
+               cl.created_at, cl.created_by, cl.modified_at, cl.modified_by, cl.is_active,
+               d.die_number,
+               CONCAT(s.first_name, ' ', s.last_name) AS performed_by_name
+        FROM maintenance.component_lifecycle_log cl
+        LEFT JOIN engineering.dies d ON d.id = cl.die_id
+        LEFT JOIN box00_adn.staff s ON s.id = cl.performed_by
+        WHERE cl.component_instance_id = ?
+        AND {rls_sql}
+        ORDER BY cl.created_at DESC
+    """
+    return db.execute_query(sql, [str(instance_id)] + rls_params)
+
+# ─── Modelos 3D ─────────────────────────────────────────────────────────
+
+_logger = logging.getLogger(__name__)
+
+@router.post("/{component_id}/3d-models", status_code=201)
+@catch_api_errors
+async def upload_3d_model(
+    component_id: UUID,
+    file: UploadFile = File(...),
+    notes: Optional[str] = Form(None),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Subir archivo 3D (WKF, STL, STEP) para un componente."""
+    # Verificar componente existe
+    comp = db.execute_query(
+        "SELECT id FROM engineering.die_components WHERE id = ? AND is_active = 1",
+        [str(component_id)]
+    )
+    if not comp:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    # Validar extension
+    _, ext = os.path.splitext(file.filename or "")
+    ext = ext.lower()
+    if ext not in settings.ALLOWED_3D_FORMATS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Formato no permitido: {ext}. Permitidos: {settings.ALLOWED_3D_FORMATS}"
+        )
+
+    # Leer contenido
+    content = await file.read()
+    file_size = len(content)
+
+    # Validar tamano
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    if file_size > max_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Archivo demasiado grande: {file_size / (1024*1024):.1f}MB. Maximo: {settings.MAX_UPLOAD_SIZE_MB}MB"
+        )
+
+    # Calcular hash SHA-256
+    file_hash = hashlib.sha256(content).hexdigest()
+
+    # Crear directorio
+    comp_dir = os.path.join(settings.STORAGE_ROOT, settings.MODELS_3D_DIR, str(component_id))
+    os.makedirs(comp_dir, exist_ok=True)
+
+    # Nombre archivo: hash12_original
+    safe_name = file.filename.replace(" ", "_").replace("/", "_").replace("\\", "_")
+    disk_name = f"{file_hash[:12]}_{safe_name}"
+    file_path_relative = f"{str(component_id)}/{disk_name}"
+    full_path = os.path.join(comp_dir, disk_name)
+
+    # Escribir archivo
+    with open(full_path, "wb") as f:
+        f.write(content)
+
+    # Determinar version
+    last_version = db.execute_scalar("""
+        SELECT ISNULL(MAX(version), 0)
+        FROM engineering.component_3d_models
+        WHERE component_def_id = ? AND is_active = 1
+    """, [str(component_id)]) or 0
+
+    # Si es el primero, es primary; si no, no
+    is_first = last_version == 0
+
+    result = db.execute_query("""
+        INSERT INTO engineering.component_3d_models
+            (component_def_id, file_name, file_path, file_size_bytes,
+             file_hash_sha256, file_format, version, is_primary,
+             upload_notes, uploaded_by)
+        OUTPUT INSERTED.id
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, [
+        str(component_id), file.filename, file_path_relative, file_size,
+        file_hash, ext.lstrip("."), last_version + 1, 1 if is_first else 0,
+        notes, current_user["staff_id"],
+    ])
+
+    _logger.info("Modelo 3D subido: %s para componente %s (%d bytes)", file.filename, component_id, file_size)
+
+    return {
+        "id": result[0]["id"],
+        "file_name": file.filename,
+        "file_size_bytes": file_size,
+        "file_hash": file_hash,
+        "version": last_version + 1,
+        "is_primary": is_first,
+    }
+
+@router.get("/{component_id}/3d-models")
+@catch_api_errors
+def list_3d_models(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "m.")
+    f"""Listar modelos 3D de un componente."""
+    models = db.execute_query(f"""
+        SELECT m.*, CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name
+        FROM engineering.component_3d_models m
+        LEFT JOIN box00_adn.staff s ON s.id = m.uploaded_by
+        WHERE m.component_def_id = ? AND m.is_active = 1
+        AND {rls_sql}
+        ORDER BY m.version DESC
+    """, [str(component_id)] + rls_params)
+    return models
+
+@router.get("/{component_id}/3d-models/{model_id}/download")
+@catch_api_errors
+def download_3d_model(
+    component_id: UUID,
+    model_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Descargar archivo 3D."""
+    model = db.execute_query("""
+        SELECT file_name, file_path
+        FROM engineering.component_3d_models
+        WHERE id = ? AND component_def_id = ? AND is_active = 1
+    """, [str(model_id), str(component_id)])
+
+    if not model:
+        raise HTTPException(status_code=404, detail="Modelo 3D no encontrado")
+
+    full_path = os.path.join(settings.STORAGE_ROOT, settings.MODELS_3D_DIR, model[0]["file_path"])
+
+    if not os.path.exists(full_path):
+        raise HTTPException(status_code=404, detail="Archivo no encontrado en disco")
+
+    return FileResponse(
+        full_path,
+        media_type="application/octet-stream",
+        filename=model[0]["file_name"],
+    )
+
+@router.delete("/{component_id}/3d-models/{model_id}")
+@catch_api_errors
+def delete_3d_model(
+    component_id: UUID,
+    model_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Eliminar modelo 3D (soft-delete)."""
+    rows = db.execute_non_query("""
+        UPDATE engineering.component_3d_models
+        SET is_active = 0, modified_at = SYSDATETIME()
+        WHERE id = ? AND component_def_id = ? AND is_active = 1
+    """, [str(model_id), str(component_id)])
+
+    if rows == 0:
+        raise HTTPException(status_code=404, detail="Modelo 3D no encontrado")
+
+    return {"message": "Modelo 3D eliminado"}
+
+@router.put("/{component_id}/3d-models/{model_id}/set-primary")
+@catch_api_errors
+def set_primary_3d_model(
+    component_id: UUID,
+    model_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Marcar modelo como principal para vision artificial."""
+    # Quitar primary de todos
+    db.execute_non_query("""
+        UPDATE engineering.component_3d_models
+        SET is_primary = 0, modified_at = SYSDATETIME()
+        WHERE component_def_id = ? AND is_active = 1
+    """, [str(component_id)])
+
+    # Poner primary al seleccionado
+    rows = db.execute_non_query("""
+        UPDATE engineering.component_3d_models
+        SET is_primary = 1, modified_at = SYSDATETIME()
+        WHERE id = ? AND component_def_id = ? AND is_active = 1
+    """, [str(model_id), str(component_id)])
+
+    if rows == 0:
+        raise HTTPException(status_code=404, detail="Modelo 3D no encontrado")
+
+    return {"message": "Modelo marcado como principal"}
+
+
+# ─── Regrind Log (maintenance.component_regrind_log) ────────────────────────
+
+class RegrindCreate(BaseModel):
+    """Datos para crear un registro de rectificado."""
+    regrind_type: str = Field(..., max_length=50)
+    regrind_number: int = Field(..., ge=0, le=32767)
+    material_removed_mm: Optional[Decimal] = Field(None, ge=0)
+    remaining_life_mm: Optional[Decimal] = Field(None, ge=0)
+    strokes_at_regrind: Optional[int] = Field(None, ge=0)
+    performed_by: UUID
+    performed_at: datetime
+    cost_eur: Optional[Decimal] = Field(None, ge=0)
+    work_order_id: Optional[UUID] = None
+    notes: Optional[str] = Field(None, max_length=1000)
+
+
+class RegrindUpdate(BaseModel):
+    """Campos actualizables de un registro de rectificado."""
+    regrind_type: Optional[str] = Field(None, max_length=50)
+    material_removed_mm: Optional[Decimal] = Field(None, ge=0)
+    remaining_life_mm: Optional[Decimal] = Field(None, ge=0)
+    cost_eur: Optional[Decimal] = Field(None, ge=0)
+    notes: Optional[str] = Field(None, max_length=1000)
+
+
+@router.get("/component-instances/{instance_id}/regrinds")
+@catch_api_errors
+def list_regrinds(
+    instance_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.read")),
+):
+    """Listado de rectificados de una instancia, ordenados por fecha DESC."""
+    rows = db.execute_query(
+        """
+        SELECT id, component_instance_id, work_order_id, regrind_type,
+               regrind_number, material_removed_mm, remaining_life_mm,
+               strokes_at_regrind, performed_by, performed_at,
+               cost_eur, notes, created_at, created_by, modified_at, company_id
+        FROM maintenance.component_regrind_log
+        WHERE component_instance_id = ? AND is_active = 1
+        ORDER BY performed_at DESC
+        """,
+        [str(instance_id)],
+    )
+    return {"items": rows, "total": len(rows)}
+
+
+@router.post("/component-instances/{instance_id}/regrinds", status_code=201)
+@catch_api_errors
+def create_regrind(
+    instance_id: UUID,
+    data: RegrindCreate,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+):
+    """Registrar un nuevo rectificado para una instancia de componente (IATF 16949)."""
+    # Verificar que la instancia existe
+    inst = db.execute_query(
+        "SELECT id, company_id FROM engineering.component_instances WHERE id = ? AND is_active = 1",
+        [str(instance_id)],
+    )
+    if not inst:
+        raise HTTPException(status_code=404, detail="Instancia de componente no encontrada")
+
+    result = db.execute_query(
+        """
+        INSERT INTO maintenance.component_regrind_log
+            (component_instance_id, work_order_id, regrind_type, regrind_number,
+             material_removed_mm, remaining_life_mm, strokes_at_regrind,
+             performed_by, performed_at, cost_eur, notes,
+             created_by, company_id)
+        OUTPUT INSERTED.id
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        [
+            str(instance_id),
+            str(data.work_order_id) if data.work_order_id else None,
+            data.regrind_type,
+            data.regrind_number,
+            float(data.material_removed_mm) if data.material_removed_mm is not None else None,
+            float(data.remaining_life_mm) if data.remaining_life_mm is not None else None,
+            data.strokes_at_regrind,
+            str(data.performed_by),
+            data.performed_at,
+            float(data.cost_eur) if data.cost_eur is not None else None,
+            data.notes,
+            current_user["staff_id"],
+            inst[0]["company_id"],
+        ],
+    )
+    new_id = result[0]["id"]
+
+    db.execute_non_query(
+        """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        ["component_regrind_log", "maintenance", "CREATE", str(new_id), current_user.get("email", "system"),
+         current_user.get("staff_id"), f"Regrind {data.regrind_number} creado para instancia {instance_id}"],
+    )
+
+    return {"id": new_id}
+
+
+@router.get("/component-regrinds/{id}")
+@catch_api_errors
+def get_regrind(
+    id: UUID,
+    response: Response,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.read")),
+):
+    """Detalle de un rectificado con ETag para bloqueo optimista."""
+    rows = db.execute_query(
+        """
+        SELECT id, component_instance_id, work_order_id, regrind_type,
+               regrind_number, material_removed_mm, remaining_life_mm,
+               strokes_at_regrind, performed_by, performed_at,
+               cost_eur, notes, created_at, created_by, modified_at, company_id,
+               row_version
+        FROM maintenance.component_regrind_log
+        WHERE id = ? AND is_active = 1
+        """,
+        [str(id)],
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Registro de rectificado no encontrado")
+    return set_etag_from_row(response, rows[0], lock_column="row_version")
+
+
+@router.put("/component-regrinds/{id}")
+@catch_api_errors
+def update_regrind(
+    id: UUID,
+    data: RegrindUpdate,
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+):
+    """Actualizar un rectificado con validación optimista (If-Match)."""
+    validate_if_match_for(request, db, "maintenance.component_regrind_log", str(id))
+
+    updates = []
+    params = []
+    for field, value in data.model_dump(exclude_unset=True).items():
+        updates.append(f"{field} = ?")
+        params.append(float(value) if isinstance(value, Decimal) else value)
+
+    if not updates:
+        raise HTTPException(status_code=400, detail="Sin campos para actualizar")
+
+    updates.append("modified_at = SYSDATETIME()")
+    params.append(str(id))
+    db.execute_non_query(
+        f"UPDATE maintenance.component_regrind_log SET {', '.join(updates)} WHERE id = ? AND is_active = 1",
+        params,
+    )
+
+    db.execute_non_query(
+        """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        ["component_regrind_log", "maintenance", "UPDATE", str(id), current_user.get("email", "system"),
+         current_user.get("staff_id"), f"Regrind actualizado por {current_user.get('staff_id')}"],
+    )
+
+    return {"message": "Rectificado actualizado"}
+
+
+@router.delete("/component-regrinds/{id}")
+@catch_api_errors
+def delete_regrind(
+    id: UUID,
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+):
+    """Soft-delete de un rectificado con validación optimista (If-Match)."""
+    validate_if_match_for(request, db, "maintenance.component_regrind_log", str(id))
+
+    rows_affected = db.execute_non_query(
+        "UPDATE maintenance.component_regrind_log SET is_active = 0, modified_at = SYSDATETIME() WHERE id = ? AND is_active = 1",
+        [str(id)],
+    )
+    if rows_affected == 0:
+        raise HTTPException(status_code=404, detail="Registro de rectificado no encontrado")
+
+    db.execute_non_query(
+        """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        ["component_regrind_log", "maintenance", "DELETE", str(id), current_user.get("email", "system"),
+         current_user.get("staff_id"), f"Regrind eliminado (soft) por {current_user.get('staff_id')}"],
+    )
+
+    return {"message": "Rectificado eliminado"}

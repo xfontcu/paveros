@@ -1,0 +1,1525 @@
+"""Autenticación contra box00_adn.staff + dome_iam (roles/permisos) - PaverBD v27
+Securización: bcrypt para hash de passwords, JWT_SECRET desde .env."""
+import os
+import re
+import logging
+from fastapi import APIRouter, HTTPException, status, Depends, Request, Response
+from pydantic import BaseModel
+from datetime import datetime, timedelta, timezone
+import bcrypt
+import jwt
+from jwt.exceptions import PyJWTError as JWTError
+from app.config import settings
+from app.database import Database, get_db
+from app.api.dependencies import get_current_user, require_security_level
+from app.api.error_handling_standard import _log_exception_safely
+from app.middleware.rate_limit import limiter
+from app.api.error_handler_fixed import catch_api_errors
+
+try:
+    import zxcvbn
+    ZXCVBN_AVAILABLE = True
+except ImportError:
+    ZXCVBN_AVAILABLE = False
+
+# Regex para validar complejidad de password (12 chars min)
+_PASSWORD_RE = re.compile(
+    r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':\"\\|,.<>\/?]).{12,}$"
+)
+
+
+@catch_api_errors
+def _validate_password_strength(password: str) -> dict:
+    """Valida fortaleza de password usando zxcvbn (si disponible) + regex.
+    Retorna: {"valid": bool, "message": str, "entropy_score": int (0-4)}"""
+    # Verificar regex (12 chars + complejidad)
+    if not _PASSWORD_RE.match(password):
+        return {
+            "valid": False,
+            "message": "El password debe tener al menos 12 caracteres, incluyendo mayúscula, minúscula, número y carácter especial",
+            "entropy_score": 0
+        }
+
+    # Si zxcvbn disponible, evaluar entropía
+    if ZXCVBN_AVAILABLE:
+        result = zxcvbn.zxcvbn(password, user_inputs=[])
+        score = result.get("score", 0)  # 0-4
+        if score < 2:
+            return {
+                "valid": False,
+                "message": "El password es demasiado predecible. Usa palabras no relacionadas y caracteres variados",
+                "entropy_score": score
+            }
+        return {
+            "valid": True,
+            "message": "Password válido",
+            "entropy_score": score
+        }
+
+    # Sin zxcvbn, solo confiar en regex
+    return {
+        "valid": True,
+        "message": "Password válido",
+        "entropy_score": 3
+    }
+
+logger = logging.getLogger(__name__)
+
+
+@catch_api_errors
+def _hash_password(password: str) -> str:
+    """Hash password con bcrypt. Retorna string para guardar en BD."""
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+@catch_api_errors
+def _verify_password(password: str, hashed: str) -> bool:
+    """Verifica password contra hash bcrypt."""
+    return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+class SetPasswordRequest(BaseModel):
+    staff_id: str
+    new_password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+    user: dict
+
+
+@catch_api_errors
+def _load_department_chain(db: Database, staff_id: str) -> dict:
+    """Carga la cadena departamento -> Nexus Box -> Cupula Scope del staff.
+
+    Returns:
+        dict con department_id, department_code, department_name,
+        box_id, box_code, cupula_scope_id, cupula_scope.
+        Valores None si no hay enlace.
+    """
+    rows = db.execute_query("""
+        SELECT d.id AS department_id, d.code AS department_code, d.name AS department_name,
+               b.id AS box_id, b.box_code,
+               cs.id AS cupula_scope_id, cs.scope_name AS cupula_scope
+        FROM box00_adn.staff s
+        LEFT JOIN box00_adn.departments d ON d.id = s.department_id AND d.is_active = 1
+        LEFT JOIN nexus.boxes b ON b.scope_type = 'department'
+            AND b.scope_id = d.id AND b.is_active = 1
+        LEFT JOIN dome_core.cupula_scopes cs ON cs.id = b.cupula_scope_id AND cs.is_active = 1
+        WHERE s.id = ?
+    """, [staff_id])
+
+    if not rows or not rows[0].get("department_id"):
+        return {
+            "department_id": None, "department_code": None, "department_name": None,
+            "box_id": None, "box_code": None,
+            "cupula_scope_id": None, "cupula_scope": None,
+        }
+
+    r = rows[0]
+    return {
+        "department_id": str(r["department_id"]) if r["department_id"] else None,
+        "department_code": r["department_code"],
+        "department_name": r["department_name"],
+        "box_id": str(r["box_id"]) if r.get("box_id") else None,
+        "box_code": r.get("box_code"),
+        "cupula_scope_id": str(r["cupula_scope_id"]) if r.get("cupula_scope_id") else None,
+        "cupula_scope": r.get("cupula_scope"),
+    }
+
+
+@catch_api_errors
+def _load_role_and_permissions(db: Database, staff_id: str, company_id: int, department_id: str = None) -> dict:
+    """Carga rol activo y permisos del staff desde dome_iam.
+
+    Busca en staff_assignments el rol primario activo y vigente,
+    luego carga los permisos vinculados a ese rol via role_permissions.
+
+    Si no hay assignment activo, intenta usar el default_role_id del departamento.
+    Ultimo fallback: ROL01 (lectura, nivel 1).
+
+    Returns:
+        dict con role_code, security_level, role_name, permissions.
+    """
+    # Buscar rol activo (primario, vigente)
+    role_rows = db.execute_query("""
+        SELECT r.id AS role_id, r.role_code, r.security_level, r.role_name
+        FROM box00_adn.staff_assignments sa
+        JOIN dome_iam.roles r ON r.id = sa.role_id AND r.is_active = 1
+        WHERE sa.staff_id = ?
+          AND sa.company_id = ?
+          AND sa.is_active = 1
+          AND sa.is_primary = 1
+          AND sa.valid_from <= CAST(GETDATE() AS DATE)
+          AND (sa.valid_to IS NULL OR sa.valid_to >= CAST(GETDATE() AS DATE))
+    """, [staff_id, company_id])
+
+    if not role_rows and department_id:
+        # Fallback: usar default_role_id del departamento
+        dept_default = db.execute_query("""
+            SELECT r.id AS role_id, r.role_code, r.security_level, r.role_name
+            FROM box00_adn.departments d
+            JOIN dome_iam.roles r ON r.id = d.default_role_id AND r.is_active = 1
+            WHERE d.id = ? AND d.is_active = 1
+        """, [department_id])
+        if dept_default:
+            role_rows = dept_default
+            logger.info("Usando default_role_id del departamento para staff_id=%s", staff_id)
+
+    if not role_rows:
+        # Ultimo fallback: lectura minima (no bloquear login en IMPLEMENTACION)
+        return {
+            "role_code": "ROL01",
+            "security_level": 1,
+            "role_name": "Sin rol asignado",
+            "permissions": ["gmao.read", "stock.read", "masters.read", "maintenance.read"],
+        }
+
+    role = role_rows[0]
+
+    # Cargar permisos del rol
+    perm_rows = db.execute_query("""
+        SELECT p.permission_code
+        FROM dome_iam.role_permissions rp
+        JOIN dome_iam.permissions p ON p.id = rp.permission_id AND p.is_active = 1
+        WHERE rp.role_id = ?
+    """, [str(role["role_id"])])
+
+    permissions = [row["permission_code"] for row in perm_rows]
+
+    return {
+        "role_code": role["role_code"],
+        "security_level": role["security_level"],
+        "role_name": role["role_name"],
+        "permissions": permissions,
+    }
+
+
+@catch_api_errors
+def _get_client_ip(request: Request) -> str:
+    """Extrae IP del cliente, considerando X-Forwarded-For si hay proxy."""
+    forwarded = request.headers.get("X-Forwarded-For")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@catch_api_errors
+def _log_login_attempt(db: Database, email: str, ip: str, success: bool, staff_id: str = None):
+    """Registra intento de login en dome_iam.login_attempts para deteccion de brute force."""
+    try:
+        db.execute_non_query(
+            """INSERT INTO dome_iam.login_attempts (email, ip_address, success, staff_id)
+               VALUES (?, ?, ?, ?)""",
+            [email, ip, 1 if success else 0, staff_id],
+        )
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("_log_login_attempt: data error inserting login attempt record")
+    except Exception as e:
+        _log_exception_safely("Record login attempt", e)
+
+
+@catch_api_errors
+def _check_brute_force(db: Database, email: str, ip: str) -> bool:
+    """Verifica si hay demasiados intentos fallidos recientes (ultimos 15 min).
+    Returns True si debe bloquearse.
+    CRÍTICO: Si DB falla, retorna True (bloquea) para evitar explotación de outages."""
+    try:
+        count = db.execute_scalar(
+            """SELECT COUNT(*) FROM dome_iam.login_attempts
+               WHERE (email = ? OR ip_address = ?)
+                 AND success = 0
+                 AND attempted_at > DATEADD(MINUTE, -15, SYSDATETIME())""",
+            [email, ip],
+        )
+        # Threshold: 5+ intentos fallidos en 15 min (reducido de 10)
+        return (count or 0) >= 5
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("_check_brute_force: data error querying login attempts")
+        # CRÍTICO: Si BD falla, BLOQUEAR para evitar explotación durante outage
+        return True
+    except Exception as e:
+        _log_exception_safely("Brute force check", e)
+        logger.critical("BRUTE_FORCE_CHECK_FAILED - bloqueando por seguridad")
+        # CRÍTICO: Si BD falla, BLOQUEAR para evitar explotación durante outage
+        return True
+
+
+@router.post("/login", response_model=TokenResponse)
+@limiter.limit("5/minute")
+@catch_api_errors
+def login(request: Request, credentials: LoginRequest, response: Response, db: Database = Depends(get_db)):
+    """Login endpoint - valida contra box00_adn.staff, carga rol de dome_iam,
+    y retorna JWT con staff_id + role_code + security_level + permissions."""
+
+    client_ip = _get_client_ip(request)
+
+    # Verificar brute force (10+ fallos en 15 min desde mismo email o IP)
+    if _check_brute_force(db, credentials.email, client_ip):
+        logger.warning("Brute force detectado: email=%s ip=%s", credentials.email, client_ip)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos fallidos. Espera 15 minutos.",
+        )
+
+    # Buscar staff por email — usando execute_query_no_rls porque aún no hay JWT (sin SESSION_CONTEXT)
+    # RLS bloquearía esta query si no hay user_company_id_guid en contexto
+    staff = db.execute_query_no_rls("""
+        SELECT s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, s.is_active, s.password_hash,
+               ISNULL(s.preferred_language, 'es') AS preferred_language,
+               s.nickname
+        FROM box00_adn.staff s
+        WHERE s.email = ? AND s.is_active = 1
+    """, [credentials.email])
+
+    if not staff:
+        _log_login_attempt(db, credentials.email, client_ip, False)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales invalidas",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = staff[0]
+
+    # Verificar password: SOLO bcrypt hash. Sin fallback a plaintext.
+    password_valid = False
+    if user.get("password_hash"):
+        password_valid = _verify_password(credentials.password, user["password_hash"])
+    else:
+        # Sin password_hash = cuenta sin activar. Requiere set-password por admin L5.
+        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Cuenta sin activar. Contacta con el administrador para establecer password.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not password_valid:
+        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales invalidas",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Login exitoso — registrar
+    _log_login_attempt(db, credentials.email, client_ip, True, str(user["id"]))
+
+    # Cargar cadena departamento -> Nexus Box -> Cupula
+    dept_chain = _load_department_chain(db, str(user["id"]))
+
+    # Cargar rol y permisos desde dome_iam (con fallback a default_role_id del depto)
+    dome_context = _load_role_and_permissions(
+        db, str(user["id"]), user["company_id"], dept_chain.get("department_id")
+    )
+
+    # Generar JWT token con contexto completo de seguridad + cadena departamento
+    full_name = f"{user['first_name'] or ''} {user['last_name'] or ''}".strip()
+    payload = {
+        "sub": user["email"],
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "employee_code": user["employee_code"],
+        "full_name": full_name,
+        "nickname": user.get("nickname") or None,
+        "role_code": dome_context["role_code"],
+        "role_name": dome_context["role_name"],
+        "security_level": dome_context["security_level"],
+        "permissions": dome_context["permissions"],
+        "department_id": dept_chain["department_id"],
+        "department_code": dept_chain["department_code"],
+        "department_name": dept_chain["department_name"],
+        "box_id": dept_chain["box_id"],
+        "box_code": dept_chain["box_code"],
+        "cupula_scope_id": dept_chain["cupula_scope_id"],
+        "cupula_scope": dept_chain["cupula_scope"],
+        "language": user.get("preferred_language", "es"),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
+    }
+    access_token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+    # Setear JWT como cookie httpOnly (seguridad mejorada contra XSS)
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+    # Issue refresh token (7 days, scoped to /auth/refresh)
+    refresh_payload = {
+        "sub": user["email"],
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "token_type": "refresh",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(days=settings.JWT_REFRESH_EXPIRE_DAYS),
+    }
+    refresh_token = jwt.encode(refresh_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_REFRESH_EXPIRE_DAYS * 86400,
+        path="/api/v1/auth/refresh",
+    )
+
+    # Tambien devolver en body para compatibilidad con mobile/API directa
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        user={
+            "staff_id": str(user["id"]),
+            "email": user["email"],
+            "company_id": user["company_id"],
+            "full_name": full_name,
+            "nickname": user.get("nickname") or None,
+            "employee_code": user["employee_code"],
+            "role_code": dome_context["role_code"],
+            "role_name": dome_context["role_name"],
+            "security_level": dome_context["security_level"],
+            "permissions": dome_context["permissions"],
+            "department_id": dept_chain["department_id"],
+            "department_code": dept_chain["department_code"],
+            "department_name": dept_chain["department_name"],
+            "box_id": dept_chain["box_id"],
+            "box_code": dept_chain["box_code"],
+            "cupula_scope_id": dept_chain["cupula_scope_id"],
+            "cupula_scope": dept_chain["cupula_scope"],
+        },
+    )
+
+
+@router.get("/system-mode")
+@catch_api_errors
+def get_system_mode(db: Database = Depends(get_db)):
+    """Endpoint público (sin auth) que retorna el modo actual del sistema.
+    Usado por Login.tsx para decidir si mostrar formulario o botón directo."""
+    try:
+        # Esquema real dome_core.system_state: columna 'state_mode' (NO 'current_mode')
+        # y 'id' es UNIQUEIDENTIFIER (NO INT). Verificado 2026-05-19 en barrido BD.
+        # Query unica via is_active=1 (siempre hay una fila active=1 por diseno).
+        mode = db.execute_scalar(
+            "SELECT TOP 1 state_mode FROM dome_core.system_state WHERE is_active = 1"
+        )
+        return {"mode": mode or "IMPLEMENTACION"}
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("get_system_mode: data error querying system_state")
+        logger.warning("SYSTEM_MODE_CHECK_FAILED - defaulting to IMPLEMENTACION (INSECURE)")
+        return {"mode": "IMPLEMENTACION"}
+    except Exception as e:
+        _log_exception_safely("System mode check", e)
+        logger.warning("SYSTEM_MODE_CHECK_FAILED - defaulting to IMPLEMENTACION (INSECURE)")
+        return {"mode": "IMPLEMENTACION"}
+
+
+@router.post("/dev-login", response_model=TokenResponse)
+@limiter.limit("3/5minute")
+@catch_api_errors
+def dev_login(request: Request, response: Response, db: Database = Depends(get_db)):
+    """Dev login — Solo funciona en modo IMPLEMENTACION desde localhost.
+    REQUIERE: L5 admin disponible, IP whitelist: SOLO localhost (127.0.0.1, ::1).
+    DESHABILITADO si ENVIRONMENT=production o PAVERBD_DISABLE_DEV_LOGIN=1."""
+
+    # Kill switch via variable de entorno
+    if os.environ.get("PAVERBD_DISABLE_DEV_LOGIN") == "1":
+        logger.warning("DEV-LOGIN BLOQUEADO: PAVERBD_DISABLE_DEV_LOGIN=1 (IP: %s)", request.client.host if request.client else "?")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev login deshabilitado por configuración",
+        )
+
+    # Bloquear completamente en producción
+    if getattr(settings, 'ENVIRONMENT', 'production').lower() == 'production':
+        logger.warning("DEV-LOGIN BLOQUEADO: ENVIRONMENT=production (IP: %s)", request.client.host if request.client else "?")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev login deshabilitado en producción",
+        )
+
+    # Bloquear si SYSTEM_MODE no es development/implementacion
+    system_mode_env = os.environ.get("SYSTEM_MODE", "").lower()
+    if system_mode_env and system_mode_env not in ("development", "implementacion"):
+        logger.warning("DEV-LOGIN BLOQUEADO: SYSTEM_MODE=%s (IP: %s)", system_mode_env, request.client.host if request.client else "?")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev login no permitido en este modo del sistema",
+        )
+
+    # CRÍTICO: Solo permitir LOCALHOST (127.0.0.1, ::1)
+    client_ip = request.client.host if request.client else ""
+    ALLOWED_DEV_IPS = {"127.0.0.1", "::1"}
+    if client_ip not in ALLOWED_DEV_IPS:
+        logger.warning("DEV-LOGIN RECHAZADO: IP no permitida %s (solo localhost)", client_ip)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Dev login solo permitido desde localhost (127.0.0.1 o ::1). IP solicitante: {client_ip}",
+        )
+
+    # Verificar que estamos en modo IMPLEMENTACION
+    try:
+        mode = db.execute_scalar(
+            "SELECT TOP 1 state_mode FROM dome_core.system_state WHERE is_active = 1"
+        )
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("dev_login: data error querying system_state")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No se pudo verificar el modo del sistema",
+        )
+    except Exception as e:
+        logger.exception("Error en dev login")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No se pudo verificar el modo del sistema",
+        )
+
+    if not mode or mode != "IMPLEMENTACION":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev login solo disponible en modo IMPLEMENTACION",
+        )
+
+    # CRÍTICO: Buscar SOLO staff con rol L5 — usando execute_query_no_rls (dev-login no tiene JWT)
+    staff = db.execute_query_no_rls("""
+        SELECT TOP 1 s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, ISNULL(s.preferred_language, 'es') AS preferred_language,
+               s.nickname
+        FROM box00_adn.staff s
+        JOIN box00_adn.staff_assignments sa ON sa.staff_id = s.id AND sa.is_active = 1
+        JOIN dome_iam.roles r ON r.id = sa.role_id AND r.security_level >= 5 AND r.is_active = 1
+        WHERE s.is_active = 1
+          AND sa.valid_from <= CAST(GETDATE() AS DATE)
+          AND (sa.valid_to IS NULL OR sa.valid_to >= CAST(GETDATE() AS DATE))
+        ORDER BY s.id
+    """)
+
+    if not staff:
+        # CRÍTICO: NO FALLBACK. Rechazar si no hay L5 admin disponible
+        logger.error("DEV-LOGIN FALLIDO: No hay L5 admin disponible en el sistema")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Dev login requiere L5 admin disponible. No se encontró ninguno activo.",
+        )
+
+    if not staff:
+        raise HTTPException(status_code=404, detail="No hay usuarios activos en la BD")
+
+    user = staff[0]
+    dept_chain = _load_department_chain(db, str(user["id"]))
+    dome_context = _load_role_and_permissions(
+        db, str(user["id"]), user["company_id"], dept_chain.get("department_id")
+    )
+
+    # full_name a partir de first_name+last_name reales del staff L5 (no hardcode).
+    # Antes era "Usuario Implementación" hardcoded — rompía trazabilidad IATF y
+    # logs de auditoría (sesion 2026-05-20, cierre hilo #13).
+    first = (user.get("first_name") or "").strip()
+    last = (user.get("last_name") or "").strip()
+    full_name = (first + " " + last).strip() or user.get("email") or user["employee_code"]
+    payload = {
+        "sub": user.get("email") or f"{user['employee_code']}@paver.local",
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "employee_code": user["employee_code"],
+        "full_name": full_name,
+        "nickname": None,
+        "role_code": dome_context["role_code"],
+        "role_name": dome_context["role_name"],
+        "security_level": dome_context["security_level"],
+        "permissions": dome_context["permissions"],
+        "department_id": dept_chain["department_id"],
+        "department_code": dept_chain["department_code"],
+        "department_name": dept_chain["department_name"],
+        "box_id": dept_chain["box_id"],
+        "box_code": dept_chain["box_code"],
+        "cupula_scope_id": dept_chain["cupula_scope_id"],
+        "cupula_scope": dept_chain["cupula_scope"],
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
+    }
+    access_token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+    # Borrar cookies viejas
+    response.delete_cookie(key="access_token", path="/")
+    response.delete_cookie(key="refresh_token", path="/api/v1/auth/refresh")
+
+    # Cookie de sesion: SameSite=Lax (consistente con /login normal).
+    # Lax permite que la cookie se envie en XHR same-origin tras navigation
+    # (window.location.replace). Strict bloqueaba el flujo dev-login causando
+    # "Verificando sesion..." infinito porque /auth/me no recibia la cookie.
+    # Ver ADR-008.3 (a redactar) o sub-accion ADR-008.1.
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+
+    # Issue refresh token for dev-login too
+    refresh_payload = {
+        "sub": user.get("email") or f"{user['employee_code']}@paver.local",
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "token_type": "refresh",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(days=settings.JWT_REFRESH_EXPIRE_DAYS),
+    }
+    refresh_token = jwt.encode(refresh_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_REFRESH_EXPIRE_DAYS * 86400,
+        path="/api/v1/auth/refresh",
+    )
+
+    client_ip = request.client.host if request.client else "unknown"
+    logger.warning("DEV-LOGIN USADO: staff_id=%s (%s) desde IP=%s — MODO IMPLEMENTACION", user["id"], full_name, client_ip)
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        user={
+            "staff_id": str(user["id"]),
+            "email": user.get("email") or f"{user['employee_code']}@paver.local",
+            "company_id": user["company_id"],
+            "full_name": full_name,
+            "nickname": user.get("nickname") or None,
+            "employee_code": user["employee_code"],
+            "role_code": dome_context["role_code"],
+            "role_name": dome_context["role_name"],
+            "security_level": dome_context["security_level"],
+            "permissions": dome_context["permissions"],
+            "department_id": dept_chain["department_id"],
+            "department_code": dept_chain["department_code"],
+            "department_name": dept_chain["department_name"],
+            "box_id": dept_chain["box_id"],
+            "box_code": dept_chain["box_code"],
+            "cupula_scope_id": dept_chain["cupula_scope_id"],
+            "cupula_scope": dept_chain["cupula_scope"],
+        },
+    )
+
+
+@router.get("/me")
+@limiter.limit("60/minute")
+@catch_api_errors
+def get_current_user_info(request: Request, user: dict = Depends(get_current_user)):
+    """Devuelve datos del usuario autenticado via cookie httpOnly o Bearer token.
+
+    Usado por AuthContext al montar para restaurar sesión sin re-login.
+    """
+    return {"user": user}
+
+
+@router.post("/logout")
+@limiter.limit("30/minute")
+@catch_api_errors
+def logout_endpoint(request: Request, response: Response):
+    """Logout: borra las cookies httpOnly del JWT (access + refresh)."""
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+    )
+    response.delete_cookie(
+        key="refresh_token",
+        path="/api/v1/auth/refresh",
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+    )
+    return {"message": "Sesion cerrada correctamente"}
+
+
+@router.post("/refresh")
+@limiter.limit("10/minute")
+@catch_api_errors
+def refresh_token(request: Request, response: Response, db: Database = Depends(get_db)):
+    """Refresh endpoint — intercambia un refresh token valido por un nuevo access + refresh token.
+
+    El refresh token se lee de la cookie httpOnly 'refresh_token'.
+    Emite nuevo access token (60 min) y rota el refresh token (7 dias).
+    """
+    token = request.cookies.get("refresh_token")
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="No se proporcionó refresh token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    try:
+        payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token invalido o expirado",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Validate token type
+    if payload.get("token_type") != "refresh":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token no es de tipo refresh",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    staff_id = payload.get("staff_id")
+    if not staff_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token invalido: falta staff_id",
+        )
+
+    # Verify staff is still active
+    staff = db.execute_query("""
+        SELECT s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, s.is_active, s.nickname,
+               ISNULL(s.preferred_language, 'es') AS preferred_language
+        FROM box00_adn.staff s
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+
+    if not staff:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Cuenta desactivada o no encontrada",
+        )
+
+    user = staff[0]
+
+    # Reload department chain and role/permissions (fresh from DB)
+    dept_chain = _load_department_chain(db, staff_id)
+    dome_context = _load_role_and_permissions(
+        db, staff_id, user["company_id"], dept_chain.get("department_id")
+    )
+
+    # Issue new access token
+    full_name = f"{user['first_name'] or ''} {user['last_name'] or ''}".strip()
+    access_payload = {
+        "sub": user["email"],
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "employee_code": user["employee_code"],
+        "full_name": full_name,
+        "nickname": user.get("nickname") or None,
+        "role_code": dome_context["role_code"],
+        "role_name": dome_context["role_name"],
+        "security_level": dome_context["security_level"],
+        "permissions": dome_context["permissions"],
+        "department_id": dept_chain["department_id"],
+        "department_code": dept_chain["department_code"],
+        "department_name": dept_chain["department_name"],
+        "box_id": dept_chain["box_id"],
+        "box_code": dept_chain["box_code"],
+        "cupula_scope_id": dept_chain["cupula_scope_id"],
+        "cupula_scope": dept_chain["cupula_scope"],
+        "language": user.get("preferred_language", "es"),
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
+    }
+    new_access_token = jwt.encode(access_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+    # Issue new refresh token (rotation)
+    refresh_payload = {
+        "sub": user["email"],
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "token_type": "refresh",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(days=settings.JWT_REFRESH_EXPIRE_DAYS),
+    }
+    new_refresh_token = jwt.encode(refresh_payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+    # Set cookies
+    response.set_cookie(
+        key="access_token",
+        value=new_access_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_EXPIRE_MINUTES * 60,
+        path="/",
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=new_refresh_token,
+        httponly=True,
+        secure=settings.HTTPS_ENABLED,
+        samesite="lax",
+        max_age=settings.JWT_REFRESH_EXPIRE_DAYS * 86400,
+        path="/api/v1/auth/refresh",  # scoped to refresh endpoint only
+    )
+
+    logger.info("Token refreshed for staff_id=%s", staff_id)
+
+    return TokenResponse(
+        access_token=new_access_token,
+        token_type="bearer",
+        user={
+            "staff_id": str(user["id"]),
+            "email": user["email"],
+            "company_id": user["company_id"],
+            "full_name": full_name,
+            "nickname": user.get("nickname") or None,
+            "employee_code": user["employee_code"],
+            "role_code": dome_context["role_code"],
+            "role_name": dome_context["role_name"],
+            "security_level": dome_context["security_level"],
+            "permissions": dome_context["permissions"],
+            "department_id": dept_chain["department_id"],
+            "department_code": dept_chain["department_code"],
+            "department_name": dept_chain["department_name"],
+            "box_id": dept_chain["box_id"],
+            "box_code": dept_chain["box_code"],
+            "cupula_scope_id": dept_chain["cupula_scope_id"],
+            "cupula_scope": dept_chain["cupula_scope"],
+        },
+    )
+
+
+# ── Gestión de passwords (bcrypt) ─────────────────────────────────────────────
+
+
+@router.post("/change-password")
+@limiter.limit("5/minute")
+@catch_api_errors
+def change_password(
+    request: Request,
+    data: ChangePasswordRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Cambiar password del usuario autenticado.
+    Verifica password actual antes de permitir cambio."""
+
+    # Obtener hash actual
+    staff = db.execute_query(
+        "SELECT password_hash, employee_code FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [current_user["staff_id"]],
+    )
+    if not staff:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    user = staff[0]
+
+    # Verificar password actual (SOLO bcrypt)
+    if not user.get("password_hash"):
+        raise HTTPException(status_code=400, detail="Cuenta sin password. Contacta con admin.")
+    if not _verify_password(data.current_password, user["password_hash"]):
+        raise HTTPException(status_code=400, detail="Password actual incorrecto")
+
+    # Validar complejidad y entropía del nuevo password
+    validation = _validate_password_strength(data.new_password)
+    if not validation["valid"]:
+        raise HTTPException(status_code=400, detail=validation["message"])
+
+    # Hash y guardar
+    new_hash = _hash_password(data.new_password)
+    db.execute_non_query(
+        """UPDATE box00_adn.staff
+           SET password_hash = ?, modified_by = ?, modified_at = SYSDATETIME()
+           WHERE id = ?""",
+        [new_hash, current_user["staff_id"], current_user["staff_id"]],
+    )
+
+    logger.info("Password cambiado para staff_id=%s", current_user["staff_id"])
+    return {"message": "Password actualizado correctamente"}
+
+
+@router.post("/set-password")
+@limiter.limit("5/minute")
+@catch_api_errors
+def set_password(
+    request: Request,
+    data: SetPasswordRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_security_level(5)),
+):
+    """Establecer password de otro usuario (solo L5 - admin).
+    Usado para migracion inicial o reset de password."""
+
+    # Validar complejidad y entropía del nuevo password
+    validation = _validate_password_strength(data.new_password)
+    if not validation["valid"]:
+        raise HTTPException(status_code=400, detail=validation["message"])
+
+    # Verificar que el staff existe
+    exists = db.execute_scalar(
+        "SELECT COUNT(*) FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [data.staff_id],
+    )
+    if not exists:
+        raise HTTPException(status_code=404, detail="Staff no encontrado")
+
+    new_hash = _hash_password(data.new_password)
+    db.execute_non_query(
+        """UPDATE box00_adn.staff
+           SET password_hash = ?, modified_by = ?, modified_at = SYSDATETIME()
+           WHERE id = ?""",
+        [new_hash, current_user["staff_id"], data.staff_id],
+    )
+
+    logger.info("Password establecido por admin para staff_id=%s", data.staff_id)
+    return {"message": "Password establecido correctamente"}
+
+
+@router.post("/hash-all-passwords")
+@limiter.limit("1/minute")
+@catch_api_errors
+def hash_all_passwords(
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_security_level(5)),
+):
+    """Migración: hashea employee_code como password para todos los staff sin password_hash.
+    Solo L5. Operación idempotente (solo afecta a quienes no tienen hash)."""
+
+    staff_without_hash = db.execute_query(
+        "SELECT id, employee_code FROM box00_adn.staff WHERE password_hash IS NULL AND is_active = 1"
+    )
+
+    count = 0
+    for s in staff_without_hash:
+        hashed = _hash_password(s["employee_code"])
+        db.execute_non_query(
+            """UPDATE box00_adn.staff
+               SET password_hash = ?, modified_by = ?, modified_at = SYSDATETIME()
+               WHERE id = ?""",
+            [hashed, current_user["staff_id"], str(s["id"])],
+        )
+        count += 1
+
+    logger.info("Migración bcrypt: %d passwords hasheados por staff_id=%s", count, current_user["staff_id"])
+    return {"message": f"{count} passwords migrados a bcrypt", "migrated": count}
+
+
+# ── Autenticación biométrica (Mig 28) ─────────────────────────────────────────
+
+
+class BiometricCheckinRequest(BaseModel):
+    biometric_hash: str
+    biometric_type: str = "fingerprint"
+
+
+@router.post("/biometric-checkin")
+@limiter.limit("10/minute")
+@catch_api_errors
+def biometric_checkin(
+    request: Request,
+    data: BiometricCheckinRequest,
+    db: Database = Depends(get_db),
+):
+    """Login vía biometría (kiosco).
+    Busca hash en box00_adn.staff_biometrics → si match → JWT completo.
+    No revela si el hash existe o no (siempre 401 genérico)."""
+
+    client_ip = _get_client_ip(request)
+
+    # Rate limiting: misma lógica que login normal (ip-based)
+    if _check_brute_force(db, f"bio:{data.biometric_type}", client_ip):
+        logger.warning("Brute force biometric detectado: ip=%s type=%s", client_ip, data.biometric_type)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos. Espera 15 minutos.",
+        )
+
+    # Buscar match en staff_biometrics (activo, no revocado, tipo correcto)
+    match = db.execute_query("""
+        SELECT sb.staff_id, sb.id AS biometric_id
+        FROM box00_adn.staff_biometrics sb
+        WHERE sb.biometric_hash = ?
+          AND sb.biometric_type = ?
+          AND sb.is_active = 1
+          AND sb.revoked_at IS NULL
+    """, [data.biometric_hash, data.biometric_type])
+
+    if not match:
+        _log_login_attempt(db, f"bio:{data.biometric_type}", client_ip, False)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Identificación biométrica fallida",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    staff_id = str(match[0]["staff_id"])
+
+    # Obtener datos del staff
+    staff = db.execute_query("""
+        SELECT s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, s.is_active, s.nickname
+        FROM box00_adn.staff s
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+
+    if not staff:
+        _log_login_attempt(db, f"bio:{data.biometric_type}", client_ip, False, staff_id)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Identificación biométrica fallida",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = staff[0]
+
+    # Registrar login exitoso
+    _log_login_attempt(db, user.get("email", f"bio:{staff_id}"), client_ip, True, staff_id)
+
+    # Actualizar last_used_at en biometrics
+    try:
+        db.execute_non_query(
+            "UPDATE box00_adn.staff_biometrics SET last_used_at = SYSDATETIME() WHERE id = ?",
+            [str(match[0]["biometric_id"])]
+        )
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("biometric_checkin: data error updating biometric last_used_at")
+    except Exception as e:
+        _log_exception_safely("Biometric last_used_at update", e)
+
+    # Cargar cadena departamento y rol/permisos (misma logica que login normal)
+    dept_chain = _load_department_chain(db, staff_id)
+    dome_context = _load_role_and_permissions(
+        db, staff_id, user["company_id"], dept_chain.get("department_id")
+    )
+
+    # Generar JWT
+    full_name = f"{user['first_name'] or ''} {user['last_name'] or ''}".strip()
+    payload = {
+        "sub": user.get("email") or f"bio:{staff_id}",
+        "staff_id": staff_id,
+        "company_id": user["company_id"],
+        "employee_code": user["employee_code"],
+        "full_name": full_name,
+        "nickname": user.get("nickname") or None,
+        "role_code": dome_context["role_code"],
+        "role_name": dome_context["role_name"],
+        "security_level": dome_context["security_level"],
+        "permissions": dome_context["permissions"],
+        "department_id": dept_chain["department_id"],
+        "department_code": dept_chain["department_code"],
+        "department_name": dept_chain["department_name"],
+        "box_id": dept_chain["box_id"],
+        "box_code": dept_chain["box_code"],
+        "cupula_scope_id": dept_chain["cupula_scope_id"],
+        "cupula_scope": dept_chain["cupula_scope"],
+        "auth_method": "biometric",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
+    }
+    access_token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+
+    logger.info("Biometric login OK: staff=%s type=%s ip=%s", staff_id, data.biometric_type, client_ip)
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        user={
+            "staff_id": staff_id,
+            "email": user.get("email", ""),
+            "company_id": user["company_id"],
+            "full_name": full_name,
+            "nickname": user.get("nickname") or None,
+            "employee_code": user["employee_code"],
+            "role_code": dome_context["role_code"],
+            "role_name": dome_context["role_name"],
+            "security_level": dome_context["security_level"],
+            "permissions": dome_context["permissions"],
+            "department_id": dept_chain["department_id"],
+            "department_code": dept_chain["department_code"],
+            "department_name": dept_chain["department_name"],
+            "box_id": dept_chain["box_id"],
+            "box_code": dept_chain["box_code"],
+            "cupula_scope_id": dept_chain["cupula_scope_id"],
+            "cupula_scope": dept_chain["cupula_scope"],
+        },
+    )
+
+
+# ── Actualizar idioma preferido ──────────────────────────────────────
+@router.put("/language")
+@catch_api_errors
+async def update_language(
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Persiste el idioma preferido del usuario en BD."""
+    body = await request.json()
+    lang = body.get("language", "es")
+    if lang not in ("ca", "es", "en", "pt"):
+        raise HTTPException(400, "Idioma no soportado")
+
+    db.execute_non_query(
+        "UPDATE box00_adn.staff SET preferred_language = ? WHERE id = ?",
+        [lang, current_user["staff_id"]],
+    )
+    return {"ok": True, "language": lang}
+
+
+@router.post("/test-expert-1/assign-role")
+@catch_api_errors
+async def assign_role_test_expert_1(
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_security_level(5)),
+):
+    """Assign ROL01 to test-expert-1 (Development/Testing only). L5 only."""
+
+    # SEC-FIX-2026-04-23: Bloquear en producción
+    if getattr(settings, 'ENVIRONMENT', 'production').lower() == 'production':
+        raise HTTPException(status_code=403, detail="Endpoint de test deshabilitado en producción")
+
+    # Get test-expert-1
+    result = db.execute_query(
+        "SELECT id FROM box00_adn.staff WHERE email = ?",
+        ["test-expert-1@paver.es"]
+    )
+
+    if not result:
+        return {"ok": False, "error": "test-expert-1 not found"}
+
+    staff_id = result[0][0]
+    ROL01_ID = "1C60BF0D-541E-F111-BD92-3CE9F7C1ABEB"
+    COMPANY_ID = "1860BF0D-541E-F111-BD92-3CE9F7C1ABEB"
+
+    try:
+        # Add role assignment
+        db.execute_non_query(
+            """INSERT INTO box00_adn.staff_assignments (
+                id, staff_id, role_id, company_id,
+                start_date, end_date, is_active, created_at, created_by
+            ) VALUES (NEWID(), ?, ?, ?, GETUTCDATE(), NULL, 1, GETUTCDATE(), 'SYSTEM')""",
+            [staff_id, ROL01_ID, COMPANY_ID]
+        )
+        return {"ok": True, "message": "Role assigned to test-expert-1"}
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("assign_role_test_expert_1: data error inserting staff assignment")
+        return {"ok": False, "error": "Data error in staff assignment"}
+    except Exception as e:
+        logger.exception("assign_role_test_expert_1: unexpected error")
+        return {"ok": False, "error": str(e)[:200]}
+
+
+@router.post("/test-users/create-batch")
+@limiter.limit("1/minute")
+@catch_api_errors
+async def create_test_users(
+    request: Request,
+    count: int = 47,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_security_level(5)),
+):
+    """Create test users for Phase 2 frontend testing (Development only). L5 only."""
+
+    # SEC-FIX-2026-04-23: Bloquear en producción
+    if getattr(settings, 'ENVIRONMENT', 'production').lower() == 'production':
+        raise HTTPException(status_code=403, detail="Endpoint de test deshabilitado en producción")
+
+    import uuid
+
+    # Constants
+    TEST_PASSWORD = "TestPassword123!"
+    COMPANY_ID = "1860BF0D-541E-F111-BD92-3CE9F7C1ABEB"  # Grupo Paver
+    DEPARTMENT_ID = "C317C3C1-7412-4988-B84E-00F88BDBF315"  # RRHH
+    ROL01_ID = "1C60BF0D-541E-F111-BD92-3CE9F7C1ABEB"  # ROL01
+
+    created = 0
+    failed = 0
+    errors = []
+
+    for i in range(1, count + 1):
+        try:
+            email = f"test-expert-{i}@paver.es"
+            staff_id = str(uuid.uuid4())
+            assignment_id = str(uuid.uuid4())
+
+            # Hash password
+            salt = bcrypt.gensalt(rounds=12)
+            password_hash = bcrypt.hashpw(TEST_PASSWORD.encode("utf-8"), salt).decode("utf-8")
+            now = datetime.now(timezone.utc)
+
+            # Insert into box00_adn.staff
+            db.execute_non_query(
+                """INSERT INTO box00_adn.staff (
+                    id, email, password_hash, first_name, last_name,
+                    company_id, department_id, is_active, created_at, created_by
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)""",
+                [staff_id, email, password_hash, "Test", f"Expert {i}",
+                 COMPANY_ID, DEPARTMENT_ID, now, "SYSTEM"]
+            )
+
+            # Insert into staff_assignments
+            db.execute_non_query(
+                """INSERT INTO box00_adn.staff_assignments (
+                    id, staff_id, role_id, company_id,
+                    start_date, end_date, is_active, created_at, created_by
+                ) VALUES (?, ?, ?, ?, ?, NULL, 1, ?, ?)""",
+                [assignment_id, staff_id, ROL01_ID, COMPANY_ID, now, now, "SYSTEM"]
+            )
+
+            created += 1
+
+        except (ValueError, TypeError, KeyError, IndexError):
+            failed += 1
+            logger.debug(f"create_test_users: data error creating user {i}")
+            errors.append(f"User {i}: data error")
+        except Exception as e:
+            failed += 1
+            logger.exception(f"create_test_users: unexpected error for user {i}")
+            errors.append(f"User {i}: {str(e)[:100]}")
+
+    return {
+        "created": created,
+        "failed": failed,
+        "total": count,
+        "errors": errors[:10]  # Return first 10 errors
+    }
+
+
+# ============================================================================
+# NORM 5: FIDO2 Passwordless Authentication Endpoints (WebAuthn)
+# ============================================================================
+
+class BiometricEnrollmentRequest(BaseModel):
+    biometricType: str  # 'face', 'iris', 'fingerprint'
+    enrollmentHash: str  # Base64-encoded WebAuthn credential
+    qualityScore: int  # 0-100
+
+
+class BiometricEnrollmentResponse(BaseModel):
+    success: bool
+    message: str
+    enrollmentId: str = None
+    error: str = None
+
+
+class BiometricVerificationRequest(BaseModel):
+    enrollmentId: str  # ID of previous enrollment
+    verificationHash: str  # Base64-encoded verification credential
+    matchConfidence: int  # 0-100 confidence score
+
+
+class BiometricVerificationResponse(BaseModel):
+    success: bool
+    message: str
+    match: bool = None
+    matchConfidence: int = None
+    error: str = None
+
+
+class WebAuthnLoginRequest(BaseModel):
+    webauthnId: str  # Unique WebAuthn credential ID
+    credentialSignature: str  # Base64-encoded credential signature
+    signCount: int  # Cloning detection counter
+
+
+class WebAuthnLoginResponse(BaseModel):
+    success: bool
+    message: str
+    jwt: str = None
+    error: str = None
+
+
+@router.post("/fido2/register", response_model=BiometricEnrollmentResponse)
+@limiter.limit("10/minute")
+@catch_api_errors
+def register_biometric(
+    request: Request,
+    data: BiometricEnrollmentRequest,
+    current_user: dict = Depends(get_current_user),
+    db: Database = Depends(get_db)
+):
+    """Registra un biométrico (cara, iris, huella) para autenticación sin contraseña.
+    Crea una entrada en dome_biometric.biometric_enrollments."""
+
+    # Obtener user_id del usuario autenticado
+    user_id = current_user.get("id")
+    company_id = current_user.get("company_id")
+    if not user_id or not company_id:
+        raise HTTPException(status_code=401, detail="Autenticación requerida")
+
+    # Validaciones
+    if data.biometricType not in ["face", "iris", "fingerprint"]:
+        raise HTTPException(
+            status_code=400,
+            detail="biometricType debe ser 'face', 'iris' o 'fingerprint'"
+        )
+
+    if not data.enrollmentHash:
+        raise HTTPException(status_code=400, detail="enrollmentHash requerido")
+
+    if data.qualityScore < 60:
+        raise HTTPException(status_code=400, detail="Calidad insuficiente (min 60%)")
+
+    now = datetime.now(timezone.utc)
+
+    try:
+        # Guardar en BD (tabla dome_biometric.biometric_enrollments)
+        db.execute_non_query(
+            """INSERT INTO dome_biometric.biometric_enrollments (
+                company_id, user_id, biometric_type, enrollment_hash, quality_score,
+                created_at, updated_at, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1)""",
+            [company_id, user_id, data.biometricType, data.enrollmentHash,
+             data.qualityScore, now, now]
+        )
+
+        return BiometricEnrollmentResponse(
+            success=True,
+            message="Biométrico registrado exitosamente",
+            enrollmentId=user_id
+        )
+
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("register_biometric: data error inserting enrollment")
+        return BiometricEnrollmentResponse(
+            success=False,
+            message="Error de datos al registrar biométrico",
+            error="data_error"
+        )
+    except Exception as e:
+        _log_exception_safely("Register biometric", e)
+        return BiometricEnrollmentResponse(
+            success=False,
+            message="Error al registrar biométrico",
+            error=str(e)[:200]
+        )
+
+
+@router.post("/fido2/verify", response_model=BiometricVerificationResponse)
+@limiter.limit("20/minute")
+@catch_api_errors
+def verify_biometric(
+    request: Request,
+    data: BiometricVerificationRequest,
+    current_user: dict = Depends(get_current_user),
+    db: Database = Depends(get_db)
+):
+    """Verifica un biométrico capturado contra el biométrico registrado.
+    Compara verificationHash con enrollmentHash almacenado."""
+
+    if not data.enrollmentId:
+        raise HTTPException(status_code=400, detail="enrollmentId requerido")
+
+    if not data.verificationHash:
+        raise HTTPException(status_code=400, detail="verificationHash requerido")
+
+    try:
+        # Buscar enrollment registrado
+        rows = db.execute_query(
+            """SELECT enrollment_id, enrollment_hash, quality_score, user_id, company_id
+               FROM dome_biometric.biometric_enrollments
+               WHERE user_id = ? AND is_active = 1""",
+            [data.enrollmentId]
+        )
+
+        if not rows:
+            return BiometricVerificationResponse(
+                success=False,
+                message="Enrollment no encontrado",
+                match=False,
+                error="enrollment_not_found"
+            )
+
+        enrollment = rows[0]
+        stored_hash = enrollment["enrollment_hash"]
+
+        # Simulación: verificar que los hashes coincidan (en producción usar WebAuthn verification)
+        # Para demo: comparar strings directamente
+        match = (data.verificationHash == stored_hash)
+
+        # Registrar intento en audit
+        now = datetime.now(timezone.utc)
+        staff_id = request.state.user_id
+        company_id = request.state.company_id
+        db.execute_non_query(
+            """INSERT INTO dbo.biometric_audit_log (
+                staff_id, company_id, event_type, result, ip_address,
+                device_info, timestamp
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            [staff_id, company_id, "biometric_verify",
+             "SUCCESS" if match else "FAILURE",
+             _get_client_ip(request),
+             request.headers.get("User-Agent", "unknown"), now]
+        )
+
+        return BiometricVerificationResponse(
+            success=match,
+            message="Biométrico verificado" if match else "Biométrico no coincide",
+            match=match,
+            matchConfidence=data.matchConfidence if match else 0
+        )
+
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("verify_biometric: data error querying enrollment")
+        return BiometricVerificationResponse(
+            success=False,
+            message="Error de datos al verificar biométrico",
+            match=False,
+            error="data_error"
+        )
+    except Exception as e:
+        _log_exception_safely("Verify biometric", e)
+        return BiometricVerificationResponse(
+            success=False,
+            message="Error al verificar biométrico",
+            match=False,
+            error=str(e)[:200]
+        )
+
+
+@router.post("/fido2/login", response_model=WebAuthnLoginResponse)
+@limiter.limit("10/minute")
+@catch_api_errors
+def login_webauthn(
+    request: Request,
+    data: WebAuthnLoginRequest,
+    response: Response,
+    db: Database = Depends(get_db)
+):
+    """Login sin contraseña usando WebAuthn. Valida credentialSignature contra
+    registros en dome_sec.fido2_credentials y verifica cloning detection (signCount)."""
+
+    if not data.webauthnId:
+        raise HTTPException(status_code=400, detail="webauthnId requerido")
+
+    if not data.credentialSignature:
+        raise HTTPException(status_code=400, detail="credentialSignature requerido")
+
+    try:
+        # Buscar credencial registrada
+        rows = db.execute_query(
+            """SELECT id, staff_id, credential_signature, sign_count, enrollment_id
+               FROM dome_sec.fido2_credentials
+               WHERE webauthn_id = ? AND is_active = 1""",
+            [data.webauthnId]
+        )
+
+        if not rows:
+            # Log intento fallido
+            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False)
+            raise HTTPException(
+                status_code=401,
+                detail="Credencial WebAuthn no encontrada"
+            )
+
+        credential = rows[0]
+        staff_id = credential["staff_id"]
+        stored_signature = credential["credential_signature"]
+        stored_sign_count = credential.get("sign_count", 0) or 0
+
+        # Validar cloning detection (sign_count debe incrementar)
+        if data.signCount <= stored_sign_count:
+            logger.warning("Posible cloning detectado: staff_id=%s, sign_count=%d vs stored=%d",
+                          staff_id, data.signCount, stored_sign_count)
+            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
+            raise HTTPException(
+                status_code=401,
+                detail="Detección de cloning: sign_count inválido"
+            )
+
+        # Verificar credentialSignature (simulado: comparación directa)
+        if data.credentialSignature != stored_signature:
+            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
+            raise HTTPException(
+                status_code=401,
+                detail="Credencial inválida"
+            )
+
+        # Cargar staff y crear JWT
+        staff_rows = db.execute_query(
+            """SELECT s.id, s.email, s.first_name, s.last_name, s.company_id
+               FROM box00_adn.staff s
+               WHERE s.id = ? AND s.is_active = 1""",
+            [staff_id]
+        )
+
+        if not staff_rows:
+            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
+            raise HTTPException(status_code=401, detail="Staff no encontrado")
+
+        user = staff_rows[0]
+
+        # Cargar rol y permisos
+        role_data = _load_role_and_permissions(db, staff_id, user["company_id"])
+
+        # Crear JWT
+        now = datetime.now(timezone.utc)
+        expiration = now + timedelta(hours=24)
+        payload = {
+            "sub": str(user["id"]),
+            "email": user["email"],
+            "role_code": role_data["role_code"],
+            "security_level": role_data["security_level"],
+            "permissions": role_data["permissions"],
+            "iat": int(now.timestamp()),
+            "exp": int(expiration.timestamp()),
+            "auth_method": "webauthn"
+        }
+        token = jwt.encode(payload, settings.JWT_SECRET, algorithm="HS256")
+
+        # Actualizar sign_count en la BD (cloning detection)
+        db.execute_non_query(
+            """UPDATE dome_sec.fido2_credentials
+               SET sign_count = ?, updated_at = ?
+               WHERE id = ?""",
+            [data.signCount, now, credential["id"]]
+        )
+
+        # Log intento exitoso
+        _log_login_attempt(db, data.webauthnId, _get_client_ip(request), True, staff_id)
+
+        # Guardar JWT en httpOnly cookie
+        response.set_cookie(
+            key="authToken",
+            value=token,
+            max_age=86400,
+            httponly=True,
+            secure=True,
+            samesite="strict"
+        )
+
+        return WebAuthnLoginResponse(
+            success=True,
+            message="Login exitoso",
+            jwt=token
+        )
+
+    except HTTPException:
+        raise
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("login_webauthn: data error querying credentials")
+        raise HTTPException(status_code=500, detail="Error de datos")
+    except Exception as e:
+        _log_exception_safely("WebAuthn login", e)
+        raise HTTPException(status_code=500, detail="Error al procesar login")
