@@ -33,6 +33,7 @@ from app.workers.reminder_worker import reminder_worker_loop
 from app.workers.health_monitor import health_monitor_loop, get_health_monitor_state
 from app.workers.pool_watchdog import pool_watchdog_loop  # ADR-011
 from app.workers.ai_warmup import ai_warmup_once  # ADR-012
+from app.workers.embedding_worker import embedding_worker_loop  # 2026-05-24
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -313,8 +314,19 @@ async def startup_handler():
         except Exception as e:
             logger.error("One-shot [ai_warmup] no pudo iniciarse: %s", e)
 
+        # Worker 9: Embedding Worker (2026-05-24)
+        # Procesa ai.embedding_queue → ai.embeddings via Ollama paverbd-embedding:latest.
+        # V441 backfill pobló 268 rows pending esperando este worker.
+        # Configurable via env: EMBEDDING_WORKER_ENABLED (default true).
+        try:
+            t = asyncio.create_task(embedding_worker_loop(), name="embedding_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [embedding_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [embedding_worker] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 8", active)
+        logger.info("Workers/one-shots activos: %d / 9", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
