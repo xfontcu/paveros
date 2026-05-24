@@ -9,3 +9,4 @@
 #   7. pool_watchdog        — libera conexiones zombie (ADR-011)
 #   8. ai_warmup            — precarga modelos Ollama al startup (one-shot, ADR-012)
 #   9. embedding_worker     — procesa ai.embedding_queue → ai.embeddings (2026-05-24)
+#  10. predictions_worker   — procesa ai.prediction_queue → ai.predictions via paverbd-experts:7b (2026-05-24)

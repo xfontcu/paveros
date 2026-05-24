@@ -34,6 +34,9 @@ from app.workers.health_monitor import health_monitor_loop, get_health_monitor_s
 from app.workers.pool_watchdog import pool_watchdog_loop  # ADR-011
 from app.workers.ai_warmup import ai_warmup_once  # ADR-012
 from app.workers.embedding_worker import embedding_worker_loop  # 2026-05-24
+from app.workers.predictions_worker import predictions_worker_loop  # 2026-05-24
+from app.workers.audit_anomaly_worker import audit_anomaly_worker_loop  # V443 LLM refinement 2026-05-24
+from app.workers.concilio_worker import concilio_worker_loop             # V452 Concilio 9 expertos 2026-05-24
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -192,6 +195,7 @@ from app.api.routes import (
     workers_health,
     companies as companies_router,
     ui_matrix,
+    ai_dashboard,
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -325,8 +329,43 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [embedding_worker] no pudo iniciarse: %s", e)
 
+        # Worker 10: Predictions Worker (2026-05-24)
+        # Procesa ai.prediction_queue → ai.predictions via Ollama paverbd-experts:7b.
+        # V453 pobló 557 rows pending (5 modelos: die_wear, quality_defect, oee_anomaly,
+        # component_failure, maintenance_time). Configurable via env:
+        # PREDICTION_WORKER_ENABLED (default true), PREDICTION_BATCH_SIZE=10, PREDICTION_INTERVAL_S=60.
+        try:
+            t = asyncio.create_task(predictions_worker_loop(), name="predictions_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [predictions_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [predictions_worker] no pudo iniciarse: %s", e)
+
+        # Worker 11: Concilio Worker (V452, 2026-05-24)
+        # Consume ai.concilio_review_requests: lanza 9 paverbd-experts paralelos
+        # (uno por dominio) para validar migraciones SQL antes de aplicarlas.
+        # sp_concilio_record_opinion calcula aggregate automáticamente al completar.
+        # Configurable via env: CONCILIO_WORKER_ENABLED (default true), interval 60s.
+        try:
+            t = asyncio.create_task(concilio_worker_loop(), name="concilio_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [concilio_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [concilio_worker] no pudo iniciarse: %s", e)
+
+        # Worker 12: Audit Anomaly Worker (V443, 2026-05-24)
+        # Refina ai.audit_anomalies (165 rule-based de V443) con LLM paverbd-experts:7b.
+        # Discrimina false positives de amenazas reales, ajusta severity y score.
+        # Configurable via env: AUDIT_ANOMALY_WORKER_ENABLED (default true), interval 5 min.
+        try:
+            t = asyncio.create_task(audit_anomaly_worker_loop(), name="audit_anomaly_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [audit_anomaly_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [audit_anomaly_worker] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 9", active)
+        logger.info("Workers/one-shots activos: %d / 12", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
@@ -548,6 +587,7 @@ app.include_router(ai_vision.router, prefix=f"{settings.API_PREFIX}/ai", tags=["
 app.include_router(ai_m365.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Microsoft 365"])
 app.include_router(ai_copilot.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Copilot Gateway"])
 app.include_router(ai_health.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA System Health"])
+app.include_router(ai_dashboard.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Dashboard Estado"])
 app.include_router(rdi.router, prefix=f"{settings.API_PREFIX}/rdi", tags=["I+D+i Investigación"])
 app.include_router(him.router, prefix=f"{settings.API_PREFIX}/him", tags=["HIM Intervenciones Matricería"])
 app.include_router(audit_portal.router, prefix=f"{settings.API_PREFIX}/audit-portal", tags=["Portal de Auditorias"])
