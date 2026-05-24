@@ -291,7 +291,7 @@ def _fetch_pending_anomalies(batch_size: int) -> list[dict[str, Any]]:
             detected_at,
             context_json
         FROM ai.audit_anomalies
-        WHERE status = 'pending'
+        WHERE verdict = 'pending'
           AND score IS NULL
         ORDER BY detected_at ASC
         """,
