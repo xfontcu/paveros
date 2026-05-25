@@ -439,7 +439,7 @@ def main() -> int:
 
     print(
         f"[OK] adaptados {stats['importable']}/{stats['total_raw']} bodies "
-        f"(skipped sin posicion: {stats['skipped_no_posicion']}) → {out_path}",
+        f"(skipped: {sum(stats.get('skipped_by_reason', {}).values())}) → {out_path}",
         file=sys.stderr,
     )
     if stats["fuera_plantilla_unique"]:

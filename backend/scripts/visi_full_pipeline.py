@@ -229,9 +229,11 @@ def main() -> int:
     except ValueError as e:
         print(f"[FAIL] adapt: {e}", file=sys.stderr)
         return 2
+    skipped_reasons = stats.get('skipped_by_reason', {})
+    skipped_total = sum(skipped_reasons.values()) if isinstance(skipped_reasons, dict) else 0
     print(
         f"        importables: {stats['importable']}/{stats['total_raw']} — "
-        f"skipped sin posición: {stats['skipped_no_posicion']}",
+        f"skipped: {skipped_total} ({skipped_reasons})",
         file=sys.stderr, flush=True,
     )
 
