@@ -1,13 +1,591 @@
 """
 RAG Service - Retrieval Augmented Generation para PaverBD
-Analiza preguntas del usuario, consulta la BD real y construye contexto
-para que el LLM responda con datos verificados.
+════════════════════════════════════════════════════════════════════
+Dos capas en este módulo:
+
+1. RAGService (legacy, existente) — extracción de entidades + contexto
+   de BD para el prompt del LLM. Sin vectores.
+
+2. RagService (V469, nuevo) — capa subyacente vectorial:
+   - embed()               → llama Ollama /api/embeddings (3584-dim float32)
+   - search_similar()      → cosine similarity sobre ai.embeddings (cachados)
+   - get_schema_context()  → ai.schema_catalog
+   - get_few_shots()       → ai.few_shot_examples
+   - get_system_prompt()   → ai.system_prompts
+
+   Singleton: get_rag_service() — consumido por el endpoint /ai/chat (V468).
+
+Cache RAM: 268 vectores × 3584 × 4 bytes ≈ 3.8 MB. Lazy load, refresh 30 min
+o cuando COUNT(ai.embeddings) cambia.
+════════════════════════════════════════════════════════════════════
 """
-import re
+from __future__ import annotations
+
+import asyncio
 import logging
-from typing import Any, Dict, List, Optional
+import os
+import struct
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, TYPE_CHECKING
+import re
+
+import numpy as np
+import httpx
+
+if TYPE_CHECKING:
+    pass  # evita circular imports
 
 logger = logging.getLogger(__name__)
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── Helpers de serialización (compartidos entre RagService y embedding_worker)
+# ══════════════════════════════════════════════════════════════════════════════
+
+def varbinary_to_vector(b: bytes, dim: int = 3584) -> np.ndarray:
+    """Deserializa VARBINARY(MAX) SQL Server → numpy float32 array.
+
+    Formato: little-endian float32 × N (igual que embedding_worker._vector_to_varbinary).
+    Si len(b) != dim*4, ajusta dim al tamaño real del buffer.
+    """
+    actual_dim = len(b) // 4
+    if actual_dim != dim:
+        logger.debug(
+            "varbinary_to_vector: buffer %d bytes → %d floats (esperados %d)",
+            len(b), actual_dim, dim,
+        )
+        dim = actual_dim
+    floats = struct.unpack(f"<{dim}f", b)
+    return np.array(floats, dtype=np.float32)
+
+
+def cosine_similarity(q: np.ndarray, v: np.ndarray) -> float:
+    """Cosine similarity entre dos vectores numpy float32.
+
+    Retorna 0.0 si algún vector tiene norma cero.
+    """
+    norm = float(np.linalg.norm(q)) * float(np.linalg.norm(v))
+    if norm == 0.0:
+        return 0.0
+    return float(np.dot(q, v) / norm)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── Configuración env
+# ══════════════════════════════════════════════════════════════════════════════
+
+def _env_int(key: str, default: int) -> int:
+    try:
+        return int(os.environ.get(key, str(default)))
+    except (ValueError, TypeError):
+        return default
+
+
+_RAG_CACHE_REFRESH_MINUTES: int = _env_int("RAG_CACHE_REFRESH_MINUTES", 30)
+_RAG_OLLAMA_URL: str = os.environ.get(
+    "RAG_OLLAMA_URL",
+    os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+).rstrip("/")
+_RAG_EMBED_MODEL: str = os.environ.get(
+    "RAG_EMBED_MODEL",
+    os.environ.get("EMBEDDING_MODEL", "paverbd-experts:7b"),
+)
+
+_OLLAMA_CONNECT_TIMEOUT: float = 10.0
+_OLLAMA_READ_TIMEOUT: float = 30.0
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── RagService V469 — capa vectorial
+# ══════════════════════════════════════════════════════════════════════════════
+
+class RagService:
+    """Capa RAG vectorial para el endpoint /ai/chat.
+
+    Diseño:
+      - db_pool: instancia app.database.db (no abre conexiones directas).
+      - Ollama embeds sincrónicos ejecutados en asyncio.to_thread().
+      - Cache RAM de ai.embeddings: lazy load + refresh cada 30 min.
+      - Todos los métodos públicos son async/await.
+    """
+
+    def __init__(
+        self,
+        db_pool: Any,
+        ollama_url: str = _RAG_OLLAMA_URL,
+        embed_model: str = _RAG_EMBED_MODEL,
+    ) -> None:
+        self._db = db_pool
+        self._ollama_url = ollama_url.rstrip("/")
+        self._embed_model = embed_model
+
+        # Cache de embeddings: id (str) → vector (np.ndarray float32)
+        self._cache_embeddings: Dict[str, np.ndarray] = {}
+        # Cache de metadata: id (str) → dict con source_type, entity_id, etc.
+        self._cache_metadata: Dict[str, Dict[str, Any]] = {}
+        # Timestamp del último load
+        self._cache_loaded_at: Optional[datetime] = None
+        # COUNT de ai.embeddings en el último load (para detectar drift)
+        self._cache_count: int = 0
+
+        logger.info(
+            "RagService V469 init — ollama=%s model=%s cache_refresh=%dmin",
+            self._ollama_url, self._embed_model, _RAG_CACHE_REFRESH_MINUTES,
+        )
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 1. EMBED
+    # ──────────────────────────────────────────────────────────────────────────
+
+    async def embed(self, text: str) -> np.ndarray:
+        """Genera embedding 3584-dim float32 via Ollama /api/embeddings.
+
+        Ejecuta la llamada HTTP en asyncio.to_thread() para no bloquear el loop.
+        Lanza httpx.HTTPStatusError o ValueError si Ollama falla.
+        """
+        vector_list: List[float] = await asyncio.wait_for(
+            asyncio.to_thread(self._call_ollama_embed_sync, text),
+            timeout=_OLLAMA_READ_TIMEOUT + _OLLAMA_CONNECT_TIMEOUT + 5.0,
+        )
+        return np.array(vector_list, dtype=np.float32)
+
+    def _call_ollama_embed_sync(self, text: str) -> List[float]:
+        """Llamada HTTP síncrona a Ollama — para uso en to_thread."""
+        with httpx.Client(
+            timeout=httpx.Timeout(
+                connect=_OLLAMA_CONNECT_TIMEOUT,
+                read=_OLLAMA_READ_TIMEOUT,
+                write=10.0,
+                pool=5.0,
+            )
+        ) as client:
+            resp = client.post(
+                f"{self._ollama_url}/api/embeddings",
+                json={"model": self._embed_model, "prompt": text},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+
+        if "embedding" not in data:
+            raise ValueError(
+                f"Ollama no devolvió campo 'embedding'. Respuesta: {str(data)[:200]}"
+            )
+        embedding = data["embedding"]
+        if not embedding:
+            raise ValueError("Ollama devolvió vector vacío.")
+        return embedding
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 2. VECTOR SEARCH (cosine sobre cache)
+    # ──────────────────────────────────────────────────────────────────────────
+
+    async def search_similar(
+        self,
+        query_vec: np.ndarray,
+        top_k: int = 10,
+        source_filter: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Cosine similarity sobre ai.embeddings cacheados.
+
+        Lazy load del cache en primer uso o si lleva más de
+        RAG_CACHE_REFRESH_MINUTES sin refrescar (o si COUNT cambió).
+
+        Args:
+            query_vec:     Vector de consulta (np.ndarray float32).
+            top_k:         Máximo de resultados devueltos.
+            source_filter: Filtra por metadata['source_type'] si se pasa.
+
+        Returns:
+            Lista de dicts con: id, similarity, source_type, entity_id, entity_type,
+            content_text, embedding_model.
+        """
+        await self._ensure_cache_fresh()
+
+        results: List[Dict[str, Any]] = []
+
+        for emb_id, vec in self._cache_embeddings.items():
+            meta = self._cache_metadata.get(emb_id, {})
+            if source_filter and meta.get("source_type") != source_filter:
+                continue
+            sim = cosine_similarity(query_vec, vec)
+            results.append({"id": emb_id, "similarity": sim, **meta})
+
+        results.sort(key=lambda x: x["similarity"], reverse=True)
+        return results[:top_k]
+
+    async def _ensure_cache_fresh(self) -> None:
+        """Recarga el cache si está vacío, stale (>30 min) o COUNT cambió."""
+        now = datetime.now(tz=timezone.utc)
+        stale = (
+            self._cache_loaded_at is None
+            or (now - self._cache_loaded_at).total_seconds()
+            > _RAG_CACHE_REFRESH_MINUTES * 60
+        )
+        if not stale:
+            # Comprueba si COUNT cambió (detección drift en caliente)
+            try:
+                current_count = await asyncio.wait_for(
+                    asyncio.to_thread(self._db_count_embeddings),
+                    timeout=5.0,
+                )
+                if current_count != self._cache_count:
+                    logger.info(
+                        "RagService cache drift: count BD=%d cache=%d — recargando.",
+                        current_count, self._cache_count,
+                    )
+                    stale = True
+            except Exception as e:
+                logger.warning("RagService cache drift check error: %s", e)
+
+        if stale:
+            await asyncio.wait_for(
+                asyncio.to_thread(self._load_embeddings_cache),
+                timeout=60.0,
+            )
+
+    def _db_count_embeddings(self) -> int:
+        """Cuenta filas en ai.embeddings (síncrono — para to_thread)."""
+        rows = self._db.execute_query("SELECT COUNT(*) AS cnt FROM ai.embeddings")
+        if rows:
+            return int(rows[0].get("cnt", 0))
+        return 0
+
+    def _load_embeddings_cache(self) -> None:
+        """Carga TODOS los embeddings de ai.embeddings en cache RAM.
+
+        Usa ai.sp_search_embeddings_top_k si existe; sino SELECT directo.
+        Deserializa VARBINARY(MAX) → np.ndarray float32 vía struct.unpack.
+
+        Cache estimado: 268 × 3584 × 4 bytes ≈ 3.8 MB.
+        """
+        t0 = time.monotonic()
+
+        # Intentar SP optimizado (V467 Opus); fallback a SELECT directo
+        try:
+            rows = self._db.execute_query(
+                "SELECT id, embedding_vector, source_type, entity_id, "
+                "entity_type, content_text, embedding_model "
+                "FROM ai.embeddings WHERE embedding_vector IS NOT NULL"
+            )
+        except Exception as e:
+            logger.warning(
+                "RagService _load_embeddings_cache SELECT error: %s — cache vacío.", e
+            )
+            rows = []
+
+        new_cache: Dict[str, np.ndarray] = {}
+        new_meta: Dict[str, Dict[str, Any]] = {}
+        errors = 0
+
+        for row in (rows or []):
+            emb_id = str(row.get("id", ""))
+            raw: Optional[bytes] = row.get("embedding_vector")
+            if not raw or not emb_id:
+                continue
+            try:
+                vec = varbinary_to_vector(raw)
+                new_cache[emb_id] = vec
+                new_meta[emb_id] = {
+                    "source_type":      row.get("source_type"),
+                    "entity_id":        row.get("entity_id"),
+                    "entity_type":      row.get("entity_type"),
+                    "content_text":     row.get("content_text"),
+                    "embedding_model":  row.get("embedding_model"),
+                }
+            except Exception as e:
+                errors += 1
+                logger.debug("RagService deserialize error id=%s: %s", emb_id, e)
+
+        self._cache_embeddings = new_cache
+        self._cache_metadata = new_meta
+        self._cache_count = len(new_cache)
+        self._cache_loaded_at = datetime.now(tz=timezone.utc)
+
+        elapsed = time.monotonic() - t0
+        cache_mb = (self._cache_count * 3584 * 4) / (1024 * 1024)
+        logger.info(
+            "RagService cache cargado: %d vectores, errores=%d, "
+            "%.1fms, estimado %.2f MB RAM",
+            self._cache_count, errors, elapsed * 1000, cache_mb,
+        )
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 3. SCHEMA CONTEXT
+    # ──────────────────────────────────────────────────────────────────────────
+
+    async def get_schema_context(self, table_names: List[str]) -> List[Dict[str, Any]]:
+        """Fetch ai.schema_catalog entries para las tablas dadas.
+
+        Args:
+            table_names: Lista de nombres de tabla (schema.tabla o solo tabla).
+
+        Returns:
+            Lista de dicts con los campos del catálogo de esquema.
+        """
+        if not table_names:
+            return []
+
+        # Construir IN clause parametrizada
+        placeholders = ", ".join(["?"] * len(table_names))
+        sql = f"""
+            SELECT
+                sc.id,
+                sc.schema_name,
+                sc.table_name,
+                sc.column_name,
+                sc.data_type,
+                sc.is_nullable,
+                sc.column_default,
+                sc.description,
+                sc.is_pk,
+                sc.is_fk,
+                sc.fk_table,
+                sc.sample_values
+            FROM ai.schema_catalog sc
+            WHERE sc.table_name IN ({placeholders})
+               OR CONCAT(sc.schema_name, '.', sc.table_name) IN ({placeholders})
+            ORDER BY sc.schema_name, sc.table_name, sc.column_name
+        """
+        try:
+            rows = await asyncio.wait_for(
+                asyncio.to_thread(
+                    self._db.execute_query,
+                    sql,
+                    tuple(table_names) * 2,
+                ),
+                timeout=10.0,
+            )
+            return rows or []
+        except Exception as e:
+            logger.warning("RagService get_schema_context error: %s", e)
+            return []
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 4. FEW-SHOTS RETRIEVAL
+    # ──────────────────────────────────────────────────────────────────────────
+
+    async def get_few_shots(
+        self,
+        category: Optional[str] = None,
+        query_vec: Optional[np.ndarray] = None,
+        top_k: int = 5,
+    ) -> List[Dict[str, Any]]:
+        """Fetch ai.few_shot_examples filtrados por category o por similitud.
+
+        Prioridad:
+          1. Si query_vec: calcula similarity cosine sobre user_input_embedding
+             (si los examples tienen embedding cacheado) o busca por texto.
+          2. Si category: WHERE category = X, sin ranking vectorial.
+          3. Sin filtros: devuelve los top_k más recientes.
+
+        Returns:
+            Lista de dicts con: id, category, user_input, sql_output,
+            explanation, quality_score, usage_count.
+        """
+        if query_vec is not None:
+            return await self._few_shots_by_vector(query_vec, top_k, category)
+        if category:
+            return await self._few_shots_by_category(category, top_k)
+        return await self._few_shots_top_recent(top_k)
+
+    async def _few_shots_by_category(
+        self, category: str, top_k: int
+    ) -> List[Dict[str, Any]]:
+        sql = """
+            SELECT TOP (?) id, category, user_input, sql_output,
+                           explanation, quality_score, usage_count
+            FROM ai.few_shot_examples
+            WHERE category = ? AND is_active = 1
+            ORDER BY quality_score DESC, usage_count DESC
+        """
+        try:
+            rows = await asyncio.wait_for(
+                asyncio.to_thread(self._db.execute_query, sql, (top_k, category)),
+                timeout=10.0,
+            )
+            return rows or []
+        except Exception as e:
+            logger.warning("RagService few_shots_by_category error: %s", e)
+            return []
+
+    async def _few_shots_top_recent(self, top_k: int) -> List[Dict[str, Any]]:
+        sql = """
+            SELECT TOP (?) id, category, user_input, sql_output,
+                           explanation, quality_score, usage_count
+            FROM ai.few_shot_examples
+            WHERE is_active = 1
+            ORDER BY quality_score DESC, created_at DESC
+        """
+        try:
+            rows = await asyncio.wait_for(
+                asyncio.to_thread(self._db.execute_query, sql, (top_k,)),
+                timeout=10.0,
+            )
+            return rows or []
+        except Exception as e:
+            logger.warning("RagService few_shots_top_recent error: %s", e)
+            return []
+
+    async def _few_shots_by_vector(
+        self,
+        query_vec: np.ndarray,
+        top_k: int,
+        category: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Ranking por cosine similarity sobre embeddings de ai.few_shot_examples.
+
+        Estrategia:
+          - Busca en el cache de ai.embeddings los que tienen
+            source_type='few_shot' (o similar).
+          - Si no hay embeddings para few_shots, fallback a by_category/recent
+            y ordena por similitud textual (cosine del query vs embed del input).
+        """
+        # Intentar via cache de embeddings (source_type = 'few_shot')
+        await self._ensure_cache_fresh()
+        few_shot_ids = [
+            emb_id for emb_id, meta in self._cache_metadata.items()
+            if meta.get("source_type") in ("few_shot", "few_shot_example")
+            and (category is None or meta.get("entity_type") == category)
+        ]
+
+        if few_shot_ids:
+            scored: List[Dict[str, Any]] = []
+            for emb_id in few_shot_ids:
+                vec = self._cache_embeddings[emb_id]
+                sim = cosine_similarity(query_vec, vec)
+                meta = self._cache_metadata[emb_id]
+                scored.append({
+                    "id": meta.get("entity_id", emb_id),
+                    "similarity": sim,
+                    "source_type": meta.get("source_type"),
+                })
+            scored.sort(key=lambda x: x["similarity"], reverse=True)
+            top_entity_ids = [r["id"] for r in scored[:top_k]]
+
+            # Fetch filas completas
+            if top_entity_ids:
+                placeholders = ", ".join(["?"] * len(top_entity_ids))
+                sql = f"""
+                    SELECT id, category, user_input, sql_output,
+                           explanation, quality_score, usage_count
+                    FROM ai.few_shot_examples
+                    WHERE id IN ({placeholders}) AND is_active = 1
+                """
+                try:
+                    rows = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            self._db.execute_query, sql, tuple(top_entity_ids)
+                        ),
+                        timeout=10.0,
+                    )
+                    if rows:
+                        # Reordenar por similitud calculada
+                        id_to_sim = {r["id"]: r["similarity"] for r in scored}
+                        for row in rows:
+                            row["similarity"] = id_to_sim.get(row["id"], 0.0)
+                        rows.sort(key=lambda x: x.get("similarity", 0.0), reverse=True)
+                        return rows
+                except Exception as e:
+                    logger.warning("RagService few_shots_by_vector DB error: %s", e)
+
+        # Fallback: sin embeddings de few_shots → by_category o recent
+        logger.debug(
+            "RagService few_shots_by_vector: sin embeddings few_shot en cache — fallback."
+        )
+        if category:
+            return await self._few_shots_by_category(category, top_k)
+        return await self._few_shots_top_recent(top_k)
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 5. SYSTEM PROMPT
+    # ──────────────────────────────────────────────────────────────────────────
+
+    async def get_system_prompt(self, prompt_name: str) -> str:
+        """Fetch ai.system_prompts.prompt_text por nombre.
+
+        Returns:
+            El texto del prompt o cadena vacía si no existe.
+        """
+        sql = """
+            SELECT TOP 1 prompt_text
+            FROM ai.system_prompts
+            WHERE prompt_name = ? AND is_active = 1
+            ORDER BY version DESC
+        """
+        try:
+            rows = await asyncio.wait_for(
+                asyncio.to_thread(self._db.execute_query, sql, (prompt_name,)),
+                timeout=5.0,
+            )
+            if rows and rows[0].get("prompt_text"):
+                return str(rows[0]["prompt_text"])
+        except Exception as e:
+            logger.warning("RagService get_system_prompt error name=%s: %s", prompt_name, e)
+        return ""
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # 6. INVALIDAR CACHE (para testing y reload forzado)
+    # ──────────────────────────────────────────────────────────────────────────
+
+    def invalidate_cache(self) -> None:
+        """Fuerza recarga del cache en el próximo search_similar."""
+        self._cache_loaded_at = None
+        self._cache_count = 0
+        logger.info("RagService: cache invalidado manualmente.")
+
+    @property
+    def cache_info(self) -> Dict[str, Any]:
+        """Metadatos del estado actual del cache (para health checks)."""
+        loaded_at_iso = (
+            self._cache_loaded_at.isoformat()
+            if self._cache_loaded_at
+            else None
+        )
+        return {
+            "vectors_loaded": len(self._cache_embeddings),
+            "cache_count_bd": self._cache_count,
+            "loaded_at": loaded_at_iso,
+            "estimated_mb": round(len(self._cache_embeddings) * 3584 * 4 / (1024 * 1024), 2),
+            "embed_model": self._embed_model,
+            "ollama_url": self._ollama_url,
+        }
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── Singleton FastAPI
+# ══════════════════════════════════════════════════════════════════════════════
+
+_rag_service_instance: Optional[RagService] = None
+
+
+def get_rag_service() -> RagService:
+    """Retorna la instancia singleton de RagService.
+
+    Se inicializa en el primer acceso usando app.database.db.
+    V468 invocará esta función desde el endpoint /ai/chat.
+    """
+    global _rag_service_instance
+    if _rag_service_instance is None:
+        # Import tardío para evitar circular import con app.database
+        from app.database import db as app_db  # noqa: PLC0415
+        _rag_service_instance = RagService(
+            db_pool=app_db,
+            ollama_url=_RAG_OLLAMA_URL,
+            embed_model=_RAG_EMBED_MODEL,
+        )
+        logger.info("RagService singleton creado.")
+    return _rag_service_instance
+
+
+def reset_rag_service_singleton() -> None:
+    """Resetea el singleton (solo para tests)."""
+    global _rag_service_instance
+    _rag_service_instance = None
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── RAGService (legacy) — extracción entidades + contexto BD
+# ══════════════════════════════════════════════════════════════════════════════
 
 
 class RAGService:

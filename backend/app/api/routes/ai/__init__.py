@@ -3,6 +3,7 @@
 Sub-routers:
   - chat.py        POST /chat
   - rag.py         POST /chat-rag
+  - nlrag.py       POST /chat-nlrag   ← V468: pipeline NL→RAG completo
   - copilot.py     POST /contextual-query
   - experts.py     POST /expert/{id}, GET /experts
   - status.py      GET /status, POST /model-recheck
@@ -15,7 +16,7 @@ consume vía `from app.api.routes.ai import router`.
 """
 from fastapi import APIRouter
 
-from . import chat, copilot, experts, rag, status
+from . import chat, copilot, experts, nlrag, rag, status
 # Re-exportar utilidades públicas usadas por otros módulos (ai_analysis, ai_chat, etc.)
 from .config import (
     EXPERTOS_MAP,
@@ -62,6 +63,7 @@ from .prompts import SYSTEM_PROMPT
 router = APIRouter()
 router.include_router(chat.router)
 router.include_router(rag.router)
+router.include_router(nlrag.router)
 router.include_router(copilot.router)
 router.include_router(experts.router)
 router.include_router(status.router)
