@@ -49,6 +49,7 @@ from app.api.routes import (
     accounting,
     auth,
     behavioral,
+    system_status,
     dies,
     components,
     work_orders,
@@ -507,6 +508,7 @@ app.add_middleware(ErrorHandlerMiddleware)
 
 # --- Registrar Routers ---
 app.include_router(auth.router, prefix=settings.API_PREFIX, tags=["Autenticación"])
+app.include_router(system_status.router, tags=["System Status"])
 app.include_router(behavioral.router, prefix=settings.API_PREFIX, tags=["Biometric Behavioral Learning"])
 app.include_router(rbac.router, prefix=settings.API_PREFIX, tags=["RBAC"])
 app.include_router(accounting.router, prefix=f"{settings.API_PREFIX}", tags=["Contabilidad y Fiscal"])

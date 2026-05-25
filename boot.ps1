@@ -114,14 +114,27 @@ try {
 
 # ─── 4. Frontend Vite ────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "[4/4] Frontend Vite (puerto 3001)" -ForegroundColor Yellow
+Write-Host '[4/4] Frontend Vite (puerto 3001)' -ForegroundColor Yellow
 $frontend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 3001 | Measure-Object).Count
 if ($frontend_running -eq 0) {
-    Write-Host "      arrancando Vite dev..." -ForegroundColor Gray
+    Write-Host "      arrancando Vite dev (puede tardar 20s)..." -ForegroundColor Gray
     Start-Process -FilePath "cmd.exe" `
         -ArgumentList "/c", "cd /d $paveros_root\frontend && npm run dev > $paveros_root\frontend\dev.log 2>&1" `
         -WindowStyle Minimized | Out-Null
-    Start-Sleep -Seconds 8
+    # Polling readiness en lugar de sleep fijo (Vite tarda ~18s)
+    $attempts = 0
+    $vite_ready = $false
+    while ($attempts -lt 30) {
+        Start-Sleep -Seconds 2
+        try {
+            $r = Invoke-WebRequest -Uri "http://localhost:3001/" -UseBasicParsing -TimeoutSec 2
+            if ($r.StatusCode -eq 200) { $vite_ready = $true; break }
+        } catch { }
+        $attempts++
+    }
+    if (-not $vite_ready) {
+        Write-Host "      [FAIL] Vite no arrancó tras 60s — ver F:\PaverOS\frontend\dev.log" -ForegroundColor Red
+    }
 }
 try {
     $r = Invoke-WebRequest -Uri "http://localhost:3001/" -UseBasicParsing -TimeoutSec 5
