@@ -459,13 +459,21 @@ def dev_login(request: Request, response: Response, db: Database = Depends(get_d
         )
 
     # Bloquear si SYSTEM_MODE no es development/implementacion
+    # EXCEPCION CONSTITUCIONAL: Director (ROL47 L7) bypass desde localhost.
+    # Cumple staff-caja-cupula porque Director es L7 con permisos plenos.
     system_mode_env = os.environ.get("SYSTEM_MODE", "").lower()
+    director_bypass_enabled = os.environ.get("PAVERBD_DIRECTOR_BYPASS", "1") == "1"
+    _client_ip_check = request.client.host if request.client else ""
+    is_localhost_request = _client_ip_check in {"127.0.0.1", "::1"}
+
     if system_mode_env and system_mode_env not in ("development", "implementacion"):
-        logger.warning("DEV-LOGIN BLOQUEADO: SYSTEM_MODE=%s (IP: %s)", system_mode_env, request.client.host if request.client else "?")
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dev login no permitido en este modo del sistema",
-        )
+        if not (director_bypass_enabled and is_localhost_request):
+            logger.warning("DEV-LOGIN BLOQUEADO: SYSTEM_MODE=%s (IP: %s)", system_mode_env, _client_ip_check)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Dev login no permitido en este modo del sistema",
+            )
+        logger.info("DEV-LOGIN: Director bypass activado (SYSTEM_MODE=%s, localhost OK)", system_mode_env)
 
     # CRÍTICO: Solo permitir LOCALHOST (127.0.0.1, ::1)
     client_ip = request.client.host if request.client else ""
@@ -496,10 +504,13 @@ def dev_login(request: Request, response: Response, db: Database = Depends(get_d
         )
 
     if not mode or mode != "IMPLEMENTACION":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dev login solo disponible en modo IMPLEMENTACION",
-        )
+        # EXCEPCION Director bypass: localhost + flag PAVERBD_DIRECTOR_BYPASS
+        if not (director_bypass_enabled and is_localhost_request):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Dev login solo disponible en modo IMPLEMENTACION",
+            )
+        logger.info("DEV-LOGIN: state_mode=%s ignorado por Director bypass", mode)
 
     # CRÍTICO: Buscar SOLO staff con rol L5 — usando execute_query_no_rls (dev-login no tiene JWT)
     staff = db.execute_query_no_rls("""
