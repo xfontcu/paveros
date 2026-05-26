@@ -121,7 +121,9 @@ desktop.ini
 
 # ── Datos extracción puntual (NO commitear) ──────────────────────────────────
 M-2395_extract.json
+M-2395_extract*.json
 M-2395_payload.json
+M-*_extract*.json
 *_extract_raw.json
 **/visi_full_extract/output/
 
@@ -135,6 +137,13 @@ M-2395_payload.json
 # ── BD migration outputs ─────────────────────────────────────────────────────
 database/migrations/*.sql.applied
 database/migrations/*.sql.rollback
+
+# ── SQL Server Audit binarios auto-generados (2026-05-26 Fase 2b) ───────────
+*.sqlaudit
+database/audit/*.sqlaudit
+
+# ── Watchdog Windows Task Scheduler XML (huérfano, no commitear) ────────────
+watchdog_task.xml
 
 # ── Lock files que sí queremos (override) ────────────────────────────────────
 !**/poetry.lock
