@@ -142,18 +142,18 @@ class AuditMiddleware(BaseHTTPMiddleware):
                     # Sub-accion ADR-008 categoria C7: dead-letter queue para audit.
                     def _audit_sync():
                         try:
-                            global_db.execute_non_query("""
-                                INSERT INTO maintenance.audit_ledger
-                                    (company_id, table_name, record_id,
-                                     action, new_values,
-                                     performed_by, performed_at,
-                                     ip_address, session_context)
-                                VALUES (?, ?, ISNULL(TRY_CAST(? AS UNIQUEIDENTIFIER), NEWID()),
-                                        ?, ?, ?, SYSDATETIME(), ?, ?)
-                            """, [
-                                company_id, table_name, record_id, action,
-                                context_json, staff_id, ip_addr, session_ctx,
-                            ])
+                            # V495 2026-05-26: redirigido a canónica dbo.audit_ledger
+                            # vía SP wrapper sp_audit_log_event. maintenance.audit_ledger
+                            # quedó deprecada por V430 (40 inserts drift acumulados).
+                            global_db.execute_non_query(
+                                "EXEC dbo.sp_audit_log_event @company_id=?, @table_name=?, "
+                                "@record_id=?, @action=?, @new_values=?, "
+                                "@performed_by=?, @ip_address=?, @session_context=?",
+                                [
+                                    company_id, table_name, record_id, action,
+                                    context_json, staff_id, ip_addr, session_ctx,
+                                ]
+                            )
                         except Exception as exc_inner:
                             logger.critical(
                                 "FALLO DE AUDITORIA async - operacion %s %s SIN registro: %s",

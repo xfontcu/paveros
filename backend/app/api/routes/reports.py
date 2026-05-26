@@ -1021,7 +1021,7 @@ def _generate_informe_dimensional(db: Database, entity_id: str, company: dict) -
 
     # Construir identificadores V6.4
     pos = spare.get("position_code") or "-"
-    rev = spare.get("revision_code") or "00"
+    rev = spare.get("revision_code") or "//"  # MDCT 4.3.35: // = original
     die_number = spare.get("die_number") or spare.get("die_number_v64") or "-"
     lot = spare.get("lot_number") or "-"
     smart_code = spare.get("v64_code") or spare.get("smart_code_base") or f"POS{pos}-REV{rev}-{die_number}-LOTE{lot}"

@@ -257,7 +257,27 @@ def adapt_component(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
     bbox_x, bbox_y, bbox_z = parse_medidas_netas(fld("Medidas Netas"))
     version = parse_revision_to_version(fld("Revisión"))
 
+    # V486 2026-05-26: revision_code MDCT 4.3.35
+    # '//' = pieza original sin revisión; '00'-'99' = nº revisión
+    # VISI a veces devuelve un solo dígito ('0','1'...) → zero-pad obligatorio
+    revision_raw = fld("Revisión").strip()
+    if revision_raw.isdigit() and len(revision_raw) == 1:
+        revision_code = "0" + revision_raw
+    elif revision_raw.isdigit() and len(revision_raw) >= 2:
+        revision_code = revision_raw[-2:]
+    else:
+        revision_code = revision_raw if revision_raw else "//"
+
     proveedor = fld("Proveedor") or None
+    # V499 2026-05-26: cascade fallback proveedor desde nomenclature ALL-CAPS
+    # Patrón M-2395: bodies catálogo proveedor llevan "NNNN_PROVEEDOR_..."
+    # (ej. "1014_ROYME_Muelle_..."). Si Proveedor plantilla vacío, parsear.
+    if not proveedor:
+        nom_for_supplier = fld("Nomenclature") or fld("Definition") or fld("Part Number")
+        if nom_for_supplier and "_" in nom_for_supplier:
+            parts = nom_for_supplier.split("_")
+            if len(parts) > 1 and parts[1].isupper() and len(parts[1]) >= 3 and parts[1].isalpha():
+                proveedor = parts[1].capitalize()
     medidas_brutas = fld("Medidas Brutas") or None
     util_n = fld("Util Nº") or None
 
@@ -276,6 +296,7 @@ def adapt_component(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
         "tratamiento_termico": tratamiento_texto or None,
         "recubrimiento": recubrimiento,
         "version": version,
+        "revision_code": revision_code,  # V486 MDCT 4.3.35
         "bbox_x_mm": bbox_x,
         "bbox_y_mm": bbox_y,
         "bbox_z_mm": bbox_z,

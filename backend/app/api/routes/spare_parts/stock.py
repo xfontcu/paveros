@@ -126,7 +126,7 @@ def create_spare_part(data: SparePartCreateRequest, db: Database = Depends(get_d
     # Get position_code and revision_code from die_components
     cr = db.execute_query("SELECT position_code, revision_code FROM engineering.die_components WHERE id = ?", [data.component_def_id])
     pos = cr[0]["position_code"] if cr else "0000"
-    rev = cr[0]["revision_code"] if cr and cr[0].get("revision_code") else "00"
+    rev = cr[0]["revision_code"] if cr and cr[0].get("revision_code") else "//"  # MDCT 4.3.35: // = original
 
     # Generate V6.4 lot number via SP
     lot = "00"

@@ -33,7 +33,7 @@ router = APIRouter()
 @router.get("/next-lot/{die_number}/{position_code}")
 @handle_api_error
 @catch_api_errors
-def get_next_lot(die_number: str, position_code: str, revision_code: str = "00", db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def get_next_lot(die_number: str, position_code: str, revision_code: str = "//", db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):  # MDCT 4.3.35: // = original
     """Get next lot number for V6.4 code generation."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")

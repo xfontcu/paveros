@@ -166,20 +166,39 @@ def capture_body_image(
             # Continuar y capturar el ensamble completo (foto compartida).
             pass
 
-        # 3. Capturar PNG. image_type=2 = PNG según convención típica VISI.
+        # 3a. Vista isométrica (portado de paver_full_export.bas líneas 670-679).
+        # VISI 2025.2 expone ViewIsometric / SetView("Isometric") / SetViewOrientation(7).
+        # Probamos en cascada — solo uno necesita funcionar.
+        for view_attempt in ("ViewIsometric", "SetView_Iso", "SetViewOrientation_7"):
+            try:
+                if view_attempt == "ViewIsometric":
+                    visi.ViewIsometric()
+                elif view_attempt == "SetView_Iso":
+                    visi.SetView("Isometric")
+                else:
+                    visi.SetViewOrientation(7)
+                break
+            except Exception:
+                continue
+
+        # 3b. Zoom all (portado de paver_full_export.bas líneas 682-690).
+        for zoom_attempt in ("ZoomAll", "ZoomExtents", "ViewAll", "ZoomFit"):
+            try:
+                getattr(visi, zoom_attempt)()
+                break
+            except Exception:
+                continue
+
+        # 3c. Esperar render antes de captura (VBA usa Application.Wait 1s).
+        time.sleep(0.5)
+
+        # 3d. Capturar PNG (V500 2026-05-26: Director eligió PNG canónico, sin fallback BMP).
+        # VISI SaveImageFileFromActiveWindow image_type: 0=BMP, 1=JPG, 2=PNG.
         width, height = image_size
         try:
             visi.SaveImageFileFromActiveWindow(width, height, str(out_path), 2)
         except Exception as e:
-            # Fallback: probar image_type=0 (BMP). Algunos builds VISI usan
-            # códigos distintos. Sobreescribir a .bmp para mantener consistencia.
-            try:
-                bmp_path = out_dir / f"{body_id}.bmp"
-                visi.SaveImageFileFromActiveWindow(width, height, str(bmp_path), 0)
-                if bmp_path.is_file() and bmp_path.stat().st_size > 0:
-                    return str(bmp_path)
-            except Exception:
-                pass
+            print(f"[WARN] PNG capture failed body_id={body_id}: {e}", file=sys.stderr, flush=True)
             return None
 
         return str(out_path) if out_path.is_file() and out_path.stat().st_size > 0 else None

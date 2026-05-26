@@ -150,7 +150,7 @@ def parse_visi_csv(content: str, delimiter: str = ";") -> list[CSVRow]:
         rows.append(CSVRow(
             position_code=_normalize_position_code(row[0]),
             description=row[1],
-            revision_code=row[2] if row[2] else "00",
+            revision_code=row[2] if row[2] else "//",  # MDCT 4.3.35: // = pieza original
             quantity=qty,
             material_code=row[4],
             treatment=row[5],

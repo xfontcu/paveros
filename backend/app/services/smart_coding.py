@@ -71,7 +71,7 @@ def parse_smart_code(code: str) -> dict:
         'raw': 'A001-00-2050-01',
         'valid': True,
         'position_code': 'A001',   # 4 car
-        'revision_code': '00',     # 2 díg
+        'revision_code': '//',     # MDCT 4.3.35: '//' original | '00'..'99' revisión
         'die_suffix': '2050',      # 4 díg
         'batch': '01',             # 2 díg
     }

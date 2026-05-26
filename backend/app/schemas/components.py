@@ -36,7 +36,7 @@ class ComponentStatusEnum(str, Enum):
 
 class ComponentDefBase(BaseModel):
     position_code: str = Field(..., min_length=4, max_length=4, description="Código posición [A-Z][0-9]{3}")
-    revision_code: str = Field(default="00", min_length=2, max_length=2)
+    revision_code: str = Field(default="//", min_length=2, max_length=2)  # MDCT 4.3.35
     component_category: ComponentCategoryEnum
     material_id: UUID
     coating_id: Optional[UUID] = None
