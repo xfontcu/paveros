@@ -1,0 +1,320 @@
+/**
+ * ComponentDetail - PaverBD
+ * Detalle completo de definición de componente (engineering.die_components).
+ * Muestra TODOS los campos organizados por secciones:
+ *   - Identidad + Smart-Code
+ *   - Clasificación MDCT auto (V476/V477)
+ *   - Recambio (V478d)
+ *   - Texto VISI raw (V480)
+ *   - FK a maestros
+ *   - Geometría / dimensiones
+ *   - Especificaciones técnicas
+ *   - Comercial / stock
+ *   - Imagen
+ *   - Auditoría
+ */
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams, Link } from 'react-router-dom'
+import {
+  Package, Tag, Wrench, Image as ImageIcon, FileText, Layers, Ruler,
+  Shield, Euro, Clock, Hash, ArrowLeft, CheckCircle, XCircle, AlertTriangle,
+} from 'lucide-react'
+import { components } from '../services/api'
+import { Card } from '../components/ui'
+import EntityLink from '../components/ui/EntityLink'
+import clsx from 'clsx'
+
+interface Row { label: string; value: unknown; mono?: boolean; badge?: 'green' | 'red' | 'yellow' | 'gray' | 'blue' }
+
+function Section({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Card>
+      <div className="p-5">
+        <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+          {icon}{title}
+        </h3>
+        <div className="space-y-1">{children}</div>
+      </div>
+    </Card>
+  )
+}
+
+function InfoRow({ label, value, mono, badge }: Row) {
+  const display = value === null || value === undefined || value === '' ? '—' : String(value)
+  const badgeClass = badge ? clsx(
+    'inline-block px-2 py-0.5 rounded text-xs font-medium',
+    badge === 'green' && 'bg-green-100 text-green-700',
+    badge === 'red' && 'bg-red-100 text-red-700',
+    badge === 'yellow' && 'bg-yellow-100 text-yellow-700',
+    badge === 'blue' && 'bg-blue-100 text-blue-700',
+    badge === 'gray' && 'bg-gray-100 text-gray-600',
+  ) : ''
+  return (
+    <div className="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-b-0">
+      <span className="text-xs text-gray-500 flex-shrink-0">{label}</span>
+      <span className={clsx('text-sm text-right ml-2 break-all', mono && 'font-mono', badge && badgeClass)}>
+        {display}
+      </span>
+    </div>
+  )
+}
+
+function fmtBool(v: unknown): { label: string; badge: Row['badge'] } {
+  if (v === null || v === undefined) return { label: 'NULL', badge: 'gray' }
+  return v ? { label: 'Sí', badge: 'green' } : { label: 'No', badge: 'red' }
+}
+
+function fmtDate(v: unknown): string {
+  if (!v || typeof v !== 'string') return '—'
+  try { return new Date(v).toLocaleString('es-ES') } catch { return v }
+}
+
+export default function ComponentDetail() {
+  const { t } = useTranslation()
+  const { id } = useParams<{ id: string }>()
+  const [comp, setComp] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!id) return
+    setLoading(true)
+    components.get(id)
+      .then(setComp)
+      .catch((e: any) => setError(e?.response?.data?.detail || e?.message || 'Error'))
+      .finally(() => setLoading(false))
+  }, [id])
+
+  if (loading) return <div className="p-6 text-gray-500">Cargando…</div>
+  if (error) return <div className="p-6"><div className="bg-red-50 border-l-4 border-red-500 p-4 text-red-700">{error}</div></div>
+  if (!comp) return <div className="p-6 text-gray-500">No encontrado</div>
+
+  const sparePart = fmtBool(comp.is_spare_part)
+  const sparePartMdct = fmtBool(comp.is_spare_part_mdct)
+  const sparePartEff = fmtBool(comp.is_spare_part_effective)
+  const driftFlag = fmtBool(comp.mdct_drift_flag)
+
+  return (
+    <div className="container mx-auto p-6 max-w-7xl space-y-4">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <Link to="/components" className="text-gray-500 hover:text-gray-700 mt-1.5">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold font-mono flex items-center gap-3">
+              {comp.position_code}<span className="text-gray-400">-</span>{comp.revision_code}
+              <span className="text-sm font-sans font-normal text-gray-500">
+                Troquel <EntityLink type="die" id={comp.die_id} label={comp.die_number || ''} />
+              </span>
+            </h1>
+
+            {/* Badges row */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Legacy category */}
+              <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+                <Tag className="w-3 h-3 mr-1" />
+                {comp.component_category}
+              </span>
+
+              {/* MDCT layer + subcategory */}
+              {comp.mdct_layer && comp.mdct_layer !== 'UNKNOWN' ? (
+                <span className={clsx(
+                  'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium',
+                  comp.mdct_layer === 'INFERIOR' && 'bg-amber-100 text-amber-800',
+                  comp.mdct_layer === 'INTERMEDIA' && 'bg-purple-100 text-purple-800',
+                  comp.mdct_layer === 'SUPERIOR' && 'bg-sky-100 text-sky-800',
+                )}>
+                  <Layers className="w-3 h-3 mr-1" />
+                  {comp.mdct_layer} · {comp.mdct_subcategory}
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-200 text-gray-500 text-xs font-medium">
+                  <AlertTriangle className="w-3 h-3 mr-1" />
+                  MDCT UNKNOWN
+                </span>
+              )}
+
+              {/* Wear class */}
+              {comp.wear_class && (
+                <span className={clsx(
+                  'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-bold',
+                  comp.wear_class === 'A' && 'bg-red-100 text-red-700',
+                  comp.wear_class === 'B' && 'bg-orange-100 text-orange-700',
+                  comp.wear_class === 'C' && 'bg-emerald-100 text-emerald-700',
+                )}>
+                  Wear {comp.wear_class}
+                </span>
+              )}
+
+              {/* RECAMBIO */}
+              {comp.is_spare_part_effective === true && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-green-600 text-white text-xs font-semibold uppercase tracking-wide">
+                  <Wrench className="w-3 h-3 mr-1" />
+                  Recambio
+                </span>
+              )}
+              {comp.is_spare_part_effective === false && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-500 text-xs font-medium">
+                  <XCircle className="w-3 h-3 mr-1" />
+                  No recambio
+                </span>
+              )}
+
+              {/* Override manual indicator */}
+              {comp.is_spare_part !== null && comp.is_spare_part !== undefined && (
+                <span className="inline-flex items-center px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-medium uppercase">
+                  override manual
+                </span>
+              )}
+
+              {/* Drift flag */}
+              {comp.mdct_drift_flag === true && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-yellow-100 text-yellow-800 text-xs font-medium" title="Categoría legacy no coincide con MDCT 4.3.1">
+                  <AlertTriangle className="w-3 h-3 mr-1" />
+                  Drift codificación
+                </span>
+              )}
+
+              {/* Active/inactive */}
+              {!comp.is_active && (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-red-600 text-white text-xs font-semibold">
+                  INACTIVO
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Imagen si existe */}
+      {comp.component_image_path && (
+        <Card>
+          <div className="p-3">
+            <img
+              src={comp.component_image_path}
+              alt={`Componente ${comp.position_code}`}
+              className="max-w-md mx-auto rounded"
+            />
+          </div>
+        </Card>
+      )}
+
+      {/* Grid de secciones */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        {/* 1. Identidad + Smart-Code */}
+        <Section title="Identidad MDCT 4.3.35" icon={<Hash className="w-4 h-4" />}>
+          <InfoRow label="ID" value={comp.id} mono />
+          <InfoRow label="Posición" value={comp.position_code} mono />
+          <InfoRow label="Revisión" value={comp.revision_code} mono />
+          <InfoRow label="Smart Code Base" value={comp.smart_code_base} mono />
+          <InfoRow label="Smart Code Canonical (MDCT 4.3.35)" value={comp.smart_code_canonical} mono />
+          <InfoRow label="Util Nº (cache)" value={comp.die_number_cache} mono />
+          <InfoRow label="Drawing Number" value={comp.drawing_number} mono />
+        </Section>
+
+        {/* 2. Clasificación MDCT */}
+        <Section title="Clasificación MDCT 4.3.1 (auto)" icon={<Tag className="w-4 h-4" />}>
+          <InfoRow label="Categoría legacy" value={comp.component_category} badge="blue" />
+          <InfoRow label="Wear class" value={comp.wear_class} mono />
+          <InfoRow label="MDCT layer" value={comp.mdct_layer} badge={comp.mdct_layer === 'UNKNOWN' ? 'yellow' : 'green'} />
+          <InfoRow label="MDCT subcategory" value={comp.mdct_subcategory} />
+          <InfoRow label="Drift flag" value={driftFlag.label} badge={driftFlag.badge} />
+        </Section>
+
+        {/* 3. Recambio */}
+        <Section title="Recambio (V478)" icon={<Wrench className="w-4 h-4" />}>
+          <InfoRow label="is_spare_part (override)" value={sparePart.label} badge={sparePart.badge} />
+          <InfoRow label="is_spare_part_mdct (auto)" value={sparePartMdct.label} badge={sparePartMdct.badge} />
+          <InfoRow label="is_spare_part_effective" value={sparePartEff.label} badge={sparePartEff.badge} />
+        </Section>
+
+        {/* 4. Descripción VISI */}
+        <Section title="Descripción (Recanvis Field3)" icon={<FileText className="w-4 h-4" />}>
+          <InfoRow label="VISI body name" value={comp.visi_body_name} />
+          <InfoRow label="Description" value={comp.description} />
+        </Section>
+
+        {/* 5. Texto VISI raw V480 */}
+        <Section title="Texto VISI raw (V480)" icon={<FileText className="w-4 h-4" />}>
+          <InfoRow label="Material text" value={comp.material_text} mono />
+          <InfoRow label="Coating text" value={comp.coating_text} mono />
+          <InfoRow label="Medidas Brutas text" value={comp.medidas_brutas_text} mono />
+        </Section>
+
+        {/* 6. FK maestros */}
+        <Section title="Normalizado (FK maestros)" icon={<Package className="w-4 h-4" />}>
+          <InfoRow label="Material" value={comp.material_name ? `${comp.material_name} (${comp.material_code || '—'})` : null} />
+          <InfoRow label="Coating" value={comp.coating_name} />
+          <InfoRow label="Supplier" value={comp.supplier_name} />
+          <InfoRow label="Supplier ref" value={comp.supplier_ref} mono />
+          <InfoRow label="Normalized component id" value={comp.normalized_component_id} mono />
+        </Section>
+
+        {/* 7. Especificaciones técnicas */}
+        <Section title="Especificaciones técnicas" icon={<Shield className="w-4 h-4" />}>
+          <InfoRow label="Hardness spec (Tratamiento)" value={comp.hardness_spec} mono />
+          <InfoRow label="Surface finish (Acabado)" value={comp.surface_finish_spec} mono />
+        </Section>
+
+        {/* 8. Geometría / Medidas Netas */}
+        <Section title="Geometría (Medidas Netas)" icon={<Ruler className="w-4 h-4" />}>
+          <InfoRow label="Bbox X (mm)" value={comp.bbox_x_mm} mono />
+          <InfoRow label="Bbox Y (mm)" value={comp.bbox_y_mm} mono />
+          <InfoRow label="Bbox Z (mm)" value={comp.bbox_z_mm} mono />
+          <InfoRow label="Volume (mm³)" value={comp.volume_mm3} mono />
+          <InfoRow label="Surface area (mm²)" value={comp.surface_area_mm2} mono />
+          <InfoRow label="Cutting perimeter (mm)" value={comp.cutting_perimeter_mm} mono />
+          <InfoRow label="Exterior perimeter (mm)" value={comp.exterior_perimeter_mm} mono />
+        </Section>
+
+        {/* 9. Longitudes / Regrind */}
+        <Section title="Longitudes / Regrind" icon={<Ruler className="w-4 h-4" />}>
+          <InfoRow label="Nominal length (mm)" value={comp.nominal_length_mm} mono />
+          <InfoRow label="Minimum safe length (mm)" value={comp.minimum_safe_length_mm} mono />
+          <InfoRow label="Grinding allowance (mm)" value={comp.grinding_allowance_mm} mono />
+          <InfoRow label="Max regrind cycles" value={comp.max_regrind_cycles} mono />
+        </Section>
+
+        {/* 10. Cantidad / Stock / Coste */}
+        <Section title="Comercial / Stock" icon={<Euro className="w-4 h-4" />}>
+          <InfoRow label="Cantidad" value={comp.quantity} mono />
+          <InfoRow label="Unit cost (EUR)" value={comp.unit_cost_eur ? Number(comp.unit_cost_eur).toFixed(2) : null} mono />
+          <InfoRow label="Min stock level" value={comp.min_stock_level} mono />
+          <InfoRow label="Reorder quantity" value={comp.reorder_quantity} mono />
+        </Section>
+
+        {/* 11. Imagen / extracción */}
+        <Section title="Imagen / Extracción" icon={<ImageIcon className="w-4 h-4" />}>
+          <InfoRow label="Image path" value={comp.component_image_path} mono />
+          <InfoRow label="Image extracted at" value={fmtDate(comp.image_extracted_at)} />
+          <InfoRow label="Extraction method" value={comp.extraction_method} mono />
+          <InfoRow label="Geometry source" value={comp.geometry_source} mono />
+          <InfoRow label="Geometry updated at" value={fmtDate(comp.geometry_updated_at)} />
+        </Section>
+
+        {/* 12. Auditoría */}
+        <Section title="Auditoría / Sistema" icon={<Clock className="w-4 h-4" />}>
+          <InfoRow label="Is active" value={comp.is_active ? 'Sí' : 'No'} badge={comp.is_active ? 'green' : 'red'} />
+          <InfoRow label="Created at" value={fmtDate(comp.created_at)} />
+          <InfoRow label="Created by" value={comp.created_by} mono />
+          <InfoRow label="Modified at" value={fmtDate(comp.modified_at)} />
+          <InfoRow label="Modified by" value={comp.modified_by} mono />
+          <InfoRow label="VISI last sync" value={fmtDate(comp.visi_last_sync_at)} />
+          <InfoRow label="Company id" value={comp.company_id} mono />
+          <InfoRow label="Die revision id" value={comp.die_revision_id} mono />
+        </Section>
+
+        {/* 13. System-versioning (temporal) */}
+        <Section title="Temporal (system-versioning)" icon={<Layers className="w-4 h-4" />}>
+          <InfoRow label="Sys start time" value={fmtDate(comp.SysStartTime)} />
+          <InfoRow label="Sys end time" value={fmtDate(comp.SysEndTime)} />
+        </Section>
+
+      </div>
+    </div>
+  )
+}

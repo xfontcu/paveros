@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaverOS</title>
+  <meta name="theme-color" content="#c8a45a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- PWA manifest deshabilitado tras Big Bang ADR-002 (2026-05-18). Reactivar con estrategia PWA limpia. -->
+  <link rel="icon" type="image/png" href="/paver-icon-192.png" />
+  <link rel="apple-touch-icon" href="/paver-icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div id="root">
+    <div id="paver-boot-loader" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f9fafb;font-family:system-ui,sans-serif;">
+      <div style="text-align:center;color:#374151;">
+        <div style="display:inline-block;width:48px;height:48px;border:4px solid #c8a45a;border-top-color:transparent;border-radius:50%;animation:paver-spin 1s linear infinite;"></div>
+        <p style="margin-top:16px;font-size:14px;">Cargando PaverOS...</p>
+      </div>
+    </div>
+    <div id="paver-boot-error" style="display:none;position:fixed;inset:0;background:#fef2f2;padding:24px;font-family:system-ui,sans-serif;color:#7f1d1d;overflow:auto;z-index:9999;">
+      <h2 style="margin:0 0 12px 0;font-size:18px;">⚠️ PaverOS no ha arrancado</h2>
+      <p style="margin:0 0 8px 0;font-size:13px;">React no ha montado en 8s. Errores capturados:</p>
+      <pre id="paver-boot-error-log" style="background:#fff;border:1px solid #fca5a5;padding:12px;font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:60vh;overflow:auto;"></pre>
+      <button onclick="location.reload(true)" style="margin-top:12px;padding:8px 16px;background:#c8a45a;color:#fff;border:0;border-radius:6px;cursor:pointer;">Recargar (limpio)</button>
+    </div>
+    <style>@keyframes paver-spin{to{transform:rotate(360deg)}}</style>
+  </div>
+  <script>
+    (function(){
+      var errs=[];
+      window.addEventListener('error',function(e){errs.push('ERROR: '+(e.message||e.error)+' @ '+(e.filename||'?')+':'+(e.lineno||0));});
+      window.addEventListener('unhandledrejection',function(e){errs.push('PROMISE: '+(e.reason&&(e.reason.message||e.reason))||'?');});
+      setTimeout(function(){
+        var root=document.getElementById('root');
+        var stillLoading=document.getElementById('paver-boot-loader');
+        if(stillLoading&&stillLoading.parentNode===root){
+          document.getElementById('paver-boot-loader').style.display='none';
+          var box=document.getElementById('paver-boot-error');
+          var log=document.getElementById('paver-boot-error-log');
+          log.textContent=(errs.length?errs.join('\n\n'):'Sin errores JS capturados.\n\nReact no ha montado el árbol — probable problema de red, providers en loading infinito, o bundle cacheado obsoleto.\n\nURL: '+location.href+'\nNavegador: '+navigator.userAgent);
+          box.style.display='block';
+        }
+      },8000);
+    })();
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

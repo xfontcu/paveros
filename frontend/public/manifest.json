@@ -1,0 +1,52 @@
+{
+  "name": "PaverBD - Sistema de Gesti\u00f3n Industrial",
+  "short_name": "PaverBD",
+  "description": "GMAO + ERP + Ingenier\u00eda - Grupo P\u00e0ver",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#c8a45a",
+  "orientation": "any",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "/paver-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/paver-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/paver-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ordenes de Fabricaci\u00f3n",
+      "short_name": "OFs",
+      "url": "/manufacturing-orders",
+      "icons": [{ "src": "/paver-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ordenes de Trabajo",
+      "short_name": "OTs",
+      "url": "/work-orders",
+      "icons": [{ "src": "/paver-icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Troqueles",
+      "short_name": "Dies",
+      "url": "/dies",
+      "icons": [{ "src": "/paver-icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
