@@ -91,7 +91,7 @@ $backend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyCont
 if ($backend_running -eq 0) {
     Write-Host "      arrancando backend..." -ForegroundColor Gray
     Start-Process -FilePath "powershell.exe" `
-        -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "$paveros_root\restart-backend.ps1" `
+        -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "$paveros_root\tooling\ops\restart-backend.ps1" `
         -WorkingDirectory $paveros_root `
         -WindowStyle Minimized | Out-Null
     # Esperar readiness
