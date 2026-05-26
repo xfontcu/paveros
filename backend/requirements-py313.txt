@@ -1,0 +1,27 @@
+# requirements-py313.txt — variante para Python 3.13 venv (PaverOS)
+# Creado tras Big Bang ADR-002 cuando el venv usa Python 3.13 (compatible con tarea Windows SYSTEM).
+# Copia de requirements.txt con pyodbc bumpeado a 5.2.0 (única versión con wheel oficial Python 3.13).
+# requirements.txt original SIN MODIFICAR.
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+pyodbc==5.2.0
+pydantic==2.9.0
+pydantic-settings==2.5.0
+python-jose[cryptography]==3.3.0
+bcrypt==4.2.1
+python-multipart==0.0.9
+python-dotenv==1.0.1
+slowapi==0.1.9
+openpyxl==3.1.5
+python-docx==1.1.2
+fpdf2==2.8.1
+psutil==6.1.1
+msal==1.35.1
+pywin32==308
+simpy==4.1.1
+paho-mqtt==2.1.0
+# Sprint 4 — WebAuthn cripto real
+webauthn>=2.0.0
+cryptography>=42.0.0
+cbor2>=5.6.0
