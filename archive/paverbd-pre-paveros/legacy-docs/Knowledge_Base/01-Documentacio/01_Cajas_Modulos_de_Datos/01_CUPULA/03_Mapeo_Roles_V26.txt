@@ -1,0 +1,70 @@
+# MAPEO DE ROLES: Filosóficos ↔ Operativos
+# PaverOS - Unificación Híbrida B+C
+# Fecha: 2026-02-09
+
+===============================================================================
+LEYENDA:
+  [=] Equivalencia directa (fusionar en uno)
+  [→] El filosófico es padre del operativo (herencia)
+  [∅] Rol único sin equivalente (mantener)
+===============================================================================
+
+## SOLAPAMIENTOS Y FUSIONES [=]
+
+| # | ROL FILOSÓFICO                        | ROL OPERATIVO                              | ACCIÓN           |
+|---|---------------------------------------|--------------------------------------------|--------------------|
+| 1 | Arquitecto de Bases de Datos          | Administrador de BD (DBA)                  | [=] FUSIONAR       |
+| 2 | Especialista en Ciberseguridad        | Responsable Cumplimiento Legal             | [=] FUSIONAR       |
+| 3 | Ingeniero DevOps                      | Especialista Infraestructura TI            | [=] FUSIONAR       |
+| 4 | Especialista Mantenimiento Predictivo | Técnico Mantenimiento Preventivo           | [=] FUSIONAR       |
+| 5 | Consultor Calidad (IATF)              | Analista Calidad / Mejora Continua         | [=] FUSIONAR       |
+| 6 | Analista Logística                    | Operario Almacén / Logística               | [=] FUSIONAR       |
+| 7 | Analista de Negocio                   | Analista Financiero / Controller           | [=] FUSIONAR       |
+
+-------------------------------------------------------------------------------
+
+## HERENCIAS [→] (Operativo hereda de Filosófico)
+
+| # | ROL FILOSÓFICO (PADRE)                | ROL OPERATIVO (HIJO)                       |
+|---|---------------------------------------|-----------------------------------------------|
+| 1 | Ingeniero de Procesos de Estampación  | → Operario Producción Especializado           |
+| 2 | Ingeniero de Procesos de Estampación  | → Inspector de Calidad en Línea               |
+| 3 | Especialista Mantenimiento Predictivo | → Técnico Mantenimiento Correctivo            |
+| 4 | Diseñador UI/UX                       | → Supervisor de Turno (interfaz operativa)    |
+| 5 | Analista de Negocio                   | → Representante de Ventas                     |
+| 6 | Ingeniero Sistemas PLC/SCADA          | → Operario Producción Especializado           |
+
+-------------------------------------------------------------------------------
+
+## ROLES ÚNICOS FILOSÓFICOS [∅] (Sin equivalente operativo - MANTENER)
+
+| # | ROL FILOSÓFICO                               | JUSTIFICACIÓN                              |
+|---|----------------------------------------------|----------------------------------------------|
+| 1 | Científico de Datos (IA y Modelado)          | Perfil estratégico, no operativo diario      |
+| 2 | Desarrollador Backend                        | Desarrollo interno, no puesto de planta      |
+| 3 | Desarrollador Frontend                       | Desarrollo interno, no puesto de planta      |
+| 4 | Especialista en Documentación Técnica        | Rol transversal de soporte                   |
+| 5 | Consultor Gestión del Cambio                 | Rol de transformación cultural               |
+| 6 | Experto en Sostenibilidad Industrial         | Estratégico, no operativo                    |
+| 7 | Abogado Propiedad Industrial                 | Consultoría legal especializada              |
+| 8 | Especialista Infraestructura Hardware        | Mantenimiento TI físico                      |
+
+-------------------------------------------------------------------------------
+
+## ROLES ÚNICOS OPERATIVOS [∅] (Sin equivalente filosófico - MANTENER)
+
+| # | ROL OPERATIVO                                | JUSTIFICACIÓN                              |
+|---|----------------------------------------------|----------------------------------------------|
+| 1 | Gestor Cadena Suministro / Compras           | Rol de negociación y adquisiciones           |
+| 2 | Especialista Ingeniería de Proyectos         | Diseño técnico de producto                   |
+| 3 | Planificador de Producción / Scheduler       | Gestión de cronogramas                       |
+| 4 | Especialista RRHH / Gestión Talento          | Gestión de personas                          |
+
+===============================================================================
+RESUMEN CONSOLIDACIÓN:
+  - Fusiones:        7 pares → 7 roles unificados
+  - Herencias:       6 relaciones padre-hijo
+  - Únicos Filos:    8 roles
+  - Únicos Operat:   4 roles
+  - TOTAL ESTIMADO: ~20-22 roles finales
+===============================================================================

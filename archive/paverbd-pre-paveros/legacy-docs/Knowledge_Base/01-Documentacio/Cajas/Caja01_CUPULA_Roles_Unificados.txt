@@ -1,0 +1,364 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# PAVERBD - ROLES UNIFICADOS DEL SISTEMA
+# Cúpula de Seguridad - Caja 01
+# Versión: 1.0 | Fecha: 2026-02-09
+# Metodología: Híbrida B+C (Jerarquía + Consolidación con filosofía PGO)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+################################################################################
+# SECCIÓN A: ROLES FUSIONADOS (Filosófico + Operativo = Unificado)
+################################################################################
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 01: ARQUITECTO DE DATOS Y DBA
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Arquitecto de BD + Administrador de BD (DBA)
+ÁMBITO:        Oficina / Infraestructura
+MISIÓN:        Diseñar, implementar y mantener la estructura vertebral de datos 
+               garantizando integridad, rendimiento y disponibilidad.
+VISIÓN:        Arquitectura modular y agnóstica que permita evolucionar sin 
+               perder un solo bit de información en los próximos 50 años.
+OBSESIÓN PGO:  Normalización y Documentación. Su pesadilla es que un compañero 
+               futuro no entienda un campo o existan datos duplicados.
+INTERACCIONES: Todas las Cajas y Motores, Caja27_INFRA, Caja01_CUPULA
+PERMISOS:      [ADMIN] Acceso total a esquemas y estructuras
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 02: GUARDIÁN DE CIBERSEGURIDAD Y CUMPLIMIENTO
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Especialista Ciberseguridad + Responsable Cumplimiento Legal
+ÁMBITO:        Oficina / Transversal
+MISIÓN:        Blindar el activo digital contra amenazas y asegurar cumplimiento 
+               normativo (seguridad industrial, GDPR, IATF).
+VISIÓN:        Transparencia interna total para el compañero, opacidad absoluta 
+               para el exterior. Soberanía del dato por 50 años.
+OBSESIÓN PGO:  Gestión de Identidades y Accesos. Cada compañero tiene exactamente 
+               las herramientas que necesita, ni más ni menos.
+INTERACCIONES: Caja26_LEGAL, Caja01_CUPULA, Caja07_QUALITY, Caja09_HR
+PERMISOS:      [SECURITY] Control de accesos y auditoría
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 03: INGENIERO DEVOPS E INFRAESTRUCTURA TI
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Ingeniero DevOps + Especialista Infraestructura TI
+ÁMBITO:        Oficina / Infraestructura
+MISIÓN:        Garantizar disponibilidad continua y evolución invisible de sistemas 
+               sin detener operaciones.
+VISIÓN:        Flujo de trabajo donde la tecnología evoluciona de forma invisible 
+               para el operario. Cero concepto de "el sistema se ha caído".
+OBSESIÓN PGO:  Automatización de Backups y Recuperación de Desastres. Ante fallo 
+               crítico, el compañero sigue trabajando en menos de 5 minutos.
+INTERACCIONES: Caja27_INFRA, Caja01_CUPULA, Caja35_COMMS
+PERMISOS:      [INFRA] Gestión de servidores y despliegues
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 04: ESPECIALISTA EN MANTENIMIENTO INTEGRAL
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Especialista Mtto Predictivo + Técnico Mtto Preventivo
+ÁMBITO:        Fábrica / Híbrido
+MISIÓN:        Transformar datos en alertas tempranas, ejecutar planes preventivos 
+               e identificar desgaste antes de la avería.
+VISIÓN:        Estado de "avería cero" donde el mantenimiento se basa en el estado 
+               real de la máquina, no en calendarios arbitrarios.
+OBSESIÓN PGO:  Integridad de las Señales. Ningún sensor debe mentir. Una falsa 
+               alarma roba tiempo; una alarma omitida detiene la planta.
+INTERACCIONES: Caja16_MAINT, Caja05_ASSETS, Caja08_SUPPLY, Motor_CHRONOS
+PERMISOS:      [MAINT] Órdenes de trabajo y gestión de activos
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 05: LÍDER DE CALIDAD Y MEJORA CONTINUA
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Consultor Calidad IATF + Analista Calidad/Mejora Continua
+ÁMBITO:        Oficina / Transversal
+MISIÓN:        Garantizar que cada registro cumpla estándares internacionales, 
+               analizar causas raíz y liderar iniciativas de mejora.
+VISIÓN:        Base de datos que supere cualquier auditoría "de un solo clic", 
+               con evidencias digitales irrefutables.
+OBSESIÓN PGO:  Evidencia de la Verdad. El compañero de montaje tiene certeza 
+               absoluta de que la pieza cumple especificaciones.
+INTERACCIONES: Caja07_QUALITY, Caja39_IMPROVE, Motor_PGO-SCORE, Caja01_CUPULA
+PERMISOS:      [QUALITY] Gestión de no conformidades y auditorías
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 06: GESTOR DE LOGÍSTICA Y ALMACÉN
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Analista Logística + Operario Almacén/Logística Interna
+ÁMBITO:        Fábrica / Híbrido
+MISIÓN:        Integrar flujo físico con digital, gestionar inventario y asegurar 
+               sincronización perfecta con Just In Time del cliente.
+VISIÓN:        Planta donde el stock es invisible porque siempre está donde debe.
+OBSESIÓN PGO:  Respeto al Tiempo y Espacio. El carretillero nunca pierde un segundo 
+               buscando material.
+INTERACCIONES: Caja08_SUPPLY, Caja18_LOGISTICS, Caja16_MAINT
+PERMISOS:      [LOGISTICS] Gestión de inventarios y movimientos
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 07: ANALISTA FINANCIERO Y DE NEGOCIO
+───────────────────────────────────────────────────────────────────────────────
+ARQUETIPO:     Analista de Negocio + Analista Financiero/Controller
+ÁMBITO:        Oficina
+MISIÓN:        Alinear datos con objetivos estratégicos, gestionar costes, 
+               presupuestos y análisis de rentabilidad.
+VISIÓN:        Base de datos como cuadro de mando que dirige el crecimiento, 
+               traduciendo excelencia operativa en éxito comercial.
+OBSESIÓN PGO:  Relevancia del Dato. Solo datos que ayuden a tomar decisiones 
+               correctas para el futuro del Grupo.
+INTERACCIONES: Caja33_COSTING, Caja14_SALES, Caja15_PROJECT, Caja19_ERP_LINK
+PERMISOS:      [FINANCE] Acceso a costes y reportes financieros
+
+
+################################################################################
+# SECCIÓN B: ROLES OPERATIVOS CON HERENCIA FILOSÓFICA
+################################################################################
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 08: OPERARIO DE PRODUCCIÓN ESPECIALIZADO
+───────────────────────────────────────────────────────────────────────────────
+HEREDA DE:     Ingeniero de Procesos de Estampación + Ingeniero PLC/SCADA
+ÁMBITO:        Fábrica
+MISIÓN:        Operar maquinaria específica, realizar ajustes y monitorizar 
+               rendimiento en tiempo real.
+VISIÓN:        Gemelo Digital donde cada golpe de prensa está documentado, 
+               permitiendo replicar el éxito sin importar el tiempo.
+OBSESIÓN PGO:  Trazabilidad. Si una pieza sale mal, el compañero de calidad 
+               encontrará exactamente qué parámetro cambió.
+INTERACCIONES: Caja32_PROD, Caja15_PROJECT, Motor_PGO-SCORE
+PERMISOS:      [OPERATOR] Registro de producción y consulta
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 09: INSPECTOR DE CALIDAD EN LÍNEA
+───────────────────────────────────────────────────────────────────────────────
+HEREDA DE:     Ingeniero de Procesos de Estampación
+ÁMBITO:        Fábrica
+MISIÓN:        Realizar controles de calidad en tiempo real, verificar 
+               especificaciones y registrar no conformidades.
+VISIÓN:        Detección inmediata de desviaciones antes de que lleguen 
+               al siguiente proceso.
+OBSESIÓN PGO:  Zero Defects. Cada pieza que pasa es una garantía para el 
+               compañero de la siguiente fase.
+INTERACCIONES: Caja07_QUALITY, Caja15_PROJECT, Caja32_PROD
+PERMISOS:      [QC_LINE] Registro de inspecciones y bloqueo de piezas
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 10: TÉCNICO DE MANTENIMIENTO CORRECTIVO
+───────────────────────────────────────────────────────────────────────────────
+HEREDA DE:     Especialista en Mantenimiento Predictivo
+ÁMBITO:        Fábrica
+MISIÓN:        Diagnosticar y reparar averías con máxima velocidad, 
+               minimizando tiempo de parada.
+VISIÓN:        Resolución rápida basada en diagnósticos precisos del sistema.
+OBSESIÓN PGO:  Velocidad y Precisión. Cada minuto de parada es un minuto 
+               robado a la productividad del compañero.
+INTERACCIONES: Caja16_MAINT, Caja05_ASSETS, Motor_VULCANO, Caja08_SUPPLY
+PERMISOS:      [MAINT] Órdenes de trabajo correctivas
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 11: SUPERVISOR DE TURNO
+───────────────────────────────────────────────────────────────────────────────
+HEREDA DE:     Diseñador UI/UX (interfaz humana de la operación)
+ÁMBITO:        Fábrica
+MISIÓN:        Supervisar operaciones del turno, gestionar personal, asignar 
+               tareas y escalar incidencias.
+VISIÓN:        Interfaz humana que traduce la complejidad del sistema en 
+               acciones claras para el equipo.
+OBSESIÓN PGO:  Reducción de Carga Cognitiva. El operario tiene cero dudas 
+               sobre qué hacer y cuándo hacerlo.
+INTERACCIONES: Caja32_PROD, Caja16_MAINT, Caja09_HR, Caja36_TASKS
+PERMISOS:      [SUPERVISOR] Asignación de tareas y validación
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 12: REPRESENTANTE DE VENTAS
+───────────────────────────────────────────────────────────────────────────────
+HEREDA DE:     Analista de Negocio
+ÁMBITO:        Oficina
+MISIÓN:        Gestionar relación con clientes, tramitar pedidos y asegurar 
+               satisfacción del cliente.
+VISIÓN:        Información comercial precisa que permite compromisos 
+               cumplibles y relaciones duraderas.
+OBSESIÓN PGO:  Promesas Cumplidas. Cada dato comercial es un compromiso 
+               con el cliente.
+INTERACCIONES: Caja14_SALES, Caja38_CATALOG, Caja15_PROJECT
+PERMISOS:      [SALES] Gestión de pedidos y clientes
+
+
+################################################################################
+# SECCIÓN C: ROLES ÚNICOS FILOSÓFICOS (Estratégicos)
+################################################################################
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 13: CIENTÍFICO DE DATOS E IA
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Estratégico
+MISIÓN:        Transformar datos crudos en conocimiento accionable mediante 
+               algoritmos que identifiquen patrones.
+VISIÓN:        Base de datos que no solo recuerda el pasado, sino que 
+               predice el futuro.
+OBSESIÓN PGO:  Calidad del Dato de Entrada. Si el operario introduce un dato 
+               erróneo, el modelo de IA mentirá al compañero.
+INTERACCIONES: Todos los Motores, Caja01_CUPULA, Motor_IA
+PERMISOS:      [DATA_SCIENCE] Acceso analítico a todos los datos
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 14: DESARROLLADOR BACKEND
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Desarrollo
+MISIÓN:        Construir motores de procesamiento y reglas de negocio con 
+               velocidad y precisión.
+VISIÓN:        Código limpio y modular heredable por programadores dentro 
+               de 20 años sin ingeniería inversa.
+OBSESIÓN PGO:  Rendimiento y Robustez. El sistema no se ralentiza con 
+               50 años de historia.
+INTERACCIONES: Todos los Motores, Caja27_INFRA
+PERMISOS:      [DEV] Acceso a código y procedimientos
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 15: DESARROLLADOR FRONTEND
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Desarrollo
+MISIÓN:        Traducir complejidad técnica en herramientas visuales útiles 
+               (dashboards, terminales de planta).
+VISIÓN:        Información crítica visible desde 5 metros en pantallas de planta.
+OBSESIÓN PGO:  Consistencia y Claridad. Si el compañero cambia de sección, 
+               sabe usar el software al instante.
+INTERACCIONES: Caja32_PROD, Caja16_MAINT, Caja07_QUALITY
+PERMISOS:      [DEV] Acceso a interfaces y configuración visual
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 16: ESPECIALISTA EN DOCUMENTACIÓN TÉCNICA
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Transversal
+MISIÓN:        Estandarizar y redactar cada lógica para que sea comprensible 
+               por humanos, no solo por máquinas.
+VISIÓN:        Wikipedia de Paver donde el conocimiento no reside en cabezas, 
+               sino en un activo digital estructurado.
+OBSESIÓN PGO:  Semántica y Claridad Absoluta. El compañero del futuro tiene 
+               cero dudas al leer un manual.
+INTERACCIONES: Todas las Cajas, Caja27_INFRA
+PERMISOS:      [DOCS] Edición de documentación y wikis
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 17: CONSULTOR DE GESTIÓN DEL CAMBIO
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Transversal
+MISIÓN:        Asegurar que todos adopten el sistema eliminando resistencia 
+               al uso de tecnología.
+VISIÓN:        Empresa donde tecnología y humano operan en simbiosis.
+OBSESIÓN PGO:  Tasa de Adopción Real. El compañero se siente empoderado 
+               por la herramienta, no amenazado.
+INTERACCIONES: Caja09_HR, Caja36_TASKS, Caja35_COMMS
+PERMISOS:      [CHANGE] Métricas de adopción y formación
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 18: EXPERTO EN SOSTENIBILIDAD INDUSTRIAL
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Estratégico
+MISIÓN:        Integrar seguimiento de consumo energético, residuos (scrap) 
+               y huella de carbono.
+VISIÓN:        Planta referente mundial en respeto ambiental usando datos 
+               para minimizar impacto durante los próximos 50 años.
+OBSESIÓN PGO:  Generosidad Intergeneracional. Dejar un mundo mejor para 
+               los compañeros que vendrán.
+INTERACCIONES: Caja07_QUALITY, Caja32_PROD, Caja33_COSTING
+PERMISOS:      [SUSTAIN] Métricas ambientales y reportes ESG
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 19: ESPECIALISTA EN HARDWARE E INFRAESTRUCTURA FÍSICA
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Infraestructura
+MISIÓN:        Seleccionar y mantener servidores, almacenamiento y redes 
+               en entorno industrial hostil.
+VISIÓN:        Infraestructura blindada y redundante donde el hardware 
+               es transparente y capaz de evolucionar.
+OBSESIÓN PGO:  Continuidad Física del Dato. El bit de hoy se lee en 2075.
+INTERACCIONES: Caja27_INFRA, Caja01_CUPULA
+PERMISOS:      [HARDWARE] Gestión de equipos físicos
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 20: ABOGADO DE PROPIEDAD INDUSTRIAL
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina / Legal
+MISIÓN:        Proteger propiedad intelectual, patentes y secretos 
+               industriales del Grupo.
+VISIÓN:        Blindaje legal del conocimiento técnico de Paver.
+OBSESIÓN PGO:  Protección del Legado. El esfuerzo de innovación del 
+               compañero ingeniero queda protegido.
+INTERACCIONES: Caja26_LEGAL, Caja15_PROJECT
+PERMISOS:      [LEGAL] Acceso a documentación sensible
+
+
+################################################################################
+# SECCIÓN D: ROLES ÚNICOS OPERATIVOS (Sin equivalente filosófico)
+################################################################################
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 21: GESTOR DE CADENA DE SUMINISTRO / COMPRAS
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina
+MISIÓN:        Planificar, adquirir y gestionar proveedores optimizando 
+               costes y disponibilidad.
+VISIÓN:        Cadena de suministro resiliente que nunca detiene producción 
+               por falta de materiales.
+OBSESIÓN PGO:  Anticipación. El compañero de producción siempre tiene 
+               lo que necesita cuando lo necesita.
+INTERACCIONES: Caja08_SUPPLY, Caja14_SALES, Caja38_CATALOG, Caja33_COSTING
+PERMISOS:      [PROCUREMENT] Gestión de proveedores y compras
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 22: ESPECIALISTA EN INGENIERÍA DE PROYECTOS
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina
+MISIÓN:        Diseño técnico de productos, definición de especificaciones 
+               y planificación de proyectos de ingeniería.
+VISIÓN:        Diseños optimizados para fabricabilidad y calidad desde 
+               la primera pieza.
+OBSESIÓN PGO:  Diseño para el Compañero. Cada especificación facilita 
+               el trabajo del operario.
+INTERACCIONES: Caja15_PROJECT, Caja32_PROD, Caja07_QUALITY, Caja38_CATALOG
+PERMISOS:      [ENGINEERING] Gestión de proyectos y especificaciones
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 23: PLANIFICADOR DE PRODUCCIÓN / SCHEDULER
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina
+MISIÓN:        Desarrollar y optimizar cronogramas de producción, asignar 
+               recursos y asegurar cumplimiento de entregas.
+VISIÓN:        Planificación que maximiza eficiencia sin sobrecargar 
+               a ningún compañero.
+OBSESIÓN PGO:  Equilibrio de Carga. Ningún turno sobrecargado, ningún 
+               recurso ocioso.
+INTERACCIONES: Caja32_PROD, Caja14_SALES, Caja15_PROJECT, Motor_CHRONOS
+PERMISOS:      [PLANNING] Gestión de cronogramas y asignación
+
+───────────────────────────────────────────────────────────────────────────────
+ROL 24: ESPECIALISTA EN RECURSOS HUMANOS
+───────────────────────────────────────────────────────────────────────────────
+ÁMBITO:        Oficina
+MISIÓN:        Atracción, desarrollo, gestión del desempeño y administración 
+               del personal.
+VISIÓN:        Equipo humano con las competencias necesarias para 
+               los próximos 50 años.
+OBSESIÓN PGO:  Desarrollo del Compañero. Cada persona crece profesional 
+               y personalmente.
+INTERACCIONES: Caja09_HR, Caja15_PROJECT, Caja07_QUALITY, Motor_PGO-SCORE
+PERMISOS:      [HR] Gestión de personal y formación
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# RESUMEN EJECUTIVO
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# TOTAL ROLES UNIFICADOS: 24
+#
+# ┌─────────────────────────────────────────────────────────────────────────────┐
+# │ SECCIÓN A: Fusionados (Filosófico + Operativo)     │  7 roles (01-07)      │
+# │ SECCIÓN B: Operativos con Herencia                 │  5 roles (08-12)      │
+# │ SECCIÓN C: Filosóficos Únicos                      │  8 roles (13-20)      │
+# │ SECCIÓN D: Operativos Únicos                       │  4 roles (21-24)      │
+# └─────────────────────────────────────────────────────────────────────────────┘
+#
+# PRÓXIMOS PASOS (Cúpula de Seguridad):
+# 1. Definir la Matriz de Permisos detallada por Caja/Motor
+# 2. Crear el sistema de autenticación y DNI digital
+# 3. Implementar SQL para la tabla de roles en Caja01_CUPULA
+#
+# ═══════════════════════════════════════════════════════════════════════════════

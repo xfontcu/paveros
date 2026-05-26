@@ -1,0 +1,33 @@
+# PLAN MAESTRO REFINADO: EXCELENCIA "CERO CERO" EN MECANIZADOS (PAVER OMEGA V26)
+Fecha: 2026-03-14
+Estado: REFINADO "CERO CERO" - PENDIENTE VALIDACIÓN FINAL
+
+## 1. MISIÓN ESTRATÉGICA "CERO CERO"
+Alcanzar la trazabilidad forense total vinculando cada pieza de acero a su origen físico (taco/bobina) y asegurando que la sabiduría del mecanizador esté blindada por biometría.
+
+## 2. PILARES REFINADOS (VERDICTO DEL CONCILIO)
+
+### A. Geometría e Identidad (CSV Visi)
+- **Decisión:** Importación automática de componentes mediante el formato identificado en `ComponentsTroquels.csv`.
+- **Novedad:** Vinculación obligatoria: **ID_Pieza <-> ID_Taco_Materia_Prima**. No se inicia el mecanizado si el taco no tiene el certificado de calidad validado en la `Caja 05`.
+- **Estatus:** Identificación de columnas (Articulo, Posición, Material) completada.
+
+### B. Seguridad y Resiliencia (El Frenazo)
+- **Decisión:** Implementación de identificación biométrica (Rol 44) para la firma de programas CNC por parte del Experto (Rol 26).
+- **Control:** Un programa sin firma válida genera un **frenazo administrativo** (bloqueo de flujo en la Cúpula) y una alerta roja inmediata. Sin bloqueo físico inicial de máquina para mantener la flexibilidad operativa.
+- **Estatus:** Confirmado por el usuario.
+
+### C. Energía y Sostenibilidad (IoT Proyectado)
+- **Decisión:** Proyectar la instalación de pinzas amperimétricas inteligentes y conexión OPC-UA para la toma de datos de energía en tiempo real.
+- **Métrica:** El **Motor GAIA** integrará estos datos para el cálculo de la huella de carbono por pieza.
+- **Estatus:** Fase de pre-instalación aprobada.
+
+## 3. HOJA DE RUTA ACTUALIZADA
+1. **Fase 1:** Configurar el Parser de CSV para `ComponentsTroquels.csv`.
+2. **Fase 2:** Diseñar la tabla de vinculación `Piece_RawMaterial_Link`.
+3. **Fase 3:** Implementar el "Frenazo" en el Workflow de la Cúpula.
+4. **Fase 4:** Especificar hardware IoT para medición de energía CNC.
+
+**FIRMADO:**
+- El Concilio de los 45 Expertos
+- Paver Omega OS Brain (Modo Refinado Cero Cero)

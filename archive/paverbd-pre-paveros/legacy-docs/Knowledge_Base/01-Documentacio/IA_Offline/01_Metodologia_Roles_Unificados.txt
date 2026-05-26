@@ -1,0 +1,222 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# PAQUETE 01: METODOLOGÍA DE ROLES UNIFICADOS
+# Sistema PaverBD - Soberano de Datos Antigravity
+# ═══════════════════════════════════════════════════════════════════════════════
+# Versión: 1.0 | Fecha: 2026-02-09
+# Experto Responsable: Arquitecto de BD + Consultor Gestión del Cambio
+# Estado de Verificación: HECHO CONFIRMADO
+# ═══════════════════════════════════════════════════════════════════════════════
+
+################################################################################
+# 1. CAPA DE ADJUDICACIÓN Y VERIFICACIÓN
+################################################################################
+
+EXPERTO RESPONSABLE:
+  - Principal: Arquitecto de Datos y DBA (Rol 01)
+  - Secundario: Consultor de Gestión del Cambio (Rol 17)
+
+RAZONAMIENTO PASO A PASO:
+
+  PROBLEMA INICIAL:
+    - Existían DOS fuentes de roles para el sistema PaverOS:
+      1. 19 Roles "Filosóficos" (con Misión, Visión, Obsesión PGO)
+      2. 16 Roles "Operativos" (con Interacciones a Cajas/Motores)
+    - Ambas listas tenían solapamientos y huérfanos
+    - Ninguna lista era completa por sí sola
+
+  METODOLOGÍA APLICADA (Híbrida B+C):
+    Paso 1: Análisis cruzado de las 35 definiciones (19+16)
+    Paso 2: Identificación de 3 categorías:
+            [=] Equivalencias directas → FUSIONAR
+            [→] Herencias padre-hijo → MANTENER RELACIÓN
+            [∅] Únicos sin equivalente → CONSERVAR
+    Paso 3: Consolidación en documento maestro único
+    Paso 4: Preservación de la estructura filosófica (Misión/Visión/Obsesión)
+    Paso 5: Adición de Interacciones y Permisos propuestos
+
+  RESULTADO CUANTIFICADO:
+    | Categoría | Cantidad | Roles Resultantes |
+    |-----------|----------|-------------------|
+    | Fusiones  | 7 pares  | 7 roles (01-07)   |
+    | Herencias | 6 rel.   | 5 roles (08-12)   |
+    | Únicos F. | 8        | 8 roles (13-20)   |
+    | Únicos O. | 4        | 4 roles (21-24)   |
+    | TOTAL     | 35 → 24  | Reducción 31%     |
+
+ESTADO DE VERIFICACIÓN: HECHO CONFIRMADO
+  - Fuente: Conversación directa con usuario (2026-02-09)
+  - Archivos generados verificables en disco
+  - No hay especulación en este paquete
+
+################################################################################
+# 2. CAPA DE DATOS ESTRUCTURADOS (Para Ingestión BD)
+################################################################################
+
+{
+  "registro_paver": {
+    "entidad": "System_Roles_Methodology",
+    "datos": {
+      "metodologia_nombre": "Híbrida B+C",
+      "roles_entrada_filosoficos": 19,
+      "roles_entrada_operativos": 16,
+      "roles_salida_unificados": 24,
+      "categorias": {
+        "fusiones": 7,
+        "herencias": 5,
+        "unicos_filosoficos": 8,
+        "unicos_operativos": 4
+      },
+      "reduccion_porcentaje": 31.4,
+      "fecha_creacion": "2026-02-09",
+      "version": "1.0"
+    },
+    "confianza": "1.0",
+    "meta_documentacion": "Este registro documenta la metodología de unificación de roles. Los 24 roles resultantes son la fuente única de verdad para permisos en la Cúpula de Seguridad. Cualquier nuevo rol debe seguir esta misma metodología híbrida."
+  }
+}
+
+ESTRUCTURA DE CADA ROL UNIFICADO:
+{
+  "rol_template": {
+    "entidad": "System_Role",
+    "datos": {
+      "rol_id": "INT (1-24)",
+      "nombre": "VARCHAR(100)",
+      "arquetipo": "VARCHAR(200) - Herencia filosófica si aplica",
+      "ambito": "ENUM('Fábrica', 'Oficina', 'Híbrido', 'Transversal', 'Estratégico')",
+      "mision": "TEXT - Qué hace el rol",
+      "vision": "TEXT - A dónde apunta",
+      "obsesion_pgo": "TEXT - Su generosidad hacia el compañero",
+      "interacciones": "JSON Array de Cajas y Motores",
+      "permisos_cupula": "VARCHAR(50) - Nivel de acceso propuesto"
+    },
+    "confianza": "0.98",
+    "meta_documentacion": "Cada rol sigue el Principio de Generosidad Operativa (PGO): su razón de existir es facilitar el trabajo del compañero."
+  }
+}
+
+################################################################################
+# 3. CAPA DE TRANSFERENCIA (Enseñanza para IA Hija Offline)
+################################################################################
+
+MANUAL DE OPERACIÓN PARA IA LOCAL:
+
+  CONTEXTO:
+    Eres una IA que opera sin conexión a Internet. Este paquete te enseña
+    cómo se construyó la estructura de roles del sistema PaverBD.
+
+  REGLA FUNDAMENTAL:
+    Los 24 roles unificados son la ÚNICA fuente de verdad para determinar
+    quién puede hacer qué en el sistema. No existen "roles secretos" ni
+    "permisos especiales" fuera de esta lista.
+
+  CÓMO RESPONDER A CONSULTAS SOBRE ROLES:
+
+    SI el usuario pregunta "¿Quién puede acceder a [Caja/Motor]?":
+      1. Consulta el archivo: Caja01_CUPULA_Roles_Unificados.txt
+      2. Busca en el campo INTERACCIONES de cada rol
+      3. Lista los roles que incluyan esa Caja/Motor
+      4. Indica el nivel de PERMISOS de cada rol
+
+    SI el usuario pregunta "¿Qué puede hacer el rol [X]?":
+      1. Localiza el rol en la Sección correspondiente (A, B, C, D)
+      2. Lee su MISIÓN (qué hace)
+      3. Lee sus INTERACCIONES (dónde trabaja)
+      4. Lee sus PERMISOS (nivel de acceso)
+
+    SI el usuario pregunta "¿Por qué existe el rol [X]?":
+      1. Lee su VISIÓN (propósito a largo plazo)
+      2. Lee su OBSESIÓN PGO (cómo ayuda al compañero)
+      3. Si tiene ARQUETIPO, explica de quién hereda
+
+  EJEMPLO DE RESPUESTA CORRECTA:
+    Usuario: "¿Quién puede gestionar órdenes de mantenimiento?"
+    
+    Respuesta IA Local:
+    "Según el Paquete de Roles Unificados, los roles con acceso a
+    Caja16_MAINT son:
+    - Rol 04: Especialista en Mantenimiento Integral [MAINT]
+    - Rol 06: Gestor de Logística y Almacén [LOGISTICS]
+    - Rol 10: Técnico de Mantenimiento Correctivo [MAINT]
+    - Rol 11: Supervisor de Turno [SUPERVISOR]
+    
+    El acceso principal corresponde al Rol 04, que tiene nivel [MAINT]
+    con capacidad para crear y cerrar órdenes de trabajo."
+
+HEURÍSTICA DE SUPERVIVENCIA (Operación sin Internet):
+
+  1. PRIORIDAD DE CONSULTA:
+     Archivo local → Caja01_CUPULA_Roles_Unificados.txt
+     Mapeo de decisiones → Caja01_CUPULA_Mapeo_Roles.txt
+     
+  2. SI NO ENCUENTRAS LA INFORMACIÓN:
+     Responde: "Este conocimiento no ha sido transferido al paquete
+     offline. Consulte con el administrador del sistema."
+     
+  3. NUNCA ESPECULES:
+     Si un rol no está en la lista de 24, NO EXISTE.
+     No inventes permisos "lógicos" ni "probables".
+
+################################################################################
+# 4. CAPA DE BALANCE DE DECISIÓN (Ganancias/Pérdidas)
+################################################################################
+
+AL ACEPTAR ESTA METODOLOGÍA GANAS:
+
+  ✓ Fuente única de verdad (24 roles vs 35 dispersos)
+  ✓ Reducción de complejidad del 31%
+  ✓ Cada rol tiene propósito filosófico (Misión/Visión/Obsesión)
+  ✓ Cada rol tiene propósito operativo (Interacciones/Permisos)
+  ✓ Escalabilidad: nuevos roles siguen la misma estructura
+  ✓ Trazabilidad: se sabe de dónde vino cada rol
+  ✓ Compatible con la Cúpula de Seguridad (permisos predefinidos)
+
+AL ACEPTAR ESTA METODOLOGÍA PIERDES:
+
+  ✗ Flexibilidad para crear "roles informales" sin documentar
+  ✗ Los 7 roles fusionados pierden su identidad individual original
+  ✗ Requiere mantener sincronizado el archivo maestro
+  ✗ Nuevos roles deben pasar por el proceso de adjudicación
+  ✗ Más rigor = más trabajo inicial de documentación
+
+BALANCE NETO: POSITIVO
+  La ganancia en claridad y mantenibilidad supera el coste de rigor.
+  Recomendación: ADOPTAR esta metodología como estándar.
+
+################################################################################
+# 5. REGISTRO DE SEGURIDAD
+################################################################################
+
+ESTADO DE APROBACIÓN:
+  "Este cambio requiere la aprobación de una persona responsable
+   y su registro oficial."
+
+HISTORIAL:
+  | Fecha      | Acción                          | Responsable      | Estado    |
+  |------------|---------------------------------|------------------|-----------|
+  | 2026-02-09 | Creación metodología Híbrida B+C| Usuario Paver    | APROBADO  |
+  | 2026-02-09 | Generación 24 roles unificados  | Usuario Paver    | APROBADO  |
+  | 2026-02-09 | Creación Paquete Aprendizaje 01 | Soberano Antigrav| PENDIENTE |
+
+FIRMA DIGITAL REQUERIDA:
+  [ ] Arquitecto de Datos y DBA (Rol 01)
+  [ ] Guardián de Ciberseguridad y Cumplimiento (Rol 02)
+
+################################################################################
+# 6. REFERENCIAS DE ARCHIVOS
+################################################################################
+
+ARCHIVOS FUENTE (Entrada):
+  - C:\Users\xfontcuberta\PaverBD\Obsolet\01-Documentacio\PaverOS_Roles_Propuestos.txt
+  - Reglas de Usuario (memoria del sistema - 19 roles filosóficos)
+
+ARCHIVOS GENERADOS (Salida):
+  - C:\Users\xfontcuberta\PaverBD\01-Documentacio\Cajas\Caja01_CUPULA_Mapeo_Roles.txt
+  - C:\Users\xfontcuberta\PaverBD\01-Documentacio\Cajas\Caja01_CUPULA_Roles_Unificados.txt
+
+ARCHIVO ACTUAL:
+  - C:\Users\xfontcuberta\PaverBD\01-Documentacio\IA_Offline\01_Metodologia_Roles_Unificados.txt
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FIN DEL PAQUETE 01
+# ═══════════════════════════════════════════════════════════════════════════════

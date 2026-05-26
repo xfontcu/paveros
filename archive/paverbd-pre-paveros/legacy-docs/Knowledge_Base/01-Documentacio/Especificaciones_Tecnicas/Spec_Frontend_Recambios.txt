@@ -1,0 +1,90 @@
+# Especificación Funcional Frontend: Módulo Recambios (Zero-Typing)
+
+**Versión:** 1.0
+**Filosofía:** "Si no escribes, no te equivocas."
+**Estándar Codificación:** Manual V6.4 (Smart-Coding)
+
+***
+
+## 1. Principios de Diseño (Constitución Paver)
+
+1.  **Cero Escritura Manual (Zero-Typing):**
+    *   Todos los campos son Selectores (Dropdowns) o Escáneres.
+    *   Prohibido el `input type="text"` libre, excepto para descripciones u observaciones.
+2.  **Navegación Contextual (El Icono Mágico ⚙️):**
+    *   Junto a cada selector de dato maestro (ej: Cliente, Proveedor, Material), habrá un icono de **⚙️ (Engranaje)** o **➕ (Nuevo)**.
+    *   Al pulsarlo, se abre un **Panel Lateral Derecho (Offcanvas)** o **Modal**.
+    *   El usuario crea el dato maestro ahí mismo.
+    *   Al guardar, el Panel se cierra y el dato nuevo aparece **automáticamente seleccionado** en el formulario original.
+3.  **Todo es un Código de Barras (Universal Barcode):**
+    *   Cada entidad (Troquel, Componente, Ubicación, Usuario) tiene su propio QR único.
+    *   Formato QR: URI Acción (`paver://[entity_type]/[uuid]`).
+
+***
+
+## 2. Pantallas Principales
+
+### 2.1 Dashboard Principal (Hub)
+*   **Acceso:** Escaneo de Credencial (Badge) o Selección de Usuario (con PIN).
+*   **Módulos:** Grid de Iconos Grandes (Recambios, Ingeniería, Mantenimiento).
+*   **Barra Superior:** Buscador Universal (acepta pistola lectora).
+
+### 2.2 Ficha de Troquel (Die Context)
+*   **Cabecera:**
+    *   Título: "Troquel [2303]"
+    *   QR Generado: `paver://die/[die_uuid]` (Para imprimir y pegar en carpeta física).
+    *   Cliente: [Selector: Ford] [⚙️]
+*   **Lista de Componentes (Grid):**
+    *   Filas con foto miniatura, código Smart, Stock, Semáforo de Estado.
+    *   Acción: Click en fila -> Ficha Componente.
+
+### 2.3 Ficha de Componente (Genoma)
+*   **Formulario Smart-Coding V6.4 (Auto-generado):**
+    1.  **Posición:** [Selector: P001, M023...] (Viene de BOM).
+    2.  **Revisión:** [Selector: 00, 01, 02...]
+    3.  **Troquel:** [Solo Lectura: 2303]
+    *   *Resultado Visual:* **P001-00-2303**
+*   **Datos Maestros (con Icono ⚙️):**
+    *   Tipo: [Selector: Punzón] [⚙️]
+    *   Material: [Selector: HSS] [⚙️]
+    *   Proveedor: [Selector: Fibro] [⚙️]
+*   **Acciones:**
+    *   [IMPRIMIR ETIQUETA]: Genera PDF con QR + Datos legibles.
+
+### 2.4 Gestión de Stock (Movimientos)
+*   **Modo:** "Pistola en Mano".
+*   **Flujo:**
+    1.  Escanear Ubicación (`paver://loc/ALM_CEN_01`).
+    2.  Escanear Componente (`paver://part/P001-00-2303...`).
+    3.  Confirmar Cantidad (+/- Selector Numérico Grande).
+    4.  [GUARDAR]
+
+***
+
+## 3. Lógica de Modales (Master Data Quick-Add)
+
+**Ejemplo: Creando un Proveedor desde la Ficha de Componente:**
+1.  Usuario está en "Ficha Componente". Campo Proveedor vacío.
+2.  Usuario click en ➕ junto al selector.
+3.  **Panel Lateral** se desliza desde la derecha.
+    *   Título: "Nuevo Proveedor"
+    *   Nombre: [Input]
+    *   Código SAP: [Input]
+    *   [GUARDAR]
+4.  Panel se cierra.
+5.  Selector "Proveedor" ahora muestra y selecciona al nuevo proveedor creado.
+
+***
+
+## 4. Estándar de Etiquetado (Printing Strategy)
+
+### 4.1 Etiqueta de Componente (Papel/Ahesivo)
+*   **Tamaño:** 50x25mm (Zebra Standard).
+*   **Contenido:**
+    *   **QR Grande:** `paver://part/[uuid]`
+    *   **Texto Superior:** `P001-00-2303` (Negrita, Grande)
+    *   **Texto Inferior:** `Punzon Corte D10` | `Loc: A-01`
+
+### 4.2 Marcaje Directo (DPM - Láser)
+*   **Contenido:** DataMatrix (6x6mm).
+*   **Datos:** Solo UUID o Smart-Code corto (`P001-00-2303`), dependiendo de la resolución del láser.

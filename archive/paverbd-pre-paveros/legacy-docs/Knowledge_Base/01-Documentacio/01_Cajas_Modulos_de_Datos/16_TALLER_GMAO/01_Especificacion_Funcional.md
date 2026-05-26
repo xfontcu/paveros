@@ -1,0 +1,3 @@
+## 📋 TABLA DE CONTENIDOS
+...
+(Contenido de la especificación completa de GMAO...)

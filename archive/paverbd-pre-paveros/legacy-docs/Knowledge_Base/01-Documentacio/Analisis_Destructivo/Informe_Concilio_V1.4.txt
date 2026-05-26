@@ -1,0 +1,51 @@
+# Informe del Concilio de Expertos: Re-Análisis Destructivo (V1.4)
+**Fecha:** 2026-02-11
+**Protocolo:** PROMPT_MAESTRO_ANALISIS_DESTRUCTIVO (Enmienda 2)
+
+El Concilio ha sido invocado. La "Purga" ha concluido. A pesar de la robustez de la V1.4, el análisis molecular ha detectado **4 Grietas de Integridad**.
+
+## 🔴 Hallazgos Críticos (The Purge)
+
+### 1. Debilidad de Identidad (Rol 2 - Ciberseguridad)
+*   **Fallo:** En `quality_inspections`, el campo `inspector_id` es `NVARCHAR(50)`.
+*   **Riesgo:** Un atacante o un script mal configurado puede insertar inspecciones firmadas por "Batman" o "Camera_Null". Rompe la traza de auditoría real.
+*   **Violación:** Constitución 4.3 (Identity Anchors).
+
+### 2. "Stringly Typed" Locations (Rol 1 - Arquitecto)
+*   **Fallo:** En `inventory_stock`, el campo `location_id` es `NVARCHAR(50)` libre.
+*   **Riesgo:** Fragmentación de datos ("Estanteria1" vs "Estantería 1"). Imposible hacer inventario cruzado fiable.
+*   **Violación:** Obsesión PGO (Normalización).
+
+### 3. Opacidad Analítica en Scrap (Rol 13 - Data Scientist)
+*   **Fallo:** En `component_instances`, el campo `disposal_reason` es texto libre.
+*   **Riesgo:** Imposible hacer un Pareto de motivos de rechazo automático. "GIGO" (Garbage In, Garbage Out).
+*   **Violación:** Obsesión PGO (Calidad del Dato de Entrada).
+
+### 4. Backdoor Permanente (Rol 2 - Ciberseguridad)
+*   **Fallo:** `qr_access_token` en `planner_tasks` no tiene caducidad.
+*   **Riesgo:** Un QR impreso y tirado a la basura permite acceso perpetuo a reportar esa tarea.
+*   **Violación:** Dogma 2 (Mínimo Privilegio Temporal).
+
+---
+
+## 🛠️ Fase de Reparación (The Patch - V1.5)
+
+Para alcanzar el nivel **Industria 5.0**, se ordenan los siguientes cambios inmediatos:
+
+1.  **Refuerzo de Ubicaciones:**
+    *   Crear tabla maestra `recambios.locations` (Stock, Prensas, Ajuste, Scrap).
+    *   FK estricta en `inventory_stock`.
+
+2.  **Estandarización de Rechazos:**
+    *   Crear tabla maestra `recambios.scrap_reasons` (Desgaste, Rotura, Error Mecanizado).
+    *   FK estricta en `component_instances`.
+
+3.  **Seguridad de Tokens:**
+    *   Añadir columna `qr_token_expires_at` (DATETIME) en `planner_tasks`.
+    *   Trigger o Check que invalide uso si `GETDATE() > qr_token_expires_at`.
+
+4.  **Identidad Fuerte (Loose Coupling):**
+    *   Aunque `identity_anchors` está en otro esquema, se debe añadir un `CHECK` o una tabla local `recambios.authorized_inspectors` que replique los IDs válidos de cámaras y auditores para integridad referencial local.
+
+## 🏁 Veredicto
+**NO APROBADO AÚN.** Se requiere elevar a **Versión 1.5** con estos parches.

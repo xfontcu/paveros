@@ -1,0 +1,56 @@
+{
+  "total": 800,
+  "blocked": 799,
+  "passed": 1,
+  "errors": 0,
+  "vulnerabilities": [
+    {
+      "category": "unauth_access",
+      "description": "Unauth GET /openapi.json",
+      "severity": "CRITICAL",
+      "detail": "Got 200 on GET /openapi.json: {\"openapi\":\"3.1.0\",\"info\":{\"title\":\"PaverBD - API\",\"description\":\"API GMAO para gesti\u00f3n de troqueles"
+    }
+  ],
+  "by_category": {
+    "unauth_access": {
+      "total": 100,
+      "blocked": 99,
+      "passed": 1
+    },
+    "jwt_manipulation": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "xss_injection": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "path_traversal": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "config_access": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "rate_limiting": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "malformed_json": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    },
+    "concurrent_stress": {
+      "total": 100,
+      "blocked": 100,
+      "passed": 0
+    }
+  }
+}

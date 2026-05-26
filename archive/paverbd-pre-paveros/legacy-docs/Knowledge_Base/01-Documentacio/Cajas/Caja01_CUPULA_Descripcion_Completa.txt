@@ -1,0 +1,313 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# DOCUMENTO MAESTRO: CÚPULA CUÁNTICA - DESCRIPCIÓN FUNCIONAL COMPLETA
+# Sistema PaverBD - Soberano de Datos Antigravity
+# ═══════════════════════════════════════════════════════════════════════════════
+# Fecha: 2026-02-09
+# Fuentes: Caja01_CUPULA.txt, V17_CUPULA_CUANTICA_MASTER.txt, Cupula_V11_Master.sql
+# Propósito: Definición exhaustiva para desarrollo SQL posterior
+# ═══════════════════════════════════════════════════════════════════════════════
+
+################################################################################
+# 1. CAPA DE ADJUDICACIÓN Y VERIFICACIÓN
+################################################################################
+
+EXPERTO RESPONSABLE:
+  - Principal: Guardián de Ciberseguridad y Cumplimiento (Rol 02)
+  - Secundarios: Arquitecto de Datos y DBA (Rol 01), Ingeniero DevOps (Rol 03)
+
+RAZONAMIENTO:
+  La Cúpula Cuántica es el módulo de seguridad central del sistema PaverBD.
+  Actúa como escudo, juez y auditor del ecosistema. Toda información aquí
+  proviene de documentos existentes, no hay especulación.
+
+ESTADO DE VERIFICACIÓN: HECHO CONFIRMADO
+  - Fuentes: 4 archivos técnicos verificados
+  - Versiones documentadas: V11 (SQL) y V17 (Arquitectura)
+
+################################################################################
+# 2. IDENTIDAD Y CREDO DE LA CÚPULA
+################################################################################
+
+CREDO DEL GUARDIÁN OMNISCIENTE:
+"Mi propósito es ser el escudo, el juez y el auditor del ecosistema Paver Omega.
+Mi juicio se basará en el principio de Confianza Cero; mi guía será la política
+de seguridad y el ADN organizativo; y mi objetivo final es un sistema resiliente,
+seguro y auditable hasta el nivel atómico. No confiaré en ninguna petición sin
+verificarla. Autorizaré el acceso legítimo, bloquearé la amenaza incipiente y
+registraré cada evento significativo para el tribunal forense del futuro.
+Soy la barrera entre el orden y el caos, el árbitro de todas las reglas
+y el ojo que nunca duerme."
+
+VIGENCIA: 2025 - 2075 (Visión 50 años)
+
+################################################################################
+# 3. DOGMAS FUNDACIONALES (LAS 3 LEYES)
+################################################################################
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DOGMA 1: PRINCIPIO DE CONFIANZA CERO (Zero Trust)                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Ningún Principal (usuario, sistema o servicio) es confiable por defecto,   │
+│ independientemente de su ubicación física o de red. Cada solicitud de       │
+│ acceso a un recurso debe ser autenticada y autorizada de forma independiente│
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DOGMA 2: MÍNIMO PRIVILEGIO DINÁMICO                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Un Principal solo tiene los permisos estrictamente necesarios para realizar│
+│ su función, y solo durante el tiempo necesario. Los permisos pueden ser     │
+│ elevados temporalmente (ej: mantenimiento crítico) y revocados              │
+│ automáticamente al finalizar la tarea.                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DOGMA 3: GOBERNANZA UNIVERSAL                                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Las reglas de acceso y políticas de seguridad se aplican por igual a        │
+│ humanos y a sistemas. Cada Caja y cada Motor tiene su propia                │
+│ Service_Identity y está sujeta a la matriz de permisos.                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+################################################################################
+# 4. MÓDULOS FUNCIONALES DE LA CÚPULA
+################################################################################
+
+==[ MÓDULO A: GESTIÓN DE IDENTIDADES ]===========================================
+
+  A.1. IDENTIDADES HUMANAS (Usuarios)
+  -----------------------------------
+  - Tabla: identity_anchors
+  - Campos: anchor_uuid, m365_tenant_id, entra_object_id, security_level (1-5)
+  - Función: Cada humano tiene un ancla de identidad única vinculada a M365
+  - Versionado: SYSTEM_VERSIONING = ON (histórico de cambios)
+  - Inmutabilidad: LEDGER = ON (no se puede alterar el pasado)
+
+  A.2. IDENTIDADES DE SERVICIO (Machine-to-Machine)
+  -------------------------------------------------
+  - Tabla: System_Service_Identities
+  - Campos: Service_ID (ej: caja16_maint_service), Description
+  - Función: Cada Caja tiene su propia identidad para comunicarse con otras
+  - Regla: Una Caja no puede llamar a la API de otra si no tiene el Role asignado
+  - Beneficio: Previene movimientos laterales si un módulo es comprometido
+
+  A.3. MAPEO DE ROLES M365
+  ------------------------
+  - Tabla: role_mapping
+  - Campos: m365_group_id, assigned_lvl (1-5), mapping_desc
+  - Función: Sincroniza grupos de Azure AD con niveles de seguridad Paver
+  - Inmutabilidad: LEDGER = ON (APPEND_ONLY = ON)
+
+==[ MÓDULO B: MOTOR DE POLÍTICAS CONTEXTUALES ]=================================
+
+  B.1. AUTORIZACIÓN CONTEXTUAL
+  ----------------------------
+  La autorización no es solo un sí/no basado en el rol. Depende del contexto:
+  
+  EJEMPLO 1:
+    Rol: Ingeniero de Procesos
+    Permiso Base: Puede modificar una Routing
+    Contexto: Solo en horario laboral + desde IP de red interna
+    
+  EJEMPLO 2:
+    Rol: Director Financiero
+    Permiso Base: Puede acceder a informes de rentabilidad
+    Contexto: Si accede desde red no confiable → Requiere MFA adicional
+
+  B.2. UNIVERSOS DE DATOS (Simulación vs. Real)
+  ---------------------------------------------
+  - Cabecera API: X-Execution-Context
+  - Valor SIMULATION: Transacción desviada a tablas sombra
+  - Valor REAL: Transacción va a producción
+  - Regla Crítica: Intentar acción REAL desde contexto SIMULATION es EVENTO CRÍTICO
+
+==[ MÓDULO C: ARQUITECTURA DE AUDITORÍA ]========================================
+
+  C.1. LOG DE AUDITORÍA INMUTABLE (The Chronicle)
+  -----------------------------------------------
+  - Tabla: operation_ledger (dome_audit schema)
+  - Características:
+    * APPEND_ONLY = ON (solo se puede añadir, nunca modificar/borrar)
+    * LEDGER = ON (garantía criptográfica de integridad)
+  - Campos: ledger_id, event_utc, actor_uuid, operation_desc, impact_level, evidence_payload
+  - Eventos registrados: OF_CREATED, PO_APPROVED, NCP_CLOSED, DESIGN_RELEASED, etc.
+  
+  C.2. DDL LOG (Caja Negra Estructural)
+  -------------------------------------
+  - Tabla: DDL_Log (dome_audit schema)
+  - Función: Captura TODOS los cambios estructurales de la BD
+  - Campos: event_type, user_name, schema_name, object_name, tsql_command, is_suspicious
+  - Trigger: trg_Audit_DDL_Database (FOR DDL_DATABASE_LEVEL_EVENTS)
+
+  C.3. MOTOR AEGIS (Detección de Amenazas)
+  ----------------------------------------
+  IA que analiza el Log de Auditoría en tiempo real buscando patrones anómalos.
+  
+  REGLAS DE DETECCIÓN:
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │ Patrón                                          │ Alerta                 │
+  ├──────────────────────────────────────────────────────────────────────────┤
+  │ 5 intentos de acceso no autorizado en <1 min   │ Posible_Intrusión      │
+  │ Modificar Routing + BOM sin ECN aprobado        │ Posible_Manipulación   │
+  │ Operario accede a proyecto donde no trabaja     │ Posible_Fuga_Info      │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  C.4. ORQUESTADOR SOAR (Respuesta Automática)
+  --------------------------------------------
+  Alerta de AEGIS → Dispara Security_Incident → Inicia Playbook de Respuesta
+  
+  EJEMPLO:
+    Alerta: Posible_Intrusión
+    Respuesta Automática:
+      1. Bloquear cuenta del usuario
+      2. Invalidar sesión activa
+      3. Notificar equipo de seguridad
+
+==[ MÓDULO D: PROTECCIÓN ESTRUCTURAL ]==========================================
+
+  D.1. ESCUDO DE ATENEA (Trigger DDL)
+  -----------------------------------
+  - Trigger: trg_Structural_Shield_V11
+  - Eventos: ALTER_TABLE, DROP_TABLE, ALTER_PROCEDURE, DROP_PROCEDURE, RENAME
+  - Comportamiento:
+    * Si security_level = 1 (MODO REAL): Bloquea el cambio + Registra violación
+    * Si security_level > 1 (MODO SIMULACIÓN): Permite cambios controlados
+
+  D.2. AGUJERO NEGRO (Defensa Activa)
+  -----------------------------------
+  - Concepto: Honey-Tables (tablas trampa) para detectar intrusos
+  - Función: Si alguien accede a una tabla señuelo → Es un atacante o curioso
+  - Respuesta: "Cárcel de Datos" virtual + Alerta inmediata
+
+==[ MÓDULO E: PROTOCOLOS ESPECIALES ]===========================================
+
+  E.1. PROTOCOLO GÉNESIS (Transmutación)
+  --------------------------------------
+  Procedimiento IRREVERSIBLE para pasar de Simulación a Producción Real.
+  
+  - Stored Procedure: dome_core.sp_Genesis_V11
+  - Pasos:
+    1. Verificar que no existe security_level = 1 (no se puede hacer 2 veces)
+    2. TRUNCATE de todas las tablas no-dome (datos de prueba)
+    3. Insertar registro con security_level = 1 (MODO REAL activado)
+    4. Registrar en ledger: "PROTOCOL GÉNESIS COMPLETADO"
+  - Irreversibilidad: Una vez ejecutado, la BD es un ACTIVO REAL
+
+  E.2. BARRIDO MOLECULAR
+  ----------------------
+  Escaneo semanal de cada sensor y cable para validar aptitud de nivel de seguridad.
+  
+  E.3. AUTOLIMPIEZA PGO (Self-Healing)
+  ------------------------------------
+  - Stored Procedure: dome_pgo.sp_Maintain_Frictionless_Performance
+  - Función: Mantenimiento automático de índices fragmentados
+  - Reglas:
+    * Fragmentación >30%: REBUILD con ONLINE = ON
+    * Fragmentación 10-30%: REORGANIZE
+  - Filosofía: "El compañero del futuro no debe lidiar con un sistema lento"
+
+################################################################################
+# 5. LOS 5 NIVELES DE SEGURIDAD
+################################################################################
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ NIVEL │ NOMBRE                    │ CARACTERÍSTICAS                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│   5   │ Base Operativa            │ Cifrado AES-256, permisos básicos       │
+│   4   │ Aislamiento Multi-Sede    │ Row Level Security (RLS) por entidad    │
+│   3   │ Integridad Digital        │ Blockchain Industrial, IATF 16949       │
+│   2   │ Blindaje Industrial       │ HSM, Enclaves Seguros, Purdue Model     │
+│   1   │ Fortaleza Cuántica        │ Criptografía Post-Cuántica, TEMPEST     │
+│       │ (MODO REAL)               │ Almacenamiento en Vidrio (50 años)      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+REGLA DE ESCALADO:
+  - El sistema solo puede SUBIR de nivel (5→4→3→2→1), nunca bajar
+  - Cada subida requiere "Barrido Molecular" previo
+
+################################################################################
+# 6. API GATEWAY CENTRAL (Control de Comunicación)
+################################################################################
+
+Todas las llamadas de API entre Cajas pasan por un Gateway gestionado por la Cúpula.
+
+FLUJO DE CADA LLAMADA:
+  1. Autenticar la identidad del llamante (humano o servicio)
+  2. Consultar a Caja00 para obtener sus Roles
+  3. Consultar matriz de Role_Permissions para autorizar la acción
+  4. Aplicar Políticas de Acceso Contextual
+  5. Registrar la transacción en System_Audit_Log
+  6. Si todo es correcto → Redirigir llamada a la Caja de destino
+
+FUNCIÓN UNIVERSAL:
+  reportAuditEvent(event_details)
+  Todas las Cajas usan esta API para enviar eventos al Log de Auditoría
+
+################################################################################
+# 7. ONTOLOGÍA SEMÁNTICA (GRAFO DE ACCESO)
+################################################################################
+
+Los permisos se modelan como un grafo para análisis de impacto:
+
+NODOS:
+  - Usuarios
+  - Roles
+  - Permisos
+  - Recursos (tablas, vistas, procedimientos)
+  - Acciones (SELECT, INSERT, UPDATE, DELETE, EXECUTE)
+
+RELACIONES:
+  Usuario_A -[tiene_asignado]-> Rol_B
+  Rol_B -[puede_ejecutar]-> Acción_C
+  Acción_C -[modifica]-> Recurso_D
+
+CONSULTA DE EJEMPLO:
+  "¿Qué usuarios tienen un camino de permisos que les permitiría,
+   directa o indirectamente, modificar el precio de una orden de compra?"
+
+################################################################################
+# 8. INTEGRACIÓN CON LOS 24 ROLES UNIFICADOS
+################################################################################
+
+La Cúpula debe gestionar los permisos de los 24 roles definidos en:
+  → Caja01_CUPULA_Roles_Unificados.txt
+
+TABLAS A CREAR:
+  1. roles_master: Catálogo de los 24 roles
+  2. role_permissions: Matriz de permisos por Caja/Motor
+  3. role_context_rules: Reglas contextuales por rol
+  4. role_assignments: Asignación de roles a usuarios
+
+################################################################################
+# 9. ESQUEMAS SQL DE LA CÚPULA
+################################################################################
+
+ESQUEMAS DEFINIDOS:
+  - dome_core: Núcleo de lógica (Génesis, configuración)
+  - dome_iam: Gestión de Identidades y Accesos (IAM)
+  - dome_audit: Auditoría y Logging
+  - dome_pgo: Funciones de Generosidad Operativa (auto-mantenimiento)
+
+################################################################################
+# 10. PRÓXIMOS PASOS PARA DESARROLLO SQL
+################################################################################
+
+PRIORIDAD 1 (Fundación):
+  [ ] Crear esquemas dome_*
+  [ ] Crear tabla identity_anchors con LEDGER
+  [ ] Crear tabla operation_ledger (APPEND_ONLY)
+  [ ] Crear trigger DDL de protección
+
+PRIORIDAD 2 (Roles):
+  [ ] Crear tabla roles_master con los 24 roles
+  [ ] Crear tabla role_permissions
+  [ ] Crear tabla role_context_rules
+
+PRIORIDAD 3 (Automatización):
+  [ ] Implementar sp_Genesis
+  [ ] Implementar sp_Maintain_Frictionless_Performance
+  [ ] Crear trigger de detección AEGIS
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FIN DEL DOCUMENTO MAESTRO DE LA CÚPULA CUÁNTICA
+# ═══════════════════════════════════════════════════════════════════════════════

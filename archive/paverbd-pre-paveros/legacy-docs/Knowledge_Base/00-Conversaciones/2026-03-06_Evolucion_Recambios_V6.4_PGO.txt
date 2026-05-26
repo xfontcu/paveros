@@ -1,0 +1,27 @@
+RESUMEN DE SESIÓN PAVER OMEGA - Módulo Logística Caja 18 (V6.4)
+Fecha: 2026-03-06
+
+**Objetivo Central:**
+Evolucionar la gestión de recambios en frontend y backend hacia los requerimientos de la Especificación Manual V6.4, aplicando el Principio de Generosidad Operativa (PGO) y las normativas IATF 16949.
+
+**Desarrollos e Implementaciones:**
+1. **Sincronización de Catálogo Base:** Se desarrolló y ejecutó el script `54_DATA_SYNC_CSV_LOGISTICS.sql` para migrar los 21 componentes de troqueles M-2206 y M-2303 desde Caja 15 (Ingeniería) hacia Caja 18 (Logística).
+2. **Correcciones de Renderizado:** Se subsanó el error de validación visual de alertas de stock usando conversión estricta `parseFloat()` en JavaScript. Se integró el logo oficial corporativo de Pàver en la cabecera.
+3. **Rediseño UI a DataGrid (V6.4):** Se descartó la vista de "Tarjetas" en favor de una Tabla Dinámica de Alto Rendimiento.
+   - Implementación de Codificación Smart: `[POSICION]-00-[TROQUEL]`.
+   - Visibilidad rápida de Stock Real vs Stock Mínimo.
+4. **Sistema "Input Zero" de Movimientos de Almacén:**
+   - Incorporación de botones inmediatos de inserción `[+ Recepcionar]` y `[- Consumir]` en la propia tabla, abriendo un modal rápido.
+   - Requerimiento obligatorio de indicar una referencia u "Orden de Trabajo (OT)" para justificar cualquier consumo.
+5. **Robustez Backend y Transaccionalidad:**
+   - Creación del endpoint POST `/api/logistics/spare_parts/movement` en `api_logistics.py`.
+   - Implementación de bloqueo de filas (`FOR UPDATE`) para evitar condiciones de carrera en el stock.
+   - Actualización del diccionario PGO a nivel Frontend/Backend usando la terminología impuesta por PostgreSQL: `ENTRY` (Entradas) y `EXIT` (Consumos).
+6. **Seguridad y Trazabilidad (Kardex):**
+   - Creación del usuario `EMP-001` (admin_global@paver.es) en el schema maestro `dome_master.users` para poder satisfacer el `NOT NULL` de la columna `performed_by` al auditar un movimiento.
+   - El historial forense del componente (Kardex PGO) reacciona instantáneamente a cualquier transacción de la tabla.
+
+**Resoluciones de Diseño (Concilio de Expertos):**
+Acta validada y guardada en: `2026-03-06_Concilio_Recambios_V6.4.txt`
+
+ESTADO: Hito de Integración Inter-Cajas (Caja 15 <-> Caja 18) COMPLETADO EXITOSAMENTE.

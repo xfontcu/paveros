@@ -1,0 +1,77 @@
+# Propuesta Refinada: Ecosistema de la Pieza (Product Lifecycle)
+**Fecha:** 2026-02-11
+**Estado:** VALIDADO POR CONCILIO TÉCNICO
+**Enfoque:** La Pieza como "Contenedor de Verdad Técnica".
+
+Hemos reunido al **Concilio de Expertos** para corregir la propuesta anterior y asegurar que cubre todas las dimensiones de la documentación técnica.
+
+---
+
+## 👥 Validación del Concilio (Roles Involucrados)
+
+### 1. Rol 15: Ingeniería de Proyectos & Procesos
+*   **Dictamen:** "La propuesta anterior era débil en geometría. No me basta con un PDF. Necesito el **Gemelo Digital**."
+*   **Exigencia:** Repositorio nativo para archivos CAD 3D (`.step`, `.iges`, `.catpart`) y 2D (`.dxf`, `.dwg`) sincronizados con la versión.
+*   **Solución:** Entidad `product_cad_assets` con control de checksum para evitar archivos corruptos.
+
+### 2. Rol 8: Calidad Calidad (IATF 16949)
+*   **Dictamen:** "Falta la evidencia de conformidad. ¿Dónde está el AMFE? ¿Y el Plan de Control?"
+*   **Exigencia:** Vincular la pieza con sus documentos de calidad (Puntos de Control, Cotas Críticas).
+*   **Solución:** Categorización estricta de documentos (`doc_category`: 'Quality_Plan', 'Dimensional_Report').
+
+### 3. Rol 14: Documentación Técnica (El Bibliotecario)
+*   **Dictamen:** "Los archivos sueltos son el caos. Necesitamos un **DMS (Document Management System)** integrado."
+*   **Exigencia:** Versionado de documentos independiente de la versión de la pieza. Un plano puede cambiar (Rev B) sin que cambie la geometría 3D.
+*   **Solución:** Tabla maestra `engineering.documents` vinculada a `product_versions`.
+
+---
+
+## 🏗️ Nueva Arquitectura de Datos (DMS Integrado)
+
+### 1. Núcleo: `engineering.products` (Invariable)
+*   Identidad, Cliente, Proyecto.
+
+### 2. Evolución: `engineering.product_versions` (El "Qué")
+*   `version_id`, `change_level` (01, 02), `valid_from`.
+*   **NOVEDAD:** Estado de Ingeniería (`DRAFT`, `RELEASED`, `OBSOLETE`). Solo se fabrica lo que está `RELEASED`.
+
+### 3. El Archivo Documental: `engineering.digital_assets` (El "Cómo")
+Tabla polimórfica para alojar la inteligencia técnica.
+*   `asset_id` (UUID)
+*   `related_entity_id` (FK -> product_versions): Vinculado a una versión específica.
+*   `asset_type`:
+    *   `DRAWING_2D`: Plano oficial (.pdf)
+    *   `MODEL_3D_NATIVE`: Archivo CAD nativo (.catpart, .prt)
+    *   `MODEL_3D_EXCHANGE`: Intercambio universal (.step, .iges)
+    *   `SPEC_SHEET`: Hoja de especificaciones (.pdf)
+    *   `QUALITY_PLAN`: Pauta de control (.pdf/doc)
+*   `file_name`: Nombre original.
+*   `file_path_url`: Ruta al servidor de archivos seguro (File Server / Blob Storage).
+*   `file_hash`: MD5/SHA256 para garantizar integridad (Seguridad Anti-Tampering).
+*   `uploaded_by`: Usuario responsable (Trazabilidad).
+
+---
+
+## 🖥️ Experiencia Frontend Refinada (El "Tech-Vault")
+
+En la ficha del Producto/Troquel, añadimos la pestaña **"Bóveda Técnica"**:
+
+### Sección A: Visualizador (Preview)
+*   Si hay PDF: Visor embebido directo.
+*   Si hay 3D: Visor WebGL (Three.js) ligero para rotar la pieza en pantalla (Futuro).
+
+### Sección B: Grid de Descargas (Multi-Formato)
+Tabla limpia con iconos por tipo de archivo:
+*   📄 **Plano Oficial** (Rev 03) - [Descargar PDF]
+*   🧊 **Modelo 3D** (Rev 03) - [Descargar STEP] | [Descargar Native]
+*   🛡️ **Plan de Control** - [Descargar PDF]
+
+### Sección C: Carga "Drag & Drop" (Zero-Typing)
+*   Zona de arrastre para subir nuevos archivos.
+*   El sistema detecta la extensión (`.step`) y sugiere automáticamente la categoría (`MODEL_3D_EXCHANGE`).
+
+---
+
+## 🛡️ Veredicto Final
+Esta estructura satisface a **Ingeniería** (tienen sus CADs), **Calidad** (tienen sus Planes) y **Sistemas** (tienen orden y seguridad).
+¿Procedemos a desplegar este esquema DMS (Document Management System)?

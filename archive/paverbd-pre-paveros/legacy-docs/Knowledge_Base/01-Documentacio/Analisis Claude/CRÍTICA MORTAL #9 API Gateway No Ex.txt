@@ -1,0 +1,47 @@
+CRÍTICA MORTAL #9: "API Gateway No Existe"
+
+SITUACIÓN:
+La Constitución menciona (Sección 3.2): "Toda comunicación pasa por el API Gateway".
+PERO: No hay especificación de API Gateway.
+
+PREGUNTAS MORTALES:
+❌ ¿Qué herramienta? (Kong, APIGEE, Azure API Management?)
+❌ ¿Rate limiting?
+❌ ¿Autenticación en gateway o en BD?
+❌ ¿Request/response logging?
+❌ ¿Qué rutas? (¿una por Caja? ¿una genérica?)
+
+IMPACTO: Sin API Gateway = comunicación entre Cajas descontrolada = 
+         RIESGO SEGURIDAD + CAOS OPERACIONAL
+
+REPARACIÓN PROPUESTA:
+1. Usar FastAPI (ya mencionado en Constitución) con middleware:
+```python
+   # Middleware de autenticación PGO
+   @app.middleware("http")
+   async def pgo_filter_middleware(request: Request, call_next):
+       # 1. Validar JWT token
+       # 2. Extraer department_id, role_id
+       # 3. Validar RLS context
+       # 4. Ejecutar fn_pgo_filter
+       # Si bloquea → 403 Forbidden
+       # Si OK → pasar a handler
+       response = await call_next(request)
+       return response
+```
+
+2. Rutas por Caja:
+   - /api/v1/caja01-identity/*
+   - /api/v1/caja05-assets/*
+   - /api/v1/caja08-production/*
+   - etc.
+
+3. Rate limiting:
+   - By user: 1000 req/hour
+   - By IP: 5000 req/hour
+   - Critical endpoints: 10 req/minute
+
+4. Logging:
+   - Cada request → audit.api_requests_log
+   - Request + response headers
+   - Latency

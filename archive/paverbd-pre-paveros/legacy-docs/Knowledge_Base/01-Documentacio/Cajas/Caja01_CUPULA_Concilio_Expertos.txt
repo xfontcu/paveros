@@ -1,0 +1,187 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# CONCILIO DE EXPERTOS - ANÁLISIS DESTRUCTIVO
+# Diseño: Arquitectura de 25 Cúpulas con Esquemas Separados
+# Fecha: 2026-02-09
+# ══════════════════════════════════════════════════════════════════════════════
+
+## VEREDICTO GENERAL
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  DISEÑO: APROBADO CON OBSERVACIONES CRÍTICAS                               │
+│  El concepto es sólido pero requiere refinamiento antes de implementar     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+TRIBUNAL 1: ARQUITECTO JEFE (ROL 01)
+═══════════════════════════════════════════════════════════════════════════════
+
+VEREDICTO: ⚠️ APROBADO CON RESERVAS
+
+ANÁLISIS:
+"25 esquemas separados violan el principio de alta cohesión y bajo acoplamiento.
+El mantenimiento será exponencialmente más complejo."
+
+CRÍTICAS DESTRUCTIVAS:
+1. REDUNDANCIA DE CÓDIGO
+   - 25 esquemas con tablas idénticas = 25x más código que mantener
+   - Un cambio en `identity_anchors` requiere 25 scripts de alteración
+
+2. SINCRONIZACIÓN DE VERSIONES
+   - ¿Qué pasa si la Cúpula de Pàver está en v2.1 y Fontime en v1.9?
+   - Riesgo de inconsistencia estructural entre empresas
+
+3. VIOLACIÓN DE DDD (Domain-Driven Design)
+   - El "dominio" de seguridad es UNO, no 25
+   - La Cúpula debería ser un Bounded Context único
+
+PROPUESTA CONSTRUCTIVA:
+"Mantener UN esquema maestro (dome_master) y usar Row-Level Security (RLS) 
+con políticas de seguridad que EMULEN la separación lógica sin replicar 
+estructura física."
+
+PREGUNTA LITMUS:
+"Si mañana añades una 4ª empresa, ¿tienes que crear 8 esquemas nuevos 
+manualmente, o el sistema lo genera automáticamente?"
+
+═══════════════════════════════════════════════════════════════════════════════
+TRIBUNAL 2: GUARDIÁN DE CIBERSEGURIDAD (ROL 02)
+═══════════════════════════════════════════════════════════════════════════════
+
+VEREDICTO: ✅ APROBADO
+
+ANÁLISIS:
+"La separación física de esquemas es una FORTALEZA desde el punto de vista 
+de seguridad. Minimiza el Blast Radius de un ataque."
+
+PUNTOS A FAVOR:
+1. BLAST RADIUS CONTENIDO
+   - Si un atacante compromete dome_paver_ing, NO tiene acceso a dome_relem
+   - Cada esquema es una "cámara estanca"
+
+2. CUMPLIMIENTO TISAX NIVEL 4
+   - "Strictly Confidential" requiere aislamiento de datos
+   - Esquemas separados garantizan que un auditor de Fontime NUNCA vea datos de Pàver
+
+3. PRINCIPIO DE MÍNIMO PRIVILEGIO
+   - Cada cúpula tiene su propio TDE (Transparent Data Encryption)
+   - Claves maestras separadas = compromiso de una no afecta a otras
+
+CRÍTICAS DESTRUCTIVAS:
+1. GESTIÓN DE CLAVES
+   - 25 esquemas = 25 claves maestras TDE
+   - ¿Quién las custodia? ¿Dónde se almacenan?
+   - RIESGO: Si se pierde la clave de dome_fontime_cal, sus datos son irrecuperables
+
+2. SUPERFICIE DE ATAQUE
+   - Más esquemas = más puntos de entrada potenciales
+   - Cada DATABASE ROLE adicional es un vector de ataque
+
+PROPUESTA CONSTRUCTIVA:
+"Implementar un HSM (Hardware Security Module) para gestión centralizada de
+claves, pero con acceso segregado por cúpula."
+
+PREGUNTA LITMUS:
+"Si nuestro peor enemigo robara el backup de dome_paver esta noche, 
+¿encontraría datos en claro o un galimatías cifrado sin la clave del HSM?"
+
+═══════════════════════════════════════════════════════════════════════════════
+TRIBUNAL 3: ESPECIALISTA EN MANTENIMIENTO (ROL 04)
+═══════════════════════════════════════════════════════════════════════════════
+
+VEREDICTO: ⚠️ PREOCUPADO
+
+ANÁLISIS:
+"Mi preocupación es la gestión de índices y estadísticas en 25 esquemas.
+El trabajo de optimización se multiplica exponencialmente."
+
+CRÍTICAS DESTRUCTIVAS:
+1. MANTENIMIENTO DE ÍNDICES
+   - 25 × 5 tablas ≈ 125 tablas con índices
+   - Cada tabla con Ledger + SYSTEM_VERSIONING genera tablas de historial
+   - Total estimado: ~375 objetos a monitorizar
+
+2. BACKUPS Y RECUPERACIÓN
+   - ¿Backups separados por esquema o unificados?
+   - Tiempo de recuperación: ¿5 minutos por esquema o 5 minutos TOTAL?
+
+PROPUESTA CONSTRUCTIVA:
+"Crear un Motor de Mantenimiento Automatizado (PGO-MAINTENANCE) que
+itere sobre todos los esquemas dome_* y ejecute optimizaciones nocturnas."
+
+═══════════════════════════════════════════════════════════════════════════════
+TRIBUNAL 4: INGENIERO DEVOPS (ROL 03)
+═══════════════════════════════════════════════════════════════════════════════
+
+VEREDICTO: ⚠️ APROBADO CON CONDICIONES
+
+CRÍTICAS DESTRUCTIVAS:
+1. DESPLIEGUE
+   - ¿Cómo despliego un cambio a 25 esquemas de forma atómica?
+   - Si el script falla en dome_fontime_com, ¿hago rollback de todo?
+
+2. CI/CD PIPELINE
+   - El pipeline actual asume 1 base de datos
+   - Con 25 esquemas, necesito 25 pipelines o 1 pipeline muy complejo
+
+PROPUESTA CONSTRUCTIVA:
+"Implementar un script DEPLOY_ALL_DOMES.sql que:
+1. Detecte automáticamente todos los esquemas dome_*
+2. Aplique el cambio en transacción distribuida
+3. Haga rollback total si falla en cualquiera"
+
+═══════════════════════════════════════════════════════════════════════════════
+TRIBUNAL 5: LÍDER DE CALIDAD IATF (ROL 05)
+═══════════════════════════════════════════════════════════════════════════════
+
+VEREDICTO: ✅ APROBADO PARA AUDITORÍA
+
+ANÁLISIS:
+"Desde el punto de vista TISAX/IATF, esta estructura es auditable.
+Cada empresa tiene su cúpula, cada departamento su perímetro."
+
+PUNTOS A FAVOR:
+1. TRAZABILIDAD CLARA
+   - Auditor de Pàver ve solo dome_paver_*
+   - Sin riesgo de exposición cruzada de datos confidenciales
+
+2. EVIDENCIA DOCUMENTAL
+   - Cada Ledger es independiente y verificable
+   - "Chain of custody" clara por empresa/departamento
+
+═══════════════════════════════════════════════════════════════════════════════
+                            CONCLUSIONES DEL CONCILIO
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DECISIÓN FINAL: PROCEDER CON IMPLEMENTACIÓN HÍBRIDA                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ARQUITECTURA RECOMENDADA:
+1. CÚPULA MAESTRA (dome_master) - OBLIGATORIA
+   - Contiene la lógica central de seguridad
+   - Gestión de claves y políticas heredables
+   - Motor de auditoría centralizado
+
+2. CÚPULAS DE EMPRESA (dome_paver, dome_relem, dome_fontime) - OBLIGATORIAS
+   - Separación física para cumplimiento TISAX Nivel 4
+   - TDE con claves separadas (gestionadas por HSM)
+
+3. CÚPULAS DE DEPARTAMENTO - OPCIONAL (RLS)
+   - En lugar de 21 esquemas físicos, usar Row-Level Security
+   - Cada departamento = Política RLS dentro de la cúpula de empresa
+   - Reduce de 25 esquemas a 4 esquemas + 21 políticas RLS
+
+BENEFICIO DEL MODELO HÍBRIDO:
+┌──────────────────────────────────────────────────────────────────────┐
+│  ANTES: 25 esquemas físicos = 25x mantenimiento                     │
+│  DESPUÉS: 4 esquemas + 21 políticas = 4x mantenimiento + flexibilidad│
+└──────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+                    SIGUIENTE PASO REQUERIDO
+═══════════════════════════════════════════════════════════════════════════════
+
+> ¿APRUEBAS EL MODELO HÍBRIDO (4 esquemas + RLS)?
+> 
+> OPCIÓN A: SÍ, proceder con modelo híbrido (recomendado)
+> OPCIÓN B: NO, mantener 25 esquemas físicos completos
+> OPCIÓN C: Necesito más información antes de decidir

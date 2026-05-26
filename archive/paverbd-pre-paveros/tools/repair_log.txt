@@ -1,0 +1,2039 @@
+2026-03-25 09:16:33  === AUTO-REPAIR INICIADO ===
+2026-03-25 09:16:46  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-25 09:17:27  Frontend no responde en port 3001
+2026-03-25 09:17:40  === RESULTADO: 2 issues, 0 fixed ===
+2026-03-25 09:18:10  === AUTO-REPAIR INICIADO ===
+2026-03-25 09:18:21  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-25 09:18:32  Frontend no responde en port 3001
+2026-03-25 09:18:44  === RESULTADO: 2 issues, 0 fixed ===
+2026-03-25 09:18:53  === AUTO-REPAIR INICIADO ===
+2026-03-25 09:19:03  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-25 09:19:09  Frontend no responde en port 3001
+2026-03-25 09:19:21  === RESULTADO: 2 issues, 0 fixed ===
+2026-03-25 09:44:29  === AUTO-REPAIR INICIADO ===
+2026-03-25 09:44:34  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-25 09:45:03  === RESULTADO: 1 issues, 1 fixed ===
+2026-03-25 12:10:23  === AUTO-REPAIR INICIADO ===
+2026-03-25 12:10:41  === RESULTADO: 0 issues, 0 fixed ===
+2026-03-25 12:41:53  === AUTO-REPAIR INICIADO ===
+2026-03-25 12:42:12  === RESULTADO: 0 issues, 0 fixed ===
+2026-03-25 15:41:03  === AUTO-REPAIR INICIADO ===
+2026-03-25 15:41:25  === RESULTADO: 0 issues, 0 fixed ===
+2026-03-26 07:00:54  === AUTO-REPAIR INICIADO ===
+2026-03-26 07:01:12  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-26 08:36:53  === AUTO-REPAIR INICIADO ===
+2026-03-26 08:37:08  Backend no responde en port 8002. Intentando reiniciar...
+2026-03-26 08:38:01  Login flow fallo: La operación sobrepasó el tiempo de espera.
+2026-03-26 08:38:58  === RESULTADO: 2 issues, 1 fixed ===
+2026-03-26 08:40:43  === AUTO-REPAIR INICIADO ===
+2026-03-26 08:40:58  Login flow fallo: La operación sobrepasó el tiempo de espera.
+2026-03-26 08:41:36  === RESULTADO: 1 issues, 0 fixed ===
+2026-03-26 12:42:14  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 12:42:23  Zombie python PID 51288 en puerto 8002 matado
+2026-03-26 12:43:02  === RESULTADO: 0 issues, 0 fixed (backend:8003) ===
+2026-03-26 12:48:57  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 14:09:55  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 14:10:32  Error verificando usuarios: No se puede convertir el valor "System.Object[]" de tipo "System.Object[]" al tipo "System.Int32".
+2026-03-26 14:13:44  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 14:13:58  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-26 14:14:35  === RESULTADO: 0 issues, 0 fixed (backend:8003) ===
+2026-03-26 14:15:39  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 14:15:45  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-26 14:16:00  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-26 14:16:05  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-27 07:30:16  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 07:30:21  Backend no responde en puerto 8002. Limpiando y reiniciando...
+2026-03-27 08:29:37  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 08:29:51  Error verificando usuarios: No se puede convertir el valor "System.Object[]" de tipo "System.Object[]" al tipo "System.Int32".
+2026-03-27 08:30:07  === RESULTADO: 0 issues, 0 fixed (backend:8003) ===
+2026-03-27 08:34:53  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 08:35:17  Usuarios: 56 activos, avisos: Sin admin L5; 38 sin email
+2026-03-27 08:35:33  === RESULTADO: 1 issues, 1 fixed (backend:8003) ===
+2026-03-27 11:41:15  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 11:41:21  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-27 11:48:29  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 11:48:35  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-27 11:48:51  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 11:48:56  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-27 11:53:55  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-27 11:54:11  Usuarios: 56 activos, avisos: Sin admin L5; 38 sin email
+2026-03-27 11:54:27  === RESULTADO: 1 issues, 1 fixed (backend:8003) ===
+2026-03-28 10:31:16  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 10:31:16  SQL Server no esta corriendo. Reiniciando...
+2026-03-28 10:31:39  SQL Server reiniciado OK
+2026-03-28 10:31:44  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-28 10:32:34  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 10:32:40  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-28 11:07:36  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 11:07:41  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-28 11:07:52  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 11:07:57  Backend no responde en puerto 8003. Limpiando y reiniciando...
+2026-03-28 12:30:55  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 12:31:13  Backend COLGADO en puerto 8003 (PID 69860). Matando proceso colgado...
+2026-03-28 12:31:50  Backend reiniciado OK en puerto 8003
+2026-03-28 12:31:58  Usuarios: 56 activos, avisos: Sin admin L5; 38 sin email
+2026-03-28 18:28:17  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 18:28:25  Backend COLGADO en puerto 8004 (PID 68232). Matando proceso colgado...
+2026-03-28 18:28:42  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 18:28:49  Backend COLGADO en puerto 8004 (PID 68232). Matando proceso colgado...
+2026-03-28 18:32:40  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 18:32:48  Backend COLGADO en puerto 8004 (PID 68232). Matando proceso colgado...
+2026-03-28 18:34:08  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 18:34:16  Backend COLGADO en puerto 8004 (PID 68232). Matando proceso colgado...
+2026-03-28 18:38:31  Matado python pesado PID 30996 (227 MB)
+2026-03-28 18:38:31  Matado python pesado PID 56324 (247 MB)
+2026-03-28 18:38:31  Matado python pesado PID 63204 (213 MB)
+2026-03-28 18:38:31  Matado python pesado PID 66616 (231 MB)
+2026-03-28 18:38:51  Backend reiniciado OK en puerto 8004
+2026-03-28 18:38:57  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-28 18:39:36  === RESULTADO: 2 issues, 2 fixed (backend:8004) ===
+2026-03-28 20:53:42  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 20:53:53  Backend COLGADO en puerto 8005 (PID 54328). Matando proceso colgado...
+2026-03-28 20:53:56  Matado python zombie PID 55968 en puerto 8003
+2026-03-28 20:53:57  No se pudo matar PID 39532 (requiere Admin)
+2026-03-28 20:54:01  Matado python pesado PID 5344 (491 MB)
+2026-03-28 20:54:01  Matado python pesado PID 7624 (491 MB)
+2026-03-28 20:54:01  Matado python pesado PID 13980 (491 MB)
+2026-03-28 20:54:01  Matado python pesado PID 15584 (491 MB)
+2026-03-28 20:54:01  Matado python pesado PID 29116 (491 MB)
+2026-03-28 20:54:01  Matado python pesado PID 41216 (492 MB)
+2026-03-28 20:54:01  Matado python pesado PID 53648 (492 MB)
+2026-03-28 20:54:01  Matado python pesado PID 54416 (492 MB)
+2026-03-28 20:54:24  Backend reiniciado OK en puerto 8005
+2026-03-28 20:54:31  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-28 21:04:21  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-28 21:04:23  SQL Server no esta corriendo. Reiniciando...
+2026-03-28 21:04:59  SQL Server reiniciado OK
+2026-03-28 21:05:09  Backend CAIDO en puerto 8005. Limpiando y reiniciando...
+2026-03-28 21:06:00  Backend reiniciado OK en puerto 8005
+2026-03-28 21:06:05  Frontend no responde en port 3001. Intentando reiniciar...
+2026-03-28 21:06:24  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-28 21:06:45  === RESULTADO: 4 issues, 4 fixed (backend:8005) ===
+2026-03-29 16:28:09  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-29 16:28:17  Backend COLGADO en puerto 8005 (PID 28688). Matando proceso colgado...
+2026-03-29 16:28:18  No se pudo matar PID 8692 (requiere Admin)
+2026-03-29 16:28:19  Matado python zombie PID 7384 en puerto 8002
+2026-03-29 16:28:21  No se pudo matar PID 28688 (requiere Admin)
+2026-03-29 16:31:05  ERROR: Backend no arranca en puerto 8005 tras 40s
+2026-03-29 16:31:17  Login flow fallo: Se excedió el tiempo de espera de la operación
+2026-03-29 16:31:18  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-29 16:31:43  === RESULTADO: 4 issues, 1 fixed (backend:8005) ===
+2026-03-29 16:34:18  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-29 16:34:31  Frontend no responde en port 3001. Intentando reiniciar...
+2026-03-29 16:34:49  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-29 16:35:05  === RESULTADO: 2 issues, 2 fixed (backend:8005) ===
+2026-03-29 17:31:46  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-29 17:31:55  Backend COLGADO en puerto 8005 (PID 23740). Matando proceso colgado...
+2026-03-29 17:31:55  No se pudo matar PID 8692 (requiere Admin)
+2026-03-29 17:31:58  No se pudo matar PID 23740 (requiere Admin)
+2026-03-29 17:32:01  Matado python pesado PID 10224 (261 MB)
+2026-03-29 17:32:01  Matado python pesado PID 27816 (254 MB)
+2026-03-29 17:32:01  Matado python pesado PID 29336 (254 MB)
+2026-03-29 17:32:01  Matado python pesado PID 29420 (264 MB)
+2026-03-29 17:32:23  Backend reiniciado OK en puerto 8005
+2026-03-29 17:32:28  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-29 17:33:10  === RESULTADO: 2 issues, 2 fixed (backend:8005) ===
+2026-03-29 18:34:25  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-29 18:34:32  Backend CAIDO en puerto 8005. Limpiando y reiniciando...
+2026-03-29 18:35:24  Backend reiniciado OK en puerto 8005
+2026-03-29 18:35:28  Frontend no responde en port 3001. Intentando reiniciar...
+2026-03-29 18:35:48  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-29 18:36:11  === RESULTADO: 3 issues, 3 fixed (backend:8005) ===
+2026-03-30 08:16:25  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 08:16:35  Backend COLGADO en puerto 8006 (PID 14192). Matando proceso colgado...
+2026-03-30 08:16:42  No se pudo matar PID 28232 (requiere Admin)
+2026-03-30 08:16:43  No se pudo matar PID 14192 (requiere Admin)
+2026-03-30 08:16:49  Matado python pesado PID 17088 (355 MB)
+2026-03-30 08:17:20  Backend reiniciado OK en puerto 8006
+2026-03-30 08:17:26  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 08:18:53  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 08:19:12  Frontend no responde en port 3001. Intentando reiniciar...
+2026-03-30 08:19:31  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 08:19:49  === RESULTADO: 2 issues, 2 fixed (backend:8006) ===
+2026-03-30 08:35:33  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 08:35:40  Backend CAIDO en puerto 8006. Limpiando y reiniciando...
+2026-03-30 08:36:05  Backend reiniciado OK en puerto 8006
+2026-03-30 08:36:10  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 08:36:27  === RESULTADO: 2 issues, 2 fixed (backend:8006) ===
+2026-03-30 09:54:01  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 09:54:11  Backend COLGADO en puerto 8006 (PID 6968). Matando proceso colgado...
+2026-03-30 09:54:17  No se pudo matar PID 6968 (requiere Admin)
+2026-03-30 09:54:21  Matado python pesado PID 4740 (247 MB)
+2026-03-30 09:54:21  Matado python pesado PID 35260 (240 MB)
+2026-03-30 09:54:21  Matado python pesado PID 37084 (234 MB)
+2026-03-30 09:54:21  Matado python pesado PID 39180 (238 MB)
+2026-03-30 09:54:35  Backend reiniciado OK en puerto 8006
+2026-03-30 09:54:42  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 09:55:01  === RESULTADO: 2 issues, 2 fixed (backend:8006) ===
+2026-03-30 12:24:17  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 12:24:26  Backend COLGADO en puerto 8007 (PID 45512). Matando proceso colgado...
+2026-03-30 12:24:32  Matado python zombie PID 44180 en puerto 8006
+2026-03-30 12:24:35  Matado python pesado PID 1036 (176 MB)
+2026-03-30 12:24:35  Matado python pesado PID 6304 (174 MB)
+2026-03-30 12:24:35  Matado python pesado PID 27468 (176 MB)
+2026-03-30 12:24:35  Matado python pesado PID 32888 (176 MB)
+2026-03-30 12:24:35  Matado python pesado PID 39316 (176 MB)
+2026-03-30 12:24:57  Backend reiniciado OK en puerto 8007
+2026-03-30 12:25:03  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 12:25:22  === RESULTADO: 2 issues, 2 fixed (backend:8007) ===
+2026-03-30 14:16:19  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 14:16:27  Backend COLGADO en puerto 8007 (PID 17252). Matando proceso colgado...
+2026-03-30 14:16:35  No se pudo matar PID 17252 (requiere Admin)
+2026-03-30 14:16:38  Matado python pesado PID 7468 (230 MB)
+2026-03-30 14:16:38  Matado python pesado PID 24288 (223 MB)
+2026-03-30 14:16:38  Matado python pesado PID 28416 (224 MB)
+2026-03-30 14:16:38  Matado python pesado PID 28876 (224 MB)
+2026-03-30 14:17:18  Backend reiniciado OK en puerto 8007
+2026-03-30 14:17:25  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 14:17:44  === RESULTADO: 2 issues, 2 fixed (backend:8007) ===
+2026-03-30 15:32:48  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-30 15:32:56  Backend COLGADO en puerto 8007 (PID 42152). Matando proceso colgado...
+2026-03-30 15:32:59  No se pudo matar PID 42152 (requiere Admin)
+2026-03-30 15:33:00  Matado python pesado PID 26448 (246 MB)
+2026-03-30 15:33:00  Matado python pesado PID 42164 (226 MB)
+2026-03-30 15:33:00  Matado python pesado PID 48908 (219 MB)
+2026-03-30 15:33:00  Matado python pesado PID 49052 (252 MB)
+2026-03-30 15:33:31  Backend reiniciado OK en puerto 8007
+2026-03-30 15:33:37  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-30 15:34:10  === RESULTADO: 2 issues, 2 fixed (backend:8007) ===
+2026-03-31 07:04:01  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-31 07:04:08  Backend CAIDO en puerto 8007. Limpiando y reiniciando...
+2026-03-31 07:05:37  ERROR: Backend no arranca en puerto 8007 tras 40s
+2026-03-31 07:05:41  Frontend no responde en port 3001. Intentando reiniciar...
+2026-03-31 07:06:02  Login flow fallo: Error en el servidor remoto: (500) Error interno del servidor.
+2026-03-31 07:06:03  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-31 07:06:22  === RESULTADO: 5 issues, 2 fixed (backend:8007) ===
+2026-03-31 07:14:34  === AUTO-REPAIR v2.0 INICIADO ===
+2026-03-31 07:14:40  Backend COLGADO en puerto 8007 (PID 2044). Matando proceso colgado...
+2026-03-31 07:14:46  No se pudo matar PID 2044 (requiere Admin)
+2026-03-31 07:14:48  Matado python pesado PID 4684 (164 MB)
+2026-03-31 07:14:48  Matado python pesado PID 15500 (176 MB)
+2026-03-31 07:14:48  Matado python pesado PID 33028 (162 MB)
+2026-03-31 07:15:52  ERROR: Backend no arranca en puerto 8007 tras 40s
+2026-03-31 07:15:56  Login flow fallo: Error en el servidor remoto: (500) Error interno del servidor.
+2026-03-31 07:15:57  Usuarios: 72 activos, avisos: Sin admin L5; 38 sin email
+2026-03-31 07:16:16  === RESULTADO: 4 issues, 1 fixed (backend:8007) ===
+2026-04-01 09:16:27  === AUTO-REPAIR v3.0 INICIADO ===
+2026-04-01 09:16:35  Backend COLGADO en puerto 8009 (PID 40560)
+2026-04-01 09:16:35  Matado backend colgado puerto 8009 PID 40560 (Stop-Process)
+2026-04-01 09:16:38  Matando cliente colgado: node PID 7924 (Established en puerto 8009)
+2026-04-01 09:17:12  === AUTO-REPAIR v3.0 INICIADO ===
+2026-04-01 09:17:19  Backend COLGADO en puerto 8009 (PID 40560)
+2026-04-01 09:17:21  No se pudo matar backend colgado puerto 8009 PID 40560
+2026-04-01 09:17:29  Puerto 8009 liberado tras 1s
+2026-04-01 09:17:42  Limpiados __pycache__ del backend
+2026-04-01 09:18:47  ERROR: Backend no arranca en puerto 8009
+2026-04-01 09:18:49  Frontend no responde en port 3001
+2026-04-01 09:19:06  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-01 09:20:05  === RESULTADO: 4 issues, 2 warnings, 3 fixed (backend:8009) en 173.5s ===
+2026-04-01 09:20:53  === AUTO-REPAIR v3.0 INICIADO ===
+2026-04-01 09:20:57  Backend CAIDO en puerto 8009
+2026-04-01 09:21:08  Limpiados __pycache__ del backend
+2026-04-01 09:21:26  Backend reiniciado OK en puerto 8009
+2026-04-01 09:21:28  Frontend no responde en port 3001
+2026-04-01 09:22:09  === RESULTADO: 3 issues, 2 warnings, 3 fixed (backend:8009) en 76.4s ===
+2026-04-02 23:14:59  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-02 23:15:07  Backend COLGADO en puerto 8009 (PID 4584)
+2026-04-02 23:15:07  Matado backend colgado puerto 8009 PID 4584 (Stop-Process)
+2026-04-02 23:15:10  Matando cliente colgado: msedge PID 35164 (Established en puerto 8009)
+2026-04-02 23:15:10  Matando cliente colgado: chrome PID 31508 (Established en puerto 8009)
+2026-04-02 23:15:13  Puerto 8009 liberado tras 1s
+2026-04-02 23:15:22  Matado python zombie puerto 8010 PID 10100 (Stop-Process)
+2026-04-02 23:15:25  No se pudo matar python pesado sin puerto (505 MB) PID 10100
+2026-04-02 23:15:25  Procesos zombie resistentes. Ejecutando taskkill /IM...
+2026-04-02 23:15:31  Puerto 8009 liberado tras 1s
+2026-04-02 23:15:34  Limpiados __pycache__ del backend
+2026-04-02 23:16:02  Backend reiniciado OK en puerto 8009
+2026-04-02 23:16:24  Temporal tables en estado inconsistente: 12
+2026-04-02 23:16:25  DDL/Constraints issues: 2 triggers DML disabled
+2026-04-02 23:16:28  Backup antiguo: 62 horas
+2026-04-02 23:16:33  === RESULTADO: 3 issues, 4 warnings, 3 fixed (backend:8009) en 93.9s ===
+2026-04-03 00:29:16  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:29:24  Backend COLGADO en puerto 8009 (PID 25632)
+2026-04-03 00:29:24  Matado backend colgado puerto 8009 PID 25632 (Stop-Process)
+2026-04-03 00:29:25  Matando cliente colgado: chrome PID 58024 (Established en puerto 8009)
+2026-04-03 00:29:25  Matando cliente colgado: msedge PID 50448 (Established en puerto 8009)
+2026-04-03 00:29:28  Puerto 8009 liberado tras 1s
+2026-04-03 00:29:37  Limpiados __pycache__ del backend
+2026-04-03 00:29:56  Backend reiniciado OK en puerto 8009
+2026-04-03 00:30:34  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:30:58  Temporal tables en estado inconsistente: 12
+2026-04-03 00:31:01  Backup antiguo: 63 horas
+2026-04-03 00:31:05  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 30.7s ===
+2026-04-03 00:31:40  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:32:04  Temporal tables en estado inconsistente: 12
+2026-04-03 00:32:07  Backup antiguo: 63 horas
+2026-04-03 00:32:10  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 30.3s ===
+2026-04-03 00:32:48  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:33:12  Temporal tables en estado inconsistente: 12
+2026-04-03 00:33:15  Backup antiguo: 63 horas
+2026-04-03 00:33:17  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 29.4s ===
+2026-04-03 00:39:20  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:39:45  Temporal tables en estado inconsistente: 12
+2026-04-03 00:39:47  Backup antiguo: 63 horas
+2026-04-03 00:39:50  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 30.3s ===
+2026-04-03 00:49:42  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 00:50:06  Temporal tables en estado inconsistente: 12
+2026-04-03 00:50:09  Backup antiguo: 63 horas
+2026-04-03 00:50:12  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 29.6s ===
+2026-04-03 01:07:33  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 01:07:55  Backend CAIDO en puerto 8009
+2026-04-03 01:08:02  Limpiados __pycache__ del backend
+2026-04-03 01:09:06  Backend en puerto 8009 COLGADO (escucha pero no responde al health check)
+2026-04-03 01:09:48  Backend reiniciado OK en puerto 8009
+2026-04-03 01:09:50  Frontend no responde en port 3001
+2026-04-03 01:10:35  Temporal tables en estado inconsistente: 12
+2026-04-03 01:10:38  Backup antiguo: 64 horas
+2026-04-03 01:10:42  === RESULTADO: 4 issues, 3 warnings, 2 fixed (backend:8009) en 188.8s ===
+2026-04-03 01:11:12  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 01:11:47  Temporal tables en estado inconsistente: 12
+2026-04-03 01:11:53  Backup antiguo: 64 horas
+2026-04-03 01:11:56  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8009) en 43.9s ===
+2026-04-03 01:12:20  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 01:12:57  Temporal tables en estado inconsistente: 12
+2026-04-03 01:13:00  Backup antiguo: 64 horas
+2026-04-03 01:13:02  === RESULTADO: 2 issues, 4 warnings, 1 fixed (backend:8009) en 42.9s ===
+2026-04-03 01:13:29  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 01:14:01  Temporal tables en estado inconsistente: 12
+2026-04-03 01:14:04  Backup antiguo: 64 horas
+2026-04-03 01:14:07  === RESULTADO: 2 issues, 4 warnings, 1 fixed (backend:8009) en 38.6s ===
+2026-04-03 10:55:38  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 10:55:47  Backend COLGADO en puerto 8010 (PID 19700)
+2026-04-03 10:55:47  Matado backend colgado puerto 8010 PID 19700 (Stop-Process)
+2026-04-03 10:55:52  Puerto 8010 liberado tras 1s
+2026-04-03 10:56:01  Matado python zombie puerto 8009 PID 3504 (Stop-Process)
+2026-04-03 10:56:03  Puerto 8010 liberado tras 1s
+2026-04-03 10:56:06  Limpiados __pycache__ del backend
+2026-04-03 10:56:21  Backend reiniciado OK en puerto 8010
+2026-04-03 10:56:53  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-03 10:56:53  === RESULTADO: 2 issues, 2 warnings, 3 fixed (backend:8010) en 75s ===
+2026-04-03 13:05:48  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 13:05:55  Backend COLGADO en puerto 8010 (PID 35700)
+2026-04-03 13:05:56  Matado backend colgado puerto 8010 PID 35700 (Stop-Process)
+2026-04-03 13:06:00  Puerto 8010 liberado tras 1s
+2026-04-03 13:06:10  Limpiados __pycache__ del backend
+2026-04-03 13:06:28  Backend reiniciado OK en puerto 8010
+2026-04-03 13:07:06  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-03 13:07:06  === RESULTADO: 2 issues, 2 warnings, 2 fixed (backend:8010) en 77.6s ===
+2026-04-03 14:21:20  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-03 14:21:27  Backend COLGADO en puerto 8010 (PID 37600)
+2026-04-03 14:21:27  Matado backend colgado puerto 8010 PID 37600 (Stop-Process)
+2026-04-03 14:21:30  Puerto 8010 liberado tras 1s
+2026-04-03 14:21:36  Limpiados __pycache__ del backend
+2026-04-03 14:21:55  Backend reiniciado OK en puerto 8010
+2026-04-03 14:22:20  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-03 14:22:20  === RESULTADO: 2 issues, 2 warnings, 2 fixed (backend:8010) en 60.2s ===
+2026-04-04 10:08:29  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-04 10:08:37  Backend COLGADO en puerto 8010 (PID 13072)
+2026-04-04 10:08:37  Matado backend colgado puerto 8010 PID 13072 (Stop-Process)
+2026-04-04 10:08:46  Puerto 8010 liberado tras 1s
+2026-04-04 10:09:02  Limpiados __pycache__ del backend
+2026-04-04 10:09:14  Backend reiniciado OK en puerto 8010
+2026-04-04 10:10:03  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-04 10:10:03  === RESULTADO: 2 issues, 2 warnings, 2 fixed (backend:8010) en 94s ===
+2026-04-04 23:51:27  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-04 23:51:34  Backend COLGADO en puerto 8010 (PID 44268)
+2026-04-04 23:51:34  Matado backend colgado puerto 8010 PID 44268 (Stop-Process)
+2026-04-04 23:51:39  Puerto 8010 liberado tras 1s
+2026-04-04 23:51:50  Limpiados __pycache__ del backend
+2026-04-04 23:52:02  Backend reiniciado OK en puerto 8010
+2026-04-04 23:52:55  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-04 23:52:55  === RESULTADO: 2 issues, 2 warnings, 2 fixed (backend:8010) en 88.6s ===
+2026-04-06 12:20:39  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-06 12:20:47  Backend COLGADO en puerto 8010 (PID 38504)
+2026-04-06 12:20:47  Matado backend colgado puerto 8010 PID 38504 (Stop-Process)
+2026-04-06 12:20:52  Puerto 8010 liberado tras 1s
+2026-04-06 12:21:01  Limpiados __pycache__ del backend
+2026-04-06 12:21:39  Backend reiniciado OK en puerto 8010
+2026-04-06 12:22:24  DDL/Constraints issues: trg_shield_of_athena DISABLED
+2026-04-06 12:22:33  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-06 12:22:33  === RESULTADO: 2 issues, 3 warnings, 3 fixed (backend:8010) en 113.7s ===
+2026-04-06 18:15:34  === AUTO-REPAIR v4.0 INICIADO ===
+2026-04-06 18:15:39  Backend CAIDO en puerto 8010
+2026-04-06 18:15:49  Limpiados __pycache__ del backend
+2026-04-06 18:16:16  Backend reiniciado OK en puerto 8010
+2026-04-06 18:16:18  Frontend no responde en port 3001
+2026-04-06 18:17:31  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-06 18:17:31  === RESULTADO: 3 issues, 2 warnings, 3 fixed (backend:8010) en 116.7s ===
+2026-04-07 07:38:54  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 07:38:59  Backend CAIDO en puerto 8010
+2026-04-07 07:39:08  Limpiados __pycache__ del backend
+2026-04-07 07:39:43  Backend reiniciado OK en puerto 8010
+2026-04-07 07:39:45  Frontend no responde en port 3001
+2026-04-07 07:40:36  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 07:40:36  Backup FULL antiguo: 43.8h (limite 25h)
+2026-04-07 07:40:36  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 07:40:36  === RESULTADO: 3 issues, 4 warnings, 3 fixed (backend:8010) en 102s ===
+2026-04-07 07:41:31  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 07:42:28  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 07:42:28  Backup FULL antiguo: 43.8h (limite 25h)
+2026-04-07 07:42:29  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 07:42:29  === RESULTADO: 1 issues, 4 warnings, 1 fixed (backend:8010) en 57.3s ===
+2026-04-07 08:19:50  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 08:19:55  Backend CAIDO en puerto 8010
+2026-04-07 08:20:13  Limpiados __pycache__ del backend
+2026-04-07 08:20:44  Backend reiniciado OK en puerto 8010
+2026-04-07 08:20:46  Frontend no responde en port 3001
+2026-04-07 08:21:40  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 08:21:40  Backup FULL antiguo: 44.4h (limite 25h)
+2026-04-07 08:21:40  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 08:21:40  === RESULTADO: 3 issues, 4 warnings, 3 fixed (backend:8010) en 110.7s ===
+2026-04-07 08:22:51  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 08:23:29  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 08:23:29  Backup FULL antiguo: 44.5h (limite 25h)
+2026-04-07 08:23:29  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 08:23:29  === RESULTADO: 1 issues, 4 warnings, 1 fixed (backend:8010) en 38.5s ===
+2026-04-07 10:33:44  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 10:33:52  Backend COLGADO en puerto 8010 (PID 33216)
+2026-04-07 10:33:52  Matado backend colgado puerto 8010 PID 33216 (Stop-Process)
+2026-04-07 10:33:59  Puerto 8010 liberado tras 1s
+2026-04-07 10:34:09  Limpiados __pycache__ del backend
+2026-04-07 10:34:40  Backend reiniciado OK en puerto 8010
+2026-04-07 10:35:11  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 10:35:11  Backup FULL antiguo: 46.7h (limite 25h)
+2026-04-07 10:35:12  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 10:35:12  === RESULTADO: 2 issues, 4 warnings, 2 fixed (backend:8010) en 87.8s ===
+2026-04-07 11:37:06  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 11:37:13  Backend COLGADO en puerto 8010 (PID 41488)
+2026-04-07 11:37:13  Matado backend colgado puerto 8010 PID 41488 (Stop-Process)
+2026-04-07 11:37:18  Puerto 8010 liberado tras 1s
+2026-04-07 11:37:28  Limpiados __pycache__ del backend
+2026-04-07 11:37:40  Backend reiniciado OK en puerto 8010
+2026-04-07 11:37:42  Frontend no responde en port 3001
+2026-04-07 11:38:25  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 11:38:25  Backup FULL antiguo: 47.7h (limite 25h)
+2026-04-07 11:38:25  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 11:38:26  === RESULTADO: 3 issues, 4 warnings, 3 fixed (backend:8010) en 80.1s ===
+2026-04-07 11:49:03  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 11:49:15  Frontend no responde en port 3001
+2026-04-07 11:49:57  Matado python huerfano (506 MB) PID 36308 (Stop-Process)
+2026-04-07 11:50:01  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 11:50:02  Backup FULL antiguo: 47.9h (limite 25h)
+2026-04-07 11:50:02  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 11:50:02  === RESULTADO: 2 issues, 4 warnings, 3 fixed (backend:8010) en 58.9s ===
+2026-04-07 12:16:44  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 12:16:57  Frontend no responde en port 3001
+2026-04-07 12:17:36  Matado python huerfano (505 MB) PID 22888 (Stop-Process)
+2026-04-07 12:17:41  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 12:17:41  CRITICO: Backup FULL con 48.4h de antigueedad
+2026-04-07 12:17:41  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 12:17:41  === RESULTADO: 3 issues, 3 warnings, 3 fixed (backend:8010) en 57.5s ===
+2026-04-07 14:35:15  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 14:35:19  Backend CAIDO en puerto 8010
+2026-04-07 14:35:26  Matado python zombie puerto 8010 PID 30732 (Stop-Process)
+2026-04-07 14:35:27  Matado python pesado sin puerto (495 MB) PID 42100 (Stop-Process)
+2026-04-07 14:35:40  Limpiados __pycache__ del backend
+2026-04-07 14:35:58  Backend reiniciado OK en puerto 8010
+2026-04-07 14:36:31  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 14:36:31  CRITICO: Backup FULL con 50.7h de antigueedad
+2026-04-07 14:36:32  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 14:36:32  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8010) en 77.2s ===
+2026-04-07 15:42:48  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 15:42:57  Backend COLGADO en puerto 8010 (PID 23852)
+2026-04-07 15:42:57  Matado backend colgado puerto 8010 PID 23852 (Stop-Process)
+2026-04-07 15:43:03  Puerto 8010 liberado tras 1s
+2026-04-07 15:43:15  Matado python pesado sin puerto (506 MB) PID 44044 (Stop-Process)
+2026-04-07 15:43:16  Puerto 8010 liberado tras 1s
+2026-04-07 15:43:20  Limpiados __pycache__ del backend
+2026-04-07 15:43:38  Backend reiniciado OK en puerto 8010
+2026-04-07 15:44:11  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 15:44:11  CRITICO: Backup FULL con 51.8h de antigueedad
+2026-04-07 15:44:12  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 15:44:12  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8010) en 83.6s ===
+2026-04-07 15:45:07  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 15:45:48  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 15:45:49  CRITICO: Backup FULL con 51.8h de antigueedad
+2026-04-07 15:45:49  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 15:45:49  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8010) en 41.8s ===
+2026-04-07 16:12:25  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-07 16:12:37  Matado zombie puerto 8010 PID 19240 (Stop-Process)
+2026-04-07 16:12:40  Frontend no responde en port 3001
+2026-04-07 16:13:25  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-07 16:13:25  CRITICO: Backup FULL con 52.3h de antigueedad
+2026-04-07 16:13:25  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-07 16:13:25  === RESULTADO: 3 issues, 3 warnings, 3 fixed (backend:8012) en 60.2s ===
+2026-04-08 08:10:38  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 08:10:43  Backend CAIDO en puerto 8012
+2026-04-08 08:10:54  Limpiados __pycache__ del backend
+2026-04-08 08:11:34  Backend reiniciado OK en puerto 8012
+2026-04-08 08:12:13  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 08:12:14  CRITICO: Backup FULL con 68.3h de antigueedad
+2026-04-08 08:12:14  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 08:12:14  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8012) en 96.4s ===
+2026-04-08 08:13:50  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 08:14:33  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 08:14:33  CRITICO: Backup FULL con 68.3h de antigueedad
+2026-04-08 08:14:33  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 08:14:33  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 42.8s ===
+2026-04-08 08:29:10  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 08:29:24  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 08:29:53  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 08:29:54  CRITICO: Backup FULL con 68.6h de antigueedad
+2026-04-08 08:29:54  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 08:30:03  Firewall rule creada: PaverBD Frontend (3001)
+2026-04-08 08:30:08  Firewall rule creada: PaverBD Backend (8012)
+2026-04-08 08:30:08  === RESULTADO: 2 issues, 3 warnings, 3 fixed (backend:8012) en 57.6s ===
+2026-04-08 09:17:41  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 09:17:49  Backend COLGADO en puerto 8012 (PID 4740)
+2026-04-08 09:17:49  Matado backend colgado puerto 8012 PID 4740 (Stop-Process)
+2026-04-08 09:17:54  Puerto 8012 liberado tras 1s
+2026-04-08 09:18:06  Matado python pesado sin puerto (513 MB) PID 29064 (Stop-Process)
+2026-04-08 09:18:07  Puerto 8012 liberado tras 1s
+2026-04-08 09:18:11  Limpiados __pycache__ del backend
+2026-04-08 09:18:37  Backend reiniciado OK en puerto 8012
+2026-04-08 09:18:39  Frontend no responde en port 3001
+2026-04-08 09:18:55  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 09:19:53  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 09:19:53  CRITICO: Backup FULL con 69.4h de antigueedad
+2026-04-08 09:19:54  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 09:20:05  === RESULTADO: 4 issues, 3 warnings, 3 fixed (backend:8012) en 144s ===
+2026-04-08 09:25:04  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 09:25:16  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 09:25:43  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 09:25:43  CRITICO: Backup FULL con 69.5h de antigueedad
+2026-04-08 09:25:43  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 09:25:54  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 50.2s ===
+2026-04-08 09:30:06  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 09:30:17  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 09:30:43  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 09:30:43  CRITICO: Backup FULL con 69.6h de antigueedad
+2026-04-08 09:30:44  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 09:30:51  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 45.1s ===
+2026-04-08 09:51:37  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 09:51:50  Frontend no responde en port 3001
+2026-04-08 09:52:06  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 09:52:34  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 09:52:34  CRITICO: Backup FULL con 70h de antigueedad
+2026-04-08 09:52:35  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 09:52:47  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8012) en 69.4s ===
+2026-04-08 10:20:09  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 10:20:26  Frontend no responde en port 3001
+2026-04-08 10:20:45  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 10:21:37  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 10:21:37  CRITICO: Backup FULL con 70.4h de antigueedad
+2026-04-08 10:21:37  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 10:21:46  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8012) en 97s ===
+2026-04-08 11:02:56  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 11:03:03  Backend COLGADO en puerto 8012 (PID 15312)
+2026-04-08 11:03:03  Matado backend colgado puerto 8012 PID 15312 (Stop-Process)
+2026-04-08 11:03:08  Puerto 8012 liberado tras 1s
+2026-04-08 11:03:19  Limpiados __pycache__ del backend
+2026-04-08 11:03:44  Backend reiniciado OK en puerto 8012
+2026-04-08 11:03:47  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 11:04:25  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 11:04:25  CRITICO: Backup FULL con 71.2h de antigueedad
+2026-04-08 11:04:26  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 11:04:36  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8012) en 100.3s ===
+2026-04-08 12:20:49  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 12:20:54  Backend CAIDO en puerto 8012
+2026-04-08 12:21:04  Limpiados __pycache__ del backend
+2026-04-08 12:21:29  Backend reiniciado OK en puerto 8012
+2026-04-08 12:21:31  Frontend no responde en port 3001
+2026-04-08 12:21:47  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 12:22:41  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 12:22:41  CRITICO: Backup FULL con 72.4h de antigueedad
+2026-04-08 12:22:41  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 12:22:53  === RESULTADO: 4 issues, 3 warnings, 3 fixed (backend:8012) en 123.8s ===
+2026-04-08 12:36:52  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 12:36:56  Backend CAIDO en puerto 8012
+2026-04-08 12:37:04  Matado python pesado sin puerto (211 MB) PID 22052 (Stop-Process)
+2026-04-08 12:37:05  Puerto 8012 liberado tras 1s
+2026-04-08 12:37:08  Limpiados __pycache__ del backend
+2026-04-08 12:37:33  Backend reiniciado OK en puerto 8012
+2026-04-08 12:37:35  Frontend no responde en port 3001
+2026-04-08 12:37:52  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 12:38:14  Matado python huerfano (211 MB) PID 41072 (Stop-Process)
+2026-04-08 12:38:19  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 12:38:20  CRITICO: Backup FULL con 72.7h de antigueedad
+2026-04-08 12:38:20  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 12:38:28  === RESULTADO: 4 issues, 3 warnings, 4 fixed (backend:8012) en 96.1s ===
+2026-04-08 14:49:50  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 14:49:58  Backend COLGADO en puerto 8012 (PID 39568)
+2026-04-08 14:49:58  Matado backend colgado puerto 8012 PID 39568 (Stop-Process)
+2026-04-08 14:50:01  Puerto 8012 liberado tras 1s
+2026-04-08 14:50:07  Matado python pesado sin puerto (212 MB) PID 45344 (Stop-Process)
+2026-04-08 14:50:08  Matado python pesado sin puerto (513 MB) PID 16292 (Stop-Process)
+2026-04-08 14:50:08  Puerto 8012 liberado tras 1s
+2026-04-08 14:50:11  Limpiados __pycache__ del backend
+2026-04-08 14:50:36  Backend reiniciado OK en puerto 8012
+2026-04-08 14:50:38  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 14:51:01  Matado python huerfano (514 MB) PID 644 (Stop-Process)
+2026-04-08 14:51:06  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 14:51:06  CRITICO: Backup FULL con 74.9h de antigueedad
+2026-04-08 14:51:07  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 14:51:15  === RESULTADO: 3 issues, 3 warnings, 3 fixed (backend:8012) en 84.4s ===
+2026-04-08 15:08:33  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 15:08:45  Frontend no responde en port 3001
+2026-04-08 15:09:01  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 15:09:27  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 15:09:27  CRITICO: Backup FULL con 75.2h de antigueedad
+2026-04-08 15:09:27  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 15:09:34  === RESULTADO: 3 issues, 3 warnings, 2 fixed (backend:8012) en 60.9s ===
+2026-04-08 15:10:57  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 15:11:08  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 15:11:34  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 15:11:34  CRITICO: Backup FULL con 75.3h de antigueedad
+2026-04-08 15:11:34  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 15:11:45  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 48.1s ===
+2026-04-08 15:17:26  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 15:17:37  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 15:18:02  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 15:18:02  CRITICO: Backup FULL con 75.4h de antigueedad
+2026-04-08 15:18:02  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 15:18:10  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 43.5s ===
+2026-04-08 15:25:23  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 15:25:32  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 15:26:01  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 15:26:01  CRITICO: Backup FULL con 75.5h de antigueedad
+2026-04-08 15:26:01  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 15:26:07  === RESULTADO: 2 issues, 3 warnings, 1 fixed (backend:8012) en 44.5s ===
+2026-04-08 15:55:45  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-08 15:55:56  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-08 15:56:21  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-08 15:56:21  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-08 15:56:29  === RESULTADO: 1 issues, 3 warnings, 1 fixed (backend:8012) en 44.2s ===
+2026-04-09 08:50:39  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 08:50:44  Backend CAIDO en puerto 8012
+2026-04-09 08:50:59  Limpiados __pycache__ del backend
+2026-04-09 08:51:38  Backend reiniciado OK en puerto 8012
+2026-04-09 08:51:40  Frontend no responde en port 3001
+2026-04-09 08:51:59  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 08:52:26  Matado python huerfano (6 MB) PID 14808 (Stop-Process)
+2026-04-09 08:52:36  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 08:52:37  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 08:52:50  === RESULTADO: 3 issues, 3 warnings, 4 fixed (backend:8012) en 131.4s ===
+2026-04-09 10:19:23  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 10:19:27  Backend CAIDO en puerto 8012
+2026-04-09 10:19:28  Matado python pesado sin puerto (209 MB) PID 15320 (Stop-Process)
+2026-04-09 10:19:28  Puerto 8012 liberado tras 1s
+2026-04-09 10:19:31  Limpiados __pycache__ del backend
+2026-04-09 10:20:04  Backend reiniciado OK en puerto 8012
+2026-04-09 10:20:07  Frontend no responde en port 3001
+2026-04-09 10:20:33  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 10:21:02  Matado python huerfano (210 MB) PID 16564 (Stop-Process)
+2026-04-09 10:21:08  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 10:21:09  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 10:21:21  === RESULTADO: 3 issues, 3 warnings, 5 fixed (backend:8012) en 117.9s ===
+2026-04-09 12:25:56  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 12:26:00  Backend CAIDO en puerto 8012
+2026-04-09 12:26:02  Matado python pesado sin puerto (209 MB) PID 15120 (Stop-Process)
+2026-04-09 12:26:02  Puerto 8012 liberado tras 1s
+2026-04-09 12:26:05  Limpiados __pycache__ del backend
+2026-04-09 12:26:29  Backend reiniciado OK en puerto 8012
+2026-04-09 12:26:31  Frontend no responde en port 3001
+2026-04-09 12:26:58  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 12:27:28  Matado python huerfano (211 MB) PID 9016 (Stop-Process)
+2026-04-09 12:27:37  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 12:27:38  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 12:27:51  === RESULTADO: 3 issues, 3 warnings, 5 fixed (backend:8012) en 115.1s ===
+2026-04-09 12:41:16  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 12:41:38  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 12:42:29  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 12:42:29  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 12:42:41  === RESULTADO: 1 issues, 3 warnings, 1 fixed (backend:8012) en 84.5s ===
+2026-04-09 14:17:30  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 14:17:39  Backend COLGADO en puerto 8012 (PID 27564)
+2026-04-09 14:17:39  Matado backend colgado puerto 8012 PID 27564 (Stop-Process)
+2026-04-09 14:17:46  Puerto 8012 liberado tras 1s
+2026-04-09 14:18:00  Limpiados __pycache__ del backend
+2026-04-09 14:18:38  Backend reiniciado OK en puerto 8012
+2026-04-09 14:18:41  Ollama activo: 4 modelos, 2 PaverBD
+2026-04-09 14:20:04  Matado python huerfano (209 MB) PID 4368 (Stop-Process)
+2026-04-09 14:20:15  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 14:20:15  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 14:20:27  === RESULTADO: 2 issues, 3 warnings, 3 fixed (backend:8012) en 177.4s ===
+2026-04-09 15:17:35  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 15:17:39  Backend CAIDO en puerto 8012
+2026-04-09 15:17:40  Matado python pesado sin puerto (209 MB) PID 11172 (Stop-Process)
+2026-04-09 15:17:40  Puerto 8012 liberado tras 1s
+2026-04-09 15:17:43  Limpiados __pycache__ del backend
+2026-04-09 15:17:55  Backend reiniciado OK en puerto 8012
+2026-04-09 15:17:57  Frontend no responde en port 3001
+2026-04-09 15:18:25  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 15:19:01  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 15:19:01  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 15:19:14  === RESULTADO: 3 issues, 3 warnings, 4 fixed (backend:8012) en 98.9s ===
+2026-04-09 15:19:55  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 15:20:23  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 15:20:56  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 15:20:56  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 15:21:07  === RESULTADO: 1 issues, 3 warnings, 1 fixed (backend:8012) en 72.3s ===
+2026-04-09 15:42:42  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 15:42:59  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 15:43:40  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 15:43:41  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 15:43:50  === RESULTADO: 1 issues, 3 warnings, 1 fixed (backend:8013) en 68.3s ===
+2026-04-09 15:55:33  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-09 15:55:49  Matado zombie puerto 8012 PID 9268 (Stop-Process)
+2026-04-09 15:55:59  Puerto 8000 liberado tras 1s
+2026-04-09 15:56:00  Puerto 8001 liberado tras 1s
+2026-04-09 15:56:01  Puerto 8002 liberado tras 1s
+2026-04-09 15:56:03  Puerto 8003 liberado tras 1s
+2026-04-09 15:56:04  Puerto 8004 liberado tras 1s
+2026-04-09 15:56:05  Puerto 8005 liberado tras 1s
+2026-04-09 15:56:06  Puerto 8006 liberado tras 1s
+2026-04-09 15:56:07  Puerto 8007 liberado tras 1s
+2026-04-09 15:56:08  Puerto 8008 liberado tras 1s
+2026-04-09 15:56:09  Puerto 8009 liberado tras 1s
+2026-04-09 15:56:10  Puerto 8010 liberado tras 1s
+2026-04-09 15:56:11  Puerto 8011 liberado tras 1s
+2026-04-09 15:56:12  Puerto 8012 liberado tras 1s
+2026-04-09 15:56:13  Puerto 8014 liberado tras 1s
+2026-04-09 15:56:15  Puerto 8015 liberado tras 1s
+2026-04-09 15:56:16  Puerto 8016 liberado tras 1s
+2026-04-09 15:56:17  Puerto 8017 liberado tras 1s
+2026-04-09 15:56:18  Puerto 8018 liberado tras 1s
+2026-04-09 15:56:19  Puerto 8019 liberado tras 1s
+2026-04-09 15:56:21  Puerto 8020 liberado tras 1s
+2026-04-09 15:56:23  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-09 15:56:53  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-09 15:56:53  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-09 15:57:03  === RESULTADO: 1 issues, 3 warnings, 1 fixed (backend:8013) en 90.3s ===
+2026-04-10 07:48:51  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 07:48:57  Backend CAIDO en puerto 8013
+2026-04-10 07:49:15  Puerto 8000 liberado tras 1s
+2026-04-10 07:49:16  Puerto 8001 liberado tras 1s
+2026-04-10 07:49:17  Puerto 8002 liberado tras 1s
+2026-04-10 07:49:18  Puerto 8003 liberado tras 1s
+2026-04-10 07:49:19  Puerto 8004 liberado tras 1s
+2026-04-10 07:49:19  Puerto 8005 liberado tras 1s
+2026-04-10 07:49:20  Puerto 8006 liberado tras 1s
+2026-04-10 07:49:21  Puerto 8007 liberado tras 1s
+2026-04-10 07:49:22  Puerto 8008 liberado tras 1s
+2026-04-10 07:49:23  Puerto 8009 liberado tras 1s
+2026-04-10 07:49:23  Puerto 8010 liberado tras 1s
+2026-04-10 07:49:24  Puerto 8011 liberado tras 1s
+2026-04-10 07:49:25  Puerto 8012 liberado tras 1s
+2026-04-10 07:49:26  Puerto 8013 liberado tras 1s
+2026-04-10 07:49:27  Puerto 8014 liberado tras 1s
+2026-04-10 07:49:28  Puerto 8015 liberado tras 1s
+2026-04-10 07:49:29  Puerto 8016 liberado tras 1s
+2026-04-10 07:49:29  Puerto 8017 liberado tras 1s
+2026-04-10 07:49:30  Puerto 8018 liberado tras 1s
+2026-04-10 07:49:31  Puerto 8019 liberado tras 1s
+2026-04-10 07:49:32  Puerto 8020 liberado tras 1s
+2026-04-10 07:49:36  Limpiados __pycache__ del backend
+2026-04-10 07:50:16  Backend reiniciado OK en puerto 8013
+2026-04-10 07:50:18  Frontend no responde en port 3001
+2026-04-10 07:50:38  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 07:51:14  Matado python huerfano (8 MB) PID 14040 (Stop-Process)
+2026-04-10 07:51:22  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 07:51:22  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 07:51:35  === RESULTADO: 3 issues, 3 warnings, 4 fixed (backend:8013) en 164.2s ===
+2026-04-10 08:48:06  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 08:48:12  Backend CAIDO en puerto 8013
+2026-04-10 08:48:40  Matado python pesado sin puerto (210 MB) PID 14184 (Stop-Process)
+2026-04-10 08:48:41  Puerto 8000 liberado tras 1s
+2026-04-10 08:48:42  Puerto 8001 liberado tras 1s
+2026-04-10 08:48:43  Puerto 8002 liberado tras 1s
+2026-04-10 08:48:44  Puerto 8003 liberado tras 1s
+2026-04-10 08:48:45  Puerto 8004 liberado tras 1s
+2026-04-10 08:48:46  Puerto 8005 liberado tras 1s
+2026-04-10 08:48:47  Puerto 8006 liberado tras 1s
+2026-04-10 08:48:48  Puerto 8007 liberado tras 1s
+2026-04-10 08:48:50  Puerto 8008 liberado tras 1s
+2026-04-10 08:48:51  Puerto 8009 liberado tras 1s
+2026-04-10 08:48:52  Puerto 8010 liberado tras 1s
+2026-04-10 08:48:53  Puerto 8011 liberado tras 1s
+2026-04-10 08:48:54  Puerto 8012 liberado tras 1s
+2026-04-10 08:48:55  Puerto 8013 liberado tras 1s
+2026-04-10 08:48:56  Puerto 8014 liberado tras 1s
+2026-04-10 08:48:57  Puerto 8015 liberado tras 1s
+2026-04-10 08:48:58  Puerto 8016 liberado tras 1s
+2026-04-10 08:48:59  Puerto 8017 liberado tras 1s
+2026-04-10 08:49:00  Puerto 8018 liberado tras 1s
+2026-04-10 08:49:01  Puerto 8019 liberado tras 1s
+2026-04-10 08:49:02  Puerto 8020 liberado tras 1s
+2026-04-10 08:49:03  Puerto 8013 liberado tras 1s
+2026-04-10 08:49:07  Limpiados __pycache__ del backend
+2026-04-10 08:49:34  Backend reiniciado OK en puerto 8013
+2026-04-10 08:49:36  Frontend no responde en port 3001
+2026-04-10 08:49:59  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 08:50:30  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 08:50:30  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 08:50:42  === RESULTADO: 3 issues, 3 warnings, 4 fixed (backend:8013) en 155.3s ===
+2026-04-10 10:10:50  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 10:10:58  Backend COLGADO en puerto 8012 (PID 15908)
+2026-04-10 10:10:58  Matado backend colgado puerto 8012 PID 15908 (Stop-Process)
+2026-04-10 10:11:02  Puerto 8012 liberado tras 1s
+2026-04-10 10:11:13  Matado zombie puerto 8013 PID 30100 (Stop-Process)
+2026-04-10 10:11:18  Matado python pesado sin puerto (132 MB) PID 22280 (Stop-Process)
+2026-04-10 10:11:19  Puerto 8000 liberado tras 1s
+2026-04-10 10:11:20  Puerto 8001 liberado tras 1s
+2026-04-10 10:11:20  Puerto 8002 liberado tras 1s
+2026-04-10 10:11:21  Puerto 8003 liberado tras 1s
+2026-04-10 10:11:21  Puerto 8004 liberado tras 1s
+2026-04-10 10:11:22  Puerto 8005 liberado tras 1s
+2026-04-10 10:11:22  Puerto 8006 liberado tras 1s
+2026-04-10 10:11:23  Puerto 8007 liberado tras 1s
+2026-04-10 10:11:23  Puerto 8008 liberado tras 1s
+2026-04-10 10:11:24  Puerto 8009 liberado tras 1s
+2026-04-10 10:11:25  Puerto 8010 liberado tras 1s
+2026-04-10 10:11:25  Puerto 8011 liberado tras 1s
+2026-04-10 10:11:26  Puerto 8012 liberado tras 1s
+2026-04-10 10:11:26  Puerto 8013 liberado tras 1s
+2026-04-10 10:11:27  Puerto 8014 liberado tras 1s
+2026-04-10 10:11:28  Puerto 8015 liberado tras 1s
+2026-04-10 10:11:28  Puerto 8016 liberado tras 1s
+2026-04-10 10:11:29  Puerto 8017 liberado tras 1s
+2026-04-10 10:11:30  Puerto 8018 liberado tras 1s
+2026-04-10 10:11:30  Puerto 8019 liberado tras 1s
+2026-04-10 10:11:31  Puerto 8020 liberado tras 1s
+2026-04-10 10:11:32  Puerto 8012 liberado tras 1s
+2026-04-10 10:11:35  Limpiados __pycache__ del backend
+2026-04-10 10:11:47  Backend reiniciado OK en puerto 8012
+2026-04-10 10:11:49  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 10:12:22  Matado python huerfano (517 MB) PID 32300 (Stop-Process)
+2026-04-10 10:12:30  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 10:12:31  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 10:12:42  === RESULTADO: 2 issues, 4 warnings, 3 fixed (backend:8012) en 112.5s ===
+2026-04-10 10:33:51  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 10:34:06  Puerto 8000 liberado tras 1s
+2026-04-10 10:34:06  Puerto 8001 liberado tras 1s
+2026-04-10 10:34:07  Puerto 8002 liberado tras 1s
+2026-04-10 10:34:07  Puerto 8003 liberado tras 1s
+2026-04-10 10:34:08  Puerto 8004 liberado tras 1s
+2026-04-10 10:34:09  Puerto 8005 liberado tras 1s
+2026-04-10 10:34:09  Puerto 8006 liberado tras 1s
+2026-04-10 10:34:10  Puerto 8007 liberado tras 1s
+2026-04-10 10:34:10  Puerto 8008 liberado tras 1s
+2026-04-10 10:34:11  Puerto 8009 liberado tras 1s
+2026-04-10 10:34:11  Puerto 8010 liberado tras 1s
+2026-04-10 10:34:12  Puerto 8011 liberado tras 1s
+2026-04-10 10:34:12  Puerto 8013 liberado tras 1s
+2026-04-10 10:34:13  Puerto 8014 liberado tras 1s
+2026-04-10 10:34:14  Puerto 8015 liberado tras 1s
+2026-04-10 10:34:14  Puerto 8016 liberado tras 1s
+2026-04-10 10:34:15  Puerto 8017 liberado tras 1s
+2026-04-10 10:34:15  Puerto 8018 liberado tras 1s
+2026-04-10 10:34:16  Puerto 8019 liberado tras 1s
+2026-04-10 10:34:16  Puerto 8020 liberado tras 1s
+2026-04-10 10:34:19  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 10:34:48  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 10:34:48  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 10:34:59  === RESULTADO: 1 issues, 4 warnings, 1 fixed (backend:8012) en 67.8s ===
+2026-04-10 11:00:21  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 11:00:32  Puerto 8000 liberado tras 1s
+2026-04-10 11:00:32  Puerto 8001 liberado tras 1s
+2026-04-10 11:00:32  Puerto 8002 liberado tras 1s
+2026-04-10 11:00:33  Puerto 8003 liberado tras 1s
+2026-04-10 11:00:33  Puerto 8004 liberado tras 1s
+2026-04-10 11:00:34  Puerto 8005 liberado tras 1s
+2026-04-10 11:00:34  Puerto 8006 liberado tras 1s
+2026-04-10 11:00:35  Puerto 8007 liberado tras 1s
+2026-04-10 11:00:35  Puerto 8008 liberado tras 1s
+2026-04-10 11:00:35  Puerto 8009 liberado tras 1s
+2026-04-10 11:00:36  Puerto 8010 liberado tras 1s
+2026-04-10 11:00:36  Puerto 8011 liberado tras 1s
+2026-04-10 11:00:36  Puerto 8013 liberado tras 1s
+2026-04-10 11:00:37  Puerto 8014 liberado tras 1s
+2026-04-10 11:00:37  Puerto 8015 liberado tras 1s
+2026-04-10 11:00:37  Puerto 8016 liberado tras 1s
+2026-04-10 11:00:38  Puerto 8017 liberado tras 1s
+2026-04-10 11:00:38  Puerto 8018 liberado tras 1s
+2026-04-10 11:00:38  Puerto 8019 liberado tras 1s
+2026-04-10 11:00:39  Puerto 8020 liberado tras 1s
+2026-04-10 11:00:40  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 11:01:06  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 11:01:07  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 11:01:18  === RESULTADO: 1 issues, 4 warnings, 1 fixed (backend:8012) en 56.5s ===
+2026-04-10 11:58:07  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 11:58:21  Puerto 8000 liberado tras 1s
+2026-04-10 11:58:21  Puerto 8001 liberado tras 1s
+2026-04-10 11:58:22  Puerto 8002 liberado tras 1s
+2026-04-10 11:58:22  Puerto 8003 liberado tras 1s
+2026-04-10 11:58:23  Puerto 8004 liberado tras 1s
+2026-04-10 11:58:23  Puerto 8005 liberado tras 1s
+2026-04-10 11:58:24  Puerto 8006 liberado tras 1s
+2026-04-10 11:58:24  Puerto 8007 liberado tras 1s
+2026-04-10 11:58:25  Puerto 8008 liberado tras 1s
+2026-04-10 11:58:25  Puerto 8009 liberado tras 1s
+2026-04-10 11:58:26  Puerto 8010 liberado tras 1s
+2026-04-10 11:58:26  Puerto 8011 liberado tras 1s
+2026-04-10 11:58:27  Puerto 8013 liberado tras 1s
+2026-04-10 11:58:28  Puerto 8014 liberado tras 1s
+2026-04-10 11:58:28  Puerto 8015 liberado tras 1s
+2026-04-10 11:58:29  Puerto 8016 liberado tras 1s
+2026-04-10 11:58:29  Puerto 8017 liberado tras 1s
+2026-04-10 11:58:30  Puerto 8018 liberado tras 1s
+2026-04-10 11:58:31  Puerto 8019 liberado tras 1s
+2026-04-10 11:58:31  Puerto 8020 liberado tras 1s
+2026-04-10 11:58:33  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 11:59:03  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 11:59:03  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 11:59:15  === RESULTADO: 1 issues, 4 warnings, 1 fixed (backend:8012) en 67.7s ===
+2026-04-10 13:08:57  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-10 13:09:04  Backend COLGADO en puerto 8012 (PID 39348)
+2026-04-10 13:09:04  Matado backend colgado puerto 8012 PID 39348 (Stop-Process)
+2026-04-10 13:09:31  Matado zombie puerto 8012 PID 32920 (Stop-Process)
+2026-04-10 13:09:35  Puerto 8000 liberado tras 1s
+2026-04-10 13:09:36  Puerto 8001 liberado tras 1s
+2026-04-10 13:09:36  Puerto 8002 liberado tras 1s
+2026-04-10 13:09:37  Puerto 8003 liberado tras 1s
+2026-04-10 13:09:37  Puerto 8004 liberado tras 1s
+2026-04-10 13:09:38  Puerto 8005 liberado tras 1s
+2026-04-10 13:09:38  Puerto 8006 liberado tras 1s
+2026-04-10 13:09:39  Puerto 8007 liberado tras 1s
+2026-04-10 13:09:39  Puerto 8008 liberado tras 1s
+2026-04-10 13:09:40  Puerto 8009 liberado tras 1s
+2026-04-10 13:09:40  Puerto 8010 liberado tras 1s
+2026-04-10 13:09:40  Puerto 8011 liberado tras 1s
+2026-04-10 13:09:41  Puerto 8012 liberado tras 1s
+2026-04-10 13:09:41  Puerto 8013 liberado tras 1s
+2026-04-10 13:09:42  Puerto 8014 liberado tras 1s
+2026-04-10 13:09:42  Puerto 8015 liberado tras 1s
+2026-04-10 13:09:43  Puerto 8016 liberado tras 1s
+2026-04-10 13:09:43  Puerto 8017 liberado tras 1s
+2026-04-10 13:09:44  Puerto 8018 liberado tras 1s
+2026-04-10 13:09:44  Puerto 8019 liberado tras 1s
+2026-04-10 13:09:45  Puerto 8020 liberado tras 1s
+2026-04-10 13:09:45  Puerto 8012 liberado tras 1s
+2026-04-10 13:09:48  Limpiados __pycache__ del backend
+2026-04-10 13:10:06  Backend reiniciado OK en puerto 8012
+2026-04-10 13:10:08  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-10 13:10:33  Matado python huerfano (21 MB) PID 32952 (Stop-Process)
+2026-04-10 13:10:44  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-10 13:10:44  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-10 13:10:55  === RESULTADO: 2 issues, 4 warnings, 3 fixed (backend:8012) en 118.6s ===
+2026-04-13 09:11:58  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 09:12:03  Backend CAIDO en puerto 8012
+2026-04-13 09:12:21  Puerto 8000 liberado tras 1s
+2026-04-13 09:12:21  Puerto 8001 liberado tras 1s
+2026-04-13 09:12:22  Puerto 8002 liberado tras 1s
+2026-04-13 09:12:23  Puerto 8003 liberado tras 1s
+2026-04-13 09:12:24  Puerto 8004 liberado tras 1s
+2026-04-13 09:12:24  Puerto 8005 liberado tras 1s
+2026-04-13 09:12:25  Puerto 8006 liberado tras 1s
+2026-04-13 09:12:26  Puerto 8007 liberado tras 1s
+2026-04-13 09:12:27  Puerto 8008 liberado tras 1s
+2026-04-13 09:12:28  Puerto 8009 liberado tras 1s
+2026-04-13 09:12:28  Puerto 8010 liberado tras 1s
+2026-04-13 09:12:29  Puerto 8011 liberado tras 1s
+2026-04-13 09:12:30  Puerto 8012 liberado tras 1s
+2026-04-13 09:12:31  Puerto 8013 liberado tras 1s
+2026-04-13 09:12:32  Puerto 8014 liberado tras 1s
+2026-04-13 09:12:32  Puerto 8015 liberado tras 1s
+2026-04-13 09:12:33  Puerto 8016 liberado tras 1s
+2026-04-13 09:12:34  Puerto 8017 liberado tras 1s
+2026-04-13 09:12:35  Puerto 8018 liberado tras 1s
+2026-04-13 09:12:35  Puerto 8019 liberado tras 1s
+2026-04-13 09:12:36  Puerto 8020 liberado tras 1s
+2026-04-13 09:12:40  Limpiados __pycache__ del backend
+2026-04-13 09:13:04  Backend reiniciado OK en puerto 8012
+2026-04-13 09:13:07  Frontend no responde en port 3001
+2026-04-13 09:13:24  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 09:13:50  Matado python huerfano (1 MB) PID 13168 (Stop-Process)
+2026-04-13 09:13:51  Backup antiguo: 73 horas
+2026-04-13 09:13:57  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 09:13:57  CRITICO: Backup FULL con 73.2h de antigueedad
+2026-04-13 09:13:58  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 09:14:09  === RESULTADO: 4 issues, 7 warnings, 4 fixed (backend:8012) en 131.4s ===
+2026-04-13 09:59:52  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 10:00:14  Puerto 8000 liberado tras 1s
+2026-04-13 10:00:15  Puerto 8001 liberado tras 1s
+2026-04-13 10:00:16  Puerto 8002 liberado tras 1s
+2026-04-13 10:00:17  Puerto 8003 liberado tras 1s
+2026-04-13 10:00:18  Puerto 8004 liberado tras 1s
+2026-04-13 10:00:19  Puerto 8005 liberado tras 1s
+2026-04-13 10:00:20  Puerto 8006 liberado tras 1s
+2026-04-13 10:00:21  Puerto 8007 liberado tras 1s
+2026-04-13 10:00:22  Puerto 8008 liberado tras 1s
+2026-04-13 10:00:23  Puerto 8009 liberado tras 1s
+2026-04-13 10:00:24  Puerto 8010 liberado tras 1s
+2026-04-13 10:00:25  Puerto 8011 liberado tras 1s
+2026-04-13 10:00:26  Puerto 8013 liberado tras 1s
+2026-04-13 10:00:27  Puerto 8014 liberado tras 1s
+2026-04-13 10:00:28  Puerto 8015 liberado tras 1s
+2026-04-13 10:00:28  Puerto 8016 liberado tras 1s
+2026-04-13 10:00:29  Puerto 8017 liberado tras 1s
+2026-04-13 10:00:30  Puerto 8018 liberado tras 1s
+2026-04-13 10:00:31  Puerto 8019 liberado tras 1s
+2026-04-13 10:00:32  Puerto 8020 liberado tras 1s
+2026-04-13 10:00:35  Frontend no responde en port 3001
+2026-04-13 10:00:52  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 10:01:18  Matado python huerfano (69 MB) PID 23600 (Stop-Process)
+2026-04-13 10:01:19  Backup antiguo: 74 horas
+2026-04-13 10:01:23  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 10:01:24  CRITICO: Backup FULL con 74h de antigueedad
+2026-04-13 10:01:24  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 10:01:35  === RESULTADO: 3 issues, 7 warnings, 3 fixed (backend:8012) en 102.9s ===
+2026-04-13 10:54:05  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 10:54:26  Puerto 8000 liberado tras 1s
+2026-04-13 10:54:27  Puerto 8001 liberado tras 1s
+2026-04-13 10:54:27  Puerto 8002 liberado tras 1s
+2026-04-13 10:54:28  Puerto 8003 liberado tras 1s
+2026-04-13 10:54:29  Puerto 8004 liberado tras 1s
+2026-04-13 10:54:30  Puerto 8005 liberado tras 1s
+2026-04-13 10:54:31  Puerto 8006 liberado tras 1s
+2026-04-13 10:54:32  Puerto 8007 liberado tras 1s
+2026-04-13 10:54:32  Puerto 8008 liberado tras 1s
+2026-04-13 10:54:33  Puerto 8009 liberado tras 1s
+2026-04-13 10:54:34  Puerto 8010 liberado tras 1s
+2026-04-13 10:54:35  Puerto 8011 liberado tras 1s
+2026-04-13 10:54:36  Puerto 8013 liberado tras 1s
+2026-04-13 10:54:37  Puerto 8014 liberado tras 1s
+2026-04-13 10:54:37  Puerto 8015 liberado tras 1s
+2026-04-13 10:54:38  Puerto 8016 liberado tras 1s
+2026-04-13 10:54:39  Puerto 8017 liberado tras 1s
+2026-04-13 10:54:40  Puerto 8018 liberado tras 1s
+2026-04-13 10:54:41  Puerto 8019 liberado tras 1s
+2026-04-13 10:54:41  Puerto 8020 liberado tras 1s
+2026-04-13 10:54:44  Frontend no responde en port 3001
+2026-04-13 10:55:00  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-13 10:55:01  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 10:55:28  Matado python huerfano (45 MB) PID 39564 (Stop-Process)
+2026-04-13 10:55:29  Backup antiguo: 74 horas
+2026-04-13 10:55:34  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 10:55:34  CRITICO: Backup FULL con 74.9h de antigueedad
+2026-04-13 10:55:34  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 10:55:45  === RESULTADO: 4 issues, 7 warnings, 4 fixed (backend:8012) en 100.1s ===
+2026-04-13 11:26:40  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 11:26:59  Puerto 8000 liberado tras 1s
+2026-04-13 11:27:00  Puerto 8001 liberado tras 1s
+2026-04-13 11:27:01  Puerto 8002 liberado tras 1s
+2026-04-13 11:27:02  Puerto 8003 liberado tras 1s
+2026-04-13 11:27:03  Puerto 8004 liberado tras 1s
+2026-04-13 11:27:04  Puerto 8005 liberado tras 1s
+2026-04-13 11:27:05  Puerto 8006 liberado tras 1s
+2026-04-13 11:27:06  Puerto 8007 liberado tras 1s
+2026-04-13 11:27:07  Puerto 8008 liberado tras 1s
+2026-04-13 11:27:08  Puerto 8009 liberado tras 1s
+2026-04-13 11:27:09  Puerto 8010 liberado tras 1s
+2026-04-13 11:27:10  Puerto 8011 liberado tras 1s
+2026-04-13 11:27:11  Puerto 8013 liberado tras 1s
+2026-04-13 11:27:12  Puerto 8014 liberado tras 1s
+2026-04-13 11:27:12  Puerto 8015 liberado tras 1s
+2026-04-13 11:27:13  Puerto 8016 liberado tras 1s
+2026-04-13 11:27:14  Puerto 8017 liberado tras 1s
+2026-04-13 11:27:15  Puerto 8018 liberado tras 1s
+2026-04-13 11:27:16  Puerto 8019 liberado tras 1s
+2026-04-13 11:27:17  Puerto 8020 liberado tras 1s
+2026-04-13 11:27:20  Frontend no responde en port 3001
+2026-04-13 11:27:36  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 11:28:02  Matado python huerfano (34 MB) PID 43728 (Stop-Process)
+2026-04-13 11:28:03  Backup antiguo: 75 horas
+2026-04-13 11:28:07  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 11:28:08  CRITICO: Backup FULL con 75.4h de antigueedad
+2026-04-13 11:28:08  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 11:28:20  === RESULTADO: 3 issues, 7 warnings, 3 fixed (backend:8012) en 100s ===
+2026-04-13 12:02:34  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 12:02:55  Puerto 8000 liberado tras 1s
+2026-04-13 12:02:56  Puerto 8001 liberado tras 1s
+2026-04-13 12:02:57  Puerto 8002 liberado tras 1s
+2026-04-13 12:02:58  Puerto 8003 liberado tras 1s
+2026-04-13 12:02:59  Puerto 8004 liberado tras 1s
+2026-04-13 12:03:00  Puerto 8005 liberado tras 1s
+2026-04-13 12:03:01  Puerto 8006 liberado tras 1s
+2026-04-13 12:03:01  Puerto 8007 liberado tras 1s
+2026-04-13 12:03:02  Puerto 8008 liberado tras 1s
+2026-04-13 12:03:03  Puerto 8009 liberado tras 1s
+2026-04-13 12:03:04  Puerto 8010 liberado tras 1s
+2026-04-13 12:03:05  Puerto 8011 liberado tras 1s
+2026-04-13 12:03:06  Puerto 8013 liberado tras 1s
+2026-04-13 12:03:07  Puerto 8014 liberado tras 1s
+2026-04-13 12:03:08  Puerto 8015 liberado tras 1s
+2026-04-13 12:03:09  Puerto 8016 liberado tras 1s
+2026-04-13 12:03:10  Puerto 8017 liberado tras 1s
+2026-04-13 12:03:10  Puerto 8018 liberado tras 1s
+2026-04-13 12:03:11  Puerto 8019 liberado tras 1s
+2026-04-13 12:03:12  Puerto 8020 liberado tras 1s
+2026-04-13 12:03:15  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 12:03:42  Matado python huerfano (24 MB) PID 42548 (Stop-Process)
+2026-04-13 12:03:42  Backup antiguo: 76 horas
+2026-04-13 12:03:46  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 12:03:47  CRITICO: Backup FULL con 76h de antigueedad
+2026-04-13 12:03:47  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 12:03:57  === RESULTADO: 2 issues, 7 warnings, 2 fixed (backend:8012) en 83.9s ===
+2026-04-13 12:07:06  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 12:07:30  Puerto 8000 liberado tras 1s
+2026-04-13 12:07:30  Puerto 8001 liberado tras 1s
+2026-04-13 12:07:31  Puerto 8002 liberado tras 1s
+2026-04-13 12:07:32  Puerto 8003 liberado tras 1s
+2026-04-13 12:07:33  Puerto 8004 liberado tras 1s
+2026-04-13 12:07:34  Puerto 8005 liberado tras 1s
+2026-04-13 12:07:35  Puerto 8006 liberado tras 1s
+2026-04-13 12:07:36  Puerto 8007 liberado tras 1s
+2026-04-13 12:07:37  Puerto 8008 liberado tras 1s
+2026-04-13 12:07:38  Puerto 8009 liberado tras 1s
+2026-04-13 12:07:39  Puerto 8010 liberado tras 1s
+2026-04-13 12:07:40  Puerto 8011 liberado tras 1s
+2026-04-13 12:07:41  Puerto 8013 liberado tras 1s
+2026-04-13 12:07:42  Puerto 8014 liberado tras 1s
+2026-04-13 12:07:43  Puerto 8015 liberado tras 1s
+2026-04-13 12:07:44  Puerto 8016 liberado tras 1s
+2026-04-13 12:07:45  Puerto 8017 liberado tras 1s
+2026-04-13 12:07:46  Puerto 8018 liberado tras 1s
+2026-04-13 12:07:47  Puerto 8019 liberado tras 1s
+2026-04-13 12:07:48  Puerto 8020 liberado tras 1s
+2026-04-13 12:07:50  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 12:08:15  Matado python huerfano (67 MB) PID 928 (Stop-Process)
+2026-04-13 12:08:16  Backup antiguo: 76 horas
+2026-04-13 12:08:19  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 12:08:20  CRITICO: Backup FULL con 76.1h de antigueedad
+2026-04-13 12:08:20  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 12:08:31  === RESULTADO: 2 issues, 7 warnings, 2 fixed (backend:8012) en 84.5s ===
+2026-04-13 12:46:57  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 12:47:16  Puerto 8000 liberado tras 1s
+2026-04-13 12:47:17  Puerto 8001 liberado tras 1s
+2026-04-13 12:47:18  Puerto 8002 liberado tras 1s
+2026-04-13 12:47:19  Puerto 8003 liberado tras 1s
+2026-04-13 12:47:20  Puerto 8004 liberado tras 1s
+2026-04-13 12:47:21  Puerto 8005 liberado tras 1s
+2026-04-13 12:47:21  Puerto 8006 liberado tras 1s
+2026-04-13 12:47:22  Puerto 8007 liberado tras 1s
+2026-04-13 12:47:23  Puerto 8008 liberado tras 1s
+2026-04-13 12:47:24  Puerto 8009 liberado tras 1s
+2026-04-13 12:47:25  Puerto 8010 liberado tras 1s
+2026-04-13 12:47:25  Puerto 8011 liberado tras 1s
+2026-04-13 12:47:26  Puerto 8013 liberado tras 1s
+2026-04-13 12:47:27  Puerto 8014 liberado tras 1s
+2026-04-13 12:47:28  Puerto 8015 liberado tras 1s
+2026-04-13 12:47:29  Puerto 8016 liberado tras 1s
+2026-04-13 12:47:30  Puerto 8017 liberado tras 1s
+2026-04-13 12:47:30  Puerto 8018 liberado tras 1s
+2026-04-13 12:47:31  Puerto 8019 liberado tras 1s
+2026-04-13 12:47:32  Puerto 8020 liberado tras 1s
+2026-04-13 12:47:34  Frontend no responde en port 3001
+2026-04-13 12:47:50  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 12:48:16  Matado python huerfano (32 MB) PID 44924 (Stop-Process)
+2026-04-13 12:48:17  Backup antiguo: 76 horas
+2026-04-13 12:48:21  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 12:48:21  CRITICO: Backup FULL con 76.8h de antigueedad
+2026-04-13 12:48:22  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 12:48:31  === RESULTADO: 3 issues, 7 warnings, 3 fixed (backend:8012) en 94.1s ===
+2026-04-13 13:08:29  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 13:08:54  Puerto 8000 liberado tras 1s
+2026-04-13 13:08:55  Puerto 8001 liberado tras 1s
+2026-04-13 13:08:56  Puerto 8002 liberado tras 1s
+2026-04-13 13:08:56  Puerto 8003 liberado tras 1s
+2026-04-13 13:08:57  Puerto 8004 liberado tras 1s
+2026-04-13 13:08:58  Puerto 8005 liberado tras 1s
+2026-04-13 13:08:59  Puerto 8006 liberado tras 1s
+2026-04-13 13:09:00  Puerto 8007 liberado tras 1s
+2026-04-13 13:09:01  Puerto 8008 liberado tras 1s
+2026-04-13 13:09:02  Puerto 8009 liberado tras 1s
+2026-04-13 13:09:03  Puerto 8010 liberado tras 1s
+2026-04-13 13:09:03  Puerto 8011 liberado tras 1s
+2026-04-13 13:09:04  Puerto 8013 liberado tras 1s
+2026-04-13 13:09:05  Puerto 8014 liberado tras 1s
+2026-04-13 13:09:06  Puerto 8015 liberado tras 1s
+2026-04-13 13:09:07  Puerto 8016 liberado tras 1s
+2026-04-13 13:09:08  Puerto 8017 liberado tras 1s
+2026-04-13 13:09:09  Puerto 8018 liberado tras 1s
+2026-04-13 13:09:10  Puerto 8019 liberado tras 1s
+2026-04-13 13:09:10  Puerto 8020 liberado tras 1s
+2026-04-13 13:09:13  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 13:09:37  Matado python huerfano (67 MB) PID 46868 (Stop-Process)
+2026-04-13 13:09:38  Backup antiguo: 77 horas
+2026-04-13 13:09:42  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 13:09:42  CRITICO: Backup FULL con 77.1h de antigueedad
+2026-04-13 13:09:43  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 13:09:55  === RESULTADO: 2 issues, 7 warnings, 2 fixed (backend:8012) en 85.5s ===
+2026-04-13 13:10:15  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-13 13:10:35  Puerto 8000 liberado tras 1s
+2026-04-13 13:10:36  Puerto 8001 liberado tras 1s
+2026-04-13 13:10:37  Puerto 8002 liberado tras 1s
+2026-04-13 13:10:38  Puerto 8003 liberado tras 1s
+2026-04-13 13:10:39  Puerto 8004 liberado tras 1s
+2026-04-13 13:10:39  Puerto 8005 liberado tras 1s
+2026-04-13 13:10:40  Puerto 8006 liberado tras 1s
+2026-04-13 13:10:41  Puerto 8007 liberado tras 1s
+2026-04-13 13:10:42  Puerto 8008 liberado tras 1s
+2026-04-13 13:10:43  Puerto 8009 liberado tras 1s
+2026-04-13 13:10:43  Puerto 8010 liberado tras 1s
+2026-04-13 13:10:44  Puerto 8011 liberado tras 1s
+2026-04-13 13:10:45  Puerto 8013 liberado tras 1s
+2026-04-13 13:10:46  Puerto 8014 liberado tras 1s
+2026-04-13 13:10:47  Puerto 8015 liberado tras 1s
+2026-04-13 13:10:47  Puerto 8016 liberado tras 1s
+2026-04-13 13:10:48  Puerto 8017 liberado tras 1s
+2026-04-13 13:10:49  Puerto 8018 liberado tras 1s
+2026-04-13 13:10:50  Puerto 8019 liberado tras 1s
+2026-04-13 13:10:51  Puerto 8020 liberado tras 1s
+2026-04-13 13:10:53  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-13 13:11:18  Matado python huerfano (67 MB) PID 10680 (Stop-Process)
+2026-04-13 13:11:19  Backup antiguo: 77 horas
+2026-04-13 13:11:23  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-13 13:11:23  CRITICO: Backup FULL con 77.2h de antigueedad
+2026-04-13 13:11:23  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-13 13:11:34  === RESULTADO: 2 issues, 7 warnings, 2 fixed (backend:8012) en 78.9s ===
+2026-04-14 09:24:40  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-14 09:24:49  Backend COLGADO en puerto 8012 (PID 50592)
+2026-04-14 09:24:49  Matado backend colgado puerto 8012 PID 50592 (Stop-Process)
+2026-04-14 09:24:56  Puerto 8012 liberado tras 1s
+2026-04-14 09:25:15  Puerto 8000 liberado tras 1s
+2026-04-14 09:25:16  Puerto 8001 liberado tras 1s
+2026-04-14 09:25:17  Puerto 8002 liberado tras 1s
+2026-04-14 09:25:18  Puerto 8003 liberado tras 1s
+2026-04-14 09:25:19  Puerto 8004 liberado tras 1s
+2026-04-14 09:25:20  Puerto 8005 liberado tras 1s
+2026-04-14 09:25:21  Puerto 8006 liberado tras 1s
+2026-04-14 09:25:22  Puerto 8007 liberado tras 1s
+2026-04-14 09:25:23  Puerto 8008 liberado tras 1s
+2026-04-14 09:25:24  Puerto 8009 liberado tras 1s
+2026-04-14 09:25:25  Puerto 8010 liberado tras 1s
+2026-04-14 09:25:26  Puerto 8011 liberado tras 1s
+2026-04-14 09:25:28  Puerto 8012 liberado tras 1s
+2026-04-14 09:25:29  Puerto 8013 liberado tras 1s
+2026-04-14 09:25:30  Puerto 8014 liberado tras 1s
+2026-04-14 09:25:31  Puerto 8015 liberado tras 1s
+2026-04-14 09:25:32  Puerto 8016 liberado tras 1s
+2026-04-14 09:25:33  Puerto 8017 liberado tras 1s
+2026-04-14 09:25:34  Puerto 8018 liberado tras 1s
+2026-04-14 09:25:35  Puerto 8019 liberado tras 1s
+2026-04-14 09:25:36  Puerto 8020 liberado tras 1s
+2026-04-14 09:25:40  Limpiados __pycache__ del backend
+2026-04-14 09:25:59  Backend reiniciado OK en puerto 8012
+2026-04-14 09:26:00  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-14 09:26:24  Matado python huerfano (63 MB) PID 42192 (Stop-Process)
+2026-04-14 09:26:25  Backup antiguo: 97 horas
+2026-04-14 09:26:28  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-14 09:26:28  CRITICO: Backup FULL con 97.4h de antigueedad
+2026-04-14 09:26:29  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-14 09:26:38  === RESULTADO: 3 issues, 7 warnings, 3 fixed (backend:8012) en 118.7s ===
+2026-04-14 09:46:21  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-14 09:46:37  Puerto 8000 liberado tras 1s
+2026-04-14 09:46:38  Puerto 8001 liberado tras 1s
+2026-04-14 09:46:39  Puerto 8002 liberado tras 1s
+2026-04-14 09:46:39  Puerto 8003 liberado tras 1s
+2026-04-14 09:46:40  Puerto 8004 liberado tras 1s
+2026-04-14 09:46:41  Puerto 8005 liberado tras 1s
+2026-04-14 09:46:41  Puerto 8006 liberado tras 1s
+2026-04-14 09:46:42  Puerto 8007 liberado tras 1s
+2026-04-14 09:46:43  Puerto 8008 liberado tras 1s
+2026-04-14 09:46:43  Puerto 8009 liberado tras 1s
+2026-04-14 09:46:44  Puerto 8010 liberado tras 1s
+2026-04-14 09:46:44  Puerto 8011 liberado tras 1s
+2026-04-14 09:46:45  Puerto 8013 liberado tras 1s
+2026-04-14 09:46:46  Puerto 8014 liberado tras 1s
+2026-04-14 09:46:46  Puerto 8015 liberado tras 1s
+2026-04-14 09:46:47  Puerto 8016 liberado tras 1s
+2026-04-14 09:46:48  Puerto 8017 liberado tras 1s
+2026-04-14 09:46:48  Puerto 8018 liberado tras 1s
+2026-04-14 09:46:49  Puerto 8019 liberado tras 1s
+2026-04-14 09:46:50  Puerto 8020 liberado tras 1s
+2026-04-14 09:46:52  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-14 09:47:15  Matado python huerfano (67 MB) PID 48388 (Stop-Process)
+2026-04-14 09:47:15  Backup antiguo: 97 horas
+2026-04-14 09:47:19  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-14 09:47:19  CRITICO: Backup FULL con 97.8h de antigueedad
+2026-04-14 09:47:19  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-14 09:47:27  === RESULTADO: 2 issues, 7 warnings, 2 fixed (backend:8012) en 66.5s ===
+2026-04-14 10:42:18  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-14 10:42:26  Backend COLGADO en puerto 8012 (PID 18040)
+2026-04-14 10:42:26  Matado backend colgado puerto 8012 PID 18040 (Stop-Process)
+2026-04-14 10:42:32  Puerto 8012 liberado tras 1s
+2026-04-14 10:42:49  Puerto 8000 liberado tras 1s
+2026-04-14 10:42:50  Puerto 8001 liberado tras 1s
+2026-04-14 10:42:51  Puerto 8002 liberado tras 1s
+2026-04-14 10:42:52  Puerto 8003 liberado tras 1s
+2026-04-14 10:42:53  Puerto 8004 liberado tras 1s
+2026-04-14 10:42:55  Puerto 8005 liberado tras 1s
+2026-04-14 10:42:56  Puerto 8006 liberado tras 1s
+2026-04-14 10:42:57  Puerto 8007 liberado tras 1s
+2026-04-14 10:42:58  Puerto 8008 liberado tras 1s
+2026-04-14 10:42:59  Puerto 8009 liberado tras 1s
+2026-04-14 10:43:01  Puerto 8010 liberado tras 1s
+2026-04-14 10:43:02  Puerto 8011 liberado tras 1s
+2026-04-14 10:43:03  Puerto 8012 liberado tras 1s
+2026-04-14 10:43:04  Puerto 8013 liberado tras 1s
+2026-04-14 10:43:06  Puerto 8014 liberado tras 1s
+2026-04-14 10:43:07  Puerto 8015 liberado tras 1s
+2026-04-14 10:43:08  Puerto 8016 liberado tras 1s
+2026-04-14 10:43:09  Puerto 8017 liberado tras 1s
+2026-04-14 10:43:10  Puerto 8018 liberado tras 1s
+2026-04-14 10:43:11  Puerto 8019 liberado tras 1s
+2026-04-14 10:43:11  Puerto 8020 liberado tras 1s
+2026-04-14 10:43:17  vite.config.ts proxy actualizado -> 8013
+2026-04-14 10:43:17  Limpiados __pycache__ del backend
+2026-04-14 10:43:36  Backend reiniciado OK en puerto 8013
+2026-04-14 10:43:39  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-14 10:44:06  Matado python huerfano (39 MB) PID 56964 (Stop-Process)
+2026-04-14 10:44:07  Backup antiguo: 98 horas
+2026-04-14 10:44:12  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-14 10:44:12  CRITICO: Backup FULL con 98.7h de antigueedad
+2026-04-14 10:44:12  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-14 10:44:22  === RESULTADO: 3 issues, 6 warnings, 3 fixed (backend:8013) en 124.3s ===
+2026-04-14 14:28:37  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-14 14:28:46  Backend COLGADO en puerto 8012 (PID 52300)
+2026-04-14 14:28:47  Matado backend colgado puerto 8012 PID 52300 (Stop-Process)
+2026-04-14 14:28:52  Puerto 8012 liberado tras 1s
+2026-04-14 14:29:04  Matado zombie puerto 8014 PID 54724 (Stop-Process)
+2026-04-14 14:29:11  Matado python pesado sin puerto (198 MB) PID 54080 (Stop-Process)
+2026-04-14 14:29:12  Matado python pesado sin puerto (5.978 MB) PID 42276 (Stop-Process)
+2026-04-14 14:29:14  Matado python pesado sin puerto (181 MB) PID 48668 (Stop-Process)
+2026-04-14 14:29:20  ZOMBIE INMORTAL: python pesado sin puerto (155 MB) PID 57268 - requiere reinicio de Windows
+2026-04-14 14:29:20  FASE 3: 1 zombies resistentes, forzando con arbol de procesos...
+2026-04-14 14:29:21  Zombie PID 57268 eliminado (taskkill /T)
+2026-04-14 14:29:22  Puerto 8000 liberado tras 1s
+2026-04-14 14:29:23  Puerto 8001 liberado tras 1s
+2026-04-14 14:29:24  Puerto 8002 liberado tras 1s
+2026-04-14 14:29:25  Puerto 8003 liberado tras 1s
+2026-04-14 14:29:26  Puerto 8004 liberado tras 1s
+2026-04-14 14:29:26  Puerto 8005 liberado tras 1s
+2026-04-14 14:29:27  Puerto 8006 liberado tras 1s
+2026-04-14 14:29:28  Puerto 8007 liberado tras 1s
+2026-04-14 14:29:29  Puerto 8008 liberado tras 1s
+2026-04-14 14:29:30  Puerto 8009 liberado tras 1s
+2026-04-14 14:29:31  Puerto 8010 liberado tras 1s
+2026-04-14 14:29:32  Puerto 8011 liberado tras 1s
+2026-04-14 14:29:38  Puerto 8013 liberado tras 1s
+2026-04-14 14:29:39  Puerto 8014 liberado tras 1s
+2026-04-14 14:29:40  Puerto 8015 liberado tras 1s
+2026-04-14 14:29:40  Puerto 8016 liberado tras 1s
+2026-04-14 14:29:41  Puerto 8017 liberado tras 1s
+2026-04-14 14:29:42  Puerto 8018 liberado tras 1s
+2026-04-14 14:29:43  Puerto 8019 liberado tras 1s
+2026-04-14 14:29:44  Puerto 8020 liberado tras 1s
+2026-04-14 14:29:57  vite.config.ts proxy actualizado -> 8013
+2026-04-14 14:29:58  Limpiados __pycache__ del backend
+2026-04-14 14:30:31  Backend reiniciado OK en puerto 8013
+2026-04-14 14:30:33  Frontend no responde en port 3001
+2026-04-14 14:30:51  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-14 14:31:21  Matado python huerfano (15 MB) PID 49684 (Stop-Process)
+2026-04-14 14:31:23  Matado python huerfano (25 MB) PID 35880 (Stop-Process)
+2026-04-14 14:31:24  Matado python huerfano (77 MB) PID 41476 (Stop-Process)
+2026-04-14 14:31:25  Backup antiguo: 102 horas
+2026-04-14 14:31:31  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-14 14:31:32  CRITICO: Backup FULL con 102.5h de antigueedad
+2026-04-14 14:31:32  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-14 14:31:45  === RESULTADO: 4 issues, 6 warnings, 6 fixed (backend:8013) en 187.5s ===
+2026-04-14 15:54:05  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-14 15:54:14  Backend COLGADO en puerto 8013 (PID 26608)
+2026-04-14 15:54:15  Matado backend colgado puerto 8013 PID 26608 (Stop-Process)
+2026-04-14 15:54:23  Puerto 8013 liberado tras 1s
+2026-04-14 15:54:40  Matado zombie puerto 8012 PID 47676 (Stop-Process)
+2026-04-14 15:54:51  Puerto 8000 liberado tras 1s
+2026-04-14 15:54:52  Puerto 8001 liberado tras 1s
+2026-04-14 15:54:53  Puerto 8002 liberado tras 1s
+2026-04-14 15:54:54  Puerto 8003 liberado tras 1s
+2026-04-14 15:54:56  Puerto 8004 liberado tras 1s
+2026-04-14 15:54:57  Puerto 8005 liberado tras 1s
+2026-04-14 15:54:58  Puerto 8006 liberado tras 1s
+2026-04-14 15:54:59  Puerto 8007 liberado tras 1s
+2026-04-14 15:55:00  Puerto 8008 liberado tras 1s
+2026-04-14 15:55:02  Puerto 8009 liberado tras 1s
+2026-04-14 15:55:03  Puerto 8010 liberado tras 1s
+2026-04-14 15:55:04  Puerto 8011 liberado tras 1s
+2026-04-14 15:55:05  Puerto 8012 liberado tras 1s
+2026-04-14 15:55:06  Puerto 8013 liberado tras 1s
+2026-04-14 15:55:07  Puerto 8014 liberado tras 1s
+2026-04-14 15:55:09  Puerto 8015 liberado tras 1s
+2026-04-14 15:55:10  Puerto 8016 liberado tras 1s
+2026-04-14 15:55:11  Puerto 8017 liberado tras 1s
+2026-04-14 15:55:12  Puerto 8018 liberado tras 1s
+2026-04-14 15:55:14  Puerto 8019 liberado tras 1s
+2026-04-14 15:55:15  Puerto 8020 liberado tras 1s
+2026-04-14 15:55:16  Puerto 8013 liberado tras 1s
+2026-04-14 15:55:20  Limpiados __pycache__ del backend
+2026-04-14 15:55:53  Backend reiniciado OK en puerto 8013
+2026-04-14 15:55:55  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-14 15:56:25  Matado python huerfano (16 MB) PID 54088 (Stop-Process)
+2026-04-14 15:56:26  Backup antiguo: 103 horas
+2026-04-14 15:56:32  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-14 15:56:32  CRITICO: Backup FULL con 103.9h de antigueedad
+2026-04-14 15:56:32  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-14 15:56:44  === RESULTADO: 3 issues, 6 warnings, 3 fixed (backend:8013) en 158.4s ===
+2026-04-15 09:05:54  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 09:05:59  Backend CAIDO en puerto 8013
+2026-04-15 09:06:14  Puerto 8000 liberado tras 1s
+2026-04-15 09:06:15  Puerto 8001 liberado tras 1s
+2026-04-15 09:06:16  Puerto 8002 liberado tras 1s
+2026-04-15 09:06:16  Puerto 8003 liberado tras 1s
+2026-04-15 09:06:17  Puerto 8004 liberado tras 1s
+2026-04-15 09:06:18  Puerto 8005 liberado tras 1s
+2026-04-15 09:06:18  Puerto 8006 liberado tras 1s
+2026-04-15 09:06:19  Puerto 8007 liberado tras 1s
+2026-04-15 09:06:19  Puerto 8008 liberado tras 1s
+2026-04-15 09:06:20  Puerto 8009 liberado tras 1s
+2026-04-15 09:06:20  Puerto 8010 liberado tras 1s
+2026-04-15 09:06:21  Puerto 8011 liberado tras 1s
+2026-04-15 09:06:22  Puerto 8012 liberado tras 1s
+2026-04-15 09:06:22  Puerto 8013 liberado tras 1s
+2026-04-15 09:06:23  Puerto 8014 liberado tras 1s
+2026-04-15 09:06:24  Puerto 8015 liberado tras 1s
+2026-04-15 09:06:24  Puerto 8016 liberado tras 1s
+2026-04-15 09:06:25  Puerto 8017 liberado tras 1s
+2026-04-15 09:06:26  Puerto 8018 liberado tras 1s
+2026-04-15 09:06:27  Puerto 8019 liberado tras 1s
+2026-04-15 09:06:27  Puerto 8020 liberado tras 1s
+2026-04-15 09:06:31  Limpiados __pycache__ del backend
+2026-04-15 09:07:02  Backend reiniciado OK en puerto 8013
+2026-04-15 09:07:04  Frontend no responde en port 3001
+2026-04-15 09:07:23  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 09:07:54  Matado python huerfano (1 MB) PID 12252 (Stop-Process)
+2026-04-15 09:07:55  Backup antiguo: 121 horas
+2026-04-15 09:08:02  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 09:08:02  CRITICO: Backup FULL con 121.1h de antigueedad
+2026-04-15 09:08:03  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 09:08:15  === RESULTADO: 4 issues, 6 warnings, 4 fixed (backend:8013) en 141.5s ===
+2026-04-15 10:19:05  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 10:19:14  Backend COLGADO en puerto 8013 (PID 18640)
+2026-04-15 10:19:14  Matado backend colgado puerto 8013 PID 18640 (Stop-Process)
+2026-04-15 10:19:20  Puerto 8013 liberado tras 1s
+2026-04-15 10:19:32  Matado zombie puerto 8012 PID 6524 (Stop-Process)
+2026-04-15 10:19:40  Puerto 8000 liberado tras 1s
+2026-04-15 10:19:40  Puerto 8001 liberado tras 1s
+2026-04-15 10:19:41  Puerto 8002 liberado tras 1s
+2026-04-15 10:19:42  Puerto 8003 liberado tras 1s
+2026-04-15 10:19:43  Puerto 8004 liberado tras 1s
+2026-04-15 10:19:44  Puerto 8005 liberado tras 1s
+2026-04-15 10:19:45  Puerto 8006 liberado tras 1s
+2026-04-15 10:19:46  Puerto 8007 liberado tras 1s
+2026-04-15 10:19:47  Puerto 8008 liberado tras 1s
+2026-04-15 10:19:47  Puerto 8009 liberado tras 1s
+2026-04-15 10:19:48  Puerto 8010 liberado tras 1s
+2026-04-15 10:19:49  Puerto 8011 liberado tras 1s
+2026-04-15 10:19:50  Puerto 8012 liberado tras 1s
+2026-04-15 10:19:51  Puerto 8013 liberado tras 1s
+2026-04-15 10:19:51  Puerto 8014 liberado tras 1s
+2026-04-15 10:19:52  Puerto 8015 liberado tras 1s
+2026-04-15 10:19:52  Puerto 8016 liberado tras 1s
+2026-04-15 10:19:53  Puerto 8017 liberado tras 1s
+2026-04-15 10:19:54  Puerto 8018 liberado tras 1s
+2026-04-15 10:19:55  Puerto 8019 liberado tras 1s
+2026-04-15 10:19:56  Puerto 8020 liberado tras 1s
+2026-04-15 10:19:56  Puerto 8013 liberado tras 1s
+2026-04-15 10:20:00  Limpiados __pycache__ del backend
+2026-04-15 10:20:25  Backend reiniciado OK en puerto 8013
+2026-04-15 10:20:27  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 10:21:01  Backup antiguo: 122 horas
+2026-04-15 10:21:07  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 10:21:08  CRITICO: Backup FULL con 122.3h de antigueedad
+2026-04-15 10:21:08  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 10:21:20  === RESULTADO: 3 issues, 6 warnings, 2 fixed (backend:8013) en 135.2s ===
+2026-04-15 13:05:45  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 13:05:54  Backend COLGADO en puerto 8013 (PID 40240)
+2026-04-15 13:05:54  Matado backend colgado puerto 8013 PID 40240 (Stop-Process)
+2026-04-15 13:06:00  Puerto 8013 liberado tras 1s
+2026-04-15 13:06:11  Matado zombie puerto 8012 PID 9680 (Stop-Process)
+2026-04-15 13:06:19  Puerto 8000 liberado tras 1s
+2026-04-15 13:06:19  Puerto 8001 liberado tras 1s
+2026-04-15 13:06:20  Puerto 8002 liberado tras 1s
+2026-04-15 13:06:21  Puerto 8003 liberado tras 1s
+2026-04-15 13:06:22  Puerto 8004 liberado tras 1s
+2026-04-15 13:06:23  Puerto 8005 liberado tras 1s
+2026-04-15 13:06:24  Puerto 8006 liberado tras 1s
+2026-04-15 13:06:24  Puerto 8007 liberado tras 1s
+2026-04-15 13:06:25  Puerto 8008 liberado tras 1s
+2026-04-15 13:06:26  Puerto 8009 liberado tras 1s
+2026-04-15 13:06:27  Puerto 8010 liberado tras 1s
+2026-04-15 13:06:28  Puerto 8011 liberado tras 1s
+2026-04-15 13:06:29  Puerto 8012 liberado tras 1s
+2026-04-15 13:06:29  Puerto 8013 liberado tras 1s
+2026-04-15 13:06:30  Puerto 8014 liberado tras 1s
+2026-04-15 13:06:31  Puerto 8015 liberado tras 1s
+2026-04-15 13:06:32  Puerto 8016 liberado tras 1s
+2026-04-15 13:06:33  Puerto 8017 liberado tras 1s
+2026-04-15 13:06:34  Puerto 8018 liberado tras 1s
+2026-04-15 13:06:35  Puerto 8019 liberado tras 1s
+2026-04-15 13:06:36  Puerto 8020 liberado tras 1s
+2026-04-15 13:06:36  Puerto 8013 liberado tras 1s
+2026-04-15 13:06:40  Limpiados __pycache__ del backend
+2026-04-15 13:07:45  ERROR: Backend no arranca en puerto 8013
+2026-04-15 13:07:47  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-15 13:07:50  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 13:08:27  Backup antiguo: 125 horas
+2026-04-15 13:08:33  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 13:08:33  CRITICO: Backup FULL con 125.1h de antigueedad
+2026-04-15 13:08:34  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 13:08:45  === RESULTADO: 4 issues, 6 warnings, 1 fixed (backend:8013) en 180.3s ===
+2026-04-15 13:11:49  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 13:11:53  Backend CAIDO en puerto 8013
+2026-04-15 13:12:10  Puerto 8000 liberado tras 1s
+2026-04-15 13:12:11  Puerto 8001 liberado tras 1s
+2026-04-15 13:12:12  Puerto 8002 liberado tras 1s
+2026-04-15 13:12:12  Puerto 8003 liberado tras 1s
+2026-04-15 13:12:13  Puerto 8004 liberado tras 1s
+2026-04-15 13:12:14  Puerto 8005 liberado tras 1s
+2026-04-15 13:12:14  Puerto 8006 liberado tras 1s
+2026-04-15 13:12:15  Puerto 8007 liberado tras 1s
+2026-04-15 13:12:16  Puerto 8008 liberado tras 1s
+2026-04-15 13:12:17  Puerto 8009 liberado tras 1s
+2026-04-15 13:12:18  Puerto 8010 liberado tras 1s
+2026-04-15 13:12:18  Puerto 8011 liberado tras 1s
+2026-04-15 13:12:19  Puerto 8012 liberado tras 1s
+2026-04-15 13:12:20  Puerto 8013 liberado tras 1s
+2026-04-15 13:12:21  Puerto 8014 liberado tras 1s
+2026-04-15 13:12:21  Puerto 8015 liberado tras 1s
+2026-04-15 13:12:22  Puerto 8016 liberado tras 1s
+2026-04-15 13:12:23  Puerto 8017 liberado tras 1s
+2026-04-15 13:12:24  Puerto 8018 liberado tras 1s
+2026-04-15 13:12:24  Puerto 8019 liberado tras 1s
+2026-04-15 13:12:25  Puerto 8020 liberado tras 1s
+2026-04-15 13:12:28  Limpiados __pycache__ del backend
+2026-04-15 13:13:32  ERROR: Backend no arranca en puerto 8013
+2026-04-15 13:13:35  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-15 13:13:36  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 13:14:10  Matado python huerfano (26 MB) PID 28200 (Stop-Process)
+2026-04-15 13:14:10  Backup antiguo: 125 horas
+2026-04-15 13:14:14  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 13:14:14  CRITICO: Backup FULL con 125.2h de antigueedad
+2026-04-15 13:14:14  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 13:14:27  === RESULTADO: 4 issues, 6 warnings, 2 fixed (backend:8013) en 157.7s ===
+2026-04-15 13:15:31  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 13:15:35  Backend CAIDO en puerto 8013
+2026-04-15 13:15:53  Puerto 8000 liberado tras 1s
+2026-04-15 13:15:53  Puerto 8001 liberado tras 1s
+2026-04-15 13:15:54  Puerto 8002 liberado tras 1s
+2026-04-15 13:15:55  Puerto 8003 liberado tras 1s
+2026-04-15 13:15:56  Puerto 8004 liberado tras 1s
+2026-04-15 13:15:57  Puerto 8005 liberado tras 1s
+2026-04-15 13:15:57  Puerto 8006 liberado tras 1s
+2026-04-15 13:15:58  Puerto 8007 liberado tras 1s
+2026-04-15 13:15:59  Puerto 8008 liberado tras 1s
+2026-04-15 13:16:00  Puerto 8009 liberado tras 1s
+2026-04-15 13:16:01  Puerto 8010 liberado tras 1s
+2026-04-15 13:16:02  Puerto 8011 liberado tras 1s
+2026-04-15 13:16:02  Puerto 8012 liberado tras 1s
+2026-04-15 13:16:03  Puerto 8013 liberado tras 1s
+2026-04-15 13:16:04  Puerto 8014 liberado tras 1s
+2026-04-15 13:16:05  Puerto 8015 liberado tras 1s
+2026-04-15 13:16:06  Puerto 8016 liberado tras 1s
+2026-04-15 13:16:06  Puerto 8017 liberado tras 1s
+2026-04-15 13:16:07  Puerto 8018 liberado tras 1s
+2026-04-15 13:16:08  Puerto 8019 liberado tras 1s
+2026-04-15 13:16:09  Puerto 8020 liberado tras 1s
+2026-04-15 13:16:12  Limpiados __pycache__ del backend
+2026-04-15 13:17:17  ERROR: Backend no arranca en puerto 8013
+2026-04-15 13:17:19  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-15 13:17:21  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 13:18:08  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 13:18:12  Backend CAIDO en puerto 8013
+2026-04-15 13:18:35  Puerto 8000 liberado tras 1s
+2026-04-15 13:18:36  Puerto 8001 liberado tras 1s
+2026-04-15 13:18:37  Puerto 8002 liberado tras 1s
+2026-04-15 13:18:38  Puerto 8003 liberado tras 1s
+2026-04-15 13:18:39  Puerto 8004 liberado tras 1s
+2026-04-15 13:18:40  Puerto 8005 liberado tras 1s
+2026-04-15 13:18:41  Puerto 8006 liberado tras 1s
+2026-04-15 13:18:41  Puerto 8007 liberado tras 1s
+2026-04-15 13:18:42  Puerto 8008 liberado tras 1s
+2026-04-15 13:18:43  Puerto 8009 liberado tras 1s
+2026-04-15 13:18:44  Puerto 8010 liberado tras 1s
+2026-04-15 13:18:45  Puerto 8011 liberado tras 1s
+2026-04-15 13:18:46  Puerto 8012 liberado tras 1s
+2026-04-15 13:18:47  Puerto 8013 liberado tras 1s
+2026-04-15 13:18:47  Puerto 8014 liberado tras 1s
+2026-04-15 13:18:48  Puerto 8015 liberado tras 1s
+2026-04-15 13:18:49  Puerto 8016 liberado tras 1s
+2026-04-15 13:18:50  Puerto 8017 liberado tras 1s
+2026-04-15 13:18:51  Puerto 8018 liberado tras 1s
+2026-04-15 13:18:52  Puerto 8019 liberado tras 1s
+2026-04-15 13:18:53  Puerto 8020 liberado tras 1s
+2026-04-15 13:18:56  Limpiados __pycache__ del backend
+2026-04-15 13:20:00  ERROR: Backend no arranca en puerto 8013
+2026-04-15 13:20:03  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-15 13:20:04  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 13:22:25  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 13:22:30  Backend CAIDO en puerto 8013
+2026-04-15 13:22:33  Matado zombie puerto 8002 PID 39352 (Stop-Process)
+2026-04-15 13:22:42  Matado zombie puerto 8012 PID 34864 (Stop-Process)
+2026-04-15 13:22:50  Puerto 8000 liberado tras 1s
+2026-04-15 13:22:50  Puerto 8001 liberado tras 1s
+2026-04-15 13:22:51  Puerto 8002 liberado tras 1s
+2026-04-15 13:22:52  Puerto 8003 liberado tras 1s
+2026-04-15 13:22:53  Puerto 8004 liberado tras 1s
+2026-04-15 13:22:54  Puerto 8005 liberado tras 1s
+2026-04-15 13:22:55  Puerto 8006 liberado tras 1s
+2026-04-15 13:22:56  Puerto 8007 liberado tras 1s
+2026-04-15 13:22:57  Puerto 8008 liberado tras 1s
+2026-04-15 13:22:58  Puerto 8009 liberado tras 1s
+2026-04-15 13:22:59  Puerto 8010 liberado tras 1s
+2026-04-15 13:22:59  Puerto 8011 liberado tras 1s
+2026-04-15 13:23:00  Puerto 8012 liberado tras 1s
+2026-04-15 13:23:01  Puerto 8013 liberado tras 1s
+2026-04-15 13:23:02  Puerto 8014 liberado tras 1s
+2026-04-15 13:23:03  Puerto 8015 liberado tras 1s
+2026-04-15 13:23:04  Puerto 8016 liberado tras 1s
+2026-04-15 13:23:05  Puerto 8017 liberado tras 1s
+2026-04-15 13:23:05  Puerto 8018 liberado tras 1s
+2026-04-15 13:23:06  Puerto 8019 liberado tras 1s
+2026-04-15 13:23:07  Puerto 8020 liberado tras 1s
+2026-04-15 13:23:08  Puerto 8013 liberado tras 1s
+2026-04-15 13:23:11  Limpiados __pycache__ del backend
+2026-04-15 13:23:23  Backend reiniciado OK en puerto 8013
+2026-04-15 13:23:24  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 13:23:48  Backup antiguo: 125 horas
+2026-04-15 13:23:51  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 13:23:52  CRITICO: Backup FULL con 125.4h de antigueedad
+2026-04-15 13:23:52  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 13:24:04  === RESULTADO: 3 issues, 6 warnings, 2 fixed (backend:8013) en 98.2s ===
+2026-04-15 14:30:41  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 14:30:49  Backend COLGADO en puerto 8013 (PID 19752)
+2026-04-15 14:30:49  Matado backend colgado puerto 8013 PID 19752 (Stop-Process)
+2026-04-15 14:30:57  Puerto 8013 liberado tras 1s
+2026-04-15 14:31:01  Matado zombie puerto 8002 PID 44708 (Stop-Process)
+2026-04-15 14:31:12  Matado zombie puerto 8012 PID 12144 (Stop-Process)
+2026-04-15 14:31:20  Puerto 8000 liberado tras 1s
+2026-04-15 14:31:51  Puerto 8001 liberado tras 1s
+2026-04-15 14:31:52  Puerto 8002 liberado tras 1s
+2026-04-15 14:31:53  Puerto 8003 liberado tras 1s
+2026-04-15 14:31:54  Puerto 8004 liberado tras 1s
+2026-04-15 14:31:55  Puerto 8005 liberado tras 1s
+2026-04-15 14:31:56  Puerto 8006 liberado tras 1s
+2026-04-15 14:31:57  Puerto 8007 liberado tras 1s
+2026-04-15 14:31:58  Puerto 8008 liberado tras 1s
+2026-04-15 14:31:59  Puerto 8009 liberado tras 1s
+2026-04-15 14:32:00  Puerto 8010 liberado tras 1s
+2026-04-15 14:32:01  Puerto 8011 liberado tras 1s
+2026-04-15 14:32:02  Puerto 8012 liberado tras 1s
+2026-04-15 14:32:03  Puerto 8013 liberado tras 1s
+2026-04-15 14:32:04  Puerto 8014 liberado tras 1s
+2026-04-15 14:32:05  Puerto 8015 liberado tras 1s
+2026-04-15 14:32:06  Puerto 8016 liberado tras 1s
+2026-04-15 14:32:07  Puerto 8017 liberado tras 1s
+2026-04-15 14:32:08  Puerto 8018 liberado tras 1s
+2026-04-15 14:32:09  Puerto 8019 liberado tras 1s
+2026-04-15 14:32:10  Puerto 8020 liberado tras 1s
+2026-04-15 14:32:11  Puerto 8013 liberado tras 1s
+2026-04-15 14:32:14  Limpiados __pycache__ del backend
+2026-04-15 14:33:19  ERROR: Backend no arranca en puerto 8013
+2026-04-15 14:33:22  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-15 14:33:23  Ollama activo: 6 modelos, 3 PaverBD
+2026-04-15 14:33:57  Backup antiguo: 126 horas
+2026-04-15 14:34:01  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-15 14:34:01  CRITICO: Backup FULL con 126.6h de antigueedad
+2026-04-15 14:34:01  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-15 14:34:14  === RESULTADO: 4 issues, 6 warnings, 1 fixed (backend:8013) en 212.2s ===
+2026-04-15 16:23:44  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-15 16:23:52  Backend COLGADO en puerto 8002 (PID 45300 47356)
+2026-04-15 16:23:54  ZOMBIE INMORTAL: backend colgado puerto 8002 PID 45300 47356 - requiere reinicio de Windows
+2026-04-15 16:24:02  Puerto 8002 liberado tras 1s
+2026-04-16 07:11:18  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 07:11:27  Backend CAIDO en puerto 8002
+2026-04-16 07:11:51  Matado python pesado sin puerto (213 MB) PID 13864 (Stop-Process)
+2026-04-16 07:11:52  Puerto 8000 liberado tras 1s
+2026-04-16 07:11:54  Puerto 8001 liberado tras 1s
+2026-04-16 07:11:57  Puerto 8002 liberado tras 1s
+2026-04-16 07:12:02  Puerto 8003 liberado tras 1s
+2026-04-16 07:12:06  Puerto 8004 liberado tras 1s
+2026-04-16 07:12:08  Puerto 8005 liberado tras 1s
+2026-04-16 07:12:15  Puerto 8006 liberado tras 1s
+2026-04-16 07:12:22  Puerto 8007 liberado tras 1s
+2026-04-16 07:12:23  Puerto 8008 liberado tras 1s
+2026-04-16 07:12:25  Puerto 8009 liberado tras 1s
+2026-04-16 07:12:27  Puerto 8010 liberado tras 1s
+2026-04-16 07:12:29  Puerto 8011 liberado tras 1s
+2026-04-16 07:12:44  Puerto 8013 liberado tras 1s
+2026-04-16 07:12:44  Puerto 8014 liberado tras 1s
+2026-04-16 07:12:47  Puerto 8015 liberado tras 1s
+2026-04-16 07:12:50  Puerto 8016 liberado tras 1s
+2026-04-16 07:12:51  Puerto 8017 liberado tras 1s
+2026-04-16 07:12:53  Puerto 8018 liberado tras 1s
+2026-04-16 07:12:54  Puerto 8019 liberado tras 1s
+2026-04-16 07:12:55  Puerto 8020 liberado tras 1s
+2026-04-16 07:12:58  Puerto 8002 liberado tras 1s
+2026-04-16 07:13:05  Limpiados __pycache__ del backend
+2026-04-16 07:13:57  Backend reiniciado OK en puerto 8002
+2026-04-16 07:13:59  Frontend no responde en port 3001
+2026-04-16 07:14:21  Ollama activo: 0 modelos, 0 PaverBD
+2026-04-16 07:15:03  Backup antiguo: 143 horas
+2026-04-16 07:15:18  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 07:15:18  CRITICO: Backup FULL con 143.2h de antigueedad
+2026-04-16 07:15:19  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 07:15:30  === RESULTADO: 4 issues, 6 warnings, 2 fixed (backend:8002) en 252s ===
+2026-04-16 09:40:55  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 09:41:03  Backend COLGADO en puerto 8002 (PID 35968)
+2026-04-16 09:41:03  Matado backend colgado puerto 8002 PID 35968 (Stop-Process)
+2026-04-16 09:41:11  Puerto 8002 liberado tras 1s
+2026-04-16 09:41:24  Matado zombie puerto 8012 PID 2912 (Stop-Process)
+2026-04-16 09:41:32  Puerto 8000 liberado tras 1s
+2026-04-16 09:41:33  Puerto 8001 liberado tras 1s
+2026-04-16 09:41:34  Puerto 8002 liberado tras 1s
+2026-04-16 09:41:34  Puerto 8003 liberado tras 1s
+2026-04-16 09:41:35  Puerto 8004 liberado tras 1s
+2026-04-16 09:41:36  Puerto 8005 liberado tras 1s
+2026-04-16 09:41:37  Puerto 8006 liberado tras 1s
+2026-04-16 09:41:38  Puerto 8007 liberado tras 1s
+2026-04-16 09:41:39  Puerto 8008 liberado tras 1s
+2026-04-16 09:41:40  Puerto 8009 liberado tras 1s
+2026-04-16 09:41:41  Puerto 8010 liberado tras 1s
+2026-04-16 09:41:42  Puerto 8011 liberado tras 1s
+2026-04-16 09:41:42  Puerto 8012 liberado tras 1s
+2026-04-16 09:41:43  Puerto 8013 liberado tras 1s
+2026-04-16 09:41:44  Puerto 8014 liberado tras 1s
+2026-04-16 09:41:45  Puerto 8015 liberado tras 1s
+2026-04-16 09:41:46  Puerto 8016 liberado tras 1s
+2026-04-16 09:41:47  Puerto 8017 liberado tras 1s
+2026-04-16 09:41:48  Puerto 8018 liberado tras 1s
+2026-04-16 09:41:49  Puerto 8019 liberado tras 1s
+2026-04-16 09:41:50  Puerto 8020 liberado tras 1s
+2026-04-16 09:41:51  Puerto 8002 liberado tras 1s
+2026-04-16 09:41:54  Limpiados __pycache__ del backend
+2026-04-16 09:42:07  Backend reiniciado OK en puerto 8002
+2026-04-16 09:42:09  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 09:43:30  Matado python huerfano (136 MB) PID 13924 (Stop-Process)
+2026-04-16 09:43:31  Backup antiguo: 145 horas
+2026-04-16 09:43:38  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 09:43:38  CRITICO: Backup FULL con 145.7h de antigueedad
+2026-04-16 09:43:39  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 09:43:50  === RESULTADO: 3 issues, 5 warnings, 3 fixed (backend:8002) en 174.7s ===
+2026-04-16 09:49:30  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 09:49:34  Backend CAIDO en puerto 8002
+2026-04-16 09:49:45  Matado zombie puerto 8012 PID 27876 (Stop-Process)
+2026-04-16 09:49:52  Puerto 8000 liberado tras 1s
+2026-04-16 09:49:53  Puerto 8001 liberado tras 1s
+2026-04-16 09:49:54  Puerto 8002 liberado tras 1s
+2026-04-16 09:49:55  Puerto 8003 liberado tras 1s
+2026-04-16 09:49:55  Puerto 8004 liberado tras 1s
+2026-04-16 09:49:56  Puerto 8005 liberado tras 1s
+2026-04-16 09:49:57  Puerto 8006 liberado tras 1s
+2026-04-16 09:49:58  Puerto 8007 liberado tras 1s
+2026-04-16 09:49:59  Puerto 8008 liberado tras 1s
+2026-04-16 09:50:00  Puerto 8009 liberado tras 1s
+2026-04-16 09:50:00  Puerto 8010 liberado tras 1s
+2026-04-16 09:50:01  Puerto 8011 liberado tras 1s
+2026-04-16 09:50:02  Puerto 8012 liberado tras 1s
+2026-04-16 09:50:03  Puerto 8013 liberado tras 1s
+2026-04-16 09:50:04  Puerto 8014 liberado tras 1s
+2026-04-16 09:50:05  Puerto 8015 liberado tras 1s
+2026-04-16 09:50:06  Puerto 8016 liberado tras 1s
+2026-04-16 09:50:06  Puerto 8017 liberado tras 1s
+2026-04-16 09:50:07  Puerto 8018 liberado tras 1s
+2026-04-16 09:50:08  Puerto 8019 liberado tras 1s
+2026-04-16 09:50:09  Puerto 8020 liberado tras 1s
+2026-04-16 09:50:10  Puerto 8002 liberado tras 1s
+2026-04-16 09:50:13  Limpiados __pycache__ del backend
+2026-04-16 09:50:33  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 09:50:33  Backend reiniciado OK en puerto 8002
+2026-04-16 09:50:35  Frontend no responde en port 3001
+2026-04-16 09:50:44  Matado zombie puerto 8012 PID 39368 (Stop-Process)
+2026-04-16 09:50:51  Puerto 8000 liberado tras 1s
+2026-04-16 09:50:52  Puerto 8001 liberado tras 1s
+2026-04-16 09:50:53  Puerto 8003 liberado tras 1s
+2026-04-16 09:50:54  Puerto 8004 liberado tras 1s
+2026-04-16 09:50:54  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 09:50:54  Puerto 8005 liberado tras 1s
+2026-04-16 09:50:55  Puerto 8006 liberado tras 1s
+2026-04-16 09:50:56  Puerto 8007 liberado tras 1s
+2026-04-16 09:50:57  Puerto 8008 liberado tras 1s
+2026-04-16 09:50:58  Puerto 8009 liberado tras 1s
+2026-04-16 09:50:59  Puerto 8010 liberado tras 1s
+2026-04-16 09:50:59  Puerto 8011 liberado tras 1s
+2026-04-16 09:51:00  Puerto 8012 liberado tras 1s
+2026-04-16 09:51:01  Puerto 8013 liberado tras 1s
+2026-04-16 09:51:02  Puerto 8014 liberado tras 1s
+2026-04-16 09:51:03  Puerto 8015 liberado tras 1s
+2026-04-16 09:51:03  Puerto 8016 liberado tras 1s
+2026-04-16 09:51:04  Puerto 8017 liberado tras 1s
+2026-04-16 09:51:05  Puerto 8018 liberado tras 1s
+2026-04-16 09:51:07  Puerto 8019 liberado tras 1s
+2026-04-16 09:51:08  Puerto 8020 liberado tras 1s
+2026-04-16 09:51:10  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 09:51:52  Backup antiguo: 145 horas
+2026-04-16 09:51:56  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 09:51:56  CRITICO: Backup FULL con 145.8h de antigueedad
+2026-04-16 09:51:57  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 09:52:07  === RESULTADO: 2 issues, 5 warnings, 1 fixed (backend:8002) en 94.5s ===
+2026-04-16 11:17:18  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 11:17:24  Backend CAIDO en puerto 8002
+2026-04-16 11:17:38  Matado zombie puerto 8012 PID 36408 (Stop-Process)
+2026-04-16 11:17:40  Matado zombie puerto 8013 PID 29252 (Stop-Process)
+2026-04-16 11:17:41  Matado zombie puerto 8014 PID 18584 (Stop-Process)
+2026-04-16 11:17:47  Puerto 8000 liberado tras 1s
+2026-04-16 11:17:48  Puerto 8001 liberado tras 1s
+2026-04-16 11:17:49  Puerto 8002 liberado tras 1s
+2026-04-16 11:17:50  Puerto 8003 liberado tras 1s
+2026-04-16 11:17:51  Puerto 8004 liberado tras 1s
+2026-04-16 11:17:52  Puerto 8005 liberado tras 1s
+2026-04-16 11:17:52  Puerto 8006 liberado tras 1s
+2026-04-16 11:17:53  Puerto 8007 liberado tras 1s
+2026-04-16 11:17:54  Puerto 8008 liberado tras 1s
+2026-04-16 11:17:55  Puerto 8009 liberado tras 1s
+2026-04-16 11:17:56  Puerto 8010 liberado tras 1s
+2026-04-16 11:17:57  Puerto 8011 liberado tras 1s
+2026-04-16 11:17:58  Puerto 8012 liberado tras 1s
+2026-04-16 11:17:59  Puerto 8013 liberado tras 1s
+2026-04-16 11:18:00  Puerto 8014 liberado tras 1s
+2026-04-16 11:18:01  Puerto 8015 liberado tras 1s
+2026-04-16 11:18:02  Puerto 8016 liberado tras 1s
+2026-04-16 11:18:02  Puerto 8017 liberado tras 1s
+2026-04-16 11:18:03  Puerto 8018 liberado tras 1s
+2026-04-16 11:18:04  Puerto 8019 liberado tras 1s
+2026-04-16 11:18:05  Puerto 8020 liberado tras 1s
+2026-04-16 11:18:06  Puerto 8002 liberado tras 1s
+2026-04-16 11:18:10  Limpiados __pycache__ del backend
+2026-04-16 11:18:32  Backend reiniciado OK en puerto 8002
+2026-04-16 11:18:34  Frontend no responde en port 3001
+2026-04-16 14:44:18  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 14:44:22  Backend CAIDO en puerto 8002
+2026-04-16 14:44:35  Matado zombie puerto 8012 PID 20944 (Stop-Process)
+2026-04-16 14:44:37  Matado zombie puerto 8014 PID 38872 (Stop-Process)
+2026-04-16 14:44:43  Puerto 8000 liberado tras 1s
+2026-04-16 14:44:44  Puerto 8001 liberado tras 1s
+2026-04-16 14:44:45  Puerto 8002 liberado tras 1s
+2026-04-16 14:44:46  Puerto 8003 liberado tras 1s
+2026-04-16 14:44:47  Puerto 8004 liberado tras 1s
+2026-04-16 14:44:48  Puerto 8005 liberado tras 1s
+2026-04-16 14:44:48  Puerto 8006 liberado tras 1s
+2026-04-16 14:44:49  Puerto 8007 liberado tras 1s
+2026-04-16 14:44:50  Puerto 8008 liberado tras 1s
+2026-04-16 14:44:51  Puerto 8009 liberado tras 1s
+2026-04-16 14:44:52  Puerto 8010 liberado tras 1s
+2026-04-16 14:44:53  Puerto 8011 liberado tras 1s
+2026-04-16 14:44:53  Puerto 8012 liberado tras 1s
+2026-04-16 14:44:54  Puerto 8013 liberado tras 1s
+2026-04-16 14:44:55  Puerto 8014 liberado tras 1s
+2026-04-16 14:44:56  Puerto 8015 liberado tras 1s
+2026-04-16 14:44:57  Puerto 8016 liberado tras 1s
+2026-04-16 14:44:57  Puerto 8017 liberado tras 1s
+2026-04-16 14:44:58  Puerto 8018 liberado tras 1s
+2026-04-16 14:44:59  Puerto 8019 liberado tras 1s
+2026-04-16 14:44:59  Puerto 8020 liberado tras 1s
+2026-04-16 14:45:00  Puerto 8002 liberado tras 1s
+2026-04-16 14:45:04  Limpiados __pycache__ del backend
+2026-04-16 14:45:23  Backend reiniciado OK en puerto 8002
+2026-04-16 14:45:26  Frontend no responde en port 3001
+2026-04-16 14:45:42  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-16 14:45:44  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 14:46:11  Matado python huerfano (1 MB) PID 12676 (Stop-Process)
+2026-04-16 14:46:12  Matado python huerfano (127 MB) PID 27008 (Stop-Process)
+2026-04-16 14:46:19  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 14:46:20  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 14:46:32  === RESULTADO: 4 issues, 4 warnings, 5 fixed (backend:8002) en 134.6s ===
+2026-04-16 14:51:29  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 14:51:43  Matado zombie puerto 8012 PID 24464 (Stop-Process)
+2026-04-16 14:51:53  Puerto 8000 liberado tras 1s
+2026-04-16 14:51:54  Puerto 8001 liberado tras 1s
+2026-04-16 14:51:55  Puerto 8003 liberado tras 1s
+2026-04-16 14:51:56  Puerto 8004 liberado tras 1s
+2026-04-16 14:51:57  Puerto 8005 liberado tras 1s
+2026-04-16 14:51:58  Puerto 8006 liberado tras 1s
+2026-04-16 14:51:59  Puerto 8007 liberado tras 1s
+2026-04-16 14:51:59  Puerto 8008 liberado tras 1s
+2026-04-16 14:52:00  Puerto 8009 liberado tras 1s
+2026-04-16 14:52:01  Puerto 8010 liberado tras 1s
+2026-04-16 14:52:02  Puerto 8011 liberado tras 1s
+2026-04-16 14:52:03  Puerto 8012 liberado tras 1s
+2026-04-16 14:52:04  Puerto 8013 liberado tras 1s
+2026-04-16 14:52:05  Puerto 8014 liberado tras 1s
+2026-04-16 14:52:06  Puerto 8015 liberado tras 1s
+2026-04-16 14:52:07  Puerto 8016 liberado tras 1s
+2026-04-16 14:52:08  Puerto 8017 liberado tras 1s
+2026-04-16 14:52:09  Puerto 8018 liberado tras 1s
+2026-04-16 14:52:10  Puerto 8019 liberado tras 1s
+2026-04-16 14:52:11  Puerto 8020 liberado tras 1s
+2026-04-16 14:52:13  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-16 14:52:14  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 14:52:43  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 14:52:43  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 14:52:55  === RESULTADO: 2 issues, 4 warnings, 1 fixed (backend:8002) en 85.6s ===
+2026-04-16 14:54:14  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-16 14:54:26  Matado zombie puerto 8012 PID 39276 (Stop-Process)
+2026-04-16 14:54:34  Puerto 8000 liberado tras 1s
+2026-04-16 14:54:35  Puerto 8001 liberado tras 1s
+2026-04-16 14:54:36  Puerto 8003 liberado tras 1s
+2026-04-16 14:54:37  Puerto 8004 liberado tras 1s
+2026-04-16 14:54:38  Puerto 8005 liberado tras 1s
+2026-04-16 14:54:39  Puerto 8006 liberado tras 1s
+2026-04-16 14:54:40  Puerto 8007 liberado tras 1s
+2026-04-16 14:54:41  Puerto 8008 liberado tras 1s
+2026-04-16 14:54:41  Puerto 8009 liberado tras 1s
+2026-04-16 14:54:42  Puerto 8010 liberado tras 1s
+2026-04-16 14:54:43  Puerto 8011 liberado tras 1s
+2026-04-16 14:54:44  Puerto 8012 liberado tras 1s
+2026-04-16 14:54:45  Puerto 8013 liberado tras 1s
+2026-04-16 14:54:45  Puerto 8014 liberado tras 1s
+2026-04-16 14:54:46  Puerto 8015 liberado tras 1s
+2026-04-16 14:54:47  Puerto 8016 liberado tras 1s
+2026-04-16 14:54:48  Puerto 8017 liberado tras 1s
+2026-04-16 14:54:49  Puerto 8018 liberado tras 1s
+2026-04-16 14:54:50  Puerto 8019 liberado tras 1s
+2026-04-16 14:54:50  Puerto 8020 liberado tras 1s
+2026-04-16 14:54:52  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-16 14:54:53  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-16 14:55:37  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-16 14:55:37  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-16 14:55:47  === RESULTADO: 2 issues, 4 warnings, 1 fixed (backend:8002) en 93.4s ===
+2026-04-19 08:28:16  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-19 08:28:21  Backend CAIDO en puerto 8002
+2026-04-19 08:28:39  Puerto 8000 liberado tras 1s
+2026-04-19 08:28:42  Puerto 8001 liberado tras 1s
+2026-04-19 08:28:42  Puerto 8002 liberado tras 1s
+2026-04-19 08:28:43  Puerto 8003 liberado tras 1s
+2026-04-19 08:28:44  Puerto 8004 liberado tras 1s
+2026-04-19 08:28:44  Puerto 8005 liberado tras 1s
+2026-04-19 08:28:45  Puerto 8006 liberado tras 1s
+2026-04-19 08:28:46  Puerto 8007 liberado tras 1s
+2026-04-19 08:28:48  Puerto 8008 liberado tras 1s
+2026-04-19 08:28:48  Puerto 8009 liberado tras 1s
+2026-04-19 08:28:49  Puerto 8010 liberado tras 1s
+2026-04-19 08:28:50  Puerto 8011 liberado tras 1s
+2026-04-19 08:28:50  Puerto 8012 liberado tras 1s
+2026-04-19 08:28:51  Puerto 8013 liberado tras 1s
+2026-04-19 08:28:52  Puerto 8014 liberado tras 1s
+2026-04-19 08:28:52  Puerto 8015 liberado tras 1s
+2026-04-19 08:28:53  Puerto 8016 liberado tras 1s
+2026-04-19 08:28:54  Puerto 8017 liberado tras 1s
+2026-04-19 08:28:54  Puerto 8018 liberado tras 1s
+2026-04-19 08:28:55  Puerto 8019 liberado tras 1s
+2026-04-19 08:28:56  Puerto 8020 liberado tras 1s
+2026-04-19 08:29:01  Limpiados __pycache__ del backend
+2026-04-19 08:29:42  Backend reiniciado OK en puerto 8002
+2026-04-19 08:29:44  Frontend no responde en port 3001
+2026-04-19 08:30:00  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-19 08:30:02  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-19 08:30:49  Matado python huerfano (2 MB) PID 13616 (Stop-Process)
+2026-04-19 08:31:19  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-19 08:31:19  Backup FULL antiguo: 44.8h (limite 25h)
+2026-04-19 08:31:19  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-19 08:31:33  === RESULTADO: 4 issues, 5 warnings, 4 fixed (backend:8002) en 196.9s ===
+2026-04-19 23:17:06  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-19 23:17:14  Backend COLGADO en puerto 8002 (PID 42588)
+2026-04-19 23:17:15  Matado backend colgado puerto 8002 PID 42588 (Stop-Process)
+2026-04-19 23:17:21  Puerto 8002 liberado tras 1s
+2026-04-19 23:17:38  Matado zombie puerto 8012 PID 45248 (Stop-Process)
+2026-04-19 23:17:47  Puerto 8000 liberado tras 1s
+2026-04-19 23:17:48  Puerto 8001 liberado tras 1s
+2026-04-19 23:17:49  Puerto 8002 liberado tras 1s
+2026-04-19 23:17:50  Puerto 8003 liberado tras 1s
+2026-04-19 23:17:51  Puerto 8004 liberado tras 1s
+2026-04-19 23:17:52  Puerto 8005 liberado tras 1s
+2026-04-19 23:17:53  Puerto 8006 liberado tras 1s
+2026-04-19 23:17:54  Puerto 8007 liberado tras 1s
+2026-04-19 23:17:55  Puerto 8008 liberado tras 1s
+2026-04-19 23:17:56  Puerto 8009 liberado tras 1s
+2026-04-19 23:17:57  Puerto 8010 liberado tras 1s
+2026-04-19 23:17:58  Puerto 8011 liberado tras 1s
+2026-04-19 23:17:59  Puerto 8012 liberado tras 1s
+2026-04-19 23:18:00  Puerto 8013 liberado tras 1s
+2026-04-19 23:18:01  Puerto 8014 liberado tras 1s
+2026-04-19 23:18:02  Puerto 8015 liberado tras 1s
+2026-04-19 23:18:02  Puerto 8016 liberado tras 1s
+2026-04-19 23:18:03  Puerto 8017 liberado tras 1s
+2026-04-19 23:18:04  Puerto 8018 liberado tras 1s
+2026-04-19 23:18:05  Puerto 8019 liberado tras 1s
+2026-04-19 23:18:06  Puerto 8020 liberado tras 1s
+2026-04-19 23:18:07  Puerto 8002 liberado tras 1s
+2026-04-19 23:18:11  Limpiados __pycache__ del backend
+2026-04-20 15:00:59  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 15:01:06  Backend CAIDO en puerto 5000
+2026-04-20 15:01:22  Matado zombie puerto 8012 PID 49540 (Stop-Process)
+2026-04-20 15:01:33  Puerto 8000 liberado tras 1s
+2026-04-20 15:01:34  Puerto 8001 liberado tras 1s
+2026-04-20 15:01:36  Puerto 8002 liberado tras 1s
+2026-04-20 15:01:37  Puerto 8003 liberado tras 1s
+2026-04-20 15:01:38  Puerto 8004 liberado tras 1s
+2026-04-20 15:01:39  Puerto 8005 liberado tras 1s
+2026-04-20 15:01:40  Puerto 8006 liberado tras 1s
+2026-04-20 15:01:41  Puerto 8007 liberado tras 1s
+2026-04-20 15:01:43  Puerto 8008 liberado tras 1s
+2026-04-20 15:01:44  Puerto 8009 liberado tras 1s
+2026-04-20 15:01:45  Puerto 8010 liberado tras 1s
+2026-04-20 15:01:46  Puerto 8011 liberado tras 1s
+2026-04-20 15:01:47  Puerto 8012 liberado tras 1s
+2026-04-20 15:01:48  Puerto 8013 liberado tras 1s
+2026-04-20 15:01:50  Puerto 8014 liberado tras 1s
+2026-04-20 15:01:51  Puerto 8015 liberado tras 1s
+2026-04-20 15:01:52  Puerto 8016 liberado tras 1s
+2026-04-20 15:01:53  Puerto 8017 liberado tras 1s
+2026-04-20 15:01:54  Puerto 8018 liberado tras 1s
+2026-04-20 15:01:55  Puerto 8019 liberado tras 1s
+2026-04-20 15:01:56  Puerto 8020 liberado tras 1s
+2026-04-20 15:01:57  Puerto 5000 liberado tras 1s
+2026-04-20 15:02:01  Limpiados __pycache__ del backend
+2026-04-20 15:03:04  Backend reiniciado OK en puerto 5000
+2026-04-20 15:03:06  Frontend no responde en port 3001
+2026-04-20 15:03:28  Login flow fallo: Error en el servidor remoto: (403) Prohibido.
+2026-04-20 15:03:32  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 15:08:03  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 15:08:15  Backend CAIDO en puerto 5000
+2026-04-20 15:08:19  Puerto 5000 liberado tras 1s
+2026-04-20 15:08:20  Puerto 5001 liberado tras 1s
+2026-04-20 15:08:21  Puerto 5002 liberado tras 1s
+2026-04-20 15:08:24  ERROR: Backend DLL no encontrado en F:\PaverBD\production\backend
+2026-04-20 15:08:24  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 15:08:27  Frontend no responde en port 3001
+2026-04-20 15:08:46  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 15:08:54  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 15:23:41  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 15:23:47  Backend CAIDO en puerto 5000
+2026-04-20 15:23:50  Puerto 5000 liberado tras 1s
+2026-04-20 15:23:51  Puerto 5001 liberado tras 1s
+2026-04-20 15:23:52  Puerto 5002 liberado tras 1s
+2026-04-20 15:23:55  ERROR: Backend DLL no encontrado en F:\PaverBD\production\backend
+2026-04-20 15:23:55  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 15:23:58  Frontend no responde en port 3001
+2026-04-20 15:24:16  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 15:24:23  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 15:24:42  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-20 15:24:51  Backup antiguo: 76 horas
+2026-04-20 15:25:16  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-20 15:25:16  CRITICO: Backup FULL con 75.8h de antigueedad
+2026-04-20 15:25:17  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-20 15:25:30  Firewall rule creada: PaverBD Backend (.NET 5000)
+2026-04-20 15:26:32  === RESULTADO: 5 issues, 7 warnings, 5 fixed (backend:5000) en 171.1s ===
+2026-04-20 15:42:56  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 15:43:01  Backend CAIDO en puerto 5000
+2026-04-20 15:43:04  Puerto 5000 liberado tras 1s
+2026-04-20 15:43:05  Puerto 5001 liberado tras 1s
+2026-04-20 15:43:06  Puerto 5002 liberado tras 1s
+2026-04-20 15:43:09  ERROR: Backend DLL no encontrado en F:\PaverBD\production\backend
+2026-04-20 15:43:09  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 15:43:13  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 15:43:16  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 15:43:20  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-20 15:43:26  Backup antiguo: 76 horas
+2026-04-20 15:43:34  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-20 15:43:35  CRITICO: Backup FULL con 76h de antigueedad
+2026-04-20 15:43:35  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-20 15:44:06  === RESULTADO: 4 issues, 7 warnings, 3 fixed (backend:5000) en 70s ===
+2026-04-20 16:00:31  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 16:00:36  Backend CAIDO en puerto 5000
+2026-04-20 16:00:40  Puerto 5000 liberado tras 1s
+2026-04-20 16:00:41  Puerto 5001 liberado tras 1s
+2026-04-20 16:00:42  Puerto 5002 liberado tras 1s
+2026-04-20 16:00:46  ERROR: Backend DLL no encontrado en F:\PaverBD\backend
+2026-04-20 16:00:46  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 16:00:48  Frontend no responde en port 3001
+2026-04-20 16:01:06  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 16:01:09  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 16:01:13  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-20 16:01:19  Backup antiguo: 77 horas
+2026-04-20 16:01:28  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-20 16:01:28  CRITICO: Backup FULL con 76.4h de antigueedad
+2026-04-20 16:01:29  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-20 16:02:22  === RESULTADO: 5 issues, 7 warnings, 4 fixed (backend:5000) en 111.2s ===
+2026-04-20 16:08:31  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 16:08:36  Backend CAIDO en puerto 5000
+2026-04-20 16:08:41  Puerto 5000 liberado tras 1s
+2026-04-20 16:08:42  Puerto 5001 liberado tras 1s
+2026-04-20 16:08:43  Puerto 5002 liberado tras 1s
+2026-04-20 16:08:46  ERROR: Backend DLL no encontrado en F:\PaverBD\backend
+2026-04-20 16:08:46  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 16:08:48  Frontend no responde en port 3001
+2026-04-20 16:09:07  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 16:09:08  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 16:09:11  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-20 16:09:21  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-20 16:09:22  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-20 16:09:52  === RESULTADO: 4 issues, 6 warnings, 4 fixed (backend:5000) en 80.9s ===
+2026-04-20 16:15:49  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-20 16:15:56  Backend CAIDO en puerto 5000
+2026-04-20 16:16:00  Puerto 5000 liberado tras 1s
+2026-04-20 16:16:02  Puerto 5001 liberado tras 1s
+2026-04-20 16:16:03  Puerto 5002 liberado tras 1s
+2026-04-20 16:16:06  ERROR: Backend DLL no encontrado en F:\PaverBD\backend
+2026-04-20 16:16:06  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-20 16:16:08  Frontend no responde en port 3001
+2026-04-20 16:16:26  Login flow fallo: No es posible conectar con el servidor remoto
+2026-04-20 16:16:27  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-20 16:16:30  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-20 16:16:40  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-20 16:16:41  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-20 16:17:11  === RESULTADO: 4 issues, 6 warnings, 4 fixed (backend:5000) en 82s ===
+2026-04-21 09:22:13  === AUTO-REPAIR v4.1 INICIADO ===
+2026-04-21 09:22:19  Backend CAIDO en puerto 5000
+2026-04-21 09:22:23  Puerto 5000 liberado tras 1s
+2026-04-21 09:22:24  Puerto 5001 liberado tras 1s
+2026-04-21 09:22:24  Puerto 5002 liberado tras 1s
+2026-04-21 09:23:25  ERROR: Backend .NET no arranca en puerto 5000
+2026-04-21 09:23:27  Frontend no responde en port 3001
+2026-04-21 09:23:45  Login flow fallo: Error en el servidor remoto: (404) No se encontró.
+2026-04-21 09:23:54  Ollama activo: 8 modelos, 4 PaverBD
+2026-04-21 09:23:58  DDL/Constraints issues: trg_protect_critical_tables DISABLED, trg_shield_of_athena DISABLED
+2026-04-21 09:24:02  Matado dotnet huerfano (148 MB) PID 4108 (Stop-Process)
+2026-04-21 09:24:20  sp_refreshsqlmodule: 0 objetos rotos
+2026-04-21 09:24:21  Sin registro de restore test. Ejecutar: tools\test_restore_monthly.ps1
+2026-04-21 09:24:57  === RESULTADO: 4 issues, 6 warnings, 5 fixed (backend:5000) en 164.2s ===

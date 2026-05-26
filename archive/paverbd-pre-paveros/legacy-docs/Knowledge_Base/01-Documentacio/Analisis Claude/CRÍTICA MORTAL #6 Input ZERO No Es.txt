@@ -1,0 +1,27 @@
+CRÍTICA MORTAL #6: "Input ZERO No Es Realista - Operario Sigue Metiendo Datos"
+
+SITUACIÓN:
+LA BIBLIA promete: "Input ZERO (eliminación de fricción)".
+PERO: En los scripts veo que operario sigue declarando cantidad en cada parada.
+
+PREGUNTAS MORTALES:
+❌ ¿Cómo puede el sistema saber cantidad sin que operario la declare?
+❌ ¿Contadores en máquina? (¿integrados OPC-UA?)
+❌ ¿Cámaras contando piezas? (¿visión artificial?)
+❌ ¿Si máquina dice "100 piezas" pero operario dice "98", quién gana?
+
+IMPACTO: Si operario sigue metiendo datos = Input NO es ZERO = 
+         FRICCIÓN = Operario frustrado = Malos datos = CAOS
+
+REPARACIÓN PROPUESTA:
+1. Integración OPC-UA con máquinas (telemetría de golpes/piezas)
+2. Sistema auto-declara cantidad cada transición de estado
+3. Operario SOLO corrige si hay discrepancia:
+   "¿OK 100 piezas (sensor) vs tu recuento manual?"
+   [Sí] [No, declaro X]
+4. Si discrepancia > 2%, auto-escalada a Jefe Sección
+5. Tabla: machine_auto_declarations
+   - declaration_id
+   - source (OPC_UA, VISION_AI, MANUAL_OVERRIDE)
+   - quantity
+   - confidence_score (OPC-UA=99%, IA=80%, Manual=60%)

@@ -1,0 +1,665 @@
+═══════════════════════════════════════════════════════════════════════════════
+LA CONSTITUCIÓN DE PAVER
+Manifiesto de Acuerdos Innegociables de Arquitectura y Filosofía
+═══════════════════════════════════════════════════════════════════════════════
+Fecha de Compilación: 2026-02-11
+Última Enmienda: 2026-02-11 (Enmienda 2 - Protocolo Maestro)
+Compilado por: Arquitecto Principal / Custodio de la Memoria
+Fuentes: Auditoría forense de C:\Users\xfontcuberta\PaverBD (completa)
+Vigencia: 2025 - 2075 (50 años)
+═══════════════════════════════════════════════════════════════════════════════
+
+───────────────────────────────────────────────────────────────────────────────
+
+ENMIENDA 2: PROTOCOLO MAESTRO DE ANÁLISIS DESTRUCTIVO (OBLIGATORIO)
+Fecha: 2026-02-11
+
+Se establece como LEY SUPREMA que cualquier Agente o Inteligencia que opere sobre PaverBD debe ejecutar el "PROMPT MAESTRO DE ANÁLISIS DESTRUCTIVO RECURSIVO" antes de dar por finalizada cualquier tarea de diseño o arquitectura.
+
+Ubicación del Prompt: C:\Users\xfontcuberta\PaverBD\00-Prompts\PROMPT_MAESTRO_ANALISIS_DESTRUCTIVO.txt
+
+Instrucción de Ejecución:
+1. Leer el Prompt Maestro.
+2. Invocar al Concilio de los 45 Expertos.
+3. Someter la propuesta a "The Purge".
+4. Iterar hasta que el veredicto sea "APROBADO PARA PRODUCCIÓN".
+
+Ignorar este protocolo constituye una violación de la Constitución de Paver.
+
+───────────────────────────────────────────────────────────────────────────────
+
+───────────────────────────────────────────────────────────────────────────────
+
+PREÁMBULO
+
+Este documento es la Única Fuente de Verdad Constitucional de PaverOS (antes PaverBD). Cada línea ha sido extraída de acuerdos reales documentados en conversaciones, scripts, manuales y decisiones validadas por el quórum de expertos.
+
+Ningún desarrollo futuro puede contradecir este documento. Si se necesita enmendar una ley, se debe crear un Acta de Enmienda y aprobarla formalmente, jamás ignorarla.
+
+───────────────────────────────────────────────────────────────────────────────
+
+NIVEL 1: FILOSÓFICO — EL "PORQUÉ"
+
+1.1 El Principio de Generosidad Operativa (PGO)
+
+*"Hacerlo bien a la primera es para uno mismo; dejarlo preparado para el siguiente es para el Grupo."*
+
+El PGO es la filosofía corporativa central. Significa que cada elemento del sistema se diseña para facilitar el trabajo del siguiente compañero. No se mide un módulo por su complejidad técnica, sino por cuánto simplifica la vida del operario, del ingeniero o del compañero del futuro.
+
+Manifestaciones concretas del PGO:
+- Cada tabla tiene campos de auditoría para que el siguiente sepa quién y cuándo tocó el dato.
+- Los índices se mantienen automáticamente (sp_Maintain_Frictionless_Performance) para que el sistema nunca sea lento.
+- La interfaz debe ser legible desde 5 metros de distancia.
+- El sistema cuida del trabajador: bloquea procesos si detecta riesgo para su bienestar.
+- Un dato incompleto equivale a una pieza defectuosa.
+
+1.2 La Obsesión por el Error Cero
+
+El sistema se diseña bajo la premisa de que un error en la base de datos se propaga como un defecto en una línea de producción. Si un operario introduce un dato erróneo, la IA mentirá, el modelo predictivo fallará y el compañero de la siguiente fase tomará una decisión equivocada.
+
+Mecanismos de Error Cero:
+- Filtros de validación en la entrada de datos.
+- Poka-Yokes digitales que impiden errores humanos.
+- Cuarentena de datos automáticos (IoT/PLC) hasta validación humana.
+- Doble Capa de verificación: fuente automática + validación manual.
+
+1.3 El Modo Concilio del Juicio Final
+
+Es el proceso de análisis destructivo donde se examinan las Cajas y Motores buscando debilidades. Cada módulo se somete a un tribunal de expertos que intenta romperlo. Si sobrevive, está aprobado. Si no, se refuerza.
+
+Resultado del Concilio: Se identificó la necesidad de una "Capa de Resiliencia y Arbitraje" entre Cajas y Motores, y se decidió que la Cúpula Cuántica (Caja 01) sería el árbitro universal.
+
+1.4 El Compromiso de 50 Años
+
+PaverOS es una cápsula del tiempo operativa. Todo se diseña para que funcione durante medio siglo:
+- Código "limpio" y modular heredable por programadores futuros sin ingeniería inversa.
+- UUID como clave canónica para garantizar interoperabilidad eterna.
+- Frontend en HTML5/CSS3/JavaScript Vanilla sin frameworks para evitar obsolescencia.
+- Multi-dispositivo obligatorio: La BD se tiene que poder abrir en PC, Tablet y Móvil.
+- Almacenamiento preparado para tecnologías de larga duración (LTO, almacenamiento en vidrio).
+- Documentación como código: el diccionario de datos vive junto al código fuente.
+
+1.5 Industria 5.0: El Humano en el Centro
+
+La tecnología debe potenciar el talento humano, no reemplazarlo. El sistema es un Gemelo Digital al servicio del compañero:
+- El operario no necesita manuales complejos.
+- "Cero dudas" frente a la pantalla.
+- Tutoriales multimedia (Biblioteca Paver) en el momento exacto de la duda.
+- La rentabilidad se logra eliminando el desperdicio (Lean), no apretando al trabajador.
+
+1.6 Los 45 Roles Expertos
+
+Se han definido 45 roles con su Misión, Visión y Obsesión PGO. Cada dato del sistema debe asignarse a un experto responsable. Los roles cubren desde el Arquitecto de Datos hasta el Especialista en Sostenibilidad Industrial.
+
+Roles condensados en 24+1 roles del sistema:
+- Roles 1-24: Roles operativos del sistema.
+- Rol 25: Soberano del Sistema (acceso omnipresente, exclusivo para Fontcu).
+
+───────────────────────────────────────────────────────────────────────────────
+
+NIVEL 2: CONCEPTUAL — EL "QUÉ"
+
+2.1 Principio de Separación Absoluta (LEY SUPREMA)
+
+La BD está SEPARADA de los Motores de Cálculo, de las Cajas de Telemetría y de los datos de Visión Artificial.
+
+Estos cuatro componentes son entidades independientes que se comunican mediante interfaces definidas, pero nunca comparten espacio de almacenamiento ni proceso. La BD debe estar conectada a SAGE.
+
+2.2 Arquitectura Jerárquica: 3 Niveles
+
+Tanto la Cúpula (seguridad) como NEXUS (datos) siguen la misma estructura jerárquica de 3 niveles:
+
+
+┌─────────────────────────────────────────────────────────┐
+│           NIVEL 1: GRUPO                                │
+│  ┌─────────────────┐    ┌─────────────────┐             │
+│  │ Cúpula de Grupo │    │  NEXUS de Grupo │──── BD      │
+│  └────────┬────────┘    └────────┬────────┘             │
+│           │                      │                      │
+│  ─────────┼──────────────────────┼──────── NIVEL 2 ──── │
+│  ┌────────┴────────┐    ┌────────┴────────┐             │
+│  │Cúpula Pàver     │    │ NEXUS Pàver     │             │
+│  │Cúpula Relem     │    │ NEXUS Relem     │             │
+│  │Cúpula Fontime   │    │ NEXUS Fontime   │             │
+│  └────────┬────────┘    └────────┬────────┘             │
+│           │                      │                      │
+│  ─────────┼──────────────────────┼──────── NIVEL 3 ──── │
+│  ┌────────┴────────┐    ┌────────┴────────┐             │
+│  │Cúpula Depto.    │    │ NEXUS Depto.    │             │
+│  │(ING/PROD/CAL...)│    │ ├─ Terminales   │             │
+│  └─────────────────┘    │ └─ Telemetría   │             │
+│                         │    (con Buffer) │             │
+│                         └─────────────────┘             │
+└─────────────────────────────────────────────────────────┘
+
+
+A nivel de SEGURIDAD (Cúpula):
+- Cúpula de Grupo: Cubre TODO lo que está por debajo. Es la ley suprema de seguridad.
+- Cúpula de Empresa: Cada empresa (Pàver, Relem, Fontime) tiene su propia Cúpula.
+- Cúpula de Departamento: Cada departamento tiene su propia Cúpula de seguridad.
+
+A nivel de DATOS (NEXUS):
+- NEXUS de Grupo: Única caja que está en contacto directo con la BD.
+- NEXUS de Empresa: Por debajo, un NEXUS por cada empresa del grupo.
+- NEXUS de Departamento: En cada departamento se conectan:
+  - Los terminales de los usuarios del departamento.
+  - Las Cajas de Telemetría de las máquinas del departamento.
+
+Buffer de Telemetría (OBLIGATORIO):
+- Cada Caja de Telemetría DEBE tener un buffer para evitar saturar el sistema.
+- Regla de prioridad: Las consultas del usuario tienen preferencia absoluta por encima de la recogida de datos de telemetría.
+
+2.3 Relación Cliente/Proveedor Inter-departamental e Inter-empresa
+
+La relación entre departamentos es de CLIENTE/PROVEEDOR. La misma relación aplica entre empresas del grupo.
+
+Ejemplos reales:
+- Un troquel de Pàver se puede estampar en Fontime.
+- Un troquel de Relem se le puede hacer el mantenimiento preventivo en Pàver.
+- Un departamento de Ingeniería es "proveedor" del departamento de Producción.
+
+Pendiente de definir: Mecanismo formal de resolución de conflictos entre departamentos cuando hay disputas de prioridad, recursos o responsabilidades.
+
+2.4 La Arquitectura Molecular: Cajas y Motores
+
+PaverOS se construye sobre una Arquitectura Molecular compuesta por:
+
+CAJAS (Módulos Funcionales — hasta 39+ definidas)
+
+Cada Caja es un organismo autónomo con su propio esquema, APIs y responsabilidad única:
+
+Caja | Nombre | Misión |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+00 | IDENTITY | Gobierno de identidades y roles de usuario |
+01 | CÚPULA | Seguridad total, auditoría y arbitraje del ecosistema |
+02 | AI_ORCHESTRATOR | Orquestación de IA y sugerencias accionables |
+05 | ASSETS | Guardián del Gemelo Digital de activos físicos |
+07 | QUALITY | Calidad Total, Poka-Yokes, SPC, LPA, IATF |
+08 | PRODUCTION | Producción, golpes de prensa, turnos |
+09 | LOGISTICS | Logística, stock, JIT, trazabilidad material |
+14 | COMMERCIAL | Entrada comercial, ofertas, búsqueda de piezas similares, IDP |
+15 | ENGINEERING | Ingeniería completa (ver sección 2.7) |
+16 | MAINT | Mantenimiento integral, GMAO, predictivo |
+17 | SUSTAINABILITY | Sostenibilidad, huella de carbono, scrap |
+18 | FINANCE | Control económico, rentabilidad por activo |
+19 | HR | Recursos Humanos, capacitación, turnos |
+26 | GOVERNANCE | Gobierno de datos maestros |
+27 | DOCVAULT | Archivo Neuronal Unificado (gestión documental) |
+28 | TELEMETRY | Telemetría de máquinas, señales IoT (con buffer) |
+29 | INTEGRATIONS | Integraciones externas (SAGE, M365, OPC-UA) |
+31 | TRAINING | Capacitación y Biblioteca multimedia PGO |
+32 | ANALYTICS | Dashboards y Visualización de datos |
+33 | WORKFLOW | Motor de flujos de trabajo y aprobaciones |
+34 | NEXUS | El Tronco: jerárquico (Grupo→Empresa→Depto) |
+35 | ALERTS | Sistema de alertas y notificaciones |
+36 | PLANNING | Planificación de producción |
+38 | COMPLIANCE | Cumplimiento normativo (TISAX, IATF, ISO) |
+39 | ARCHIVE | Archivo histórico y datos fríos |
+40 | LESSONS_LEARNED | Lecciones Aprendidas (NUEVA) |
+
+MOTORES DE CÁLCULO (Lógica de Procesamiento)
+
+Los Motores son capas de inteligencia que interpretan los datos de las Cajas. Están separados de la BD.
+
+Motor | Función |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+Motor 01 | Razonamiento contextual y reglas de negocio |
+Motor 02 | Predicción y mantenimiento predictivo |
+Motor 03 | Optimización de procesos y parámetros |
+Motor 07 | Calidad Total y validación PGO |
+Motor 14 | Análisis comercial y calidad de datos |
+Motor 15 | Ingeniería de Proyectos y validación forense |
+Motor 40 | Lecciones Aprendidas: análisis de patrones históricos (NUEVO) |
+
+REGLA DE COMUNICACIÓN ENTRE CAJAS
+
+- Toda comunicación pasa por el API Gateway gestionado por la Cúpula (Caja 01).
+- Cada Caja tiene su propia Service_Identity (identidad de servicio).
+- Una Caja NO puede llamar a la API de otra si no tiene el Rol asignado.
+- Esto previene movimientos laterales si un módulo es comprometido.
+
+CAJA 34 - NEXUS: El Tronco (REDEFINIDA)
+
+NEXUS ya no es una caja plana. Es una estructura jerárquica que replica la arquitectura de la Cúpula:
+- NEXUS Grupo → Única puerta de entrada a la BD.
+- NEXUS Empresa → Un NEXUS por cada empresa (Pàver, Relem, Fontime).
+- NEXUS Departamento → Conecta terminales de usuario y cajas de telemetría.
+
+CAJA 40 - LESSONS_LEARNED: Lecciones Aprendidas (NUEVA)
+
+Caja y Motor dedicados a capturar, indexar y servir lecciones aprendidas de toda la organización. Cada incidencia resuelta, cada mejora de proceso, cada corrección de troquel alimenta este repositorio vivo de conocimiento.
+
+2.5 Telemetría: Aprobación Humana y Umbrales Inteligentes
+
+Regla de Aprobación Humana:
+- Los datos de telemetría deben ser aprobados por un humano responsable antes de considerarse válidos.
+- Esto previene la introducción de datos erróneos al sistema.
+
+Umbrales Configurables por Tabla:
+Una vez que la BD tiene suficientes datos históricos:
+
+Umbral | Comportamiento | Configurable |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|
+Desviación X% (Alerta) | El sistema AVISA de la desviación | Sí, modificable por tabla |
+Desviación Y% (Crítico) | El sistema tiene que ser capaz de PARAR LA MÁQUINA | Sí, modificable por tabla |
+
+Ambos umbrales (X% e Y%) son valores configurables independientemente en cada tabla de datos.
+
+2.6 Los 3 Universos de Ejecución (REDEFINIDO)
+
+Universo | Cabecera API | Propósito |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|
+REAL | X-Execution-Context: REAL | Datos de producción real. Activo después de Protocolo Génesis |
+PRUEBAS | X-Execution-Context: TEST | Entorno de pruebas funcionales (antes llamado "Simulación"). Datos de test |
+SIMULACIÓN | X-Execution-Context: SIMULATION | NUEVO. Universo especulativo para explorar "qué pasaría si..." con TODAS las variables de la BD |
+
+Protocolo Génesis (Actualizado) — Transición de PRUEBAS a REAL:
+- Los datos de telemetría y visión artificial → SE BORRAN automáticamente.
+- El resto de tablas → Se pregunta una a una si se borran los datos que contienen.
+- El proceso es IRREVERSIBLE una vez completado.
+
+2.7 Módulo de INGENIERÍA (Caja 15) — Definición Completa
+
+La Caja 15 (ENGINEERING) cubre a nivel molecular las siguientes áreas:
+
+1. Documentación de Componentes de Troqueles: Ficha técnica molecular de cada componente (punzones, matrices, guías, muelles, etc.).
+2. Seguimiento de Diseño y Fabricación de Troqueles:
+   - A nivel europeo (normativa EU, clientes europeos).
+   - A nivel extraeuropeo (normativa y clientes fuera de Europa).
+3. Mecanizado de Componentes:
+   - Control de tiempos de fabricación Hombre/Máquina diferenciado.
+   - Trazabilidad completa del proceso de mecanizado.
+4. Mantenimiento de Troqueles a nivel molecular (componente por componente).
+
+2.8 Módulo COMERCIAL (Caja 14) — Pendientes
+
+Pendiente de definición completa. El módulo comercial debe incluir:
+- Gestión de ofertas y presupuestos.
+- Búsqueda de piezas similares: Histórico inteligente que permita encontrar piezas parecidas a una nueva solicitud, para generar ofertas rápidas y fiables. *(Mecanismo pendiente de definir.)*
+- Índice de Definición de Proyecto (IDP).
+- Catálogo de Normas de Material.
+
+2.9 Los 4 Pilares de la Verdad (La Biblia)
+
+Según la Biblia Paver, el sistema se sustenta en:
+
+1. La Cúpula de Seguridad — El Guardián Incorruptible
+2. Los Motores de Razonamiento — El Cerebro Contextual
+3. Las Cajas Funcionales — Los Órganos Especializados
+4. La Telemetría y la IA — El Sistema Nervioso
+
+Regla crítica: Los Motores de cálculo, la Telemetría y la IA son independientes entre sí y de la BD. La BD debe estar conectada a SAGE.
+
+───────────────────────────────────────────────────────────────────────────────
+
+NIVEL 3: LÓGICO Y ESTRUCTURAL — EL "CÓMO"
+
+3.1 Los 10 Decretos Arquitectónicos
+
+Decreto 1: Soberanía del Dato Maestro
+La creación de entidades críticas (Clientes, Proveedores, Grupos) está centralizada y requiere validación formal. Prohibida la duplicidad.
+
+Decreto 2: Descomposición Molecular
+Cada Caja tiene su propio esquema y APIs. Evolución independiente y escalable.
+
+Decreto 3: Partición por Horizonte Temporal
+Datos clasificados en Calientes (uso diario), Tibios (consulta esporádica) y Fríos (archivo histórico). Archivado transparente para el usuario.
+
+Decreto 4: UUID como Clave Canónica
+La clave primaria universal es UNIQUEIDENTIFIER (UUID). Se permiten INT internos por rendimiento, pero el UUID es el identificador eterno.
+
+Decreto 5: API como Única Puerta de Entrada
+Cero acceso directo a la BD excepto por el equipo propietario de la Caja. Todo acceso vía API documentada.
+
+Decreto 6: Gemelo Digital de Simulación
+Siempre existirá un entorno staging idéntico y anonimizado. Los cambios se prueban primero en el gemelo.
+
+Decreto 7: Documentación como Código
+El diccionario de datos está en el repositorio. Cada tabla y columna tiene su propósito documentado.
+
+Decreto 8: Archivo Neuronal Unificado
+Archivos binarios NUNCA en la BD. Solo metadatos y puntero UUID al repositorio (SharePoint, FileShare, Azure Blob).
+
+Decreto 9: IA como Sistema Nervioso
+La IA Local opera a través de las Cajas. Genera sugerencias accionables en IA_Sugerencias basándose en la única fuente de verdad. No interpreta ambiguamente.
+
+Decreto 10: Visión como Ojo de la Verdad
+La Visión Artificial es un sensor que traduce el mundo físico a datos estructurados (Vision_Inspecciones). No realiza interpretaciones ambiguas.
+
+3.2 Reglas de Nombrado y Estructura
+
+Tablas
+- Nombres en inglés, PascalCase con guion bajo para separar contexto: identity_anchors, audit_ledger, behavioral_profiles.
+- Cada tabla pertenece a un esquema de su Caja.
+
+Campos de Auditoría Obligatorios
+Toda tabla operativa DEBE incluir:
+- created_at / _createdAt — DATETIME2(3) — Timestamp de creación.
+- created_by / _createdBy — UNIQUEIDENTIFIER — UUID del creador.
+- modified_at / _modifiedAt — DATETIME2(3) — Última modificación.
+- modified_by / _modifiedBy — UNIQUEIDENTIFIER — UUID del modificador.
+
+Claves Primarias
+- UUID (UNIQUEIDENTIFIER) con DEFAULT NEWSEQUENTIALID() para rendimiento.
+- Se permite INT IDENTITY como índice clustered interno.
+
+Claves Foráneas
+- Obligatorias en toda relación. Sin excepciones.
+- Nomenclatura: FK_TablaHija_TablaPadre.
+
+Versionado Inmutable
+- Prohibido el UPDATE en campos críticos.
+- Se crean revisiones (ej: Pieza_Revisiones).
+- SYSTEM_VERSIONING activado en tablas de identidad.
+
+3.3 Esquemas de Base de Datos
+
+Esquema | Propósito |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+dome_master | Núcleo de la Cúpula: roles, identidades, auditoría |
+dome_paver | Datos aislados de empresa Pàver |
+dome_relem | Datos aislados de empresa Relem |
+dome_fontime | Datos aislados de empresa Fontime |
+dome_iam | Gestión de Identidades y Accesos |
+dome_audit | Auditoría inmutable y logging |
+dome_pgo | Funciones de auto-mantenimiento PGO |
+dome_core | Lógica nuclear (Génesis, configuración) |
+
+Regla: Cada Caja futura tendrá su propio esquema (ej: caja05_assets, caja16_maint).
+
+3.4 Gestión Documental
+
+- Los archivos binarios se almacenan en repositorios externos.
+- En BD solo se guardan: documento_uuid, entidad_uuid, tipo_documento, ruta_repositorio, hash_integridad.
+- Tabla: Entidad_Documentos.
+
+3.5 Lecciones Aprendidas del Prototipo (ProvaGmao.sql)
+
+Del análisis del prototipo se extrajeron 6 lecciones que son ley:
+
+1. Smart-Coding V6.4: El MDCT (Manual de Diseño y Construcción de Troqueles) V6.4 es el estándar rector para codificación de troqueles.
+2. Anatomía Molecular del Activo (BOM): Se gestionan componentes individuales del troquel, no solo el troquel como unidad.
+3. Contexto de Negocio: Cada activo debe vincularse a Proyectos y Ofertas.
+4. Flexibilidad Real: Múltiples Direcciones y Contactos por entidad.
+5. Preparado para IA: Incluir Evidencias_Visuales y Etiquetado Semántico.
+6. Sello de Integridad (Blockchain): Preparar capa predictiva y hilo de conversación.
+
+───────────────────────────────────────────────────────────────────────────────
+
+NIVEL 4: SEGURIDAD E IDENTIDAD — LA "CÚPULA"
+
+4.1 Los 3 Dogmas Fundacionales
+
+Dogma 1: Confianza Cero (Zero Trust)
+Ningún Principal (usuario, sistema o servicio) es confiable por defecto. Cada solicitud se autentica y autoriza de forma independiente.
+
+Dogma 2: Mínimo Privilegio Dinámico
+Un Principal solo tiene los permisos estrictamente necesarios, solo durante el tiempo necesario. Permisos elevables temporalmente y revocables automáticamente.
+
+Dogma 3: Gobernanza Universal
+Las reglas se aplican igual a humanos y a sistemas. Cada Caja y Motor tiene su Service_Identity y está sujeta a la matriz de permisos.
+
+4.2 Los 5 Niveles de Seguridad
+
+Nivel | Nombre | Características |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+5 | Base Operativa | Cifrado AES-256, permisos básicos |
+4 | Aislamiento Multi-Sede | Row Level Security (RLS) por entidad |
+3 | Integridad Digital | Blockchain Industrial, IATF 16949 |
+2 | Blindaje Industrial | HSM, Enclaves Seguros, Purdue Model |
+1 | Fortaleza Cuántica (MODO REAL) | Criptografía Post-Cuántica, TEMPEST, almacenamiento en vidrio |
+
+Regla de Escalado: Solo se puede SUBIR (5→4→3→2→1), nunca bajar. Cada subida requiere "Barrido Molecular".
+
+4.3 Identity Anchors (DNI Digital)
+
+Tabla: identity_anchors — Es el DNI digital de cada entidad del sistema.
+
+Tipos de identidad:
+- USER — Usuarios humanos
+- SERVICE — Servicios machine-to-machine
+- BOX — Cajas del sistema
+- MOTOR — Motores de cálculo
+
+Campos clave:
+- anchor_uuid — Identificador único universal
+- anchor_type — Tipo de identidad
+- department_id — Departamento (ING, PROD, CAL, COMP, ADM, COM, RRHH)
+- confidentiality_lvl — Nivel TISAX (1-4)
+- auth_hash — Hash de autenticación
+- SYSTEM_VERSIONING activado (histórico de cambios)
+
+4.4 Multi-Inquilinato (Paver, Relem, Fontime)
+
+Arquitectura Híbrida con Jerarquía de 3 niveles:
+- Nivel Grupo: dome_master — Cúpula y NEXUS de Grupo.
+- Nivel Empresa: dome_paver + dome_relem + dome_fontime — Cúpula y NEXUS por empresa.
+- Nivel Departamento: Cúpula y NEXUS por departamento dentro de cada empresa.
+- 21+ políticas RLS lógicas (7 departamentos × 3 empresas).
+- Cada empresa tiene su propia identity_anchors y audit_ledger.
+
+Relación Cliente/Proveedor:
+- Los departamentos se relacionan como cliente/proveedor entre sí.
+- Las empresas del grupo también se relacionan como cliente/proveedor.
+- Ejemplo: Troquel de Pàver estampado en Fontime. Mantenimiento de Relem hecho en Pàver.
+
+Regla del Super-Usuario:
+- EmpresaID = 10 → Acceso implícito a todas las empresas.
+- Rol 25 (Soberano) y Rol 2 (Guardián) → Bypass de RLS.
+
+4.5 Los 3 Universos de Ejecución (Ver también Nivel 2, Sección 2.6)
+
+Universo | Cabecera API | Propósito |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|
+REAL | REAL | Producción. Activo tras Protocolo Génesis |
+PRUEBAS | TEST | Pruebas funcionales (antes "Simulación") |
+SIMULACIÓN | SIMULATION | Especulativo: "qué pasaría si..." con todas las variables |
+
+- Regla Crítica: Intentar acción REAL desde contexto TEST o SIMULATION es EVENTO CRÍTICO.
+
+Protocolo Génesis (Actualizado):
+- Procedimiento IRREVERSIBLE para pasar de PRUEBAS a REAL.
+- Datos de telemetría y visión artificial → SE BORRAN automáticamente.
+- Resto de tablas → Se pregunta una a una si se borran los datos.
+- Una vez ejecutado, la BD es un activo real. No se puede deshacer.
+
+4.6 Biometría Conductual
+
+Sistema de detección de suplantación de identidad que aprende el patrón de uso individual:
+- Velocidad de ratón, intervalo de clicks, velocidad de tecleo, duración de pulsación.
+- behavioral_profiles con confidence_score (0-100%).
+- sp_detect_session_anomaly cada 30 segundos.
+- Umbral crítico: anomaly_score >= 70 → Cierre automático + registro en threat_log.
+
+4.7 Auditoría Inmutable (The Chronicle)
+
+- Tabla: audit_ledger — APPEND_ONLY.
+- Trigger TR_audit_ledger_immutable bloquea UPDATE/DELETE.
+- Hash SHA2_256 encadenado para integridad criptográfica.
+- Eventos registrados: toda acción CREATE/READ/UPDATE/DELETE.
+
+4.8 Motor AEGIS (Detección de Amenazas)
+
+Patrón | Alerta |
+|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+5 accesos no autorizados en <1 min | Posible_Intrusión |
+Modificar Routing + BOM sin ECN | Posible_Manipulación |
+Acceso a proyecto ajeno | Posible_Fuga_Info |
+
+Respuesta automática: Bloquear cuenta → Invalidar sesión → Notificar seguridad.
+
+4.9 Protección Estructural
+
+- Escudo de Atenea: Trigger DDL que bloquea ALTER/DROP en MODO REAL.
+- Agujero Negro: Honey-Tables (tablas trampa) para detectar intrusos.
+- DDL Log: Captura TODOS los cambios estructurales de la BD.
+
+4.10 Cumplimiento Normativo
+
+Normativa | Estado |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+TISAX (VDA-ISA) | ✅ 4 niveles, audit trail, segregación por empresa |
+IATF 16949 | ✅ Trazabilidad completa, SYSTEM_VERSIONING |
+RGPD | ✅ Retención 90 días telemetría, purga automática |
+ISO 27001 / NIS2 | ✅ Zero Trust, Least Privilege, detección en tiempo real |
+ISA-95 | ✅ Integración control-empresa |
+ISO 55001 | ✅ Gestión de Activos |
+VDA 6.3 | ✅ Cliente interno: certezas, no dudas |
+
+───────────────────────────────────────────────────────────────────────────────
+
+NIVEL 5: OPERATIVO Y DESPLIEGUE — EL "CUÁNDO"
+
+5.1 Protocolo de Versionado
+
+- Cada versión vive en su propia carpeta: v11_despliegue/, v12_despliegue/, etc.
+- La carpeta de la versión contiene TODOS los scripts necesarios, copiados de la versión anterior.
+- Se incluye un script unificado: GmaoPaver_v<N>_Completo.sql.
+- Para corregir errores, se sobrescriben los archivos en la versión actual SIN crear una nueva.
+
+5.2 Regla de "Solo Aditivo" (LEY SUPREMA)
+
+Prohibido borrar. Prohibido eliminar. Solo añadir.
+
+- No se borran tablas ni funciones existentes.
+- No se hace DROP en producción sin aprobación del Concilio.
+- Las columnas obsoletas se marcan como deprecated, nunca se eliminan.
+- El historial nunca se toca.
+
+5.3 Orden de Ejecución de Scripts
+
+
+01_Esquema.sql          → Tablas y esquemas
+02_ClavesForaneas.sql   → Relaciones FK
+03_Procedimientos.sql   → Stored Procedures
+04_Datos_Iniciales.sql  → Datos maestros y catálogos
+05_Migracion.sql        → Cambios incrementales
+
+
+5.4 Entorno de Desarrollo
+
+Parámetro | Valor |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────-|
+Servidor SQL | PAVER-TEC-6\SQLEXPRESS |
+Autenticación | Windows Authentication |
+Base de datos | PaverBD |
+Backend | FastAPI (Python) |
+Frontend | HTML5 + CSS3 + JS Vanilla (PWA) |
+IA Local | Ollama + Corpus de Conocimiento |
+Puerto API | 8000 |
+
+5.5 Frontend: Reglas Inamovibles
+
+- HTML5, CSS3, JavaScript Vanilla con Web Components. Sin frameworks.
+- PWA (Progressive Web App) para funcionar offline.
+- Mobile-First y Responsive.
+- Multi-dispositivo obligatorio: PC, Tablet y Móvil.
+- Legible desde 5 metros en pantallas de planta.
+- Consistencia visual: si un compañero cambia de sección, usa el software al instante.
+
+5.6 Lógica de Imputación de Tiempos
+
+- Cierre por Transición: Iniciar tarea nueva cierra automáticamente la anterior.
+- Adaptable por sección (Estampación, Mecanizado, Mantenimiento).
+- Sesión Huérfana: En mecanizado, la sesión de la máquina continúa después de que el operario termine.
+- Turnos: Mañana, Tarde y Partido (sin noche). Tolerancia fichaje ±1 min. Modificables.
+
+5.7 Jerarquía de Prioridades y Blindaje
+
+- Existe una jerarquía de estados para activos y recursos.
+- Prioridad máxima: BLOQUEO (ej: Avería Crítica impide Producción Activa).
+- Datos automáticos entran en Cuarentena hasta validación humana.
+
+5.8 IA Local: Reglas de Oro
+
+1. Verdad Absoluta: Nunca inventar, especular ni fingir conocimiento.
+2. Transparencia de Fuentes: Citar la fuente de cada afirmación.
+3. Incertidumbre Honesta: Si no se puede confirmar: "No puedo confirmar esto con certeza."
+4. No Resumir: Nunca omitir información por falta de espacio.
+5. Análisis de Decisión: Por cada bloque, explicar qué gana y qué pierde el usuario.
+
+5.9 Mantenimiento Nocturno Automático (AEGIS-MAINT)
+
+Programado diariamente a las 02:00 AM:
+1. Purga RGPD: Eliminar telemetría >90 días.
+2. Limpieza sesiones finalizadas >30 días.
+3. Rebuild índices fragmentados >30%.
+4. Actualización de estadísticas.
+5. DBCC CHECKDB para integridad.
+
+───────────────────────────────────────────────────────────────────────────────
+
+APÉNDICE A: FLUJO DE SEGURIDAD COMPLETO
+
+
+1. LOGIN → Usuario se identifica
+2. VERIFICACIÓN → SQL valida en identity_anchors
+3. CONTEXTO → Se carga department_id + roles desde identity_roles
+4. FILTRADO RLS → Todas las consultas SE FILTRAN AUTOMÁTICAMENTE
+5. CAPTURA TELEMETRÍA → Frontend envía eventos cada 10 eventos o 30s
+6. ANÁLISIS → Worker ejecuta sp_detect_session_anomaly cada 30s
+7. ACCIÓN → Si anomaly >= 70 → Cierre + Registro en threat_log
+8. AUDITORÍA → Todas las acciones → audit_ledger (INMUTABLE)
+
+
+───────────────────────────────────────────────────────────────────────────────
+
+APÉNDICE B: FLUJO DE COMUNICACIÓN ENTRE CAJAS
+
+
+1. AUTENTICAR identidad del llamante (humano o servicio)
+2. CONSULTAR Caja00 para obtener Roles
+3. CONSULTAR matriz de Role_Permissions para autorizar
+4. APLICAR Políticas de Acceso Contextual
+5. REGISTRAR la transacción en System_Audit_Log
+6. REDIRIGIR llamada a la Caja de destino (si autorizada)
+
+
+───────────────────────────────────────────────────────────────────────────────
+
+APÉNDICE C: USUARIOS ESPECIALES
+
+Fontcu — Soberano del Sistema
+- Rol 25: Soberano del Sistema (primario)
+- Rol 1: Arquitecto de Datos y DBA
+- Rol 2: Guardián de Ciberseguridad
+- Rol 13: Científico de Datos e IA
+- Privilegios: Acceso omnipresente, bypass RLS, modificación de estructura BD.
+
+───────────────────────────────────────────────────────────────────────────────
+
+APÉNDICE D: INTEGRACIONES EXTERNAS ACORDADAS
+
+Sistema | Tipo | Estado |
+|─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+SAGE | ERP Financiero | Conexión obligatoria |
+Microsoft 365 | Identidad (Entra ID) | Sincronización de grupos AD |
+Microsoft Planner | Gestión de tareas recambios | Integrado |
+OPC-UA | Telemetría de prensas | Planificado |
+VISI | Software CAD/CAM | Integración IA local |
+Docuware | Gestión documental (inspiración) | Modelo propio |
+
+───────────────────────────────────────────────────────────────────────────────
+
+APÉNDICE E: DECISIONES PENDIENTES DE RESOLVER
+
+| Tema | Estado |
+|───────────────────────────────────────────────────────────────────────────────|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────|──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────--|
+1 | Mecanismo de resolución de conflictos entre departamentos | PENDIENTE |
+2 | Cómo implementar la búsqueda de piezas similares para ofertas rápidas | PENDIENTE |
+3 | Definición completa del módulo Comercial (Caja 14) | PENDIENTE |
+4 | Valores iniciales de umbrales X% (alerta) e Y% (parada) por tabla | PENDIENTE |
+
+───────────────────────────────────────────────────────────────────────────────
+
+EPÍLOGO
+
+*"Cuando dudes, consulta la Constitución. Cuando la Constitución no tenga la respuesta, convoca al Concilio. Cuando el Concilio decida, enmienda la Constitución. Nunca la ignores."*
+
+Esta Constitución es un documento vivo. Se enmienda, nunca se viola.
+
+═══════════════════════════════════════════════════════════════════════════════
+FIN DE LA CONSTITUCIÓN DE PAVER
+Versión 1.1 — Enmienda 1 — 10 de febrero de 2026
+═══════════════════════════════════════════════════════════════════════════════
+

@@ -1,0 +1,84 @@
+CRÍTICA MORTAL #3: "Filtro PGO Mencionado Pero NO Existe"
+
+SITUACIÓN:
+LA BIBLIA dice: "El Filtro PGO: Nada entra a los motores ni sale de la 
+BD sin pasar por esta inspección."
+
+PERO: En los 30+ scripts SQL no veo UN SOLO trigger que implemente esto.
+
+PREGUNTAS MORTALES:
+❌ ¿Dónde está la función fn_pgo_filter?
+❌ ¿Quién lo llama? ¿Cada INSERT/UPDATE?
+❌ ¿Qué evalúa? (ética, seguridad, viabilidad económica, técnica)
+❌ ¿Cómo se define "ético" en lógica SQL?
+❌ ¿Tiempo de latencia? (¿<100ms o puede ser <1s?)
+
+IMPACTO: Sin Filtro PGO, cualquier dato entra a BD = 
+         VIOLACIÓN FUNDAMENTAL DE LA FILOSOFÍA PAVER
+
+REPARACIÓN PROPUESTA (URGENTE):
+Crear esquema "dome_pgo" con:
+
+1. Tabla pgo_evaluation_rules:
+   - rule_id (UUID)
+   - evaluation_type (ETHICAL, SECURITY, ECONOMIC, TECHNICAL)
+   - condition_sql (SQL WHERE clause)
+   - action_if_false (BLOCK, WARN, QUARANTINE)
+   - severity (CRITICAL, MAJOR, MINOR)
+
+2. Función fn_pgo_filter (ejecutado en CADA operación):
+```sql
+   CREATE OR REPLACE FUNCTION dome_pgo.fn_pgo_filter(
+       p_operation VARCHAR,  -- INSERT, UPDATE, DELETE
+       p_table_name VARCHAR,
+       p_new_data JSONB
+   ) RETURNS TABLE(
+       is_approved BOOLEAN,
+       blocking_rule_id UUID,
+       reason VARCHAR
+   ) AS $$
+   DECLARE
+       v_rule record;
+   BEGIN
+       -- Evaluar cada regla PGO
+       FOR v_rule IN 
+           SELECT * FROM dome_pgo.pgo_evaluation_rules
+           WHERE table_name = p_table_name
+           AND is_active = TRUE
+       LOOP
+           -- Evaluar la condición
+           IF NOT (p_new_data ->> v_rule.evaluated_field)::TEXT 
+              ILIKE v_rule.expected_pattern THEN
+               RETURN QUERY SELECT 
+                   FALSE, 
+                   v_rule.rule_id, 
+                   v_rule.rejection_message;
+           END IF;
+       END LOOP;
+       
+       -- Si pasa todas las reglas
+       RETURN QUERY SELECT TRUE, NULL::UUID, NULL::VARCHAR;
+   END;
+   $$ LANGUAGE plpgsql;
+```
+
+3. Trigger en CADA tabla operativa:
+```sql
+   CREATE TRIGGER tr_pgo_filter_before_insert
+   BEFORE INSERT ON <tabla>
+   FOR EACH ROW
+   EXECUTE FUNCTION dome_pgo.fn_pgo_check(NEW);
+```
+
+4. Ejemplos de reglas PGO:
+   - ÉTICA: "¿Esta acción es justa con el siguiente compañero?"
+     → Si operario declara scrap sin evidencia, BLOQUEAR
+   
+   - SEGURIDAD: "¿Quién está pidiendo esto?"
+     → Si no-autorizado intenta UPDATE salary, BLOQUEAR
+   
+   - ECONÓMICA: "¿Es esta acción rentable?"
+     → Si costo_estimado > 10x histórico, QUARANTINE (revisar)
+   
+   - TÉCNICA: "¿Es técnicamente sound?"
+     → Si die_version > die_latest + 5, BLOQUEAR (versión futura?)

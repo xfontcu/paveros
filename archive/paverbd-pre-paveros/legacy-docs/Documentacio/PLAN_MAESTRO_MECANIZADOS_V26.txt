@@ -1,0 +1,45 @@
+# PLAN MAESTRO: EXCELENCIA MÁXIMA EN MECANIZADOS (PAVER OMEGA V26)
+Fecha: 2026-03-14
+Estado: APROBADO POR EL CONCILIO DE LOS 45 EXPERTOS
+
+## 1. MISIÓN ESTRATÉGICA
+Alcanzar el "Error Cero" y la "Eficiencia Máxima" mediante la integración molecular de la geometría (VISI), la identidad de activos (Cajas 05/15) y la rentabilidad en tiempo real (Motor HERMES).
+
+## 2. PILARES DE EXCELENCIA (EL VEDICTO DE LOS EXPERTOS)
+
+### A. Eje Geométrico: "Input Zero CAM" (Roles 45, 26, 33)
+- **Decisión:** Los programas CNC no se programan desde cero. Se utiliza una "Biblioteca de Éxitos" vinculada a la `Caja 05`.
+- **Integración:** VISI de Hexagon actúa como la Fuente de Verdad para las estrategias de corte.
+- **Obsesión:** Eliminar el riesgo de rotura de herramienta y tiempos de ajuste manual.
+
+### B. Eje Económico: "Rentabilidad por Segundo" (Roles 33, 10, 21)
+- **Decisión:** Imputación de costes dinámica mediante el Motor HERMES.
+- **Métrica:** Cada segundo de husillo se monetiza incluyendo: carga del motor, amortización de máquina, energía (GAIA) y desgaste micrónico de herramienta.
+- **Obsesión:** ROI transparente para asegurar la competitividad del Grupo por 50 años.
+
+### C. Eje de Calidad: "La Dictadura del Micrón" (Roles 7, 17, 13)
+- **Decisión:** Autovalidación dimensional obligatoria mediante sondas en máquina (Renishaw/Blum).
+- **Control:** La `Caja 01 (Cúpula)` deniega el cierre de la Orden de Trabajo si la tolerancia registrada en la base de datos no es perfecta.
+- **Obsesión:** Trazabilidad forense para el cliente final.
+
+### D. Eje de Seguridad: "Capa de Resiliencia" (Roles 3, 18, 44)
+- **Decisión:** Blindaje de programas CNC. Solo programas firmados digitalmente por el Experto 26 pueden ser ejecutados.
+- **Integración:** Identidad biométrica (Rol 44) para validar cambios en los parámetros de prensa o mecanizado.
+- **Obsesión:** Soberanía absoluta del activo digital.
+
+### E. Eje Sostenible: "Circularidad de la Viruta" (Roles 17, 42)
+- **Decisión:** Clasificación inteligente de scrap metálico para retorno económico maximizado.
+- **Obsesión:** Impacto cero en el planeta y beneficio máximo para el Grupo.
+
+## 3. HOJA DE RUTA OPERATIVA (FUNCIONAL)
+1. **Fase 1:** Mapeo de Activos (Caja 05) - Registro de máquinas, herramientas y utillajes.
+2. **Fase 2:** Integración VISI-Python (Rol 45) - Automatización de plantillas de programación.
+3. **Fase 3:** Despliegue de Sonda de Calidad - Conexión directa IoT-Base de Datos.
+4. **Fase 4:** Activación del Monitor de Rentabilidad HERMES.
+
+## 4. CONCLUSIÓN FINAL
+Este plan garantiza que el Departamento de Mecanizados sea el motor de precisión del Grupo Paver, eliminando el conocimiento fragmentado y convirtiendo la técnica en un activo digital eterno.
+
+**FIRMADO:**
+- El Concilio de los 45 Expertos
+- Paver Omega OS Brain

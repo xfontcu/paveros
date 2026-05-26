@@ -1,0 +1,71 @@
+# Propuesta de Diseño: La Pieza (El Corazón del Negocio)
+**Fecha:** 2026-02-11
+**Misión:** Definir qué fabricamos, cómo lo fabricamos y cómo lo entregamos.
+
+El Concilio de Expertos ha determinado que la "Pieza" no es solo un registro; es el centro de gravedad de la fábrica. Toda la información debe colgar de aquí.
+
+---
+
+## 1. Estructura de Datos (Esquema `engineering`)
+
+### A. La Identidad (`engineering.products`)
+Define *qué* vendemos.
+*   `product_id` (UUID)
+*   `internal_code` (Paver): Ej "P-2303-LH"
+*   `customer_part_number`: El código sagrado del cliente (Ej: "5G0 807 109 A").
+*   `project_code`: Vinculación al proyecto económico.
+*   `customer_id` (FK): Quién la compra.
+*   `name`: "Refuerzo Parachoques Izquierdo".
+
+### B. El Genoma Técnico (`engineering.product_versions`)
+Define *cómo* es la pieza (Evolución en el tiempo).
+*   `version_id` (UUID)
+*   `product_id` (FK)
+*   `change_level` (Index): "01", "02", "A", "B".
+*   `valid_from`: Fecha de entrada en vigor de la ingeniería.
+*   `drawing_url`: Enlace al PDF/DWG oficial.
+*   `cad_file_url`: Enlace al 3D (STEP/CATPart).
+*   `weight_net_gr`: Peso neto final (Vital para Logística/Costes).
+
+### C. El Material (`engineering.raw_materials`)
+Define *de qué* está hecha.
+*   `material_id` (UUID)
+*   `product_version_id` (FK)
+*   `material_norm`: Norma (Ej: "CR4 High Strength").
+*   `thickness_mm`: Espesor (Ej: 1.20 mm).
+*   `coating`: Recubrimiento (Ej: "Z100", "Galvanizado").
+*   `width_mm`: Ancho de banda (Ej: 450 mm).
+*   `pitch_mm`: Paso (Avance).
+
+### D. El Embalaje (`engineering.packaging_specs`)
+Define *cómo* se entrega (Crucial para Logística).
+*   `packaging_id` (UUID)
+*   `container_type`: "KLT-4315", "Gitterbox", "Carton".
+*   `parts_per_layer`: Piezas por capa.
+*   `layers_per_container`: Capas.
+*   `total_qty`: Cantidad total contenedora (Standard Pack).
+*   `stackability`: ¿Apilable? (Sí/No).
+
+### E. Relación Troquel-Pieza (`engineering.die_production_map`)
+Vincula el mundo físico (Troquel) con el producto.
+*   `die_id` (FK)
+*   `product_id` (FK)
+*   `cavities`: Número de cavidades (Ej: 2 LH + 2 RH).
+*   `strokes_per_minute_target`: Velocidad objetivo.
+
+---
+
+## 2. Experiencia Frontend (La "Ficha de Vida")
+
+En la interfaz `die_detail.html` (o una nueva `product_detail.html`), tendremos pestañas claras:
+
+1.  **General:** Foto de la pieza acabada (Render 3D) + Códigos.
+2.  **Ingeniería:** Botón gigante "VER PLANO VIGENTE" (Abre PDF). Historial de versiones.
+3.  **Materia Prima:** Datos de la bobina (Ancho x Espesor x Calidad). "Icono Mágico" para ver Proveedores de Acero.
+4.  **Logística:** Esquema de empaquetado (Dibujo de cómo van las piezas en la caja) + Código de Etiqueta Odette/Gal.
+
+## 3. Automatización Zero-Typing
+*   Al crear un Troquel, el sistema te preguntará: "¿Qué piezas hace este troquel?".
+*   Podrás "Clonar" estructuras de piezas similares (familia de piezas) para no reescribir el empaquetado.
+
+¿Te parece completa esta estructura Satelital (Producto -> Versión -> Material -> Embalaje)?

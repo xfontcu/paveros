@@ -1,0 +1,96 @@
+# Propuesta de Diseño: Módulo de Gestión de Clientes (CRM Técnico)
+**Fecha:** 2026-02-11
+**Protocolo:** PROMPT_MAESTRO_ANALISIS_DESTRUCTIVO (Enmienda 2)
+
+El Concilio de Expertos se ha reunido para diseñar la estructura definitiva de **CLIENTES y CONTACTOS**.
+
+Los expertos han hablado: "Un cliente no es una línea en una tabla; es una red compleja de relaciones humanas y geográficas."
+
+---
+
+## 🧐 Análisis Destructivo (Requisitos por Rol)
+
+1.  **Rol 14 (Comercial/Ventas):**
+    *   *Exigencia:* "Necesito saber quién paga y quién decide. No mezcles al contable con el Director de Compras."
+    *   *Solución:* Diferenciar roles de contacto (Billing vs Purchasing Decision Maker).
+
+2.  **Rol 15 (Ingeniería):**
+    *   *Exigencia:* "Para los troqueles, tengo interlocutores técnicos (validan planos) y de calidad (validan piezas). A veces son la misma persona, a veces no. Necesito saber **qué validaciones tiene autorizadas** esa persona."
+    *   *Solución:* Tabla `contact_authorizations` o `roles`.
+
+3.  **Rol 9 (Logística):**
+    *   *Exigencia:* "Un cliente tiene una Sede Fiscal (donde se factura) y 20 Plantas (donde se envía). Si mandamos el troquel a la oficina fiscal, me despiden."
+    *   *Solución:* Tabla intermedia `customer_locations` (Sedes) obligatoria. Los contactos cuelgan de una sede, no del cliente genérico.
+
+4.  **Rol 8 (Calidad - IATF):**
+    *   *Exigencia:* "Necesito el contacto de emergencia 24h para alertas de calidad (Escalation Matrix)."
+    *   *Solución:* Flag `is_emergency_contact` y `availability_hours`.
+
+---
+
+## 🏗️ Propuesta de Esquema (Caja 14 - Commercial)
+
+### 1. Tabla Maestra: `commercial.customers`
+La entidad legal. El "quién".
+*   `customer_id` (UUID): Identificador único.
+*   `legal_name` (NVARCHAR): Razón social completa.
+*   `short_name` (NVARCHAR): Nombre comercial (ej: "Volkswagen").
+*   `tax_id` (NVARCHAR): CIF/VAT Number (Validado por Regex).
+*   `sap_code` (NVARCHAR): Enlace con ERP.
+*   `customer_tier` (ENUM): 'OEM', 'TIER1', 'TIER2'.
+
+### 2. Tabla Geográfica: `commercial.customer_locations` (Sedes)
+El "dónde". Vital para Logística y Proyectos.
+*   `location_id` (UUID)
+*   `customer_id` (FK)
+*   `location_type`: 'Headquarters', 'Plant', 'R&D Center', 'Warehouse'.
+*   `location_name`: Ej: "Planta Martorell", "Oficina Central Wolfsburg".
+*   `address_json`: Dirección estructurada.
+*   `google_maps_url`: Para el transportista.
+
+### 3. Tabla Humana: `commercial.contacts`
+El "con quién".
+*   `contact_id` (UUID)
+*   `customer_id` (FK) -- (Denormalizado para acceso rápido)
+*   `location_id` (FK) -- (Opcional, un director puede ser global).
+*   `full_name`: Nombre y Apellidos.
+*   `job_title`: Cargo (ej: "Senior Tooling Engineer").
+*   `email`: (Validado).
+*   `phone_mobile`: (Con prefijo país).
+*   `language_pref`: 'ES', 'EN', 'DE' (Para emails automáticos).
+
+### 4. Tabla Funcional: `commercial.contact_roles` (El Requisito Clave)
+El "qué hacen". Define sus tareas y responsabilidades. Un mismo contacto puede tener N roles.
+*   `role_id` (UUID)
+*   `contact_id` (FK)
+*   `role_category`:
+    *   `ENGINEERING_LEAD`: Aprueba diseños.
+    *   `QUALITY_REP`: Firma PPAP/Homologaciones.
+    *   `PURCHASING`: Negocia precios.
+    *   `LOGISTICS`: Coordina transportes.
+    *   `FINANCE`: Gestiona facturas.
+*   `authority_level`: 1 (Informativo) a 5 (Firma Final).
+*   `is_active`: BIT.
+
+---
+
+## 🔄 Flujo de Frontend (Zero-Typing)
+
+1.  **Modal "Nuevo Cliente":**
+    *   Pide Nombre y VAT.
+    *   Crea automáticamente la "Sede Principal" (Default HQ) invisiblemente.
+2.  **Modal "Añadir Contacto":**
+    *   Pide Nombre, Email.
+    *   **Selector Multi-Tag:** "¿Qué hace esta persona?"
+        *   [x] Aprueba Planos
+        *   [ ] Gestiona Pagos
+        *   [x] Contacto Calidad
+    *   Al guardar, rellena `commercial.contact_roles`.
+
+## 🛡️ Veredicto del Concilio
+Esta estructura **Relacional-Funcional** permite que:
+*   Ingeniería encuentre rápido a quién enviar los planos (`WHERE role = ENGINEERING_LEAD`).
+*   Finanzas sepa a quién reclamar (`WHERE role = FINANCE`).
+*   Logística no envíe un camión a la oficina de correos (`locations` separadas).
+
+¿Procedemos a generar el script SQL `14_DEPLOY_COMMERCIAL_CRM.sql`?

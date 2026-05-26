@@ -1,0 +1,9 @@
+Se cambió el contexto de la base de datos a 'PaverBD'.
+Mensaje 156, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 250
+Sintaxis incorrecta cerca de la palabra clave 'OR'.
+Mensaje 137, Nivel 15, Estado 2, Servidor PAVER-TEC-6, Línea 265
+Debe declarar la variable escalar '@event_type'.
+Mensaje 156, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 275
+Sintaxis incorrecta cerca de la palabra clave 'OR'.
+Mensaje 156, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 288
+Sintaxis incorrecta cerca de la palabra clave 'OR'.

@@ -1,0 +1,52 @@
+# Concilio de Expertos: Validación Frontend "Zero-Typing" & Barcodes
+**Fecha:** 2026-02-11
+**Propuesta Usuario:** Frontend sin escritura manual + Accesos directos a Maestros + Todo en Barcode.
+
+El Concilio ha analizado la propuesta bajo la Constitución Paver.
+
+## 🟢 Puntos Fuertes (Aprobados)
+1.  **Filosofía Zero-Typing (Rol 5 - UX):**
+    *   *Veredicto:* **EXCELENTE**. Eliminar la entrada de texto libre es la mejor forma de garantizar "Error Cero".
+    *   *Beneficio:* Nadie puede escribir "Troquel 2206" si solo existe "2206".
+
+2.  **Accesos Directos Contextuales (Rol 10 - Backend):**
+    *   *Veredicto:* **APROBADO CON CONDICIONES**. El icono de "ir a maestro" es vital, pero no debe sacar al usuario de su flujo.
+    *   *Requisito:* Debe abrirse en **Modal/Pop-up** (Side Panel), permitir crear el dato maestro y volver automáticamente con el dato seleccionado. Si navega a otra página, pierde el trabajo actual (frustración).
+
+## ⚠️ Puntos de Fricción (A Refinar)
+
+### 1. La Trampa del "Huevo y la Gallina" (Rol 9 - Logística)
+*   *Problema:* Si todo requiere selección, ¿cómo doy de alta el *primer* elemento?
+*   *Solución:* El sistema debe detectar "Lista Vacía" y ofrecer el botón "Crear Nuevo [Maestro]" de forma prominente.
+
+### 2. Estrategia de Códigos de Barras (Rol 8 - Calidad)
+*   *Problema:* "Convertir todos los códigos" es ambiguo. ¿Qué estándar usamos?
+*   *Análisis:*
+    *   **Code 128:** Bueno para IDs cortos (`2206`). Malo para UUIDs o URLs.
+    *   **QR Code (Model 2):** Ideal. Robusto, permite redundancia (si se mancha de grasa, sigue leyendo).
+    *   **DataMatrix:** Estándar industrial (automoción) para marcado directo en metal (DPM).
+*   *Decisión del Concilio:*
+    *   **Pantalla/Papel:** Usar **QR Code**.
+    *   **Piezas Metálicas (Láser):** Usar **DataMatrix**.
+    *   *Contenido:* El QR no debe contener solo "2206". Debe contener un **URI Accionable**: `paver://view/die/2206` o JSON `{"type":"die","id":"2206"}` para que la App sepa qué hacer al escanearlo.
+
+## 🛠️ Especificación Visual Propuesta (Wireframe Lógico)
+
+**Elemento: Selector de Troquel**
+```
+[ Combo Box: Seleccionar Troquel (Buscable) ]  [ Ícono: ⚙️ (Editar/Nuevo) ]
+   |-> Opción: 2303 - Ford Focus
+   |-> Opción: 2206 - Nissan Juke
+   |-> ...
+```
+
+**Acción al hacer click en ⚙️:**
+1.  Se abre Panel Lateral Derecho ("Contexto Maestro").
+2.  Formulario de Alta de Troquel.
+3.  Al guardar -> Se cierra panel -> Se auto-selecciona el nuevo troquel en el Combo Box original.
+
+**Acción al imprimir:**
+*   Generación automática de PDF/ZPL con QR que codifica el UUID del registro.
+
+## 🏁 Veredicto Final
+**PROPUESTA APROBADA** con la condición de implementar **Modales de Contexto** y usar estándar **QR/DataMatrix** con URIs de acción.

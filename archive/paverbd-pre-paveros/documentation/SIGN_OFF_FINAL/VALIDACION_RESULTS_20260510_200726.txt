@@ -1,0 +1,2 @@
+Mensaje 102, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 25
+Sintaxis incorrecta cerca de ','.

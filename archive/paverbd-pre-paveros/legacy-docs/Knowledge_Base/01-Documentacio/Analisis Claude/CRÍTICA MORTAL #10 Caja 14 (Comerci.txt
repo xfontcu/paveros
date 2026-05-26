@@ -1,0 +1,47 @@
+CRÍTICA MORTAL #10: "Caja 14 (Comercial) = 30% Vacía"
+
+SITUACIÓN:
+La Constitución (Sección 2.8): "Pendiente de definición completa".
+PERO: El comercial es entrada de DINERO. No puede estar incompleto.
+
+PREGUNTAS MORTALES:
+❌ ¿Cómo se crea una OFERTA? (proceso manual/automático?)
+❌ ¿Búsqueda de piezas similares CÓMO? (algoritmo?)
+❌ ¿Índice de Definición de Proyecto (IDP) = qué?
+❌ ¿Quién valida que la oferta sea ganadora antes de confirmar?
+
+IMPACTO: Si Comercial está vacío = no se pueden hacer ofertas = 
+         NEGOCIO NO FUNCIONA
+
+REPARACIÓN PROPUESTA:
+1. Workflow de OFERTA (Caja 14):
+   Cliente solicita troquel → 
+   ING busca similar en histórico → 
+   Sistema propone BOM + tiempo estimado → 
+   Comercial calcula coste (Costing) + margin → 
+   Genera PDF oferta → 
+   Cliente aprueba → 
+   Crea PROJECT en Nexus
+
+2. Tabla quotes:
+   - quote_id
+   - customer_id
+   - reference_design_id (troquel similar)
+   - similarity_score (80%, 90%, etc)
+   - estimated_bom (copia de BOM histórico)
+   - cost_estimated
+   - price_quoted
+   - margin_percent
+   - status (DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED)
+
+3. Algoritmo búsqueda similar:
+   - Componentes BOM: match on dimensions/material
+   - Similarity = (matching_components / total_components) * 100
+   - Si similarity >= 70% → proponer
+   - Si similarity >= 90% → auto-aceptar (con revisión)
+
+4. Tabla design_genealogy:
+   - parent_design_id
+   - child_design_id
+   - change_type (ADAPTATION, EXTENSION, etc)
+   - timestamp

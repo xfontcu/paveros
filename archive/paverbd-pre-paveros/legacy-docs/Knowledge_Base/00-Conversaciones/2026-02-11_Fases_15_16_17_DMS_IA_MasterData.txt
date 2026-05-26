@@ -1,0 +1,55 @@
+===========================================================================
+REGISTRO DE CONVERSACIÓN: PAVER OMEGA BD - FASES 15, 16 Y 17
+FECHA: 2026-02-11
+TEMA: DMS (Bóveda), PAVER MIND (IA) Y DATOS MAESTROS (INGENIERÍA)
+===========================================================================
+
+1. OBJETIVO PRINCIPAL:
+   - Implementar el Sistema de Gestión Documental (DMS) seguro.
+   - Crear el "Puente de Contexto" para conectar la Base de Datos con una IA Local (Ollama).
+   - Iniciar el Frontend de Datos Maestros (Ingeniería).
+
+2. LOGROS TÉCNICOS:
+   
+   A) FASE 15: DMS (DOCUMENT MANAGEMENT SYSTEM)
+      - Backend: Endpoint robusto `/api/upload` con hash SHA256 para integridad.
+      - Almacenamiento: Carpeta `PaverVault` auto-gestionada.
+      - Frontend: Drag & Drop funcional en `die_detail.html`.
+      - PGO (Generosidad Operativa): Auto-creación de versiones de producto si no existen.
+
+   B) FASE 16: PAVER MIND (IA LOCAL)
+      - Arquitectura: Módulo `ai_context.py` que recopila:
+        * Identidad del Troquel (Estado, Decripción)
+        * Proyecto Nexus y Cliente
+        * Lista de Materiales (BOM) de Recambios
+        * Documentos disponibles en la Bóveda
+      - API: Endpoint `/api/ai/ask` que alimenta a Ollama/Mistral con este contexto.
+      - Resiliencia: "Modo Simulación" indestructible si la IA local está apagada.
+      - UI: Widget de chat flotante en la esquina inferior derecha.
+
+   C) INFRAESTRUCTURA SQL (CORRECCIONES)
+      - Script Maestro: `DEPLOY_ALL.py` para despliegue unificado y limpio.
+      - Saneamiento: Unificación de esquemas (`nexus` vs `nexus_paver`).
+      - Cobertura: Despliegue de tablas faltantes (`engineering.dies`, `nexus.projects`, `products`).
+
+   D) FASE 17: DATOS MAESTROS (INGENIERÍA)
+      - Dashboard: Nuevo archivo `engineering.html`.
+      - Visualización: Grid de tarjetas para gestión de parque de troqueles.
+      - Navegación: Conexión desde `index.html`.
+
+3. ARCHIVOS CLAVE MODIFICADOS/CREADOS:
+   - Backend/app.py (API Endpoints)
+   - Backend/ai_context.py (Lógica de Negocio IA)
+   - Frontend/die_detail.html (UI Chat & Upload)
+   - Frontend/engineering.html (Nuevo Dashboard)
+   - SQL/Caja15_Engineering/*.sql (Esquemas)
+   - DEPLOY_ALL.py (Script de Infraestructura)
+
+4. ESTADO FINAL:
+   - El sistema es capaz de "ver" y "entender" sus propios datos para explicárselos al operario mediante IA.
+   - La base de datos está consolidada y lista para escalar.
+   - Se ha abierto el camino para la gestión administrativa de ingeniería (Fase 17).
+
+===========================================================================
+FIN DEL REGISTRO
+===========================================================================

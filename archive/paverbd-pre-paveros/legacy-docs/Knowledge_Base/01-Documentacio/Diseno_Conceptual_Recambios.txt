@@ -1,0 +1,77 @@
+# Diseño Conceptual: Módulo de Recambios de Troqueles (Caja 16)
+Versión: 1.0 (Reforzada por Concilio de Expertos)
+
+## 1. Núcleo de Identidad (Smart-Coding V6.4)
+
+### Tabla: die_components (El Genoma)
+*Propósito: Catálogo de definiciones de componentes por troquel.*
+- `component_id` (PK, UUID)
+- `smart_code_base` (Calculado: POSICION-REVISION-TROQUEL)
+- `position_code` (CHAR 4) - MDCT 4.3.1
+- `revision_code` (CHAR 2) - '--' si es original
+- `die_asset_number` (CHAR 4)
+- `component_category` (Enum: punch, die, spring, etc.)
+- `description_mdct` (Semántica oficial)
+- `is_manufactured` (BIT) - True = Smart-Code, False = Normalizado
+- `reference_provider` (NVARCHAR 100) - Solo para normalizados
+- `nominal_length` (DECIMAL) - Longitud teórica de diseño
+
+### Tabla: component_instances (La Realidad Física)
+*Propósito: Cada pieza individual física que existe en el taller.*
+- `instance_id` (PK, UUID)
+- `component_id` (FK)
+- `instance_smart_code` (Calculado: smart_code_base + LOTE)
+- `manufacturing_batch` (CHAR 2) - Lote de fabricación
+- `status` (Enum: quality_hold, in_stock, installed, etc.)
+- `current_length` (DECIMAL) - **REFUERZO R26**: Longitud real actual tras rectificados
+- `grinding_offset` (DECIMAL) - Desgaste acumulado
+- `released_by_quality` (BIT) - **REFUERZO R24**: Solo True tras validación
+- `quality_certificate_url` (NVARCHAR)
+- `manufacturer_id` (NVARCHAR) - Origen (Interno/Externo)
+
+## 2. Gestión de Stock y Logística
+
+### Tabla: inventory_stock (El Almacén Digital)
+- `stock_id` (PK, UUID)
+- `component_id` (FK)
+- `location_id` (Enum: Central, Taller, Prensa X)
+- `quantity` (INT)
+- `min_stock` (INT)
+- `reorder_point` (INT)
+- `predicted_wear_rate` (DECIMAL) - **REFUERZO R9**: Basado en Motor 13
+
+## 3. Capa Humana (Planner Integrado)
+
+### Tabla: planner_tasks (El Espejo de Trabajo)
+- `task_id` (PK, UUID)
+- `external_planner_id` (NVARCHAR) - ID en MS Planner
+- `title` (NVARCHAR 200)
+- `description_raw` (NVARCHAR MAX) - **REFUERZO R23**: Copia íntegra local
+- `priority` (1-5)
+- `status` (pending, in_progress, completed)
+- `bucket_id` (FK)
+- `sync_status` (synced, pending_sync)
+- `qr_access_token` (NVARCHAR) - **REFUERZO R15**: Token para escaneo rápido
+
+## 4. Estructura de Costes (IDP - Índice de Definición de Proyecto)
+
+### Tabla: component_cost (El Valor del Activo)
+- `cost_id` (PK, UUID)
+- `component_id` (FK)
+- `material_cost` (DECIMAL)
+- `labor_hours_estimated` (DECIMAL)
+- `labor_hours_real` (DECIMAL) - **REFUERZO R21**: Capturado de tareas
+- `machine_cost` (DECIMAL)
+- `total_unit_cost` (DECIMAL)
+
+## 5. Relaciones Críticas (Intercambiabilidad)
+
+### Tabla: component_interchangeable
+- `source_component_id` (FK)
+- `target_component_id` (FK)
+- `compatibility_score` (1-100)
+- `geometric_match_hash` (NVARCHAR) - **REFUERZO R27**: Firma geométrica para búsqueda
+
+---
+### REGLA DE ORO DE IMPLEMENTACIÓN (SQL Master):
+Cualquier cambio en MS Planner debe ser validado por la CÚPULA antes de impactar en estas tablas. La base de datos es la ÚNICA FUENTE DE VERDAD. Los adjuntos se almacenan por referencia URL, pero los metadatos del adjunto deben persistir en SQL.

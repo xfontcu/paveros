@@ -1,0 +1,3 @@
+Se cambiÛ el contexto de la base de datos a 'PaverBD'.
+Mensaje 102, Nivel 15, Estado 1, Servidor PAVER-TEC-6, LÌnea 26
+Sintaxis incorrecta cerca de 'ç'.

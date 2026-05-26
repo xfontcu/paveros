@@ -145,6 +145,10 @@ database/audit/*.sqlaudit
 # ── Watchdog Windows Task Scheduler XML (huérfano, no commitear) ────────────
 watchdog_task.xml
 
+# ── Backups locales .git pre-operación destructiva (no commitear) ───────────
+archive/*_git_backup_pre_*/
+archive/*git_dot_backup*/
+
 # ── Lock files que sí queremos (override) ────────────────────────────────────
 !**/poetry.lock
 !**/package-lock.json

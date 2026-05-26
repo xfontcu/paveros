@@ -1,0 +1,464 @@
+# CAJA 38: MÓDULO DE RRHH (RECURSOS HUMANOS)
+# ESPECIFICACIÓN FUNCIONAL MAESTRA - VERSIÓN CONSOLIDADA
+# PaverBD V23 Omega | Filosofía PGO | Visión 50 Años (2025-2075)
+# Fuentes: RRHH.txt + 2Módulo RRHH.txt (Obsolet/PaverBD/00-Conversaciones)
+# ─────────────────────────────────────────────────────────────────────────────
+
+## PROPÓSITO CENTRAL
+
+Este módulo no es un sistema de gestión de personal convencional.
+Es el "Cerebro de Pàver" que alimenta a los 44 expertos del Grupo.
+Garantiza una vida útil de 50 años (hasta 2075), asegurando que el
+conocimiento no se pierda tras las jubilaciones.
+
+El RRHH de Pàver es el Garante del Activo Humano. Su función es asegurar
+que cada compañero tenga lo que necesita (físico, técnico y emocional)
+para que el siguiente paso sea un éxito (PGO).
+
+---
+
+## PUNTO 1: FUNDAMENTOS ARQUITECTÓNICOS Y FILOSOFÍA DEL DATO
+
+### 1.1. El Algoritmo del Principio de Generosidad Operativa (PGO)
+
+El PGO no es un eslogan, es una regla de negocio programada en el núcleo.
+
+- **Definición de Salida:** Una tarea se considera "finalizada" en la base de
+  datos solo cuando el sistema valida que el compañero de la siguiente fase
+  puede ejecutar la suya sin dudas ni correcciones.
+- **Sacrificio de Fluidez:** El sistema permite y registra el tiempo adicional
+  invertido por un operario si reduce el tiempo de búsqueda o error del siguiente.
+- **El Único KPI Real:** La métrica de éxito de un colaborador es el éxito de
+  su "cliente interno" (el compañero del siguiente paso).
+
+### 1.2. Arquitectura Multi-Sociedad Independiente (Multi-Tenancy)
+
+Gestiona tres empresas (Pàver, Relem, Fontime) con infraestructuras
+independientes pero un núcleo de datos compartido.
+
+- **Aislamiento por CIF:** Datos segregados para Pàver, Relem y Fontime.
+  Ninguna consulta SQL permite acceso cruzado a datos salariales sin permisos
+  explícitos de la Gerencia de Fontime.
+- **Independencia Operativa:** Aunque Pàver centralice el mantenimiento de
+  troqueles, Relem y Fontime mantienen sus propias estructuras.
+- **Escalabilidad:** El esquema permite añadir nuevas sociedades clonando la
+  Cúpula de Seguridad y el Motor de Razonamiento.
+- **NOTA:** Fontime tiene su propia infraestructura administrativa independiente
+  y Relem también. Solo el servicio de mantenimiento de troqueles es transversal.
+
+### 1.3. Gestión por Excepción (GxE) y Semántica de Visualización
+
+Principio: "Si todo va bien, el sistema calla."
+
+- **Respeto al Tiempo:** No generar alertas si los procesos están en parámetros.
+- **El "Grito" del Sistema (Semáforo ROJO):** Solo disparar notificaciones cuando
+  se detecte un riesgo real para la seguridad, el activo o la calidad.
+- **Cero Ambigüedad:** Cada campo debe tener claridad absoluta para que el
+  compañero del año 2075 entienda la lógica sin contactar al diseñador original.
+
+### 1.4. Trazabilidad Forense e Inmutabilidad (Snapshot)
+
+- **El Pasado Sagrado:** Al cerrar cualquier hito (OF o evaluación de RRHH),
+  el sistema realiza un "Snapshot" inmutable.
+- **Prohibición de Sobrescritura:** Los datos históricos (costes, parámetros,
+  formaciones) no se modifican; se guardan en PDF/A, SQL, JSON.
+- **Genealogía de la Pieza:** Posibilidad de remontar 50 años para saber quién
+  operó, bajo qué condiciones y con qué nivel de formación se fabricó una pieza.
+
+---
+
+## PUNTO 2: ENTIDAD MOLECULAR DEL COLABORADOR (IDENTIDAD, BIOMETRÍA Y LOGÍSTICA)
+
+### Estructura Organizativa del Departamento de RRHH
+
+El departamento se divide en 4 áreas críticas:
+
+1. **Área de Ingeniería de Costes Humanos:** Responsable de la verdad financiera.
+   Calcula el coste real por segundo de cada perfil.
+2. **Área de Facilitación y Talento (ILUO):** Gestiona la formación técnica y
+   la matriz de polivalencia. Objetibo: cero "cuellos de botella de conocimiento".
+3. **Área de Bienestar y Cultura PGO:** Dirigida por el psicólogo organizacional.
+   Gestiona el clima, conflictos y el "Índice de Generosidad".
+4. **Área de Logística del Colaborador:** Gestiona lo tangible (EPIs, vestuario,
+   herramientas) para que el operario nunca pierda un segundo por falta de equipo.
+
+### 2.1. Identidad Digital e Inmutable (Cúpula de Seguridad)
+
+- **UUID Universal (colaborador_id):** Identificador único que persiste 50 años,
+  permitiendo trazabilidad histórica del "artista" aunque cambie de puesto/empresa.
+- **Aislamiento Multi-CIF (empresa_id):** Campo obligatorio. Independencia legal
+  inviolable en consultas SQL.
+- **Gestión de Identidad Biométrica:**
+  - Hash criptográfico (no imágenes de huellas/rostros).
+  - Firma Digital PGO: Cada validación firmada mediante hash (no repudio).
+  - Acceso Multifactor (MFA): Seguridad invisible pero infranqueable.
+
+### Tabla Maestra: Organizaciones (Escalabilidad)
+
+- ID_Empresa (PK): 1-Pàver, 2-Relem, 3-Fontime, 4-FuturaEmpresa...
+- CIF, Razon_Social, Convenio_Aplicable
+
+### Tabla Núcleo: Colaboradores (Identidad y Actitud)
+
+- ID_Colaborador (PK)
+- ID_Empresa (FK)
+- Datos Personales: Nombre, contacto, fecha incorporación
+- Perfil Psicológico/Actitud:
+  - Test_Empatia_Inicial (Puntuación)
+  - Nivel_Comunicacion_Asertiva
+  - Preferencia_Rol (Individualista vs. Colaborador)
+- Tallas y Vestuario (Logística):
+  - Talla_Pantalon, Talla_Chaqueta, Talla_Calzado, Talla_Guantes
+  - Fecha_Ultima_Entrega_Ropa
+- Perfil Médico (acceso solo en modo "Emergencia ROJO"):
+  - Grupo_sanguineo (cifrado)
+  - Alergias_criticas (cifrado)
+  - Limitaciones físicas / ergonómicas (MTM)
+  - Detector de Fatiga Cognitiva (jornada acumulada)
+
+### 2.2. Logística de Bienestar: EPIs y Vestuario Personalizado
+
+- **Perfiles de Tallaje Molecular:** talla_calzado, talla_pantalon, talla_chaqueta, talla_guantes.
+- **Algoritmo de Ciclo de Vida Útil:** Fecha de caducidad basada en entorno de trabajo.
+  El calzado en estampación tiene mayor desgaste que en administración.
+- **Trigger de Reposición Proactiva:** Alerta automática a Logística cuando falta un 10%
+  para el fin de la vida útil de la prenda. El operario nunca tiene que "pedir" lo suyo.
+- **Trazabilidad Individual de Desgaste:** Cada prenda con QR/chip vinculado al ID_Colaborador.
+- **Dignidad Material:** Un uniforme impecable y a medida es una herramienta de respeto.
+
+### 2.3. Perfil Médico y Ergonomía Industrial
+
+- Grupo_sanguineo y Alergias_criticas cifradas (acceso solo en emergencia).
+- Economía de Movimientos (MTM): Limitaciones físicas para adaptar puesto al operario.
+- Detector de Fatiga Cognitiva:
+  IFC = (H_extra · F_turno + ΔE) / T_ciclo
+  Donde: H_extra=horas extra, F_turno=factor penosidad (Noche=1.5, Tarde=1.2, Mañana=1.0),
+  ΔE=incremento en tasa de errores, T_ciclo=variabilidad de tiempos de ciclo.
+  Alerta Roja: Si IFC supera umbral, el sistema recomienda Rotación, no sanción.
+
+### 2.4. Interfaz "Input Zero" (UI/UX de Planta)
+
+- Reducción de Carga Cognitiva: Si hay que pulsar 3 botones cuando podría ser 1, ha fallado.
+- Consistencia Visual: Lógica idéntica en Pàver, Relem y Fontime.
+- La pantalla muestra información útil desde 5 metros de distancia.
+
+---
+
+## PUNTO 3: INGENIERÍA DE COSTES HUMANOS (CET, CHR Y VERDAD FINANCIERA)
+
+Objetivo: erradicar los "deseos comerciales" y sustituirlos por la Verdad Técnica.
+Calcular el coste exacto de cada segundo de vida del activo humano dentro del Grupo.
+
+### Tabla de Verdad Financiera: Costes_Estructura_Salarial
+
+**Fórmula del Coste Empresarial Total (CET):**
+
+  CET = SBB + SS_e + S_a + F + E
+
+Donde:
+- **SBB** (Salario Bruto Bruto): Salario base + extras prorateados + pluses nocturnidad/turnicidad.
+- **SS_e** (Seguridad Social Empresa): ~31-33% sobre SBB, diferenciado por CIF.
+- **S_a** (Seguros y Otros): Prorrateo de seguros de accidentes, RC y PRL.
+- **F** (Inversión en Formación): Horas de capacitación técnica (Nivel I y L de ILUO) + honorarios de mentores (Nivel O).
+- **E** (Coste de EPIs y Vestuario): Gasto real del módulo de logística, amortizado por ciclo de vida.
+
+### 3.2. Trazabilidad del Céntimo y Coste por Segundo
+
+- **Coste Hora Real (CHR):** CET / horas efectivas de convenio (restando festivos, vacaciones y absentismo real).
+- **Precisión Micrónica:** Coste por segundo almacenado con 6 decimales.
+- **Integración con OEE:** CHR se inyecta en la fórmula de eficiencia global.
+
+### 3.3. Persistencia Inmutable y Snapshots (Visión 50 Años)
+
+- **Snapshot de Cierre:** Al finalizar cada OF o proyecto, snapshot inmutable de CET y CHR de los involucrados.
+- **Prohibición de Volatilidad:** Si un salario cambia, el coste de las piezas fabricadas hoy
+  permanece vinculado al valor histórico del momento del golpe de prensa.
+- **Formatos Eternos:** Exportación periódica a SQL/JSON/PDF-A para legibilidad en 2075.
+
+### 3.4. Seguridad de Grado Militar y Privacidad (AES-256)
+
+- **Cifrado en Reposo:** Campos de Costes_Salariales cifrados con AES-256.
+- **Acceso Restringido (RBAC):** Solo Fontime (Administración Central) ve el CET.
+  El personal de planta solo ve indicadores de eficiencia, nunca cifras salariales.
+
+### Dashboard de RRHH "Paver-Integral" (Visualización)
+
+Colaborador | Empresa | Coste Hora Real | Nivel ILUO Global | Índice PGO | Estado Vestuario
+------------|---------|-----------------|--------------------|-----------|-----------------
+Juan Pérez  | Pàver   | 24,52 €         | U (Prensa 400T)   | 4.8/5.0   | OK
+Ana Gómez   | Relem   | 22,10 €         | L (Logística)     | 3.2/5.0   | Renovar Botas
+
+---
+
+## PUNTO 4: MATRIZ ILUO Y GESTIÓN DE COMPETENCIAS TÉCNICAS
+
+### 4.1. Definición de los Niveles ILUO
+
+La Matriz ILUO es el CERROJO FÍSICO DE LAS PRENSAS y el motor de seguridad operativa.
+Solo operarios calificados pueden arrancar activos. Los niveles son:
+
+- **I (Iniciado/Teórico):** Conoce el proceso teóricamente. No puede operar sin supervisión.
+- **L (Aprendiz/En formación):** Opera bajo supervision directa del Mentor.
+- **U (Autónomo/Útil):** Opera de forma independiente y con excelencia.
+- **O (Mentor/Owner):** Dominio total. Certifica la competencia de otros. Es un "rango de honor".
+  El nivel O en la matriz ILUO no es solo una etiqueta técnica, es el pedestal donde el
+  veterano graba su legado para el futuro del Grupo Pàver.
+
+### 4.2. Tabla de Excelencia Técnica: Matriz_ILUO_Detallada
+
+- ID_Colaborador (FK)
+- ID_Competencia (FK): Ej. Prensa 200T, Troquel Progresivo, Soldadura
+- Nivel_Actual (I, L, U, O)
+- Nivel_Objetivo (para plan de carrera)
+- Fecha_Caducidad_Aptitud
+
+### 4.3. Bloqueo Físico por Aptitud (Handshake PLC)
+
+Cuando un operario se loguea en una prensa:
+1. **Validación Biométrica/RFID:** Sistema pide validación física vinculada al ID único.
+2. **Consulta en Tiempo Real:** ¿Tiene este operario la aptitud necesaria (ILUO) para esta
+   prensa y esta referencia específica?
+3. **Handshake PLC:** Si el perfil no coincide con la Matriz ILUO para esa referencia/máquina,
+   la DB envía un bit de "Habilitación = 0" al PLC de la prensa.
+4. **Resultado Forense:** La prensa no desbloquea el embrague/freno. El sistema registra un
+   "Intento de Violación de Seguridad" y genera alerta automática a Calidad y Dirección.
+
+**Lógica:** Solo si el nivel ILUO es U o O puede arrancar sin supervisión.
+**Seguridad Psicológica:** El trabajador sabe que la empresa no le dejará fallar.
+
+### 4.4. Actualización de la Matriz ILUO (Captura en el Punto de Origen)
+
+- La Matriz ILUO NO la actualiza RRHH; la actualiza el **Mentor (Nivel O) a pie de máquina**.
+- El Mentor usa tablet para certificar la competencia.
+- El sistema recalcula el CET instantáneamente al subir de nivel.
+- Para subir de nivel 'I' a 'L', el sistema requiere obligatoriamente la firma digital del Mentor.
+
+### 4.5. Lógica de Seguridad contra Competence Hacking
+
+- El sistema verifica la inviolabilidad de la matriz ILUO e inmutabilidad de datos maestros.
+- Si hay intento de bypass (subir de nivel sin las horas de práctica validadas por Mentor),
+  el sistema detecta la anomalía y genera alerta forense.
+
+### 4.6. Alerta de Criticidad ILUO (Gestión de Bajas y Jubilaciones)
+
+- Al registrar una fecha de salida, el sistema escanea la Matriz ILUO.
+- Si el trabajador saliente es el único con nivel 'O' o 'U' en un troquel crítico,
+  el sistema **BLOQUEA el proceso administrativo de salida** hasta que se asigne un
+  "Relevo de Emergencia".
+- Objetivo: El conocimiento no se jubila con la persona.
+
+### 4.7. Gap Analysis de Excelencia
+
+El sistema genera un "Gap Analysis de Excelencia" individual:
+1. **Diagnóstico de Necesidades Físicas (Logística):** Alerta proactiva de caducidad de EPIs.
+2. **Diagnóstico de Necesidades Técnicas (ILUO):** Si un pedido requiere nivel 'U' y no hay,
+   RRHH recibe: "Necesitas subir a [Nombre] de nivel 'L' a 'U' mediante 10h de taller".
+3. **Diagnóstico Actitudinal (PGO):** Si el IGO (Índice de Generosidad) es bajo,
+   el sistema sugiere intervención del psicólogo.
+
+### 4.8. ILUO Cross-Company (Cesión de Talento Inter-Sedes)
+
+- Si un operario de Relem tiene nivel 'O' en un proceso que Pàver necesita,
+  la DB permite la "Cesión de Talento".
+- El operario mantiene su contrato en Relem, pero su CET se imputa por horas al proyecto de Pàver.
+
+---
+
+## PUNTO 5: PSICOLOGÍA ORGANIZACIONAL Y GESTIÓN DEL CAMBIO
+
+### 5.1. Análisis de Fortalezas y Debilidades del Grupo Pàver (RRHH)
+
+**Fortalezas:**
+- **PGO como Ventaja Competitiva:** Reduce re-trabajos y tiempos de espera.
+- **Precisión Quirúrgica en el Coste (CET):** Ofertar con márgenes reales.
+- **Transparencia y Protección (Matriz ILUO):** Reduce accidentes y aumenta confianza.
+- **Estructura Multi-Sociedad Escalable:** Crecer de 3 a 100 empresas con cohesión.
+
+**Debilidades Críticas:**
+- Resistencia Cultural al "Cambio Empático" (veteranos).
+- La Paradoja de la Monitorización (Efecto Panóptico: el dato como "policía").
+- Fragilidad en la Evaluación por Pares (Sesgo de Afinidad en puntuaciones PGO).
+- Complejidad en el Mantenimiento del Dato (si Fontime no actualiza, el sistema pierde credibilidad).
+
+### 5.2. Plan Molecular de Transformación
+
+**Debilidad 1 - Resistencia Cultural (Veteranos):**
+- Estrategia "Incentivo del Legado": El nivel 'O' ILUO se convierte en rango de honor.
+- El veterano firma digitalmente la competencia del joven. El sistema le devuelve el poder.
+- El veterano ve el sistema como el pedestal de su legado, no como un enemigo.
+
+**Debilidad 2 - Efecto Panóptico (Vigilancia vs. Asistencia):**
+- "Dashboard de Espejo" (Personal): Los datos de eficiencia solo los ven el operario y su supervisor.
+- "Modo Ayuda": Si detecta caída en rendimiento, no lanza "Baja Eficiencia",
+  lanza: "Detectamos una dificultad. ¿Necesitas asistencia de Mantenimiento o un descanso?"
+- El dato deja de ser un ojo que vigila para ser una mano que ayuda.
+
+**Debilidad 3 - Sesgo de Afinidad en PGO:**
+- Validación Triangulada: El sistema no acepta valoración negativa (1-2) de forma aislada.
+- Si la calificación es negativa, el sistema pide "Evidencia de Facilitación" (foto o causa técnica).
+- Si un compañero califica mal sistemáticamente sin evidencias, el algoritmo detecta
+  "Anomalía de Percepción" y envía al psicólogo, no para sancionar sino para mediar.
+
+**Debilidad 4 - Descentralización del Dato (Evitar colapso de Fontime):**
+- Portal del Compañero: El operario es dueño de sus datos básicos (tallas, domicilio, cuenta).
+- Fontime solo actúa como "Validador Final" (un clic), eliminando el 80% de la carga de picar datos.
+- Fontime pasa de "administrativo de datos" a "Auditor de Calidad del Dato".
+
+### 5.3. Rituales Digitales de Reconocimiento
+
+- **Badge de Facilitador Maestro:** Al acumular N validaciones "Excelente (5/5)" de compañeros.
+  Desbloquea prioridades en elección de turnos o formación especializada.
+- **Notificaciones de Impacto Directo:** Si un lote llega "Cero Defectos", el sistema notifica
+  a todos los participantes de la cadena para conectar la micro-tarea con el propósito final.
+
+### 5.4. Índice de Fortalezas Individuales (IFI) y Planes de Carrera
+
+  IFI = [Σ(PGO_val · α) + Σ(O_mentorship · β)] / T_meses
+
+Donde:
+- α: Peso de la calidad percibida por los compañeros.
+- β: Peso de las horas dedicadas a enseñar a otros (Nivel 'O').
+
+Si IFI alto en enseñanza: El sistema sugiere candidato a "Mentor de Planta".
+Si alta precisión técnica y baja interacción: Plan de carrera hacia ajuste de troqueles o metrología.
+
+### 5.5. Indicadores Clave de Clima Laboral
+
+| Indicador en DB             | Significado Psicológico           | Acción del Sistema                        |
+|-----------------------------|-----------------------------------|-------------------------------------------|
+| Baja en validaciones PGO    | Pérdida de cohesión de equipo     | Convocar "Círculo de Mejora" (no sanción) |
+| Aumento de micro-paradas    | Desmotivación o falta de apoyo    | Verificar si el "Cliente Interno" sufre   |
+| Cero comentarios en "Obs."  | Desconexión emocional             | Incentivar con mensajes de agradecimiento |
+
+### 5.6. Gestión de Conflictos Interdepartamentales (SLA Interno)
+
+- Los departamentos son tratados como Clientes y Proveedores Internos.
+- **KPI Compartido:** Ambos departamentos ganan o pierden juntos (OEE Global del Lote).
+  Si Calidad para la máquina, el tiempo se registra como "Aseguramiento del Éxito del Siguiente Paso".
+- **Árbitro Neutral:** Dato sobre Opinión. El sistema exige subir medición/foto del defecto.
+- **Índice de Salud de la Colaboración (ISC):**
+  ISC = (Tareas Finalizadas sin Re-trabajo / Tareas Totales) · Promedio Valoración PGO
+
+### 5.7. El Servicio Inter-Empresa (Mantenimiento de Troqueles - Clearing Financiero)
+
+Para que Pàver no "pierda" dinero por ayudar a Relem con el mantenimiento:
+
+  V_S = (CHR_m · T) + K_u
+
+Donde: V_S=Valor del Servicio interno, CHR_m=Coste Hora Real del técnico de Pàver,
+T=Tiempo dedicado, K_u=Amortización de maquinaria y fungibles.
+
+La independencia financiera se mantiene porque el dinero fluye correctamente,
+pero la operativa es una sola familia.
+
+---
+
+## PUNTO 6: PROTOCOLO DE ONBOARDING (BIENVENIDA MOLECULAR)
+
+### Fase Cero: "El Éxito del Inicio" (48h antes)
+
+La bienvenida no empieza cuando el trabajador cruza la puerta.
+
+**Fontime (Administración):**
+- Alta en sistema con cálculo de CET.
+- Perfil en Matriz ILUO con nivel 'I' en competencias básicas de seguridad.
+
+**Logística:**
+- Orden automática del sistema: "Preparar Kit de Bienvenida para [Nombre] - Talla Pantalón 42, Chaqueta L, Botas 43".
+- Cuando el trabajador llega, su taquilla tiene su nombre y su ropa lista.
+  Esto genera sentimiento de pertenencia inmediato.
+
+### Día 1: Inmersión Empática
+
+- Recepción por "Embajador de Cultura" (compañero con nivel 'O').
+- Recorrido Transversal: Aunque trabaje en Relem, visita Pàver y Fontime para
+  entender el engranaje, no sentirse en un silo.
+- Pack de Bienvenida Digital: la Biblia Pàver en vídeos cortos (PGO, seguridad, propósito).
+
+### Semana 1: Iniciación Técnica (Camino ILUO)
+
+- Módulos de Micro-Learning de 5 minutos sobre el activo específico.
+- El Mentor realiza demostración práctica y el nuevo la replica.
+- El Mentor marca en DB: "Aptitud validada para nivel L en [Activo/Proceso]".
+- Vínculo Mentor-Aprendiz registrado: ID_Colaborador + ID_Mentor en DB.
+  El éxito del nuevo es el KPI del Mentor durante el primer mes.
+
+### La Primera "Tarea PGO" (Generosidad en Acción)
+
+- Al finalizar el primer turno real: preparar el éxito del compañero del turno siguiente.
+- Ejemplo: Dejar contenedores etiquetados, herramientas de ajuste ordenadas.
+- El sistema notifica al turno siguiente: "Este puesto ha sido preparado por [Nombre]."
+- El nuevo recibe su primer feedback positivo de un par, no de un jefe.
+  Esto sella su compromiso con el grupo.
+
+### Hito de los 30 Días: Auditoría de Bienestar y Encaje
+
+**Métrica de Éxito del Onboarding (E_o):**
+
+  E_o = (K_adp + PGO_val) / T_ins
+
+Donde: K_adp=competencias ILUO alcanzadas (objetivo vs real),
+PGO_val=media valoraciones de compañeros, T_ins=tasa de incidentes/dudas críticas.
+
+Si E_o es alto: el trabajador recibe el Badge de "Compañero Pàver" oficial.
+
+---
+
+## PUNTO 7: COMUNICACIÓN INTER-SEDES Y GESTIÓN DE LA INFORMACIÓN
+
+### Estrategia A: "Átomo de la Verdad Única" (SSOT)
+
+- La base de datos compartida es el único canal oficial de salud del Grupo.
+- En terminales de las tres sedes: Dashboard de Logros del Grupo en tiempo real.
+- Si Pàver bate récord de eficiencia en mantenimiento para Relem, ambas sedes lo ven.
+  Se elimina el "nosotros contra ellos" y se sustituye por "nuestro éxito común".
+
+### Estrategia B: "Sinapsis Inter-Sedes" (Feedback de Servicio)
+
+- Al cerrar ticket de mantenimiento: "Cierre Empático".
+- El operario de Relem no solo confirma que la máquina funciona, sino que envía
+  mensaje predefinido de agradecimiento técnico.
+
+### Índice de Efectividad Comunicativa (IEC)
+
+  IEC = R_exito / (F_total · T_resolucion)
+
+Donde: R_exito=conflictos resueltos sin Gerencia, F_total=interacciones entre sedes,
+T_resolucion=tiempo de flujo de información entre CIFs.
+
+### Molécula de Fontime (Comunicación Administrativa-Planta)
+
+- Cada documento que Fontime solicita va acompañado de un "Por qué PGO".
+- Ejemplo: "Necesitamos que valides tu talla en el sistema para entregarte el uniforme
+  sin errores y que no pierdas tiempo en tu puesto."
+- La administración deja de "pedir cosas" y empieza a "facilitar servicios".
+
+---
+
+## INTEGRACIONES CON OTRAS CAJAS Y MOTORES
+
+- **Caja 01 (CÚPULA):** Identidad biométrica, permisos RBAC, cifrado AES-256.
+- **Caja 05 (ASSETS / Parque Maquinaria):** Handshake ILUO-PLC para bloqueo físico.
+- **Caja 08 (GMAO / Mantenimiento):** Servicio inter-empresa (Pàver→Relem), clearing financiero.
+- **Caja 07 (Calidad):** SLA Interno, KPI compartido Producción-Calidad, árbitro neutral del dato.
+- **Motor de Razonamiento (Costes):** CHR inyectado en fórmulas de OEE y coste por pieza.
+- **Caja 34 (NEXUS):** Tronco integrador que centraliza el flujo SSOT entre sedes.
+
+---
+
+## NOTAS PARA EL DESARROLLADOR
+
+1. **Modo de Operación ADITIVO:** Solo añadir funcionalidades, nunca eliminar tablas existentes.
+2. **Vida Útil:** Todos los diseños deben garantizar legibilidad en 50 años. Usar estándares abiertos.
+3. **Filosofía PGO:** El sistema es empático, no punitivo. Las alertas son de ayuda, no de sanción.
+4. **Multi-Tenancy:** El CIF es sagrado. La segregación de datos entre empresas es inviolable.
+5. **El Dato Sagrado:** Los snapshots históricos son INMUTABLES. Nunca sobrescribir el pasado.
+6. **Cúpula RBAC:** El CET y los datos salariales son exclusivos de Fontime. El resto de personal
+   solo accede a indicadores de eficiencia.
+7. **ILUO como Cerrojo:** La integración PLC-BD para el bloqueo físico de prensas es CRÍTICA
+   para la seguridad operaria. Cero compromiso en esta funcionalidad.
+
+---
+# FIN DE LA ESPECIFICACIÓN FUNCIONAL DE LA CAJA 38 (RRHH)
+# VERSIÓN CONSOLIDADA - APTA PARA GENERACIÓN DE SQL
+# Fecha de extracción: 2026-02-24
