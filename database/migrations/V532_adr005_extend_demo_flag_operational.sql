@@ -100,9 +100,7 @@ BEGIN TRY
     -- La vista calc.v_component_doc_compliance proyecta de engineering.die_components.
     -- Añadimos filtro al verification_query directamente (no tocamos la vista).
     UPDATE dbo.business_invariants
-    SET verification_query = N'SELECT COUNT(*) AS violations FROM calc.v_component_doc_compliance v WHERE wear_class=''A'' AND has_approved_drawing=0 AND component_active=1 AND EXISTS (SELECT 1 FROM engineering.die_components dc WHERE dc.id = v.component_id AND ISNULL(dc.is_demo_data, 1) = 0)',
-        modified_at = SYSUTCDATETIME(),
-        modified_by = N'V532_adr005_extend'
+    SET verification_query = N'SELECT COUNT(*) AS violations FROM calc.v_component_doc_compliance v WHERE wear_class=''A'' AND has_approved_drawing=0 AND component_active=1 AND EXISTS (SELECT 1 FROM engineering.die_components dc WHERE dc.id = v.component_id AND ISNULL(dc.is_demo_data, 1) = 0)'
     WHERE code = 'INV-IATF-DOC-COV';
     PRINT '   + INV-IATF-DOC-COV reformulado: filtra is_demo_data=0';
 
@@ -112,9 +110,7 @@ BEGIN TRY
     -- Pre: 5 - COUNT activos
     -- Post: filtrar is_demo_data=0 (solo instrumentos reales cuentan)
     UPDATE dbo.business_invariants
-    SET verification_query = N'SELECT CASE WHEN (5 - COUNT(*)) > 0 THEN (5 - COUNT(*)) ELSE 0 END FROM maintenance.calibration_instruments WHERE is_active = 1 AND ISNULL(is_demo_data, 1) = 0',
-        modified_at = SYSUTCDATETIME(),
-        modified_by = N'V532_adr005_extend'
+    SET verification_query = N'SELECT CASE WHEN (5 - COUNT(*)) > 0 THEN (5 - COUNT(*)) ELSE 0 END FROM maintenance.calibration_instruments WHERE is_active = 1 AND ISNULL(is_demo_data, 1) = 0'
     WHERE code = 'INV-CAL-INSTR-MIN';
     PRINT '   + INV-CAL-INSTR-MIN reformulado: filtra is_demo_data=0';
 

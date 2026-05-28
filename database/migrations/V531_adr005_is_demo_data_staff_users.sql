@@ -57,12 +57,16 @@ BEGIN TRY
     -- ============================================================
     -- FASE 2 — Marcar Xavier real (is_demo_data=0)
     -- ============================================================
-    IF EXISTS (SELECT 1 FROM box00_adn.staff WHERE id=@xavier_staff_id)
+    -- Dynamic SQL para evitar parse-error si la columna recién añadida
+    -- no existía cuando SQL Server parseó el batch.
+    IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('box00_adn.staff') AND name='is_demo_data')
+       AND EXISTS (SELECT 1 FROM box00_adn.staff WHERE id=@xavier_staff_id)
     BEGIN
-        UPDATE box00_adn.staff SET is_demo_data = 0 WHERE id = @xavier_staff_id;
+        DECLARE @upd_staff NVARCHAR(MAX) = N'UPDATE box00_adn.staff SET is_demo_data = 0 WHERE id = @sid';
+        EXEC sp_executesql @upd_staff, N'@sid uniqueidentifier', @sid=@xavier_staff_id;
         PRINT '   + Xavier staff (EMP-B9FA2192) marcado is_demo_data=0';
     END
-    ELSE PRINT '   ! AVISO: staff Xavier (006835F4-...) no encontrado';
+    ELSE PRINT '   ! AVISO: staff Xavier (006835F4-...) no encontrado o columna no existe';
 
     -- ============================================================
     -- FASE 3 — Añadir is_demo_data a dome_iam.users
@@ -77,12 +81,14 @@ BEGIN TRY
     -- ============================================================
     -- FASE 4 — Marcar Xavier real user (is_demo_data=0)
     -- ============================================================
-    IF EXISTS (SELECT 1 FROM dome_iam.users WHERE id=@xavier_user_id)
+    IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id=OBJECT_ID('dome_iam.users') AND name='is_demo_data')
+       AND EXISTS (SELECT 1 FROM dome_iam.users WHERE id=@xavier_user_id)
     BEGIN
-        UPDATE dome_iam.users SET is_demo_data = 0 WHERE id = @xavier_user_id;
+        DECLARE @upd_user NVARCHAR(MAX) = N'UPDATE dome_iam.users SET is_demo_data = 0 WHERE id = @uid';
+        EXEC sp_executesql @upd_user, N'@uid uniqueidentifier', @uid=@xavier_user_id;
         PRINT '   + Xavier user (xfontcuberta@paver.es) marcado is_demo_data=0';
     END
-    ELSE PRINT '   ! AVISO: user Xavier (6C044108-...) no encontrado';
+    ELSE PRINT '   ! AVISO: user Xavier (6C044108-...) no encontrado o columna no existe';
 
     -- ============================================================
     -- FASE 5 — Reformular verification_query de INV-IAM-USR-ACTIVE
@@ -91,9 +97,7 @@ BEGIN TRY
     --      ON s.id = u.staff_id WHERE u.is_active = 1 AND s.is_active = 0
     -- Post: + AND u.is_demo_data=0 AND s.is_demo_data=0
     UPDATE dbo.business_invariants
-    SET verification_query = N'SELECT COUNT(*) AS violations FROM dome_iam.users u JOIN box00_adn.staff s ON s.id = u.staff_id WHERE u.is_active = 1 AND s.is_active = 0 AND u.is_demo_data = 0 AND s.is_demo_data = 0',
-        modified_at = SYSUTCDATETIME(),
-        modified_by = N'V531_adr005_demo_flag'
+    SET verification_query = N'SELECT COUNT(*) AS violations FROM dome_iam.users u JOIN box00_adn.staff s ON s.id = u.staff_id WHERE u.is_active = 1 AND s.is_active = 0 AND u.is_demo_data = 0 AND s.is_demo_data = 0'
     WHERE code = 'INV-IAM-USR-ACTIVE';
     PRINT '   + INV-IAM-USR-ACTIVE verification_query reformulada con filtro is_demo_data';
 

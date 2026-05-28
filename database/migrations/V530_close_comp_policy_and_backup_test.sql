@@ -95,12 +95,12 @@ BEGIN TRY
         INSERT INTO dome_core.backup_test_log
                (id, test_date, test_type, database_name, backup_file_path, backup_date,
                 backup_size_mb, restore_duration_sec, result, data_verified,
-                integrity_check, error_message, notes)
+                integrity_check, tested_by, error_message, notes)
         VALUES (NEWID(), SYSUTCDATETIME(), 'verification_only', 'PaverBD',
                 @latest_backup, ISNULL(@backup_date, SYSUTCDATETIME()),
                 @backup_size_mb, @verify_dur,
                 CASE WHEN @verify_ok=1 THEN 'success' ELSE 'failure' END,
-                @verify_ok, @verify_ok, @verify_error,
+                @verify_ok, @verify_ok, N'V530_auto_verify', @verify_error,
                 N'Auto-verify lanzado por V530 (forense mitocondrial 2026-05-28). Cierre INV-034.');
 
         IF @verify_ok=1
