@@ -388,12 +388,31 @@ def dump_assembly_tree_posiciones(asm, out_path: Path | str | None = None) -> di
 
 
 def open_or_reuse(file_path: str):
-    """Abre archivo en VISI o reusa si ya está abierto."""
-    visi = gencache.EnsureDispatch("VISICAD.VISIApplication")
+    """Abre archivo en VISI o reusa si ya está abierto.
+
+    FIX 2026-05-28: prioriza GetActiveObject sobre EnsureDispatch.
+    Si Director tiene VISI corriendo manualmente (UI activa con archivo cargado),
+    EnsureDispatch crearía una 2ª instancia COM headless separada que colisiona
+    con la UI. GetActiveObject attacha a la instancia VIVA del ROT (Running
+    Object Table) y reusa el archivo ya cargado en VISI.
+    """
+    import win32com.client as _w32c
+
+    attached = False
     try:
-        visi.Visible = 0
+        visi = _w32c.GetActiveObject("VISICAD.VISIApplication")
+        attached = True
+        print("[INFO] Attached to running VISI instance (ROT)", file=sys.stderr, flush=True)
     except Exception:
-        pass
+        visi = gencache.EnsureDispatch("VISICAD.VISIApplication")
+        print("[INFO] Created new VISI instance (no ROT entry found)", file=sys.stderr, flush=True)
+
+    # NO forzar Visible=0 si attached (Director está usando la UI).
+    if not attached:
+        try:
+            visi.Visible = 0
+        except Exception:
+            pass
 
     current = ""
     try:
@@ -416,7 +435,11 @@ def open_or_reuse(file_path: str):
     except Exception as e:
         print(f"[WARN] InitVeroIDData: {e}", file=sys.stderr, flush=True)
 
-    asm = gencache.EnsureDispatch("VISICAD.VISIAssemblyManager")
+    # Asm Manager: también probar attach primero
+    try:
+        asm = _w32c.GetActiveObject("VISICAD.VISIAssemblyManager")
+    except Exception:
+        asm = gencache.EnsureDispatch("VISICAD.VISIAssemblyManager")
     return visi, asm
 
 
