@@ -30,8 +30,14 @@ BACKUP DATABASE [$dbName]
 TO DISK = '$fullBackupPath'
 WITH NOFORMAT, NOINIT, NAME = '$dbName`_FULL_$timestamp',
      SKIP, NOREWIND, NOUNLOAD, STATS = 10,
-     COMPRESSION
+     COMPRESSION,
+     ENCRYPTION (
+        ALGORITHM = AES_256,
+        SERVER CERTIFICATE = PaverBD_Backup_Cert_2026
+     )
 "@
+# V529 (2026-05-28): WITH ENCRYPTION AES_256 + cert PaverBD_Backup_Cert_2026.
+# Cierra INV-BACKUP-ENC. Cert custodia: F:/PaverOS/database/security/*.cer + Iron Mountain.
 
 try {
     Write-Host "Executing full backup to: $fullBackupPath"
@@ -55,8 +61,13 @@ BACKUP DATABASE [$dbName]
 TO DISK = '$incrBackupPath'
 WITH DIFFERENTIAL, NOFORMAT, NOINIT, NAME = '$dbName`_INCR_$timestamp',
      SKIP, NOREWIND, NOUNLOAD, STATS = 10,
-     COMPRESSION
+     COMPRESSION,
+     ENCRYPTION (
+        ALGORITHM = AES_256,
+        SERVER CERTIFICATE = PaverBD_Backup_Cert_2026
+     )
 "@
+# V529 (2026-05-28): WITH ENCRYPTION AES_256 idéntico al FULL backup.
 
 try {
     Write-Host "Executing incremental backup"
