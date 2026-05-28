@@ -13,6 +13,7 @@
  * Expertos: Rol 26 (Mecanitzacio), Rol 46 (Ergonomia Visual), Rol 30 (Organitzacio).
  */
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { logger } from '../utils/logger'
 import { Zap, Save, RotateCcw, Trash2, Settings, X, Edit3, Upload, FileText, CheckCircle, AlertCircle, Loader2, ArrowRight, Plus, Copy } from 'lucide-react'
 import {
   useWireEdmCalculations,
@@ -484,7 +485,7 @@ export default function WireEdmCalculator() {
         })))
       }
     } catch (err: unknown) {
-      console.error('Error analyzing files:', err)
+      logger.error('Error analyzing files:', err)
       const msg = err instanceof Error ? err.message : String(err)
       setFileAnalyses(fileList.map(f => ({
         filename: f.name, status: 'error' as const,

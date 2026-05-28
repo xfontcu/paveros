@@ -7,6 +7,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { stockApi, QUERY_KEYS, getErrorMessage } from '../api'
 import type { StockLevel, StockAlert, StockMovement } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener niveles de stock
@@ -56,7 +57,7 @@ export function useCreateStockMovement() {
       queryClient.invalidateQueries({ queryKey: ['stock', 'alerts'] })
     },
     onError: (error) => {
-      console.error('Stock movement creation failed:', getErrorMessage(error))
+      logger.error('Stock movement creation failed:', getErrorMessage(error))
     },
   })
 }

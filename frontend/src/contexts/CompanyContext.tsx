@@ -11,6 +11,7 @@
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import api from '../services/api'
+import { logger } from '../utils/logger'
 
 // ---------- Tipos ----------
 export interface Company {
@@ -73,7 +74,7 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
         setDepartments(departmentsRes.data)
       }
     } catch (err) {
-      console.warn('CompanyContext: API fallback en uso:', err)
+      logger.warn('CompanyContext: API fallback en uso:', err)
       setError(err instanceof Error ? err.message : 'Error desconocido')
       // Mantener FALLBACK_* — no romper UI
     } finally {

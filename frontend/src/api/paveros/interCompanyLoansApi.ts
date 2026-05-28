@@ -21,6 +21,7 @@
  */
 
 import api, { getErrorMessage } from '../../services/api'
+import { logger } from '../../utils/logger'
 import { MOCK_INTER_COMPANY_LOANS } from '../../mocks/paverosDashboardMocks'
 import type { InterCompanyLoan, EstadoPrestamo } from '../../mocks/paverosDashboardMocks'
 
@@ -187,7 +188,7 @@ export async function listLoans(params: ListLoansParams = {}): Promise<LoansList
     return { items: mapped, total: mapped.length, overdue_count }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] listLoans usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] listLoans usando mocks. Error:', getErrorMessage(err))
       return _mockListLoans(params)
     }
     throw err
@@ -239,7 +240,7 @@ export async function createLoan(data: CreateLoanData): Promise<InterCompanyLoan
     return mapRealToMockLoan(response.data as InterCompanyLoanReal)
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] createLoan usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] createLoan usando mocks. Error:', getErrorMessage(err))
       return _mockCreateLoan(data)
     }
     throw err
@@ -277,7 +278,7 @@ export async function updateLoanStatus(
     return _mockUpdateLoanStatus(id, action)
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] updateLoanStatus usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] updateLoanStatus usando mocks. Error:', getErrorMessage(err))
       return _mockUpdateLoanStatus(id, action)
     }
     throw err

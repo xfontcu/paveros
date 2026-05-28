@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Search, Cpu, X } from 'lucide-react'
 import { Button, Badge, Input } from '../components/ui'
@@ -79,7 +80,7 @@ export default function CncProgramList() {
     const currentCompanyId = user?.company_id
     const filtered = list.filter(c => !c.deleted_at && (!c.company_id || c.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en CncProgramList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en CncProgramList`)
     }
     return filtered
   })()

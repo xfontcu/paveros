@@ -8,6 +8,7 @@ import {
   FileText, RefreshCw, Filter, DollarSign, AlertTriangle, Clock,
 } from 'lucide-react'
 import api from '../services/api'
+import { logger } from '../utils/logger'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 
@@ -70,7 +71,7 @@ export default function InvoiceList() {
       const originalLength = items.length
       items = items.filter((i: Invoice) => !i.deleted_at)
       if (items.length < originalLength) {
-        console.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en InvoiceList`)
+        logger.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en InvoiceList`)
       }
       setInvoices(items)
     } catch {

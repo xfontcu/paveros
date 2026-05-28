@@ -6,6 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { manufacturingOrdersApi, QUERY_KEYS, getErrorMessage } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener lista de órdenes de fabricación
@@ -41,7 +42,7 @@ export function useCreateManufacturingOrder() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.manufacturingOrders.lists() })
     },
     onError: (error) => {
-      console.error('Manufacturing order creation failed:', getErrorMessage(error))
+      logger.error('Manufacturing order creation failed:', getErrorMessage(error))
     },
   })
 }
@@ -60,7 +61,7 @@ export function useUpdateManufacturingOrder() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.manufacturingOrders.lists() })
     },
     onError: (error) => {
-      console.error('Manufacturing order update failed:', getErrorMessage(error))
+      logger.error('Manufacturing order update failed:', getErrorMessage(error))
     },
   })
 }
@@ -82,7 +83,7 @@ function useManufacturingOrderStateMutation(endpoint: string) {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.manufacturingOrders.lists() })
     },
     onError: (error) => {
-      console.error(`Manufacturing order ${endpoint} failed:`, getErrorMessage(error))
+      logger.error(`Manufacturing order ${endpoint} failed:`, getErrorMessage(error))
     },
   })
 }

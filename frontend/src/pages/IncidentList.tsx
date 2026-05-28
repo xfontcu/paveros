@@ -4,6 +4,7 @@
  * Incluye sección RCA estructurada (5-Whys, Ishikawa 6M, Pareto, 8D).
  */
 import { useState, useMemo } from 'react'
+import { logger } from '../utils/logger'
 import {
   useIncidents, useIncidentStats,
   useResolveIncident, useCloseIncident,
@@ -58,7 +59,7 @@ export default function IncidentList() {
     const originalLength = list.length
     list = list.filter(i => !i.deleted_at && (!i.company_id || i.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en IncidentList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en IncidentList`)
     }
     if (!searchQuery) return list as Incident[]
     const q = searchQuery.toLowerCase()

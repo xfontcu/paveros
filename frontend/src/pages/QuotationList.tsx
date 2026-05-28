@@ -7,6 +7,7 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   FileText, TrendingUp, TrendingDown, Minus,
@@ -107,7 +108,7 @@ export default function QuotationList() {
     const originalLength = list.length
     list = list.filter(p => !p.deleted_at && (!p.company_id || p.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en QuotationList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en QuotationList`)
     }
     if (!customerFilter) return list
     const q = customerFilter.toLowerCase()

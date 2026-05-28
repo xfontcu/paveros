@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import { FileCheck, Plus, CheckCircle, XCircle } from 'lucide-react'
 import { spareParts, getErrorMessage } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
@@ -44,7 +45,7 @@ export default function CertificatesList() {
       const currentCompanyId = user?.company_id
       list = list.filter(c => !c.deleted_at && (!c.company_id || c.company_id === currentCompanyId))
       if (list.length < originalLength) {
-        console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en CertificatesList`)
+        logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en CertificatesList`)
       }
       setCerts(list)
     } catch (e) { setError(getErrorMessage(e)) }

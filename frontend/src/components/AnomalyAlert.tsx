@@ -13,6 +13,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
+import { logger } from '../utils/logger'
 
 interface AnomalyAlertProps {
   anomalyScore: number
@@ -56,7 +57,7 @@ export function AnomalyAlert({
       localStorage.clear()
       navigate('/login')
     } catch (error) {
-      console.error('Error en logout:', error)
+      logger.error('Error en logout:', error)
       navigate('/login')
     }
   }
@@ -217,7 +218,7 @@ export function useAnomalyAlert() {
         })
       }
     } catch (error) {
-      console.warn('Error verificando estado de anomalía:', error)
+      logger.warn('Error verificando estado de anomalía:', error)
     }
   }
 

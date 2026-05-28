@@ -5,6 +5,7 @@
  */
 import { useState, useMemo } from 'react'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle, Filter, Search, Plus,
@@ -82,7 +83,7 @@ export default function NcrList() {
     const currentCompanyId = user?.company_id
     list = list.filter(n => !n.deleted_at && (!n.company_id || n.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en NcrList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en NcrList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()

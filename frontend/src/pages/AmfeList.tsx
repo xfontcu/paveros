@@ -6,6 +6,7 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import { useNavigate } from 'react-router-dom'
 import {
   FileWarning, Filter, Search, Plus,
@@ -69,7 +70,7 @@ export default function AmfeList() {
     const currentCompanyId = user?.company_id
     list = list.filter(a => !a.deleted_at && (!a.company_id || a.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en AmfeList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en AmfeList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()

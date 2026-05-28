@@ -35,6 +35,7 @@
  */
 
 import api, { getErrorMessage } from '../../services/api'
+import { logger } from '../../utils/logger'
 import { MOCK_AI_PROPOSALS } from '../../mocks/paverosDashboardMocks'
 import type { AIProposal, DecisionHumana, CategoriaRecambio } from '../../mocks/paverosDashboardMocks'
 
@@ -173,7 +174,7 @@ export async function listProposals(params: ListProposalsParams = {}): Promise<P
     return { items: mapped, total: mapped.length }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] listProposals usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] listProposals usando mocks. Error:', getErrorMessage(err))
       return _mockListProposals(params)
     }
     throw err
@@ -243,7 +244,7 @@ export async function decideProposal(
     return syntheticProposal
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] decideProposal usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] decideProposal usando mocks. Error:', getErrorMessage(err))
       return _mockDecideProposal(id, payload)
     }
     throw err
@@ -291,7 +292,7 @@ export async function getEvidence(id: string): Promise<{
 
   // TODO: endpoint GET /ai/proposals/{id}/evidence no existe aún.
   // Fallback a mock para proposals que sí tienen evidence_data real.
-  console.warn(`[PaverOS] getEvidence: sin endpoint de evidencia backend. Usando mock para id=${id}`)
+  logger.dev.warn(`[PaverOS] getEvidence: sin endpoint de evidencia backend. Usando mock para id=${id}`)
   const found = MOCK_AI_PROPOSALS.find(p => p.id === id)
   if (!found) throw new Error(`Propuesta ${id} no encontrada`)
 

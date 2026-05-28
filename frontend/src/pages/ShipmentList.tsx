@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import {
   Truck, RefreshCw, Package, CheckCircle, Clock, AlertTriangle, Filter,
 } from 'lucide-react'
@@ -65,7 +66,7 @@ export default function ShipmentList() {
       const originalLength = items.length
       items = items.filter((s: Shipment) => !s.deleted_at)
       if (items.length < originalLength) {
-        console.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en ShipmentList`)
+        logger.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en ShipmentList`)
       }
       setShipments(items)
     } catch {

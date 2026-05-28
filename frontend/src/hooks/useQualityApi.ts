@@ -6,6 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { qualityApi, QUERY_KEYS, getErrorMessage } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener lista de inspecciones
@@ -41,7 +42,7 @@ export function useCreateQualityInspection() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.quality.lists() })
     },
     onError: (error) => {
-      console.error('Quality inspection creation failed:', getErrorMessage(error))
+      logger.error('Quality inspection creation failed:', getErrorMessage(error))
     },
   })
 }
@@ -59,7 +60,7 @@ export function useUploadVisionImage() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.quality.detail(inspectionId) })
     },
     onError: (error) => {
-      console.error('Vision image upload failed:', getErrorMessage(error))
+      logger.error('Vision image upload failed:', getErrorMessage(error))
     },
   })
 }
@@ -89,7 +90,7 @@ export function useRecordDefect() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.quality.detail(inspectionId) })
     },
     onError: (error) => {
-      console.error('Defect recording failed:', getErrorMessage(error))
+      logger.error('Defect recording failed:', getErrorMessage(error))
     },
   })
 }

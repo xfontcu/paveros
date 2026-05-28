@@ -20,6 +20,7 @@
  */
 
 import api, { getErrorMessage } from '../../services/api'
+import { logger } from '../../utils/logger'
 import {
   MOCK_CATEGORY_KPIS,
   MOCK_CONSUMABLE_BATCHES,
@@ -226,11 +227,11 @@ export async function getKPIs(categoria: CategoriaRecambio): Promise<CategoryKPI
       }
     }
 
-    console.warn('[PaverOS] Categoría no encontrada en backend, usando KPIs mock para:', categoria)
+    logger.dev.warn('[PaverOS] Categoría no encontrada en backend, usando KPIs mock para:', categoria)
     return { ...kpisMock }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] getKPIs usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] getKPIs usando mocks. Error:', getErrorMessage(err))
       const kpis = MOCK_CATEGORY_KPIS[categoria]
       if (!kpis) throw new Error(`Categoría desconocida: ${categoria}`)
       return { ...kpis }
@@ -306,7 +307,7 @@ async function _fetchConsumableBatches(params: ListItemsParams): Promise<ItemsBy
     return { consumable_batches: mapped }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] consumable-batches usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] consumable-batches usando mocks. Error:', getErrorMessage(err))
       let items = [...MOCK_CONSUMABLE_BATCHES]
       if (params.estado) items = items.filter(i => i.estado === params.estado)
       if (params.subtipo) items = items.filter(i => i.subtipo === params.subtipo)
@@ -349,7 +350,7 @@ async function _fetchToolsInventory(params: ListItemsParams): Promise<ItemsByCat
     return { tools: mapped }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] tools-inventory usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] tools-inventory usando mocks. Error:', getErrorMessage(err))
       let items = [...MOCK_TOOLS]
       if (params.estado) items = items.filter(i => i.estado === params.estado)
       if (params.search) {
@@ -388,7 +389,7 @@ async function _fetchControlFixtures(params: ListItemsParams): Promise<ItemsByCa
     return { control_fixtures: mapped }
   } catch (err: any) {
     if (err?.response?.status === 404 || err?.response?.status === 503) {
-      console.warn('[PaverOS API no disponible] control-fixtures usando mocks. Error:', getErrorMessage(err))
+      logger.dev.warn('[PaverOS API no disponible] control-fixtures usando mocks. Error:', getErrorMessage(err))
       let items = [...MOCK_CONTROL_FIXTURES]
       if (params.search) {
         const q = params.search.toLowerCase()

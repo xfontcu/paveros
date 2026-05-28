@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import { Plus, Sparkles, Layers } from 'lucide-react'
 import { Button, Badge, Input } from '../components/ui'
 import Table, { type Column } from '../components/ui/Table'
@@ -61,7 +62,7 @@ export default function StripDesignList() {
     const currentCompanyId = user?.company_id
     const filtered = list.filter(s => !s.deleted_at && (!s.company_id || s.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en StripDesignList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en StripDesignList`)
     }
     return filtered
   })()

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import { Plus } from 'lucide-react'
 import { Button, Badge, Input } from '../components/ui'
 import Table, { type Column } from '../components/ui/Table'
@@ -41,7 +42,7 @@ export default function ProductList() {
     const currentCompanyId = user?.company_id
     const filtered = list.filter(p => !p.deleted_at && (!p.company_id || p.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en ProductList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en ProductList`)
     }
     return filtered
   })()

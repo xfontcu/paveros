@@ -16,6 +16,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import api, { getErrorMessage } from '../services/api'
+import { logger } from '../utils/logger'
 
 interface I18nOverride {
   id: string
@@ -52,7 +53,7 @@ async function fetchOverrides(languageCode: string): Promise<void> {
     notifyAll()
   } catch (err) {
     // Silencioso: si falla, fallback al default
-    console.warn('[useI18nOverrides] fetch failed:', getErrorMessage(err))
+    logger.warn('[useI18nOverrides] fetch failed:', getErrorMessage(err))
     _cache.set(languageCode, new Map())
   } finally {
     _loading.delete(languageCode)

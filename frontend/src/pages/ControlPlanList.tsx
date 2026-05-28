@@ -7,6 +7,7 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import {
   ClipboardList, Filter, Search, ChevronLeft, ChevronRight, Plus, Eye, Pencil,
 } from 'lucide-react'
@@ -72,7 +73,7 @@ export default function ControlPlanList() {
     const currentCompanyId = user?.company_id
     list = list.filter(cp => !cp.deleted_at && (!cp.company_id || cp.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en ControlPlanList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en ControlPlanList`)
     }
     let filtered = list
     if (typeFilter) {

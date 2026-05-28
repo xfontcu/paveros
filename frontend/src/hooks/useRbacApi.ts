@@ -7,6 +7,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { rbacApi, QUERY_KEYS, getErrorMessage } from '../api'
 import type { Role, Permission, UserRole, RoleContext } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener lista de roles
@@ -76,7 +77,7 @@ export function useAssignRole() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.rbac.roles() })
     },
     onError: (error) => {
-      console.error('Role assignment failed:', getErrorMessage(error))
+      logger.error('Role assignment failed:', getErrorMessage(error))
     },
   })
 }
@@ -94,7 +95,7 @@ export function useSwitchContext() {
       queryClient.invalidateQueries({ queryKey: ['rbac', 'contexts'] })
     },
     onError: (error) => {
-      console.error('Context switch failed:', getErrorMessage(error))
+      logger.error('Context switch failed:', getErrorMessage(error))
     },
   })
 }

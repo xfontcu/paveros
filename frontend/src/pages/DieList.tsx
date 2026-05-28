@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Plus, Search } from 'lucide-react'
 import { Button, Badge, Input } from '../components/ui'
@@ -54,7 +55,7 @@ export default function DieList() {
     const currentCompanyId = user?.company_id
     const filtered = list.filter(d => !d.deleted_at && (!d.company_id || d.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en DieList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en DieList`)
     }
     return filtered as Die[]
   })()

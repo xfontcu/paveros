@@ -7,6 +7,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { domeApi, QUERY_KEYS, getErrorMessage } from '../api'
 import type { DomeSystemState, Simulation, SimulationTemplate } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener estado del sistema
@@ -31,7 +32,7 @@ export function useUpdateDomeSystemState() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dome.systemState() })
     },
     onError: (error) => {
-      console.error('System state update failed:', getErrorMessage(error))
+      logger.error('System state update failed:', getErrorMessage(error))
     },
   })
 }
@@ -70,7 +71,7 @@ export function useCreateSimulation() {
       queryClient.invalidateQueries({ queryKey: ['dome', 'simulations'] })
     },
     onError: (error) => {
-      console.error('Simulation creation failed:', getErrorMessage(error))
+      logger.error('Simulation creation failed:', getErrorMessage(error))
     },
   })
 }
@@ -88,7 +89,7 @@ export function useUpdateSimulation() {
       queryClient.invalidateQueries({ queryKey: ['dome', 'simulations'] })
     },
     onError: (error) => {
-      console.error('Simulation update failed:', getErrorMessage(error))
+      logger.error('Simulation update failed:', getErrorMessage(error))
     },
   })
 }
@@ -105,7 +106,7 @@ export function useDeleteSimulation() {
       queryClient.invalidateQueries({ queryKey: ['dome', 'simulations'] })
     },
     onError: (error) => {
-      console.error('Simulation deletion failed:', getErrorMessage(error))
+      logger.error('Simulation deletion failed:', getErrorMessage(error))
     },
   })
 }
@@ -117,7 +118,7 @@ export function useCompareSimulation() {
   return useMutation({
     mutationFn: (id: string) => domeApi.compareSimulation(id),
     onError: (error) => {
-      console.error('Simulation comparison failed:', getErrorMessage(error))
+      logger.error('Simulation comparison failed:', getErrorMessage(error))
     },
   })
 }
@@ -135,7 +136,7 @@ export function useCloseSimulation() {
       queryClient.invalidateQueries({ queryKey: ['dome', 'simulations'] })
     },
     onError: (error) => {
-      console.error('Simulation close failed:', getErrorMessage(error))
+      logger.error('Simulation close failed:', getErrorMessage(error))
     },
   })
 }
@@ -164,7 +165,7 @@ export function useCloneSimulation() {
       queryClient.invalidateQueries({ queryKey: ['dome', 'simulations'] })
     },
     onError: (error) => {
-      console.error('Simulation clone failed:', getErrorMessage(error))
+      logger.error('Simulation clone failed:', getErrorMessage(error))
     },
   })
 }

@@ -13,6 +13,7 @@ import CategoryTabsRoot from '../components/dashboard-paveros/CategoryTabsRoot'
 import { useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import {
   Package, AlertTriangle, ArrowRightLeft, Warehouse, TrendingDown,
   Search, RefreshCw, ChevronRight, BarChart3, Euro, Upload, Download,
@@ -362,7 +363,7 @@ function MovementsPanel() {
     const originalLength = rawMovements.length
     const filtered = rawMovements.filter(mv => !mv.company_id || mv.company_id === currentCompanyId)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} movimientos cross-company en MovementsPanel`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} movimientos cross-company en MovementsPanel`)
     }
     return filtered
   }, [rawMovements, user?.company_id])
@@ -635,7 +636,7 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
     const originalLength = rawItems.length
     const filtered = rawItems.filter(i => !i.company_id || i.company_id === currentCompanyId)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} canibalismos cross-company en CannibalismPanel`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} canibalismos cross-company en CannibalismPanel`)
     }
     return filtered
   }, [rawItems, user?.company_id])
@@ -848,7 +849,7 @@ export default function SparePartsDashboard() {
     const originalLength = rawSpares.length
     const filtered = rawSpares.filter(sp => !sp.company_id || sp.company_id === currentCompanyId)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} recambios cross-company en SparePartsDashboard`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} recambios cross-company en SparePartsDashboard`)
     }
     return filtered
   }, [rawSpares, currentCompanyId])
@@ -857,7 +858,7 @@ export default function SparePartsDashboard() {
     const originalLength = rawAlerts.length
     const filtered = rawAlerts.filter(a => !a.company_id || a.company_id === currentCompanyId)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} alertas cross-company en SparePartsDashboard`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} alertas cross-company en SparePartsDashboard`)
     }
     return filtered
   }, [rawAlerts, currentCompanyId])
@@ -866,7 +867,7 @@ export default function SparePartsDashboard() {
     const originalLength = rawDies.length
     const filtered = rawDies.filter(d => !d.company_id || d.company_id === currentCompanyId)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} troqueles cross-company en SparePartsDashboard`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} troqueles cross-company en SparePartsDashboard`)
     }
     return filtered
   }, [rawDies, currentCompanyId])

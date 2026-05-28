@@ -7,6 +7,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { Plus, Search } from 'lucide-react'
 import { Button, Input } from '../components/ui'
 import Table, { type Column } from '../components/ui/Table'
@@ -87,7 +88,7 @@ export default function DimensionalReportList() {
         const currentCompanyId = user?.company_id
         items = items.filter((r: Record<string, unknown>) => !r.deleted_at && (!r.company_id || r.company_id === currentCompanyId))
         if (items.length < originalLength) {
-          console.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted o cross-company en DimensionalReportList`)
+          logger.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted o cross-company en DimensionalReportList`)
         }
         setReports(items as DimensionalReport[])
       } catch (err) {

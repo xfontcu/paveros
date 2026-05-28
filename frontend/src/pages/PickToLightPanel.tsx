@@ -12,6 +12,7 @@ import { PackageOpen, CheckCircle, Loader2, AlertTriangle, RefreshCw, Zap } from
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getErrorMessage } from '../services/api'
 import { visualManagement } from '../services/api'
+import { logger } from '../utils/logger'
 
 // ── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -170,7 +171,7 @@ export default function PickToLightPanel() {
           pattern: 'solid',
         }).catch(err => {
           // No bloquear el pick por fallo en LED
-          console.warn('[PickToLight] LED apagado falló:', err)
+          logger.warn('[PickToLight] LED apagado falló:', err)
         })
       }
 

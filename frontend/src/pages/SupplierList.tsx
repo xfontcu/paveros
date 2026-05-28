@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { suppliersApi } from '../services/api'
 import {
   Building2, Search, Plus, Star, Shield, Filter,
@@ -78,7 +79,7 @@ export default function SupplierList() {
     const originalLength = rawSuppliers.length
     const filtered = rawSuppliers.filter((s: Record<string, unknown>) => !s.deleted_at)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en SupplierList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en SupplierList`)
     }
     return filtered
   })()

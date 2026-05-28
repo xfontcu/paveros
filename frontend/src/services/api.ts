@@ -11,6 +11,7 @@
 import axios from 'axios'
 import type { DieCreate, WOCreate, StockLevel, StockAlert, DashboardSummary } from './types'
 import { installOptimisticLock } from './optimisticLock'
+import { logger } from '../utils/logger'
 
 // En dev el proxy de Vite redirige /api/v1 al backend; en Producción nginx hace lo mismo
 const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
@@ -100,7 +101,7 @@ api.interceptors.response.use(
           _auth401Timer = setTimeout(() => {
             // Verificar que seguimos con 401s (no se resolvió solo)
             if (_auth401Count >= 3) {
-              console.warn('[API 401] auth:expired dispatched after', _auth401Count, '401s')
+              logger.warn('[API 401] auth:expired dispatched after', _auth401Count, '401s')
               window.dispatchEvent(new Event('auth:expired'))
             }
             _auth401Timer = null
@@ -110,7 +111,7 @@ api.interceptors.response.use(
     }
     // No loguear 404 (rutas que no existen aún) ni 401 en login
     if (status !== 404 && (status !== 401 || !window.location.pathname.includes('/login'))) {
-      console.error('API Error:', status, err.config?.url, err.response?.data?.detail || err.message)
+      logger.error('API Error:', status, err.config?.url, err.response?.data?.detail || err.message)
     }
     return Promise.reject(err)
   }

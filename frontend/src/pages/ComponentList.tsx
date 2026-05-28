@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { useSearchParams, Link } from 'react-router-dom'
 import { Search, ChevronDown, ChevronRight, ExternalLink } from 'lucide-react'
 import { Badge, Input } from '../components/ui'
@@ -49,7 +50,7 @@ export default function ComponentList() {
     const currentCompanyId = user?.company_id
     const filtered = list.filter(c => !c.deleted_at && (!c.company_id || c.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en ComponentList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en ComponentList`)
     }
     return filtered as ComponentDef[]
   })()

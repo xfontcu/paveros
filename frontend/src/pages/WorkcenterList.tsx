@@ -3,6 +3,7 @@
  * Lista workcenters con estado. Dark theme, responsive.
  */
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import { Gauge, Settings, Activity } from 'lucide-react'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import { useProductionWorkcenters } from '../hooks/useApi'
@@ -39,7 +40,7 @@ export default function WorkcenterList() {
     const originalLength = list.length
     const filtered = list.filter(w => !w.deleted_at)
     if (filtered.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en WorkcenterList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en WorkcenterList`)
     }
     return filtered
   })()

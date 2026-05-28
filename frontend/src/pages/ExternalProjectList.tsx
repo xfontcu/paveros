@@ -5,6 +5,7 @@
  */
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   Globe, Briefcase, Truck, Users,
@@ -92,7 +93,7 @@ export default function ExternalProjectList() {
     const originalLength = list.length
     list = list.filter(p => !p.deleted_at && (!p.company_id || p.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en ExternalProjectList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en ExternalProjectList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()

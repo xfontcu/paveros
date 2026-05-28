@@ -6,6 +6,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { componentsApi, QUERY_KEYS, getErrorMessage } from '../api'
+import { logger } from '../utils/logger'
 
 /**
  * Hook para obtener lista de componentes
@@ -41,7 +42,7 @@ export function useCreateComponent() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.components.lists() })
     },
     onError: (error) => {
-      console.error('Component creation failed:', getErrorMessage(error))
+      logger.error('Component creation failed:', getErrorMessage(error))
     },
   })
 }
@@ -60,7 +61,7 @@ export function useUpdateComponent() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.components.lists() })
     },
     onError: (error) => {
-      console.error('Component update failed:', getErrorMessage(error))
+      logger.error('Component update failed:', getErrorMessage(error))
     },
   })
 }
@@ -89,7 +90,7 @@ export function useCreateComponentInstance() {
       queryClient.invalidateQueries({ queryKey: ['components', id, 'instances'] })
     },
     onError: (error) => {
-      console.error('Component instance creation failed:', getErrorMessage(error))
+      logger.error('Component instance creation failed:', getErrorMessage(error))
     },
   })
 }
@@ -107,7 +108,7 @@ export function useInstallComponentInstance() {
       queryClient.invalidateQueries({ queryKey: ['dies'] })
     },
     onError: (error) => {
-      console.error('Component instance installation failed:', getErrorMessage(error))
+      logger.error('Component instance installation failed:', getErrorMessage(error))
     },
   })
 }
@@ -136,7 +137,7 @@ export function useUpload3dModel() {
       queryClient.invalidateQueries({ queryKey: ['components', id, '3d-models'] })
     },
     onError: (error) => {
-      console.error('3D model upload failed:', getErrorMessage(error))
+      logger.error('3D model upload failed:', getErrorMessage(error))
     },
   })
 }
@@ -154,7 +155,7 @@ export function useDelete3dModel() {
       queryClient.invalidateQueries({ queryKey: ['components', id, '3d-models'] })
     },
     onError: (error) => {
-      console.error('3D model deletion failed:', getErrorMessage(error))
+      logger.error('3D model deletion failed:', getErrorMessage(error))
     },
   })
 }

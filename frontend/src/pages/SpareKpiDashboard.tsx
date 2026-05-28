@@ -5,6 +5,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { logger } from '../utils/logger'
 import {
   Target, DollarSign, AlertTriangle, TrendingDown, Clock, Shield, Wrench,
   RefreshCw, BarChart3, Activity,
@@ -439,7 +440,7 @@ export default function SpareKpiDashboard() {
       setLifecycleSummary(lcSumRes || {})
     } catch (err) {
       setError(t('spareKpiDashboard.errorLoadingData'))
-      console.error(err)
+      logger.error(err)
     } finally {
       setLoading(false)
     }

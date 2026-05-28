@@ -11,6 +11,7 @@
 
 import { useEffect, useRef, useCallback } from 'react'
 import api from '../services/api'
+import { logger } from '../utils/logger'
 
 // crypto.randomUUID() solo existe en secure contexts (https / localhost). Fallback para HTTP IP.
 function generateSessionId(): string {
@@ -232,12 +233,12 @@ export function useBehavioralTracking(enabled: boolean = true) {
       try {
         const data = compileBehavioralData()
         await api.post('/security/behavioral-data', data)
-        console.debug('[BehavioralTracking] Datos enviados:', {
+        logger.dev.debug('[BehavioralTracking] Datos enviados:', {
           keystroke_speed: data.keystroke_metrics.keystroke_speed_wpm,
           mouse_velocity: data.mouse_metrics.avg_mouse_velocity,
         })
       } catch (error) {
-        console.warn('[BehavioralTracking] Error enviando datos:', error)
+        logger.warn('[BehavioralTracking] Error enviando datos:', error)
         // No bloquear si falla
       }
     }, 30000) // 30 segundos

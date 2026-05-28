@@ -5,6 +5,7 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   ShoppingCart, Package,
@@ -73,7 +74,7 @@ export default function OrderList() {
     const originalLength = list.length
     list = list.filter(o => !o.deleted_at && (!o.company_id || o.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en OrderList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en OrderList`)
     }
     return list
   }, [rawData])

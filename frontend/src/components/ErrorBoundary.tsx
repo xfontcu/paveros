@@ -5,6 +5,7 @@
  */
 import React from 'react';
 import { AlertTriangle, RefreshCw, Home, ChevronDown, ChevronUp } from 'lucide-react';
+import { logger } from '../utils/logger';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -34,7 +35,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.setState({ errorInfo });
     const boundary = this.props.boundary || 'global';
-    console.error(`[ErrorBoundary:${boundary}]`, error, errorInfo);
+    logger.error(`[ErrorBoundary:${boundary}]`, error, errorInfo);
     this.props.onError?.(error, errorInfo);
 
     // Reporte silencioso al backend (best-effort, no bloquea UI)

@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import {
   Plus, Filter, Wrench, Search, ChevronLeft, ChevronRight,
   ClipboardList, Cog, Scissors, ShoppingCart, Users, Boxes,
@@ -111,7 +112,7 @@ export default function WorkOrderList() {
     const currentCompanyId = user?.company_id
     list = list.filter(wo => !wo.deleted_at && (!wo.company_id || wo.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en WorkOrderList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en WorkOrderList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()

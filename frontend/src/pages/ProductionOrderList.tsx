@@ -7,6 +7,7 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { logger } from '../utils/logger'
 import {
   Factory, Filter, Search, Plus,
   ChevronLeft, ChevronRight,
@@ -70,7 +71,7 @@ export default function ProductionOrderList() {
     const currentCompanyId = user?.company_id
     list = list.filter(o => !o.deleted_at && (!o.company_id || o.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en ProductionOrderList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en ProductionOrderList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()

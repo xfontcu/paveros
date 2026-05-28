@@ -4,6 +4,7 @@
  */
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { logger } from '../utils/logger'
 import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   Users, Calendar, FileText,
@@ -79,7 +80,7 @@ export default function MeetingList() {
     const originalLength = list.length
     list = list.filter(m => !m.deleted_at && (!m.company_id || m.company_id === currentCompanyId))
     if (list.length < originalLength) {
-      console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en MeetingList`)
+      logger.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted en MeetingList`)
     }
     if (!searchQuery) return list
     const q = searchQuery.toLowerCase()
