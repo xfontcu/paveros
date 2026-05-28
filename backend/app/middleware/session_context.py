@@ -84,44 +84,70 @@ class SessionContextMiddleware(BaseHTTPMiddleware):
         if not staff_id or not company_id:
             return
 
-        # 3. Obtener security_level desde BD (query ligero, una fila)
-        security_level = self._get_security_level(staff_id, company_id)
+        # 3. Obtener security_level + is_demo_data + system_mode desde BD
+        ctx_extra = self._get_session_extras(staff_id, company_id)
 
         # 4. Establecer contexto para todas las conexiones de este request
         set_dome_session_context(
             user_id=staff_id,
             company_id=company_id,
-            security_level=security_level,
+            security_level=ctx_extra["security_level"],
+            user_is_demo_data=ctx_extra["user_is_demo_data"],
+            system_mode=ctx_extra["system_mode"],
         )
 
-    def _get_security_level(self, staff_id: str, company_id: str) -> int:
-        """Obtiene el security_level del usuario desde BD.
+    def _get_session_extras(self, staff_id: str, company_id: str) -> dict:
+        """Lee security_level + user.is_demo_data + system_mode desde BD en una sola consulta.
 
-        Usa una conexion directa SIN pasar por el context manager (para evitar
-        recursion, ya que connection() llama a _apply_session_context).
+        ADR-005 fase 3 (V554d 2026-05-28): is_demo_data + system_mode determinan
+        SESSION_CONTEXT('see_demo_data') que filtra filas demo en login real.
+
+        Returns:
+          { security_level: int, user_is_demo_data: bool, system_mode: str }
+
+        Default conservador si query falla: { 1, True, 'IMPLEMENTACION' } — ve todo.
         """
         from app.database import db
 
+        # Query consulta el SESSION_CONTEXT actual con admin override (sandbox).
+        # Para evitar recursión filtros RLS en esta lookup, hacemos directly.
         conn = db.get_connection()
         try:
             cur = conn.cursor()
             try:
+                # Permitir ver todo en esta query (evita que el filter demo
+                # escondas al propio user que estamos buscando).
+                cur.execute("EXEC sp_set_session_context @key=N'see_demo_data', @value=N'true'")
                 cur.execute("""
-                    SELECT TOP 1 r.security_level
+                    SELECT TOP 1
+                        r.security_level,
+                        u.is_demo_data,
+                        (SELECT TOP 1 state_mode
+                         FROM dome_core.system_state
+                         WHERE is_active = 1
+                         ORDER BY activated_at DESC) AS system_mode
                     FROM box00_adn.staff_assignments sa
                     JOIN dome_iam.roles r ON r.id = sa.role_id AND r.is_active = 1
+                    LEFT JOIN dome_iam.users u ON u.staff_id = sa.staff_id
                     WHERE sa.staff_id = ? AND sa.company_id = ?
                       AND sa.is_active = 1 AND sa.is_primary = 1
                       AND sa.valid_from <= CAST(GETDATE() AS DATE)
                       AND (sa.valid_to IS NULL OR sa.valid_to >= CAST(GETDATE() AS DATE))
                 """, [staff_id, company_id])
                 row = cur.fetchone()
-                return int(row[0]) if row else 1
+                if row:
+                    return {
+                        "security_level": int(row[0]) if row[0] is not None else 1,
+                        # user.is_demo_data: 0 = real, 1 = seed. Default conservador 1.
+                        "user_is_demo_data": bool(row[1]) if row[1] is not None else True,
+                        "system_mode": str(row[2]) if row[2] else "IMPLEMENTACION",
+                    }
+                return {"security_level": 1, "user_is_demo_data": True, "system_mode": "IMPLEMENTACION"}
             finally:
                 cur.close()
                 conn.commit()
         except Exception as e:
-            logger.warning("SessionContext: error obteniendo security_level: %s", e)
-            return 1  # Nivel minimo por defecto
+            logger.warning("SessionContext: error obteniendo extras: %s", e)
+            return {"security_level": 1, "user_is_demo_data": True, "system_mode": "IMPLEMENTACION"}
         finally:
             db.return_connection(conn)
