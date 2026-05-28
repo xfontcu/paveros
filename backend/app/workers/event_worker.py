@@ -81,15 +81,43 @@ def _detect_service_broker() -> bool:
 # ── Modo Service Broker (push) ────────────────────────────────────────────────
 
 
+# FIX P0 2026-05-28 (Bug 4 Sonnet inventario): conexión DEDICADA fuera del pool
+# El WAITFOR de 20s mantenía la conexión del pool checked-out continuamente,
+# causando pool exhaustion (459 slow queries en 2.5h, contador desincronizado).
+# Solución: pyodbc.connect directo, conn persistente del worker, NO comparte pool.
+import pyodbc as _pyodbc
+from app.config import settings as _settings
+
+_dedicated_broker_conn: Optional[_pyodbc.Connection] = None
+
+
+def _get_broker_conn() -> _pyodbc.Connection:
+    """Devuelve la conexión dedicada del Service Broker (crea si no existe o murió)."""
+    global _dedicated_broker_conn
+    if _dedicated_broker_conn is None:
+        _dedicated_broker_conn = _pyodbc.connect(_settings.get_connection_string(), autocommit=True)
+        try:
+            _dedicated_broker_conn.cursor().execute("SET QUOTED_IDENTIFIER ON").close()
+        except Exception:
+            pass
+        logger.info("Event worker: conexión Service Broker DEDICADA creada (fuera del pool).")
+    return _dedicated_broker_conn
+
+
 def _receive_from_broker() -> int:
     """
     WAITFOR(RECEIVE) — bloquea hasta que llega un evento o timeout.
     Tras recibir la notificación, procesa el batch pendiente vía SP.
     Retorna el número de eventos procesados.
+
+    Usa conexión dedicada fuera del pool (FIX P0 2026-05-28 Bug 4).
     """
+    global _dedicated_broker_conn
     try:
+        conn = _get_broker_conn()
+        cur = conn.cursor()
         # WAITFOR(RECEIVE) — el hilo duerme hasta que hay mensaje o timeout
-        msg = db.execute_query(
+        cur.execute(
             f"""WAITFOR (
                     RECEIVE TOP(1)
                         message_type_name,
@@ -97,19 +125,24 @@ def _receive_from_broker() -> int:
                     FROM nexus.NexusEventQueue
                 ), TIMEOUT {SB_RECEIVE_TIMEOUT};"""
         )
+        rows = cur.fetchall()
+        cur.close()
 
-        if not msg:
+        if not rows:
             # Timeout — no llegó nada en 20s
             return 0
 
         # Drenar la cola de Service Broker (puede haber acumulados)
         while True:
-            extra = db.execute_query(
+            cur = conn.cursor()
+            cur.execute(
                 """RECEIVE TOP(50)
                        message_type_name,
                        CAST(message_body AS XML) AS body
                    FROM nexus.NexusEventQueue;"""
             )
+            extra = cur.fetchall()
+            cur.close()
             if not extra:
                 break
 
@@ -123,6 +156,15 @@ def _receive_from_broker() -> int:
         if 'HYT00' in err_msg or 'Query timeout expired' in err_msg:
             logger.debug("Service Broker WAITFOR timeout (queue vacia, esperado): %s", e)
             return 0
+        # Si la conexión murió, descartar y recrear en próximo ciclo
+        if 'connection' in err_msg.lower() or 'communication link' in err_msg.lower():
+            try:
+                if _dedicated_broker_conn is not None:
+                    _dedicated_broker_conn.close()
+            except Exception:
+                pass
+            _dedicated_broker_conn = None
+            logger.warning("Conexión dedicada Service Broker reseteada tras error: %s", e)
         # Otros errores si son reportables
         logger.warning("Service Broker receive error real: %s", e)
         # No es critico - el SP procesara los pendientes igualmente
@@ -185,11 +227,11 @@ async def event_worker_loop() -> None:
       - Separate exception handling para errores de conexión
       - Detecta pool exhaustion y degrada automáticamente
     """
-    # Detectar modo (con timeout de 10s para no bloquear startup)
+    # Detectar modo (con timeout de 35s — superior a pool_checkout 30s + buffer)
     try:
         use_broker = await asyncio.wait_for(
             asyncio.to_thread(_detect_service_broker),
-            timeout=10.0
+            timeout=35.0  # FIX 2026-05-28: era 10.0, cancelaba pool checkout y desincronizaba contador
         )
     except asyncio.TimeoutError:
         logger.warning("Timeout detectando Service Broker (10s), asumiendo POLLING")

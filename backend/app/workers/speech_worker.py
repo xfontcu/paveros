@@ -238,7 +238,7 @@ async def speech_worker_loop() -> None:
             try:
                 rows = await asyncio.wait_for(
                     asyncio.to_thread(_dequeue_batch, SPEECH_BATCH_SIZE),
-                    timeout=15.0,
+                    timeout=35.0,  # FIX 2026-05-28: > pool_checkout 30s + buffer 5s (evita cancelar pool y desincronizar contador)
                 )
 
                 if not rows:

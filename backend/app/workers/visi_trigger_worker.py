@@ -248,7 +248,7 @@ async def visi_trigger_worker_loop() -> None:
             try:
                 triggers = await asyncio.wait_for(
                     asyncio.to_thread(_scan_triggers),
-                    timeout=10.0,
+                    timeout=35.0,  # FIX 2026-05-28: era 10.0, < pool_checkout 30s causaba desincronización contador
                 )
 
                 if not triggers:

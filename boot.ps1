@@ -95,6 +95,11 @@ Write-Host ""
 Write-Host "[3/4] Backend FastAPI (puerto 8012)" -ForegroundColor Yellow
 $backend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 8012 | Measure-Object).Count
 if ($backend_running -eq 0) {
+    # FIX 2026-05-28 (Bug 1 inventario backend): limpiar __pycache__ para evitar
+    # que bytecode obsoleto se cargue (visi_watcher pyc stale tras V486 schema rename).
+    Write-Host "      limpiando __pycache__..." -ForegroundColor Gray
+    Get-ChildItem -Path "$paveros_root\backend" -Recurse -Filter "__pycache__" -Directory -ErrorAction SilentlyContinue |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "      arrancando backend..." -ForegroundColor Gray
     Start-Process -FilePath "powershell.exe" `
         -ArgumentList "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "$paveros_root\tooling\ops\restart-backend.ps1" `

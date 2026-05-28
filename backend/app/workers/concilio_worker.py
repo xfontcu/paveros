@@ -534,7 +534,7 @@ async def _process_review(
     try:
         sql_content: Optional[str] = await asyncio.wait_for(
             asyncio.to_thread(_fetch_review_sql_content, review_request_id),
-            timeout=15.0,
+            timeout=35.0,  # FIX 2026-05-28: era 15.0, < pool_checkout 30s
         )
     except Exception as exc:
         logger.exception(
@@ -554,7 +554,7 @@ async def _process_review(
     try:
         pending_domains: list[str] = await asyncio.wait_for(
             asyncio.to_thread(_fetch_pending_domains, review_request_id),
-            timeout=15.0,
+            timeout=35.0,  # FIX 2026-05-28: era 15.0, < pool_checkout 30s
         )
     except Exception as exc:
         logger.exception(
