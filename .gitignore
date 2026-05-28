@@ -25,6 +25,13 @@ ai/piper/
 *.onnx
 *.safetensors
 
+# ── SECRETOS CRÍTICOS (jamás commitear) ──────────────────────────────────────
+.secrets/
+database/security/
+*.pvk
+*.cer
+master_key*.txt
+
 # ── Docs masivos (86 GB) — Director decide qué tracking ──────────────────────
 docs/
 # Excepción si quieres tracking selectivo:

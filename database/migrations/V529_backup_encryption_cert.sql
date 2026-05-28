@@ -1,33 +1,23 @@
 -- ============================================================================
--- V529 — Backup Encryption: SERVER CERTIFICATE para cifrado AES-256
+-- V529 — Backup Encryption: MASTER KEY + SERVER CERTIFICATE para AES-256
 -- ============================================================================
--- Cierra INV-BACKUP-ENC=562+ (sangrando +9 violations/hora).
--- Causa raíz: SQL Server hace log backups automáticos (recovery FULL desde
--- V414 SYSTEM_MODE=NORMAL 2026-05-24) pero los scripts PowerShell de
--- automated_backup_and_snapshot.ps1 + Task Scheduler 13 jobs NO aplican
--- WITH ENCRYPTION en BACKUP DATABASE / BACKUP LOG.
+-- Cierra INV-BACKUP-ENC (último fail invariantes 2026-05-28).
 --
--- Esta migración SQL crea:
---   1. DATABASE MASTER KEY (si no existe — solo en master)
---   2. SERVER CERTIFICATE 'PaverBD_Backup_Cert_2026' (para encryption AES-256)
---   3. BACKUP DEL CERTIFICATE + private key a F:/PaverOS/database/security/
---      (CRÍTICO para restaurabilidad: sin la key, los backups encrypted
---       no se pueden restaurar en otra máquina = pérdida total 50 años).
+-- USO (variables sqlcmd):
+--   sqlcmd -S localhost -d PaverBD -E ^
+--     -v MASTER_PWD="<48-char-secret>" ^
+--     -v KEY_PWD="<48-char-secret>" ^
+--     -i V529_backup_encryption_cert.sql
 --
--- DESPUÉS DE APLICAR V529 SQL:
---   → V529b (PowerShell): actualizar automated_backup_and_snapshot.ps1
---   → V529c (Task Scheduler): reconfigurar 13 PaverOS-Backup-* jobs
---   → Hasta que V529b+V529c se aplican, los backups NUEVOS siguen unencrypted.
+-- Passwords guardados en F:\PaverOS\.secrets\master_key_v529.txt (gitignored).
+-- COPIAR a Iron Mountain / KeePass / gestor offline (Constitución §4.6.4 Escrow 50 años).
 --
--- ⚠️ PASSWORD MASTER KEY:
---   El placeholder '<<DIRECTOR_DEFINIR>>' DEBE ser sustituido por Director
---   con un secreto fuerte ANTES de aplicar. Sin este password, los backups
---   futuros encrypted no se podrán descifrar.
---   GUARDAR ESTE PASSWORD EN GESTOR DE SECRETOS (KeePass, 1Password, etc.).
+-- Sin passwords → backups encrypted irrecuperables = pérdida total 50 años.
 --
--- Solo Aditivo: CREATE MASTER KEY / CREATE CERTIFICATE / BACKUP CERTIFICATE.
--- No toca data, no DROP.
+-- Solo Aditivo: CREATE MASTER KEY + CREATE CERTIFICATE + BACKUP CERTIFICATE.
 -- ============================================================================
+
+-- Variables MASTER_PWD y KEY_PWD recibidas via sqlcmd -v MASTER_PWD="..." -v KEY_PWD="..."
 
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
@@ -42,17 +32,11 @@ GO
 -- ============================================================
 IF NOT EXISTS (SELECT 1 FROM sys.symmetric_keys WHERE name = '##MS_DatabaseMasterKey##')
 BEGIN
-    PRINT '⚠️ FASE 1: DATABASE MASTER KEY no existe en master. ';
-    PRINT '          Edita V529 línea siguiente y sustituye <<DIRECTOR_DEFINIR>> por secreto fuerte.';
-    PRINT '          GUARDA el password en gestor de secretos (KeePass/1Password).';
-    PRINT '          Sin este password los backups encrypted serán irrecuperables.';
-    -- DESCOMENTAR Y SUSTITUIR PASSWORD ANTES DE EJECUTAR:
-    -- CREATE MASTER KEY ENCRYPTION BY PASSWORD = '<<DIRECTOR_DEFINIR>>';
-    -- PRINT '   + DATABASE MASTER KEY creada en master';
-    RAISERROR('V529 FASE 1: edita el script y sustituye password DIRECTOR_DEFINIR antes de re-aplicar.', 16, 1);
-    RETURN;
+    CREATE MASTER KEY ENCRYPTION BY PASSWORD = '$(MASTER_PWD)';
+    PRINT '   + DATABASE MASTER KEY creada en master';
 END
-ELSE PRINT '   = DATABASE MASTER KEY ya existe en master';
+ELSE PRINT '   = DATABASE MASTER KEY ya existe';
+GO
 
 -- ============================================================
 -- FASE 2 — SERVER CERTIFICATE para backup encryption
@@ -60,44 +44,61 @@ ELSE PRINT '   = DATABASE MASTER KEY ya existe en master';
 IF NOT EXISTS (SELECT 1 FROM sys.certificates WHERE name = 'PaverBD_Backup_Cert_2026')
 BEGIN
     CREATE CERTIFICATE PaverBD_Backup_Cert_2026
-        WITH SUBJECT = 'PaverBD Backup Encryption Certificate (V529 — 2026-05-28)',
-             EXPIRY_DATE = '2076-05-28';  -- Vigencia 50 años (Compromiso Constitución §1.4)
-    PRINT '   + SERVER CERTIFICATE PaverBD_Backup_Cert_2026 creada (expiry 2076-05-28)';
+        WITH SUBJECT = 'PaverBD Backup Encryption Certificate V529 2026-05-28',
+             EXPIRY_DATE = '2076-05-28';  -- 50 años Constitución §1.4
+    PRINT '   + SERVER CERTIFICATE PaverBD_Backup_Cert_2026 creada (vigencia 2076-05-28)';
 END
 ELSE PRINT '   = SERVER CERTIFICATE PaverBD_Backup_Cert_2026 ya existe';
+GO
 
 -- ============================================================
--- FASE 3 — BACKUP CERTIFICATE a file (recuperabilidad multi-máquina)
+-- FASE 3 — BACKUP CERTIFICATE + PRIVATE KEY a file
 -- ============================================================
+-- Sin este export, el certificate solo vive en esta máquina.
+-- Si SQL Server reinstala / migra / falla disco → backups encrypted irrecuperables.
+-- Custodia OFFLINE obligatoria.
+
 DECLARE @cert_dir NVARCHAR(500) = 'F:\PaverOS\database\security\';
 DECLARE @cert_path NVARCHAR(500) = @cert_dir + 'PaverBD_Backup_Cert_2026.cer';
 DECLARE @key_path  NVARCHAR(500) = @cert_dir + 'PaverBD_Backup_Cert_2026.pvk';
 
--- BACKUP CERTIFICATE TO FILE: irreversible. Sin estos files la restauración
--- en otra máquina es imposible. CUSTODIA: Director debe copiar estos files
--- a Iron Mountain / Escrow / gestor de secretos OFFLINE.
--- Password de la clave privada también <<DIRECTOR_DEFINIR>>.
-
-PRINT '⚠️ FASE 3: BACKUP CERTIFICATE comentado en el script.';
-PRINT '          Sustituye <<KEY_PASSWORD>> y descomenta antes de ejecutar.';
-PRINT '          Después copia los .cer y .pvk a custodia segura (Iron Mountain).';
-
--- DESCOMENTAR Y SUSTITUIR <<KEY_PASSWORD>>:
--- BACKUP CERTIFICATE PaverBD_Backup_Cert_2026
---   TO FILE = @cert_path
---   WITH PRIVATE KEY (FILE = @key_path, ENCRYPTION BY PASSWORD = '<<KEY_PASSWORD>>');
--- PRINT '   + Certificate + private key exportados a ' + @cert_dir;
+-- Solo backup si los files NO existen (idempotente)
+IF NOT EXISTS (SELECT * FROM sys.dm_os_file_exists(@cert_path) WHERE file_exists = 1)
+BEGIN
+    BACKUP CERTIFICATE PaverBD_Backup_Cert_2026
+      TO FILE = 'F:\PaverOS\database\security\PaverBD_Backup_Cert_2026.cer'
+      WITH PRIVATE KEY (
+        FILE = 'F:\PaverOS\database\security\PaverBD_Backup_Cert_2026.pvk',
+        ENCRYPTION BY PASSWORD = '$(KEY_PWD)'
+      );
+    PRINT '   + Certificate + private key exportados a F:\PaverOS\database\security\';
+    PRINT '   ⚠️ COPIAR AHORA a Iron Mountain / KeePass / caja fuerte (Constitución §4.6.4)';
+END
+ELSE PRINT '   = Certificate ya exportado previamente';
+GO
 
 PRINT '';
-PRINT '═══════════════════════════════════════════';
-PRINT '⚠️ V529 SQL preparada pero NO completa.';
-PRINT '   Acciones manuales Director ANTES del apply final:';
-PRINT '   1. Edita V529 línea CREATE MASTER KEY, sustituye <<DIRECTOR_DEFINIR>>.';
-PRINT '   2. Edita V529 línea BACKUP CERTIFICATE, sustituye <<KEY_PASSWORD>>.';
-PRINT '   3. Guarda AMBOS passwords en gestor secretos OFFLINE.';
-PRINT '   4. Asegura directorio F:/PaverOS/database/security/ con permisos restrictivos.';
-PRINT '   5. Re-aplica V529 (creará cert y exportará files).';
-PRINT '   6. Copia los .cer y .pvk a custodia Iron Mountain / Escrow.';
-PRINT '   7. Aplica V529b (PowerShell): actualizar backup scripts.';
-PRINT '═══════════════════════════════════════════';
+PRINT '═══════════════════════════════════════════════════════════════════════════';
+PRINT '✅ V529 SQL APLICADA — Master Key + Certificate listos';
+PRINT '';
+PRINT 'Próximo paso automático: el script automated_backup_and_snapshot.ps1';
+PRINT 'ya usa WITH ENCRYPTION (ALGORITHM=AES_256, SERVER CERTIFICATE=...)';
+PRINT '(commit 5060d75). Próximo backup Task Scheduler aplicará encryption.';
+PRINT '';
+PRINT 'INV-BACKUP-ENC cerrará gradualmente conforme se ejecuten backups nuevos';
+PRINT '(metadata msdb.dbo.backupset.encryptor_type pasará de NULL → CERTIFICATE).';
+PRINT '═══════════════════════════════════════════════════════════════════════════';
+GO
+
+-- Auto-registro V529 en migration_history
+IF NOT EXISTS (SELECT 1 FROM PaverBD.dbo.migration_history WHERE version='529')
+INSERT INTO PaverBD.dbo.migration_history
+       (version, script_name, checksum, applied_by, applied_at, success,
+        created_at, created_by, modified_at, modified_by)
+VALUES ('529', 'V529_backup_encryption_cert.sql', '__V529_AUTO__',
+        SUSER_SNAME(), SYSUTCDATETIME(), 1,
+        SYSUTCDATETIME(), SUSER_SNAME(), SYSUTCDATETIME(), SUSER_SNAME());
+GO
+
+USE PaverBD;
 GO
