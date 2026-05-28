@@ -36,12 +36,27 @@ _session_context: ContextVar[Optional[Dict[str, Any]]] = ContextVar(
 )
 
 
-def set_dome_session_context(user_id: str, company_id: str, security_level: int) -> None:
-    """Establece el contexto DOME para el request actual (llamado desde middleware)."""
+def set_dome_session_context(
+    user_id: str,
+    company_id: str,
+    security_level: int,
+    user_is_demo_data: bool = True,
+    system_mode: str = "IMPLEMENTACION",
+) -> None:
+    """Establece el contexto DOME para el request actual (llamado desde middleware).
+
+    Args:
+      user_is_demo_data: True si user es seed/test (default conservador). False si
+        es usuario real producción (Xavier).
+      system_mode: 'NORMAL' (producción) o 'IMPLEMENTACION' (default). Determina
+        si el filtro is_demo_data se aplica automáticamente (V554d ADR-005 fase 3).
+    """
     _session_context.set({
         "user_id": str(user_id),
         "company_id": str(company_id),
         "security_level": int(security_level),
+        "user_is_demo_data": bool(user_is_demo_data),
+        "system_mode": str(system_mode),
     })
 
 
@@ -82,6 +97,23 @@ def _apply_session_context(conn: pyodbc.Connection) -> None:
         cur.execute(
             "EXEC sp_set_session_context @key=N'security_level', @value=?",
             [str(ctx["security_level"])],
+        )
+        # ADR-005 fase 3 (V554d 2026-05-28) — Filtro is_demo_data automático.
+        # Director constitucional: login real (is_demo_data=0) en SYSTEM_MODE=NORMAL
+        # NO ve filas is_demo_data=1. Implementación: SESSION_CONTEXT('see_demo_data').
+        #
+        # Lógica:
+        #   user.is_demo_data=0 (Xavier real) + SYSTEM_MODE=NORMAL → see_demo_data='false'
+        #   user.is_demo_data=1 (seed) OR SYSTEM_MODE=IMPLEMENTACION → see_demo_data='true'
+        #
+        # Default conservador: si ctx no contiene is_demo_data / system_mode → 'true'
+        # (sandbox / debug context — visible todo hasta middleware setea correcto).
+        user_is_demo = ctx.get("user_is_demo_data", True)
+        system_mode = ctx.get("system_mode", "IMPLEMENTACION")
+        see_demo = "false" if (user_is_demo is False and system_mode == "NORMAL") else "true"
+        cur.execute(
+            "EXEC sp_set_session_context @key=N'see_demo_data', @value=?",
+            [see_demo],
         )
     except Exception as e:
         logger.warning("No se pudo establecer SESSION_CONTEXT: %s", e)
