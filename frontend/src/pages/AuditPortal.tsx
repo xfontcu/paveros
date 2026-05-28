@@ -631,7 +631,7 @@ function AuditorsTab() {
   const auditors = (data?.auditors ?? []) as AuditorRow[]
 
   const createMut = useMutation({
-    mutationFn: (d: AuditorCreateData) => auditPortalApi.createAuditor(d as unknown as Record<string, unknown>),
+    mutationFn: (d: AuditorCreateData) => auditPortalApi.createAuditor(d as Record<string, unknown>),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['audit-portal', 'auditors'] })
       setShowCreate(false)

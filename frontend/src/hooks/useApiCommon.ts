@@ -141,7 +141,7 @@ export function useCombinedQueries<T extends Record<string, UseQueryResult<any, 
           acc[key] = query.data
           return acc
         },
-        {} as any,
+        {} as { [K in keyof T]: T[K]['data'] },
       ) as { [K in keyof T]: T[K]['data'] })
     : null
 

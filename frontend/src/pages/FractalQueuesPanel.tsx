@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import { RefreshCw, AlertTriangle, GitMerge, Layers, Building2, Globe } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth, type AuthUser } from '../contexts/AuthContext'
 import {
   useNexusQueueHealth,
   useDepartmentQueue,
@@ -17,6 +17,13 @@ import {
   useNexusOrchestrate,
 } from '../hooks/useNexusQueues'
 import FractalQueueCard, { type NexusTask } from '../components/FractalQueueCard'
+
+interface QueueHealthRow {
+  total_pending: number
+  total_assigned: number
+  total_overdue: number
+  [key: string]: unknown
+}
 
 function HealthBadge({ value, label }: { value: unknown; label: string }) {
   return (
@@ -51,8 +58,9 @@ function ColumnHeader({
 
 export default function FractalQueuesPanel() {
   const { user } = useAuth()
-  const companyId: string = (user as unknown as Record<string, unknown>)?.company_id as string || ''
-  const departmentId: string = (user as unknown as Record<string, unknown>)?.department_id as string || ''
+  const typedUser = user as AuthUser | null
+  const companyId: string = String(typedUser?.company_id ?? '')
+  const departmentId: string = typedUser?.department_id ?? ''
   const [selectedTask, setSelectedTask] = useState<NexusTask | null>(null)
 
   // ── Datos ────────────────────────────────────────────────────────────────────
@@ -79,7 +87,9 @@ export default function FractalQueuesPanel() {
     orchestrate.mutate()
   }
 
-  const healthRow = Array.isArray(health) ? (health[0] as unknown as Record<string, unknown>) : (health as unknown as Record<string, unknown> | null)
+  const healthRow: QueueHealthRow | null = Array.isArray(health)
+    ? (health[0] as QueueHealthRow) ?? null
+    : (health as QueueHealthRow | null)
 
   return (
     <div className="p-6 space-y-6">
@@ -137,7 +147,7 @@ export default function FractalQueuesPanel() {
           <ColumnHeader
             icon={GitMerge}
             title="Empresa (N2)"
-            count={(companyQueue as unknown[]).length}
+            count={Array.isArray(companyQueue) ? companyQueue.length : 0}
             color="bg-gradient-to-r from-orange-500 to-orange-600"
           />
 
@@ -161,7 +171,7 @@ export default function FractalQueuesPanel() {
                 <div key={i} className="h-16 bg-gray-100 rounded-lg animate-pulse" />
               ))}
             </div>
-          ) : (companyQueue as unknown[]).length === 0 ? (
+          ) : !Array.isArray(companyQueue) || companyQueue.length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-8">Sin datos de empresa</p>
           ) : (
             <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">

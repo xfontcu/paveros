@@ -147,7 +147,7 @@ export default function MessageBubble({ message, conversationId, onOpenSql, char
               <BarChart3 size={14} className="animate-pulse" /> Generando grafico...
             </div>
           }>
-            <DynamicChart config={chartConfig as unknown as import('./DynamicChart').ChartConfig} />
+            <DynamicChart config={chartConfig as import('./DynamicChart').ChartConfig} />
           </Suspense>
         )}
 

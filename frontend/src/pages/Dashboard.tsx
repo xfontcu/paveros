@@ -943,7 +943,7 @@ export default function Dashboard() {
                 </div>
               </div>
             ))}
-            {(!activity || !(activity as unknown[]).length) && <p className="text-gray-400 text-center py-6">{t('dashboard.noRecentActivity')}</p>}
+            {(!activity || !Array.isArray(activity) || !activity.length) && <p className="text-gray-400 text-center py-6">{t('dashboard.noRecentActivity')}</p>}
           </div>
         </Card>
       </div>}

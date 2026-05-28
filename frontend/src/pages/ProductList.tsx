@@ -39,7 +39,7 @@ export default function ProductList() {
     const list = (data as { items: Record<string, unknown>[] })?.items || (data as Record<string, unknown>[]) || []
     const originalLength = list.length
     const currentCompanyId = user?.company_id
-    const filtered = list.filter(p => !(p.deleted_at as unknown) && (!p.company_id || p.company_id === currentCompanyId))
+    const filtered = list.filter(p => !p.deleted_at && (!p.company_id || p.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
       console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en ProductList`)
     }

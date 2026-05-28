@@ -29,6 +29,7 @@ interface Shipment {
   empresa: string
   dias_transito: number | null
   num_lineas: number
+  deleted_at?: string | null
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Truck }> = {
@@ -62,7 +63,7 @@ export default function ShipmentList() {
       // Defense in depth: filter deleted_at defensively
       let items = res.data.items ?? []
       const originalLength = items.length
-      items = items.filter((s: Shipment & Record<string, unknown>) => !(s.deleted_at as unknown))
+      items = items.filter((s: Shipment) => !s.deleted_at)
       if (items.length < originalLength) {
         console.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en ShipmentList`)
       }

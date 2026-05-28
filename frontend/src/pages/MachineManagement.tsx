@@ -62,7 +62,7 @@ interface Machine {
 function CategorySpecsHint({ category }: { category: string }) {
   const { data, isLoading } = useMachineCategorySpecs(category)
   if (isLoading || !data) return null
-  const count = Array.isArray(data) ? (data as unknown[]).length : 0
+  const count = Array.isArray(data) ? data.length : 0
   if (count === 0) return null
   return (
     <p className="text-[10px] text-gray-400 mt-1 flex items-center gap-1">

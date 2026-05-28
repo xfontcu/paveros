@@ -94,6 +94,7 @@ function protectGlobals(): void {
 
   // Prevent eval() usage from console
   try {
+      // window.eval no está en el tipo Window estándar de TS — cast necesario para parchear la propiedad
       ;(window as unknown as Record<string, unknown>).eval = () => {
       throw new Error('eval() is disabled for security')
     }

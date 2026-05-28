@@ -232,8 +232,8 @@ export default function WorkOrderCreate() {
     setTemplatesLoading(true)
     try {
       const res = await machiningTemplatesApi.list()
-      const items = normalizeApiList(res)
-      setTemplates(items as unknown as MachiningTemplate[])
+      const items = normalizeApiList<MachiningTemplate>(res)
+      setTemplates(items)
     } catch { /* silent */ } finally {
       setTemplatesLoading(false)
     }
@@ -356,7 +356,7 @@ export default function WorkOrderCreate() {
     }
 
     createWO.mutate(
-      payload as unknown as import('../services/types').WOCreate,
+      payload as import('../services/types').WOCreate,
       {
         onSuccess: async (data: Record<string, unknown>) => {
           const newId = data?.id || data?.wo_id

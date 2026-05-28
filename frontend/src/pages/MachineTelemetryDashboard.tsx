@@ -77,7 +77,7 @@ export default function MachineTelemetryDashboard() {
     )
   }
 
-  const m = latest as unknown as MachineLatestData
+  const m = latest as MachineLatestData
   const oeeSnapshots = oeeData?.snapshots || []
   const lastOEE = oeeSnapshots[0] // Most recent
   const targets = oeeData?.targets

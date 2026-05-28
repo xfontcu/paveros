@@ -59,7 +59,7 @@ export default function StripDesignList() {
     const list = (data as { items: Record<string, unknown>[] })?.items || []
     const originalLength = list.length
     const currentCompanyId = user?.company_id
-    const filtered = list.filter(s => !(s.deleted_at as unknown) && (!s.company_id || s.company_id === currentCompanyId))
+    const filtered = list.filter(s => !s.deleted_at && (!s.company_id || s.company_id === currentCompanyId))
     if (filtered.length < originalLength) {
       console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted o cross-company en StripDesignList`)
     }

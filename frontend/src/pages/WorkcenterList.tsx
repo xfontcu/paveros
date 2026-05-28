@@ -37,7 +37,7 @@ export default function WorkcenterList() {
   const items = (() => {
     const list = normalizeApiList(rawData)
     const originalLength = list.length
-    const filtered = list.filter(w => !(w.deleted_at as unknown))
+    const filtered = list.filter(w => !w.deleted_at)
     if (filtered.length < originalLength) {
       console.warn(`[SECURITY] Backend devolvió ${originalLength - filtered.length} registros deleted en WorkcenterList`)
     }

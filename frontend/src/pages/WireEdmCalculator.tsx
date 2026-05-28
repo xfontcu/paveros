@@ -198,7 +198,7 @@ function SpeedTableModal({ machineId, machineName, onClose }: { machineId: strin
         </div>
         <div className="flex justify-end gap-2 px-4 py-2.5 border-t border-slate-200 bg-slate-50">
           <button onClick={onClose} className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 rounded border border-slate-300 bg-white">Tancar</button>
-          <button onClick={async () => { await update.mutateAsync({ machineId, data: rows as unknown as Record<string, unknown>[] }); onClose() }}
+          <button onClick={async () => { await update.mutateAsync({ machineId, data: rows as Record<string, unknown>[] }); onClose() }}
             disabled={update.isPending}
             className="px-3 py-1.5 text-xs text-white bg-paver-blue hover:bg-paver-blue/90 rounded font-medium disabled:opacity-50">
             {update.isPending ? 'Guardant...' : 'Guardar'}

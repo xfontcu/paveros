@@ -72,8 +72,11 @@ function useManufacturingOrderStateMutation(endpoint: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (id: string) =>
-      (manufacturingOrdersApi[endpoint as keyof typeof manufacturingOrdersApi] as any)(id),
+    mutationFn: (id: string) => {
+      type StateAction = (id: string) => Promise<unknown>
+      const action = manufacturingOrdersApi[endpoint as keyof typeof manufacturingOrdersApi] as StateAction
+      return action(id)
+    },
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.manufacturingOrders.detail(id) })
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.manufacturingOrders.lists() })

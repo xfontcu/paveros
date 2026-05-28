@@ -183,10 +183,9 @@ export function useBehavioralTracking(enabled: boolean = true) {
 
   // Obtener fingerprint del dispositivo (simplificado)
   const getDeviceFingerprint = (): string => {
-    const nav = navigator as any
     return [
-      nav.userAgent,
-      nav.language,
+      navigator.userAgent,
+      navigator.language,
       new Date().getTimezoneOffset(),
       screen.width + 'x' + screen.height,
     ].join('|')

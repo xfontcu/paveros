@@ -74,7 +74,8 @@ const statusLabels: Record<string, string> = {
   DISMISSED: 'Descartado'
 };
 
-const statusColors: Record<string, string> = {
+type BadgeStatus = 'success' | 'processing' | 'error' | 'default' | 'warning'
+const statusColors: Record<string, BadgeStatus> = {
   PENDING: 'processing',
   DELIVERED: 'processing',
   READ: 'success',
@@ -413,7 +414,7 @@ export const NotificationCenter: React.FC = () => {
                     width: 100,
                     render: (status) => (
                       <Badge
-                        status={statusColors[status] as any}
+                        status={statusColors[status]}
                         text={statusLabels[status] || status}
                       />
                     )
@@ -516,7 +517,7 @@ export const NotificationCenter: React.FC = () => {
             <div>
               <strong>Estado:</strong>{' '}
               <Badge
-                status={statusColors[selectedNotification.delivery_status] as any}
+                status={statusColors[selectedNotification.delivery_status]}
                 text={statusLabels[selectedNotification.delivery_status] || selectedNotification.delivery_status}
               />
             </div>

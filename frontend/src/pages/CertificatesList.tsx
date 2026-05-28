@@ -42,7 +42,7 @@ export default function CertificatesList() {
       let list = normalizeApiList(data)
       const originalLength = list.length
       const currentCompanyId = user?.company_id
-      list = list.filter(c => !(c.deleted_at as unknown) && (!c.company_id || c.company_id === currentCompanyId))
+      list = list.filter(c => !c.deleted_at && (!c.company_id || c.company_id === currentCompanyId))
       if (list.length < originalLength) {
         console.warn(`[SECURITY] Backend devolvió ${originalLength - list.length} registros deleted o cross-company en CertificatesList`)
       }

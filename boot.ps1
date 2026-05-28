@@ -93,7 +93,7 @@ $env:OLLAMA_MODELS = "F:\PaverOS\ai\ollama\models"
 
 Write-Host ""
 Write-Host "[3/4] Backend FastAPI (puerto 8012)" -ForegroundColor Yellow
-$backend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 8012 | Measure-Object).Count
+$backend_running = (Get-NetTCPConnection -State Listen -LocalPort 8012 -ErrorAction SilentlyContinue | Measure-Object).Count  # FIX 2026-05-28 Bug 3 Haiku: -LocalPort 8012 filtro nativo (era pipe Where-Object escaneando TODA tabla TCP)
 if ($backend_running -eq 0) {
     # FIX 2026-05-28 (Bug 1 inventario backend): limpiar __pycache__ para evitar
     # que bytecode obsoleto se cargue (visi_watcher pyc stale tras V486 schema rename).
@@ -126,7 +126,7 @@ try {
 # ─── 4. Frontend Vite ────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host '[4/4] Frontend Vite (puerto 3001)' -ForegroundColor Yellow
-$frontend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 3001 | Measure-Object).Count
+$frontend_running = (Get-NetTCPConnection -State Listen -LocalPort 3001 -ErrorAction SilentlyContinue | Measure-Object).Count  # FIX 2026-05-28 Bug 3 Haiku: -LocalPort 3001 filtro nativo
 if ($frontend_running -eq 0) {
     Write-Host "      arrancando Vite dev (puede tardar 20s)..." -ForegroundColor Gray
     Start-Process -FilePath "cmd.exe" `

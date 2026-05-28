@@ -112,7 +112,7 @@ export default function MessageBubble({
             </div>
           }>
             <DynamicChart
-              config={msg.chartConfig as unknown as import('../AiItChat/DynamicChart').ChartConfig}
+              config={msg.chartConfig as import('../AiItChat/DynamicChart').ChartConfig}
               variant="light"
             />
           </Suspense>

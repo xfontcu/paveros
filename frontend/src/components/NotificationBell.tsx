@@ -13,6 +13,7 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { dashboard, stock } from '../services/api'
 import api from '../services/api'
+import type { StockAlert } from '../services/types'
 
 type Alert = {
   type: string
@@ -128,7 +129,7 @@ export default function NotificationBell() {
   })
 
   // Polling alertas stock cada 60s
-  const { data: stockAlertsData } = useQuery({
+  const { data: stockAlertsData } = useQuery<StockAlert[]>({
     queryKey: ['stock-alerts-notif'],
     queryFn: () => stock.getAlerts(),
     refetchInterval: isPageVisible ? 30_000 : false,
@@ -210,18 +211,18 @@ export default function NotificationBell() {
     }
 
     // Stock alerts
-    const stockAlerts = (stockAlertsData as unknown as StockAlertNotif[]) || []
+    const stockAlerts: StockAlert[] = stockAlertsData || []
     for (const s of stockAlerts) {
-      if (s.status !== 'critical' && s.status !== 'low') continue
+      if (s.severity !== 'critical' && s.severity !== 'low') continue
       const id = `stock-${s.component_name}`
       if (dismissed.has(id)) continue
       list.push({
         id,
         source: 'stock',
         type: 'stock',
-        severity: s.status === 'critical' ? 'critical' : 'high',
+        severity: s.severity === 'critical' ? 'critical' : 'high',
         title: `Stock bajo: ${s.component_name}`,
-        detail: `Disponible: ${s.available_quantity} / Min: ${s.min_stock_level}`,
+        detail: `Disponible: ${s.current_quantity} / Min: ${s.min_stock_level}`,
         icon: 'package',
       })
     }

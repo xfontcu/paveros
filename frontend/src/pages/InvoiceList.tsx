@@ -29,6 +29,7 @@ interface Invoice {
   empresa: string
   dias_hasta_vencimiento: number | null
   num_lineas: number
+  deleted_at?: string | null
 }
 
 const STATUS_CONFIG: Record<string, { labelKey: string; color: string }> = {
@@ -67,7 +68,7 @@ export default function InvoiceList() {
       // Defense in depth: filter deleted_at defensively
       let items = res.data.items ?? []
       const originalLength = items.length
-      items = items.filter((i: Invoice & Record<string, unknown>) => !(i.deleted_at as unknown))
+      items = items.filter((i: Invoice) => !i.deleted_at)
       if (items.length < originalLength) {
         console.warn(`[SECURITY] Backend devolvió ${originalLength - items.length} registros deleted en InvoiceList`)
       }
