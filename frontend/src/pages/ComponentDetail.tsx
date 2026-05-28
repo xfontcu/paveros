@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams, Link } from 'react-router-dom'
 import {
   Package, Tag, Wrench, Image as ImageIcon, FileText, Layers, Ruler,
-  Shield, Euro, Clock, Hash, ArrowLeft, CheckCircle, XCircle, AlertTriangle,
+  Shield, Euro, Clock, Hash, ArrowLeft, XCircle, AlertTriangle,
 } from 'lucide-react'
 import { components } from '../services/api'
 import { Card } from '../components/ui'
@@ -71,7 +71,7 @@ function fmtDate(v: unknown): string {
 }
 
 export default function ComponentDetail() {
-  const { t } = useTranslation()
+  useTranslation()
   const { id } = useParams<{ id: string }>()
   const [comp, setComp] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -104,12 +104,21 @@ export default function ComponentDetail() {
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold font-mono flex items-center gap-3">
-              {comp.position_code}<span className="text-gray-400">-</span>{comp.revision_code}
-              <span className="text-sm font-sans font-normal text-gray-500">
-                Troquel <EntityLink type="die" id={comp.die_id} label={comp.die_number || ''} />
-              </span>
+            {/* Smart-code MDCT 4.3.35 (POS-DescCamel-REV-NºTroquel) — Director constitucional 2026-05-25 */}
+            <h1 className="text-2xl font-bold font-mono text-paver-gold leading-tight">
+              {comp.smart_code_canonical || `${comp.position_code}-${comp.revision_code || '//'}-${comp.die_number_cache || ''}`}
             </h1>
+            <div className="text-sm text-gray-500 flex items-center gap-2 flex-wrap">
+              <span className="font-mono">{comp.position_code}<span className="text-gray-400">-</span>{comp.revision_code}</span>
+              <span>·</span>
+              <span>Troquel <EntityLink type="die" id={comp.die_id} label={comp.die_number || ''} /></span>
+              {comp.smart_code_base && comp.smart_code_base !== comp.smart_code_canonical && (
+                <>
+                  <span>·</span>
+                  <span className="font-mono text-gray-400">base: {comp.smart_code_base}</span>
+                </>
+              )}
+            </div>
 
             {/* Badges row */}
             <div className="flex items-center gap-2 flex-wrap">

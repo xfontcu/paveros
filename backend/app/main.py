@@ -37,6 +37,9 @@ from app.workers.embedding_worker import embedding_worker_loop  # 2026-05-24
 from app.workers.predictions_worker import predictions_worker_loop  # 2026-05-24
 from app.workers.audit_anomaly_worker import audit_anomaly_worker_loop  # V443 LLM refinement 2026-05-24
 from app.workers.concilio_worker import concilio_worker_loop             # V452 Concilio 9 expertos 2026-05-24
+from app.workers.speech_worker import speech_worker_loop                 # V501 F3 BD habla Piper TTS 2026-05-27
+from app.workers.visi_trigger_worker import visi_trigger_worker_loop      # V510 VISI hotkey VBA trigger 2026-05-27
+from app.workers.claude_session_capture import claude_session_capture_loop  # V512 captura conversaciones Claude 2026-05-27
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -90,6 +93,7 @@ from app.api.routes import (
     meetings,
     external_projects,
     visi_integration,
+    visi_import_v479,  # V479+V510 preview-import + browse-folder + trigger-from-bd
     product_versions,
     raw_materials,
     commercial_legacy as commercial,  # DEPRECATED: usar commercial_v2 — mantener para backwards compatibility
@@ -196,7 +200,10 @@ from app.api.routes import (
     workers_health,
     companies as companies_router,
     ui_matrix,
+    ui_layouts,  # V513 panels redimensionables persistentes 2026-05-27
+    ai_voice,    # V501 BD habla (POST /speak + GET /audio/{id}) 2026-05-27
     ai_dashboard,
+    ai_zero_typing,  # Concilio acción 4 2026-05-27 — wire ai.zero_typing_violations frontend
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -365,8 +372,43 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [audit_anomaly_worker] no pudo iniciarse: %s", e)
 
+        # Worker 13: Speech Worker Piper TTS (V501 F3, 2026-05-27)
+        # Procesa ai.spoken_responses status='pending' → Piper TTS → WAV → status='ready'.
+        # Sin Piper instalado: marca cada item como error con mensaje claro.
+        # Configurable env: SPEECH_WORKER_ENABLED, SPEECH_PIPER_BIN, SPEECH_PIPER_MODEL.
+        try:
+            t = asyncio.create_task(speech_worker_loop(), name="speech_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [speech_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [speech_worker] no pudo iniciarse: %s", e)
+
+        # Worker 14: VISI Trigger Worker (V510, 2026-05-27)
+        # Polling F:/PaverOS/storage/visi/trigger/*.json (trigger files escritos
+        # por macro VBA hotkey Ctrl+Shift+P dentro VISI). Llama internamente al
+        # pipeline _run_extract_and_adapt sin HTTP ni auth (service account context).
+        # Frontend `/ingenieria/import-visi` muestra preview → Director confirma.
+        try:
+            t = asyncio.create_task(visi_trigger_worker_loop(), name="visi_trigger_worker")
+            _worker_tasks.append(t)
+            logger.info("Worker [visi_trigger_worker] iniciado.")
+        except Exception as e:
+            logger.error("Worker [visi_trigger_worker] no pudo iniciarse: %s", e)
+
+        # Worker 15: Claude Session Capture (V512, 2026-05-27)
+        # Polling .jsonl files de Claude Code (C:/Users/.../.claude/projects/*.jsonl)
+        # persiste cada turn en ai.messages + ai.conversations (idempotente vía
+        # external_message_id). Doctrina bootstrap teacher-student Director: "todas
+        # conversaciones y acciones quedan registradas para training futuro".
+        try:
+            t = asyncio.create_task(claude_session_capture_loop(), name="claude_session_capture")
+            _worker_tasks.append(t)
+            logger.info("Worker [claude_session_capture] iniciado.")
+        except Exception as e:
+            logger.error("Worker [claude_session_capture] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 12", active)
+        logger.info("Workers/one-shots activos: %d / 15", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
@@ -556,6 +598,7 @@ app.include_router(knowledge.router, prefix=f"{settings.API_PREFIX}/knowledge", 
 app.include_router(meetings.router, prefix=f"{settings.API_PREFIX}/meetings", tags=["Reuniones"])
 app.include_router(external_projects.router, prefix=f"{settings.API_PREFIX}/external-projects", tags=["Proyectos Externos"])
 app.include_router(visi_integration.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Integración"])
+app.include_router(visi_import_v479.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Import V479+V510"])
 app.include_router(product_versions.router, prefix=settings.API_PREFIX, tags=["Revisiones Pieza/Troquel"])
 app.include_router(raw_materials.router, prefix=f"{settings.API_PREFIX}/raw-materials", tags=["Materia Prima"])
 # DEPRECATED: commercial_legacy.py — endpoints migrados a commercial_v2.py bajo /v1/*
@@ -675,6 +718,9 @@ app.include_router(paveros_router, prefix=f"{settings.API_PREFIX}/paveros", tags
 
 # ── ADR-015 UI Matrix: sidebar extendido, validaciones, device profiles, AI widgets, badge-login
 app.include_router(ui_matrix.router, prefix=settings.API_PREFIX, tags=["UI Matrix ADR-015"])
+app.include_router(ui_layouts.router, prefix=f"{settings.API_PREFIX}/ui", tags=["UI Panel Layouts V513"])
+app.include_router(ai_voice.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Voice V501 BD habla"])
+app.include_router(ai_zero_typing.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Zero-Typing Violations Concilio acción 4"])
 
 
 @app.get(f"{settings.API_PREFIX}/controller/test-alive", tags=["Controller Financiero"])

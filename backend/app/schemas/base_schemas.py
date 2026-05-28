@@ -78,7 +78,7 @@ class BaseMixin(BaseModel):
         return str(uuid.uuid4())
 
     class Config:
-        orm_mode = True
+        from_attributes = True
         use_enum_values = True
         json_encoders = {
             datetime: lambda v: v.isoformat() if v else None,
@@ -124,7 +124,7 @@ class CompanyMixin(BaseModel):
             raise ValueError(f"Invalid company_id: {v}")
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -230,7 +230,7 @@ class AuditMixin(BaseModel):
         return str(v)
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -317,7 +317,7 @@ class MasterDataBase(RLSEnabledBase):
     is_active: bool = Field(default=True, description="Logical deletion flag")
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class TransactionBase(RLSEnabledBase):
@@ -335,7 +335,7 @@ class TransactionBase(RLSEnabledBase):
     )
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
 
 class AuditableBase(RLSEnabledBase):
@@ -346,4 +346,4 @@ class AuditableBase(RLSEnabledBase):
     reviewed_at: Optional[datetime] = Field(default=None)
 
     class Config:
-        orm_mode = True
+        from_attributes = True

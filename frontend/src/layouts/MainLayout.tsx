@@ -29,6 +29,10 @@ import { useSidebarAccessMap } from '../hooks/useSidebarAccessMap'
 // AiPanel (~30KB con sub-package: MessageBubble, useAiChat, types).
 // Lazy-load saca peso del bundle inicial. Se carga cuando aiPanelOpen en su propio render.
 const AiPanel = lazy(() => import('../components/AiPanel'))
+// V513 panels redimensionables persistentes 2026-05-27 (CSS drag handle nativo +
+// usePanelLayout localStorage+BD sync; PanelGroup v4 librería rollback por bug
+// entrada/salida condicional del AiPanel tras toggle).
+import usePanelLayout from '../hooks/usePanelLayout'
 import { TutorialProvider } from '../contexts/TutorialContext'
 import Breadcrumbs from '../components/ui/Breadcrumbs'
 import {
@@ -518,6 +522,7 @@ export default function MainLayout() {
     aiPanelOpen, setAiPanelOpen,
   } = useApp()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const { layout, setLayout } = usePanelLayout()  // V513 panels persistentes
   const location = useLocation()
   const [expandedGroups, setExpandedGroups] = useState<string[]>(() => {
     // Auto-expandir el grupo y subgrupo que contienen la ruta actual
@@ -1050,24 +1055,61 @@ export default function MainLayout() {
           </div>
         )}
 
-        {/* ═══ CONTENT + AI PANEL ═══ */}
-        <div className="flex-1 flex min-h-0">
-          {/* Main content */}
+        {/* ═══ CONTENT + AI PANEL ═══ flexbox simple + resize handle CSS native
+            (Rollback PanelGroup v4 2026-05-27 — entrada/salida condicional causaba
+            que aiPanel no se montara tras toggle. Implementación nueva: aside
+            con width controlado por usePanelLayout + drag handle CSS).
+            Persiste vía usePanelLayout (localStorage + BD sync debounce 2s). */}
+        <div className="flex-1 flex min-h-0 relative">
           <main id="main-content" className="flex-1 min-w-0 overflow-y-auto overflow-x-auto p-4 lg:p-5">
             <Breadcrumbs />
             <Outlet />
           </main>
-
-          {/* Panel IA lateral — visible solo en pantallas grandes (>=1536px) por defecto.
-              En pantallas medianas (1280-1535) el sidebar+main necesitan todo el espacio;
-              el usuario puede abrirlo manualmente con aiPanelOpen toggle. */}
           {aiPanelOpen && (
-            <aside className="hidden lg:flex flex-col w-72 border-l border-gray-200 dark:border-dark-border flex-shrink-0">
-              <NexusAiWidgetsBar />
-              <Suspense fallback={null}>
-                <AiPanel />
-              </Suspense>
-            </aside>
+            <>
+              {/* Drag handle: 8px barra vertical hover oro */}
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Redimensionar panel IA"
+                tabIndex={0}
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  const startX = e.clientX
+                  const startW = typeof layout.aiPanelWidth === 'number' ? layout.aiPanelWidth : 288
+                  const onMove = (ev: PointerEvent) => {
+                    const delta = startX - ev.clientX
+                    const newW = Math.max(200, Math.min(640, startW + delta))
+                    setLayout({ aiPanelWidth: newW })
+                  }
+                  const onUp = () => {
+                    document.removeEventListener('pointermove', onMove)
+                    document.removeEventListener('pointerup', onUp)
+                    document.body.style.cursor = ''
+                    document.body.style.userSelect = ''
+                  }
+                  document.body.style.cursor = 'col-resize'
+                  document.body.style.userSelect = 'none'
+                  document.addEventListener('pointermove', onMove)
+                  document.addEventListener('pointerup', onUp)
+                }}
+                style={{ width: 8, cursor: 'col-resize', touchAction: 'none' }}
+                className="relative group flex-shrink-0 hidden lg:block"
+              >
+                <div className="absolute inset-0 bg-gray-200 group-hover:bg-paver-gold transition-colors" />
+              </div>
+              <aside
+                style={{ width: typeof layout.aiPanelWidth === 'number' ? layout.aiPanelWidth : 288 }}
+                className="hidden lg:flex flex-col h-full border-l border-gray-200 dark:border-dark-border flex-shrink-0"
+              >
+                <NexusAiWidgetsBar />
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden scrollbar-thin">
+                  <Suspense fallback={null}>
+                    <AiPanel />
+                  </Suspense>
+                </div>
+              </aside>
+            </>
           )}
         </div>
       </div>

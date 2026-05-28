@@ -56,7 +56,7 @@ class CreateNotificationRequest(BaseModel):
     action_url: Optional[str] = Field(None, max_length=500)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "recipient_user_id": "550e8400-e29b-41d4-a716-446655440000",
                 "alert_type": "QUALITY_ALERT",
@@ -81,7 +81,7 @@ class CreateAlertSubscriptionRequest(BaseModel):
     quiet_hours_end: Optional[time] = None
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "alert_type": "QUALITY_ALERT",
                 "notify_via_app": True,
@@ -98,7 +98,7 @@ class MarkNotificationReadRequest(BaseModel):
     notification_id: int
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "notification_id": 12345
             }
@@ -111,7 +111,7 @@ class SendNotificationRequest(BaseModel):
     recipient_override: Optional[str] = None
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "notification_id": 12345,
                 "delivery_channels": ["APP", "EMAIL"],
@@ -139,7 +139,7 @@ class NotificationResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "notification_id": 12345,
                 "alert_type": "QUALITY_ALERT",
@@ -179,7 +179,7 @@ class NotificationListResponse(BaseModel):
     notifications: List[NotificationResponse]
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "total_count": 45,
                 "unread_count": 3,
@@ -224,7 +224,7 @@ class SendNotificationResponse(BaseModel):
     message: str = "Notification queued for delivery"
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "notification_id": 12345,
                 "channels_queued": ["APP", "EMAIL"],
@@ -240,7 +240,7 @@ class BatchNotificationsResponse(BaseModel):
     message: str
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "sent_count": 45,
                 "failed_count": 2,

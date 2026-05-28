@@ -598,7 +598,7 @@ def _extract_search_query(message: str) -> str:
 # ── Pydantic Schemas ────────────────────────────────────────────────────────
 
 class CreateConversationRequest(BaseModel):
-    model_config = {"from_attributes": True}
+    model_config = {"from_attributes": True, "protected_namespaces": ()}
 
     title: Optional[str] = None
     model_id: Optional[int] = None

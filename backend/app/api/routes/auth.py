@@ -1261,276 +1261,59 @@ class WebAuthnLoginResponse(BaseModel):
     error: str = None
 
 
-@router.post("/fido2/register", response_model=BiometricEnrollmentResponse)
+@router.post("/fido2/register", status_code=410)
 @limiter.limit("10/minute")
-@catch_api_errors
-def register_biometric(
-    request: Request,
-    data: BiometricEnrollmentRequest,
-    current_user: dict = Depends(get_current_user),
-    db: Database = Depends(get_db)
-):
-    """Registra un biométrico (cara, iris, huella) para autenticación sin contraseña.
-    Crea una entrada en dome_biometric.biometric_enrollments."""
-
-    # Obtener user_id del usuario autenticado
-    user_id = current_user.get("id")
-    company_id = current_user.get("company_id")
-    if not user_id or not company_id:
-        raise HTTPException(status_code=401, detail="Autenticación requerida")
-
-    # Validaciones
-    if data.biometricType not in ["face", "iris", "fingerprint"]:
-        raise HTTPException(
-            status_code=400,
-            detail="biometricType debe ser 'face', 'iris' o 'fingerprint'"
-        )
-
-    if not data.enrollmentHash:
-        raise HTTPException(status_code=400, detail="enrollmentHash requerido")
-
-    if data.qualityScore < 60:
-        raise HTTPException(status_code=400, detail="Calidad insuficiente (min 60%)")
-
-    now = datetime.now(timezone.utc)
-
-    try:
-        # Guardar en BD (tabla dome_biometric.biometric_enrollments)
-        db.execute_non_query(
-            """INSERT INTO dome_biometric.biometric_enrollments (
-                company_id, user_id, biometric_type, enrollment_hash, quality_score,
-                created_at, updated_at, is_active
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1)""",
-            [company_id, user_id, data.biometricType, data.enrollmentHash,
-             data.qualityScore, now, now]
-        )
-
-        return BiometricEnrollmentResponse(
-            success=True,
-            message="Biométrico registrado exitosamente",
-            enrollmentId=user_id
-        )
-
-    except (ValueError, TypeError, KeyError, IndexError):
-        logger.debug("register_biometric: data error inserting enrollment")
-        return BiometricEnrollmentResponse(
-            success=False,
-            message="Error de datos al registrar biométrico",
-            error="data_error"
-        )
-    except Exception as e:
-        _log_exception_safely("Register biometric", e)
-        return BiometricEnrollmentResponse(
-            success=False,
-            message="Error al registrar biométrico",
-            error=str(e)[:200]
-        )
-
-
-@router.post("/fido2/verify", response_model=BiometricVerificationResponse)
-@limiter.limit("20/minute")
-@catch_api_errors
-def verify_biometric(
-    request: Request,
-    data: BiometricVerificationRequest,
-    current_user: dict = Depends(get_current_user),
-    db: Database = Depends(get_db)
-):
-    """Verifica un biométrico capturado contra el biométrico registrado.
-    Compara verificationHash con enrollmentHash almacenado."""
-
-    if not data.enrollmentId:
-        raise HTTPException(status_code=400, detail="enrollmentId requerido")
-
-    if not data.verificationHash:
-        raise HTTPException(status_code=400, detail="verificationHash requerido")
-
-    try:
-        # Buscar enrollment registrado
-        rows = db.execute_query(
-            """SELECT enrollment_id, enrollment_hash, quality_score, user_id, company_id
-               FROM dome_biometric.biometric_enrollments
-               WHERE user_id = ? AND is_active = 1""",
-            [data.enrollmentId]
-        )
-
-        if not rows:
-            return BiometricVerificationResponse(
-                success=False,
-                message="Enrollment no encontrado",
-                match=False,
-                error="enrollment_not_found"
-            )
-
-        enrollment = rows[0]
-        stored_hash = enrollment["enrollment_hash"]
-
-        # Simulación: verificar que los hashes coincidan (en producción usar WebAuthn verification)
-        # Para demo: comparar strings directamente
-        match = (data.verificationHash == stored_hash)
-
-        # Registrar intento en audit
-        now = datetime.now(timezone.utc)
-        staff_id = request.state.user_id
-        company_id = request.state.company_id
-        db.execute_non_query(
-            """INSERT INTO dbo.biometric_audit_log (
-                staff_id, company_id, event_type, result, ip_address,
-                device_info, timestamp
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            [staff_id, company_id, "biometric_verify",
-             "SUCCESS" if match else "FAILURE",
-             _get_client_ip(request),
-             request.headers.get("User-Agent", "unknown"), now]
-        )
-
-        return BiometricVerificationResponse(
-            success=match,
-            message="Biométrico verificado" if match else "Biométrico no coincide",
-            match=match,
-            matchConfidence=data.matchConfidence if match else 0
-        )
-
-    except (ValueError, TypeError, KeyError, IndexError):
-        logger.debug("verify_biometric: data error querying enrollment")
-        return BiometricVerificationResponse(
-            success=False,
-            message="Error de datos al verificar biométrico",
-            match=False,
-            error="data_error"
-        )
-    except Exception as e:
-        _log_exception_safely("Verify biometric", e)
-        return BiometricVerificationResponse(
-            success=False,
-            message="Error al verificar biométrico",
-            match=False,
-            error=str(e)[:200]
-        )
-
-
-@router.post("/fido2/login", response_model=WebAuthnLoginResponse)
-@limiter.limit("10/minute")
-@catch_api_errors
-def login_webauthn(
-    request: Request,
-    data: WebAuthnLoginRequest,
-    response: Response,
-    db: Database = Depends(get_db)
-):
-    """Login sin contraseña usando WebAuthn. Valida credentialSignature contra
-    registros en dome_sec.fido2_credentials y verifica cloning detection (signCount)."""
-
-    if not data.webauthnId:
-        raise HTTPException(status_code=400, detail="webauthnId requerido")
-
-    if not data.credentialSignature:
-        raise HTTPException(status_code=400, detail="credentialSignature requerido")
-
-    try:
-        # Buscar credencial registrada
-        rows = db.execute_query(
-            """SELECT id, staff_id, credential_signature, sign_count, enrollment_id
-               FROM dome_sec.fido2_credentials
-               WHERE webauthn_id = ? AND is_active = 1""",
-            [data.webauthnId]
-        )
-
-        if not rows:
-            # Log intento fallido
-            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False)
-            raise HTTPException(
-                status_code=401,
-                detail="Credencial WebAuthn no encontrada"
-            )
-
-        credential = rows[0]
-        staff_id = credential["staff_id"]
-        stored_signature = credential["credential_signature"]
-        stored_sign_count = credential.get("sign_count", 0) or 0
-
-        # Validar cloning detection (sign_count debe incrementar)
-        if data.signCount <= stored_sign_count:
-            logger.warning("Posible cloning detectado: staff_id=%s, sign_count=%d vs stored=%d",
-                          staff_id, data.signCount, stored_sign_count)
-            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
-            raise HTTPException(
-                status_code=401,
-                detail="Detección de cloning: sign_count inválido"
-            )
-
-        # Verificar credentialSignature (simulado: comparación directa)
-        if data.credentialSignature != stored_signature:
-            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
-            raise HTTPException(
-                status_code=401,
-                detail="Credencial inválida"
-            )
-
-        # Cargar staff y crear JWT
-        staff_rows = db.execute_query(
-            """SELECT s.id, s.email, s.first_name, s.last_name, s.company_id
-               FROM box00_adn.staff s
-               WHERE s.id = ? AND s.is_active = 1""",
-            [staff_id]
-        )
-
-        if not staff_rows:
-            _log_login_attempt(db, data.webauthnId, _get_client_ip(request), False, staff_id)
-            raise HTTPException(status_code=401, detail="Staff no encontrado")
-
-        user = staff_rows[0]
-
-        # Cargar rol y permisos
-        role_data = _load_role_and_permissions(db, staff_id, user["company_id"])
-
-        # Crear JWT
-        now = datetime.now(timezone.utc)
-        expiration = now + timedelta(hours=24)
-        payload = {
-            "sub": str(user["id"]),
-            "email": user["email"],
-            "role_code": role_data["role_code"],
-            "security_level": role_data["security_level"],
-            "permissions": role_data["permissions"],
-            "iat": int(now.timestamp()),
-            "exp": int(expiration.timestamp()),
-            "auth_method": "webauthn"
+def register_biometric_deprecated(request: Request):
+    """Deprecated 2026-05-27: apuntaba a `dome_biometric.biometric_enrollments`
+    que V503 dropeó (test fixture biometric). El registro W3C standard vive en
+    `webauthn_real.py`:
+      • POST /webauthn/register/begin    → challenge
+      • POST /webauthn/register/complete → public key + sign count
+    Catálogo activo: `security.biometric_signatures`. Director #44 sesión dedicada
+    pendiente para migrar frontend a flujo W3C."""
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "endpoint_gone",
+            "message": "Use el flujo W3C standard /webauthn/register/begin + /complete",
+            "migration": "webauthn_real.py",
         }
-        token = jwt.encode(payload, settings.JWT_SECRET, algorithm="HS256")
+    )
 
-        # Actualizar sign_count en la BD (cloning detection)
-        db.execute_non_query(
-            """UPDATE dome_sec.fido2_credentials
-               SET sign_count = ?, updated_at = ?
-               WHERE id = ?""",
-            [data.signCount, now, credential["id"]]
-        )
 
-        # Log intento exitoso
-        _log_login_attempt(db, data.webauthnId, _get_client_ip(request), True, staff_id)
+@router.post("/fido2/verify", status_code=410)
+@limiter.limit("20/minute")
+def verify_biometric_deprecated(request: Request):
+    """Deprecated 2026-05-27: apuntaba a `dome_biometric.biometric_enrollments`
+    que V503 dropeó. La verificación W3C standard vive en `webauthn_real.py`:
+      • POST /webauthn/authenticate/begin    → challenge
+      • POST /webauthn/authenticate/complete → response signature
+    Catálogo activo: `security.biometric_signatures` con cloning detection real.
+    Director #44 biometría sesión dedicada pendiente."""
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "endpoint_gone",
+            "message": "Use el flujo W3C standard /webauthn/authenticate/begin + /complete",
+            "migration": "webauthn_real.py",
+        }
+    )
 
-        # Guardar JWT en httpOnly cookie
-        response.set_cookie(
-            key="authToken",
-            value=token,
-            max_age=86400,
-            httponly=True,
-            secure=True,
-            samesite="strict"
-        )
 
-        return WebAuthnLoginResponse(
-            success=True,
-            message="Login exitoso",
-            jwt=token
-        )
-
-    except HTTPException:
-        raise
-    except (ValueError, TypeError, KeyError, IndexError):
-        logger.debug("login_webauthn: data error querying credentials")
-        raise HTTPException(status_code=500, detail="Error de datos")
-    except Exception as e:
-        _log_exception_safely("WebAuthn login", e)
-        raise HTTPException(status_code=500, detail="Error al procesar login")
+@router.post("/fido2/login", status_code=410)
+@limiter.limit("10/minute")
+def login_webauthn_deprecated(request: Request):
+    """Deprecated 2026-05-27: apuntaba a `dome_sec.fido2_credentials` (tabla nunca
+    existió). El flujo W3C WebAuthn standard vive en `webauthn_real.py`:
+      • POST /webauthn/authenticate/begin   → challenge
+      • POST /webauthn/authenticate/complete → response signature
+    Catálogo activo: `security.biometric_signatures`. Director #44 biometría
+    sesión dedicada pendiente para migrar frontend `PasswordlessLogin.tsx`."""
+    raise HTTPException(
+        status_code=410,
+        detail={
+            "error": "endpoint_gone",
+            "message": "Use el flujo W3C standard /webauthn/authenticate/begin + /complete",
+            "migration": "webauthn_real.py",
+        }
+    )

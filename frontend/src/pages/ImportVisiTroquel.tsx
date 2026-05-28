@@ -8,7 +8,7 @@
  *
  * Filtro estricto V479: solo bodies con campo `Posición` Recanvis rellenado.
  */
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Upload, Loader2, CheckCircle, XCircle, AlertTriangle, FileCode, ArrowLeft } from 'lucide-react'
 import { visi } from '../services/api'
@@ -36,7 +36,7 @@ interface ComponentRow {
 }
 
 export default function ImportVisiTroquel() {
-  const { t } = useTranslation()
+  useTranslation()
   const [step, setStep] = useState<Step>('select')
   const [wkfFile, setWkfFile] = useState<File | null>(null)
   const [dieOverride, setDieOverride] = useState('')

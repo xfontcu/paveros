@@ -43,19 +43,14 @@ def andon_call(
         cur = conn.cursor()
         try:
             cur.execute("""
-                DECLARE @andon_id UNIQUEIDENTIFIER;
-                EXEC production.sp_andon_call
+                EXEC visual_management.sp_andon_call
+                    @triggered_by   = ?,
                     @event_category = ?,
                     @urgency        = ?,
                     @machine_id     = ?,
-                    @message        = ?,
-                    @company_id     = ?,
-                    @called_by      = ?,
-                    @andon_event_id = @andon_id OUTPUT;
-                SELECT @andon_id AS andon_event_id;
-            """, [data.event_category, data.urgency,
-                  data.machine_id, data.message,
-                  user["company_id"], user["staff_id"]])
+                    @message        = ?;
+            """, [user["staff_id"], data.event_category, data.urgency,
+                  data.machine_id, data.message])
 
             row = cur.fetchone()
         finally:
@@ -84,15 +79,14 @@ def andon_active(
         SELECT ae.id, ae.event_category, ae.urgency, ae.status,
                ae.message, ae.machine_id,
                m.name AS machine_name,
-               FORMAT(ae.called_at, 'yyyy-MM-dd HH:mm:ss') AS called_at,
+               FORMAT(ae.triggered_at, 'yyyy-MM-dd HH:mm:ss') AS called_at,
                CONCAT(s.first_name, ' ', s.last_name) AS called_by_name,
                ae.acknowledged_at, ae.resolved_at
-        FROM production.andon_events ae
+        FROM visual_management.andon_events ae
         LEFT JOIN master.machines m ON m.id = ae.machine_id
-        LEFT JOIN box00_adn.staff s ON s.id = ae.called_by
+        LEFT JOIN box00_adn.staff s ON s.id = ae.triggered_by
         WHERE ae.company_id = ?
           AND ae.status IN ('open', 'acknowledged', 'in_progress')
-          AND ae.is_active = 1
         ORDER BY
             CASE ae.urgency
                 WHEN 'critical' THEN 0
@@ -101,7 +95,7 @@ def andon_active(
                 WHEN 'low'      THEN 3
                 ELSE 4
             END,
-            ae.called_at DESC
+            ae.triggered_at DESC
     """, [cid])
     return rows
 
@@ -116,7 +110,7 @@ def andon_acknowledge(
 ):
     """Supervisor acusa recibo del Andon. Requiere L3+."""
     existing = db.execute_query(
-        "SELECT id, status FROM production.andon_events WHERE id = ? AND is_active = 1",
+        "SELECT id, status FROM visual_management.andon_events WHERE id = ?",
         [andon_id]
     )
     if not existing:
@@ -125,12 +119,11 @@ def andon_acknowledge(
         raise HTTPException(409, f"No se puede acusar recibo: estado actual '{existing[0]['status']}'")
 
     db.execute_non_query("""
-        UPDATE production.andon_events
+        UPDATE visual_management.andon_events
         SET status = 'acknowledged',
             acknowledged_by = ?,
-            acknowledged_at = SYSDATETIME(),
-            modified_at = SYSDATETIME()
-        WHERE id = ? AND is_active = 1
+            acknowledged_at = SYSDATETIME()
+        WHERE id = ?
     """, [data.acknowledged_by, andon_id])
 
     logger.info("Andon %s acknowledged by %s", andon_id, user["email"])
@@ -147,7 +140,7 @@ def andon_resolve(
 ):
     """Resuelve un evento Andon. Requiere L3+."""
     existing = db.execute_query(
-        "SELECT id, status FROM production.andon_events WHERE id = ? AND is_active = 1",
+        "SELECT id, status FROM visual_management.andon_events WHERE id = ?",
         [andon_id]
     )
     if not existing:
@@ -156,13 +149,12 @@ def andon_resolve(
         raise HTTPException(409, "El evento Andon ya está resuelto")
 
     db.execute_non_query("""
-        UPDATE production.andon_events
+        UPDATE visual_management.andon_events
         SET status = 'resolved',
             resolution_notes = ?,
             resolved_by = ?,
-            resolved_at = SYSDATETIME(),
-            modified_at = SYSDATETIME()
-        WHERE id = ? AND is_active = 1
+            resolved_at = SYSDATETIME()
+        WHERE id = ?
     """, [data.resolution_notes, user["staff_id"], andon_id])
 
     logger.info("Andon %s resolved by %s", andon_id, user["email"])

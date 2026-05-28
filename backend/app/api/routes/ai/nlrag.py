@@ -53,6 +53,8 @@ class NLRAGRequest(BaseModel):
 
 
 class NLRAGResponse(BaseModel):
+    model_config = {"protected_namespaces": ()}
+
     answer: str
     sql_generated: Optional[str] = None
     sql_validation: Dict[str, Any] = Field(default_factory=dict)

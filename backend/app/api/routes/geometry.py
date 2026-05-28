@@ -578,22 +578,22 @@ async def compare_geometry_analyses(
     IMPROVEMENT 9: Permite comparar dimensiones, features y topologia
     entre dos versiones de analisis del mismo troquel o distintos.
     """
-    # Fetch both analyses
+    # Fetch both analyses (V519 refactor: schema real engineering.geometry_analysis singular)
     a1 = db.execute_query(
-        "SELECT id, die_id, file_name, file_hash, analysis_status, "
-        "bounding_box_x_mm, bounding_box_y_mm, bounding_box_z_mm, "
+        "SELECT id, die_id, source_file_name, source_file_hash, analysis_status, "
+        "bbox_length_mm, bbox_width_mm, bbox_height_mm, "
         "total_volume_mm3, total_surface_area_mm2, "
-        "body_count, face_count, edge_count, vertex_count, "
+        "num_solids, num_faces, num_edges, num_vertices, "
         "created_at "
-        "FROM engineering.geometry_analyses WHERE id = ?", [id1]
+        "FROM engineering.geometry_analysis WHERE id = ? AND is_active = 1", [id1]
     )
     a2 = db.execute_query(
-        "SELECT id, die_id, file_name, file_hash, analysis_status, "
-        "bounding_box_x_mm, bounding_box_y_mm, bounding_box_z_mm, "
+        "SELECT id, die_id, source_file_name, source_file_hash, analysis_status, "
+        "bbox_length_mm, bbox_width_mm, bbox_height_mm, "
         "total_volume_mm3, total_surface_area_mm2, "
-        "body_count, face_count, edge_count, vertex_count, "
+        "num_solids, num_faces, num_edges, num_vertices, "
         "created_at "
-        "FROM engineering.geometry_analyses WHERE id = ?", [id2]
+        "FROM engineering.geometry_analysis WHERE id = ? AND is_active = 1", [id2]
     )
 
     if not a1:
@@ -604,11 +604,11 @@ async def compare_geometry_analyses(
     a1 = dict(a1[0])
     a2 = dict(a2[0])
 
-    # Calculate diffs for numeric fields
+    # Calculate diffs for numeric fields (V519 schema real)
     numeric_fields = [
-        "bounding_box_x_mm", "bounding_box_y_mm", "bounding_box_z_mm",
+        "bbox_length_mm", "bbox_width_mm", "bbox_height_mm",
         "total_volume_mm3", "total_surface_area_mm2",
-        "body_count", "face_count", "edge_count", "vertex_count",
+        "num_solids", "num_faces", "num_edges", "num_vertices",
     ]
 
     diffs = {}
@@ -626,18 +626,21 @@ async def compare_geometry_analyses(
                 "changed": abs(delta) > 0.001,
             }
 
-    # Compare features if available
+    # Compare features (V519 refactor: schema real engineering.detected_features,
+    # FK geometry_analysis_id, feature_type derivado de validated/predicted)
     f1 = db.execute_query(
-        "SELECT feature_type, surface_type, diameter_mm, depth_mm, "
-        "radius_mm, position_zone, orientation "
-        "FROM engineering.geometry_features WHERE analysis_id = ? "
-        "ORDER BY feature_type, diameter_mm", [id1]
+        "SELECT COALESCE(validated_feature_type, predicted_feature_type) AS feature_type, "
+        "surface_type, diameter_mm, depth_mm, radius_mm "
+        "FROM engineering.detected_features "
+        "WHERE geometry_analysis_id = ? AND is_active = 1 "
+        "ORDER BY COALESCE(validated_feature_type, predicted_feature_type), diameter_mm", [id1]
     ) or []
     f2 = db.execute_query(
-        "SELECT feature_type, surface_type, diameter_mm, depth_mm, "
-        "radius_mm, position_zone, orientation "
-        "FROM engineering.geometry_features WHERE analysis_id = ? "
-        "ORDER BY feature_type, diameter_mm", [id2]
+        "SELECT COALESCE(validated_feature_type, predicted_feature_type) AS feature_type, "
+        "surface_type, diameter_mm, depth_mm, radius_mm "
+        "FROM engineering.detected_features "
+        "WHERE geometry_analysis_id = ? AND is_active = 1 "
+        "ORDER BY COALESCE(validated_feature_type, predicted_feature_type), diameter_mm", [id2]
     ) or []
 
     # Feature count by type
@@ -668,8 +671,8 @@ async def compare_geometry_analyses(
     changes_detected = any(d.get("changed") for d in diffs.values()) or any(d.get("changed") for d in feature_diffs.values())
 
     return {
-        "analysis_1": {"id": id1, "file_name": a1.get("file_name"), "created_at": str(a1.get("created_at", ""))},
-        "analysis_2": {"id": id2, "file_name": a2.get("file_name"), "created_at": str(a2.get("created_at", ""))},
+        "analysis_1": {"id": id1, "file_name": a1.get("source_file_name"), "created_at": str(a1.get("created_at", ""))},
+        "analysis_2": {"id": id2, "file_name": a2.get("source_file_name"), "created_at": str(a2.get("created_at", ""))},
         "same_die": same_die,
         "die_id": a1.get("die_id") if same_die else None,
         "dimension_diffs": diffs,
@@ -691,12 +694,12 @@ async def list_die_analysis_versions(
     IMPROVEMENT 9: Permite ver el historial y seleccionar dos para comparar.
     """
     rows = db.execute_query(
-        "SELECT id, file_name, file_hash, analysis_status, "
-        "bounding_box_x_mm, bounding_box_y_mm, bounding_box_z_mm, "
-        "total_volume_mm3, body_count, face_count, "
+        "SELECT id, source_file_name, source_file_hash, analysis_status, "
+        "bbox_length_mm, bbox_width_mm, bbox_height_mm, "
+        "total_volume_mm3, num_solids, num_faces, "
         "created_at "
-        "FROM engineering.geometry_analyses "
-        "WHERE die_id = ? "
+        "FROM engineering.geometry_analysis "
+        "WHERE die_id = ? AND is_active = 1 "
         "ORDER BY created_at DESC",
         [die_id]
     )

@@ -49,7 +49,7 @@ class CreateMaterialBatchRequest(BaseModel):
     lot_number: Optional[str] = Field(None, max_length=50)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "material_type": "Steel Grade A",
@@ -76,7 +76,7 @@ class UploadCertificateRequest(BaseModel):
         return v
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "batch_id": 1,
                 "certificate_number": "MRN123456",
@@ -95,7 +95,7 @@ class AllocateMaterialRequest(BaseModel):
     production_line: Optional[str] = Field(None, max_length=100)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "batch_id": 1,
                 "article_code": "PART-2024-001",
@@ -115,7 +115,7 @@ class CreateMaterialBatchResponse(BaseModel):
     message: str = "Material batch created successfully"
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "batch_id": 1,
                 "batch_code": "BTH_20260509_ABC12345",
@@ -134,7 +134,7 @@ class UploadCertificateResponse(BaseModel):
     message: str = "Certificate uploaded successfully. Pending verification."
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "cert_id": 1,
                 "batch_id": 1,
@@ -155,7 +155,7 @@ class AllocateMaterialResponse(BaseModel):
     message: str = "Material allocated successfully"
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "allocation_id": 1,
                 "batch_id": 1,
@@ -194,7 +194,7 @@ class GetBatchesListResponse(BaseModel):
     pagination: PaginationMeta
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "data": [
                     {
@@ -253,7 +253,7 @@ class GetBatchStatusResponse(BaseModel):
     allocations: List[AllocationDetail]
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "batch_id": 1,
                 "batch_code": "BTH_20260509_ABC12345",
@@ -293,7 +293,7 @@ class ErrorResponse(BaseModel):
     code: Optional[int] = None
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "error": "Supplier not found",
                 "code": 50001

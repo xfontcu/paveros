@@ -1,0 +1,250 @@
+[INFO] 862 tablas vivas cargadas
+
+[REPORT] 140 fqnames referenciados pero no en sys.tables
+
+[INFO] 711 vistas/SPs/funcs adicionales
+
+[CRITICAL] 63 referencias 100% muertas (ni tabla ni vista ni SP):
+
+
+  [X] accounting.linea_asiento  (2 refs)
+     api\routes\accounting.py:269   INSERT INTO accounting.linea_asiento (id, asiento_id, plan_cuentas_id, numero_linea, debe, haber, concepto)
+     api\routes\accounting.py:606   LEFT JOIN accounting.linea_asiento la ON pc.id = la.plan_cuentas_id
+
+  [X] ai.document_analysis_tasks  (1 refs)
+     api\routes\documents.py:847   INSERT INTO ai.document_analysis_tasks (
+
+  [X] ai.m365_tokens  (2 refs)
+     services\m365_service.py:222   "SELECT id FROM ai.m365_tokens WHERE staff_id = ?",
+     services\m365_service.py:333   "UPDATE ai.m365_tokens SET last_used_at = SYSUTCDATETIME() WHERE staff_id = ?",
+
+  [X] banking.movimiento_bancario  (1 refs)
+     api\routes\accounting.py:542   INSERT INTO banking.movimiento_bancario (id, cuenta_bancaria_id, fecha_movimiento, importe, tipo_movimiento, concepto)
+
+  [X] bulk.py  (1 refs)
+     schemas\production.py:423   # BULK OPERATIONS — Extracted from bulk.py (Phase 0.6)
+
+  [X] commercial.customers  (1 refs)
+     api\routes\cascade.py:288   "FROM commercial.customers WHERE id = ?", (data.customer_id,))
+
+  [X] commercial.py  (1 refs)
+     api\routes\commercial_v2.py:1271   # MIGRATED FROM commercial.py (v1) — Endpoints served under /api/commercial
+
+  [X] commercial.v_payment_aging  (1 refs)
+     api\routes\payment_tracking.py:52   q = f"SELECT * FROM commercial.v_payment_aging WHERE {rls_sql}"
+
+  [X] communication.alert_subscriptions  (1 refs)
+     services\gap2_service.py:410   LEFT JOIN communication.alert_subscriptions asub
+
+  [X] communication.notification_delivery  (1 refs)
+     services\gap2_service.py:340   INSERT INTO communication.notification_delivery (
+
+  [X] communication.notifications  (1 refs)
+     services\gap2_service.py:408   INNER JOIN communication.notifications n ON v.notification_id = n.notification_id
+
+  [X] compliance.gdpr_erasure_requests  (1 refs)
+     api\routes\gdpr.py:310   "SELECT COUNT(1) FROM compliance.gdpr_erasure_requests WHERE staff_id = ? AND status IN ('pending','in_progress')",
+
+  [X] costing.staff_cost_items  (4 refs)
+     api\routes\staff_management.py:512   "SELECT id FROM costing.staff_cost_items WHERE id = ? AND is_active = 1",
+     api\routes\staff_management.py:544   f"UPDATE costing.staff_cost_items SET {set_clause} WHERE id = ?",
+     api\routes\staff_management.py:559   "SELECT id FROM costing.staff_cost_items WHERE id = ? AND is_active = 1",
+     ... +1 mas
+
+  [X] dbo.employee_salary  (1 refs)
+     api\endpoints_example_integration.py:114   INNER JOIN dbo.employee_salary es ON e.employee_id = es.employee_id
+
+  [X] dbo.supplier_alert_thresholds  (1 refs)
+     services\gap4_service.py:438   INSERT INTO dbo.supplier_alert_thresholds (
+
+  [X] dome_biometric.biometric_enrollments  (1 refs)
+     api\routes\auth.py:1300   """INSERT INTO dome_biometric.biometric_enrollments (
+
+  [X] engineering.cam_tool_libraries  (6 refs)
+     api\routes\cam_integration.py:478   "SELECT id FROM engineering.cam_tool_libraries WHERE tool_code = ?",
+     api\routes\cam_integration.py:485   INSERT INTO engineering.cam_tool_libraries (
+     api\routes\cam_integration.py:514   "SELECT id FROM engineering.cam_tool_libraries WHERE id = ?",
+     ... +3 mas
+
+  [X] engineering.component_definitions  (2 refs)
+     api\routes\machining_templates.py:440   LEFT JOIN engineering.component_definitions cd ON cd.id = w.component_def_id
+     services\file_naming_service.py:80   "SELECT die_id FROM engineering.component_definitions WHERE id = ?",
+
+  [X] engineering.geometry_analyses  (2 refs)
+     api\routes\geometry.py:588   "FROM engineering.geometry_analyses WHERE id = ?", [id1]
+     api\routes\geometry.py:596   "FROM engineering.geometry_analyses WHERE id = ?", [id2]
+
+  [X] engineering.geometry_features  (2 refs)
+     api\routes\geometry.py:633   "FROM engineering.geometry_features WHERE analysis_id = ? "
+     api\routes\geometry.py:639   "FROM engineering.geometry_features WHERE analysis_id = ? "
+
+  [X] engineering.normalized_components  (4 refs)
+     api\routes\normalized_components.py:88   "SELECT COUNT(1) FROM engineering.normalized_components WHERE company_id = ? AND paver_code = ?",
+     api\routes\normalized_components.py:105   "SELECT id, paver_code, category, unit_of_measure, current_stock_quantity, created_at FROM engineering.normalized_compon
+     api\routes\normalized_components.py:134   "SELECT id, paver_code, category, unit_of_measure, current_stock_quantity, created_at FROM engineering.normalized_compon
+     ... +1 mas
+
+  [X] it.ticket_comments  (1 refs)
+     api\routes\it_tickets.py:224   INSERT INTO it.ticket_comments (ticket_id, author_id, comment, is_internal)
+
+  [X] it.v_ticket_dashboard  (4 refs)
+     api\routes\it_tickets.py:91   q = "SELECT * FROM it.v_ticket_dashboard WHERE 1=1"
+     api\routes\it_tickets.py:129   "SELECT * FROM it.v_ticket_dashboard WHERE id = ?",
+     api\routes\it_tickets.py:161   created = db.execute_query("SELECT * FROM it.v_ticket_dashboard WHERE ticket_code = ?", [code])
+     ... +1 mas
+
+  [X] logistics.picking_lines  (3 refs)
+     api\routes\finished_goods.py:294   """INSERT INTO logistics.picking_lines (picking_id, inventory_id, requested_qty, location_code)
+     api\routes\finished_goods.py:301   SET items_count = (SELECT COUNT(*) FROM logistics.picking_lines WHERE picking_id = ?),
+     api\routes\finished_goods.py:302   total_boxes = (SELECT ISNULL(SUM(requested_qty), 0) FROM logistics.picking_lines WHERE picking_id = ?)
+
+  [X] logistics.v_shipping_dashboard  (4 refs)
+     api\routes\shipping.py:121   q = "SELECT * FROM logistics.v_shipping_dashboard WHERE 1=1"
+     api\routes\shipping.py:156   "SELECT * FROM logistics.v_shipping_dashboard WHERE id = ?",
+     api\routes\shipping.py:199   "SELECT * FROM logistics.v_shipping_dashboard WHERE shipment_code = ?", [code]
+     ... +1 mas
+
+  [X] maintenance.component_instances  (1 refs)
+     api\routes\simulations.py:625   FROM maintenance.component_instances WHERE is_active = 1 AND {rls_sql}
+
+  [X] maintenance.component_types  (2 refs)
+     api\routes\simulations.py:270   LEFT JOIN maintenance.component_types ct ON ct.id = ssl.component_type_id
+     api\routes\simulations.py:278   LEFT JOIN maintenance.component_types ct ON ct.id = sci.component_type_id
+
+  [X] maintenance.him_tasks  (2 refs)
+     api\routes\him.py:657   "SELECT ISNULL(MAX(task_order), 0) FROM maintenance.him_tasks WHERE him_id = ? AND is_active = 1",
+     api\routes\him.py:688   INSERT INTO maintenance.him_tasks (
+
+  [X] maintenance.v_spare_fill_rate  (1 refs)
+     api\routes\spare_parts\analytics.py:80   "SELECT * FROM maintenance.v_spare_fill_rate ORDER BY month_start DESC"
+
+  [X] master.dies  (8 refs)
+     api\routes\cannibalism.py:82   JOIN master.dies sd ON sd.id = cc.source_die_id
+     api\routes\cannibalism.py:83   JOIN master.dies td ON td.id = cc.target_die_id
+     api\routes\cannibalism.py:116   JOIN master.dies sd ON sd.id = cc.source_die_id
+     ... +5 mas
+
+  [X] master.equipment_assignments  (4 refs)
+     api\routes\staff_management.py:335   "SELECT id FROM master.equipment_assignments WHERE id = ?",
+     api\routes\staff_management.py:358   f"UPDATE master.equipment_assignments SET {set_clause} WHERE id = ?",
+     api\routes\staff_management.py:373   "SELECT id FROM master.equipment_assignments WHERE id = ?",
+     ... +1 mas
+
+  [X] master.machine_specs  (2 refs)
+     api\routes\dome.py:1076   LEFT JOIN master.machine_specs ms ON ms.machine_id = m.id AND ms.spec_key = 'tonnage'
+     api\routes\simulations.py:1159   LEFT JOIN master.machine_specs ms ON ms.machine_id = m.id AND ms.spec_key = 'tonnage'
+
+  [X] master.quality_indicators  (1 refs)
+     services\gap4_service.py:346   LEFT JOIN master.quality_indicators qi ON h.supplier_id = qi.supplier_id
+
+  [X] myschema.items  (2 refs)
+     api\pagination.py:12   count_sql = "SELECT COUNT(*) AS total FROM myschema.items WHERE is_active = 1"
+     api\pagination.py:14   base_sql = "SELECT * FROM myschema.items WHERE is_active = 1 ORDER BY id"
+
+  [X] nexus.v_dashboard_auditor_iatf  (1 refs)
+     api\routes\dashboards_v243.py:88   "SELECT * FROM nexus.v_dashboard_auditor_iatf ORDER BY vda_completeness_pct ASC"
+
+  [X] nexus.v_dashboard_operator  (1 refs)
+     api\routes\dashboards_v243.py:44   "SELECT * FROM nexus.v_dashboard_operator WHERE staff_id = ?",
+
+  [X] notary.chain_verifications  (1 refs)
+     api\routes\notary_timestamps.py:259   "SELECT TOP 1 chain_status, verified_at FROM notary.chain_verifications ORDER BY verified_at DESC"
+
+  [X] notary.notary_validations  (1 refs)
+     api\routes\notary_timestamps.py:244   f"SELECT COUNT(*) AS total FROM notary.notary_validations WHERE is_active = 1 {company_filter}",
+
+  [X] production.andon_events  (2 refs)
+     api\routes\andon_iot.py:119   "SELECT id, status FROM production.andon_events WHERE id = ? AND is_active = 1",
+     api\routes\andon_iot.py:150   "SELECT id, status FROM production.andon_events WHERE id = ? AND is_active = 1",
+
+  [X] production.manufacturing_orders  (1 refs)
+     api\routes\production_kiosk.py:101   "SELECT id, order_number, die_id FROM production.manufacturing_orders WHERE id = ?",
+
+  [X] production.operator_actions  (1 refs)
+     services\gap3_service.py:328   INSERT INTO production.operator_actions (
+
+  [X] production.v_operator_current_assignments  (2 refs)
+     api\routes\operator_machines.py:91   f"SELECT * FROM production.v_operator_current_assignments WHERE {rls_sql} ORDER BY operator_name", rls_params
+     api\routes\operator_machines.py:438   LEFT JOIN production.v_operator_current_assignments a ON a.operator_id = s.id
+
+  [X] products.products  (1 refs)
+     api\routes\engineering.py:234   LEFT JOIN products.products p ON p.id = df.product_id
+
+  [X] quality.incidents  (1 refs)
+     api\routes\notary_timestamps.py:262   "SELECT COUNT(*) AS acr_pending FROM quality.incidents WHERE status = 'open' AND is_active = 1"
+
+  [X] quality.production_runs  (8 refs)
+     api\routes\production_kiosk.py:113   "SELECT id FROM quality.production_runs WHERE of_id = ? AND is_active = 1 AND status != 'finalizado'",
+     api\routes\production_kiosk.py:194   "UPDATE quality.production_runs SET status = 'inicio_serie' WHERE id = ?",
+     api\routes\production_kiosk.py:467   "UPDATE quality.production_runs SET next_control_at_stroke = ? WHERE id = ?",
+     ... +5 mas
+
+  [X] quality.production_stops  (2 refs)
+     api\routes\production_kiosk.py:680   FROM quality.production_stops WHERE run_id = ?
+     api\routes\production_kiosk.py:772   FROM quality.production_stops WHERE run_id = ?
+
+  [X] quality.v_incoming_quality_dashboard  (4 refs)
+     api\routes\incoming_quality.py:113   q = "SELECT * FROM quality.v_incoming_quality_dashboard WHERE 1=1"
+     api\routes\incoming_quality.py:145   "SELECT * FROM quality.v_incoming_quality_dashboard WHERE id = ?",
+     api\routes\incoming_quality.py:192   "SELECT * FROM quality.v_incoming_quality_dashboard WHERE inspection_code = ?", [code]
+     ... +1 mas
+
+  [X] quality.v_production_run_status  (1 refs)
+     api\routes\production_kiosk.py:669   "SELECT * FROM quality.v_production_run_status WHERE run_id = ?",
+
+  [X] quality.v_shift_report  (2 refs)
+     api\routes\production_kiosk.py:642   "SELECT * FROM quality.v_shift_report WHERE run_id = ?",
+     api\routes\production_kiosk.py:763   "SELECT * FROM quality.v_shift_report WHERE run_id = ?",
+
+  [X] quality.vda_audit_summary  (1 refs)
+     api\routes\isa95_vda.py:133   "SELECT * FROM quality.vda_audit_summary WHERE id = ?", [audit_id])
+
+  [X] rdi.py  (1 refs)
+     schemas\engineering.py:604   # R+D+I — RESEARCH, DEVELOPMENT & INNOVATION — Extracted from rdi.py (Phase 0.6)
+
+  [X] rrhh.biometric_decode_attempts  (1 refs)
+     api\routes\rrhh_biometric.py:120   """INSERT INTO rrhh.biometric_decode_attempts (employee_id, error_msg, timestamp)
+
+  [X] rrhh.biometric_templates  (3 refs)
+     api\routes\rrhh_biometric.py:277   "UPDATE rrhh.biometric_templates SET verified_at = GETDATE() WHERE id = ?",
+     api\routes\rrhh_biometric.py:517   "UPDATE rrhh.biometric_templates SET is_active = 0 WHERE employee_id = ? AND is_active = 1",
+     api\routes\rrhh_biometric.py:578   "FROM rrhh.biometric_templates WHERE employee_id = ? AND is_active = 1",
+
+  [X] rrhh.chr_records  (3 refs)
+     api\routes\rrhh_chr.py:135   "SELECT id FROM rrhh.chr_records WHERE employee_id = ? "
+     api\routes\rrhh_chr.py:148   INSERT INTO rrhh.chr_records (
+     api\routes\rrhh_chr.py:439   "SELECT id, employee_id FROM rrhh.chr_records WHERE id = ? AND company_id = ?",
+
+  [X] rrhh.facial_templates  (4 refs)
+     api\routes\rrhh_biometric.py:453   "UPDATE rrhh.facial_templates SET verified_at = GETDATE() WHERE id = ?",
+     api\routes\rrhh_biometric.py:523   "UPDATE rrhh.facial_templates SET is_active = 0 WHERE employee_id = ? AND is_active = 1",
+     api\routes\rrhh_biometric.py:585   "FROM rrhh.facial_templates WHERE employee_id = ? AND is_active = 1",
+     ... +1 mas
+
+  [X] rrhh.payroll  (4 refs)
+     api\routes\rrhh_payroll.py:126   "SELECT COUNT(*) FROM rrhh.payroll WHERE company_id = ? AND year = ? AND month = ? AND status != 'rejected'",
+     api\routes\rrhh_payroll.py:226   INSERT INTO rrhh.payroll (
+     api\routes\rrhh_payroll.py:415   f"SELECT COUNT(*) FROM rrhh.payroll WHERE {where_sql}",
+     ... +1 mas
+
+  [X] rrhh.pii_decryption_failures  (1 refs)
+     api\routes\rrhh_empleados.py:309   """INSERT INTO rrhh.pii_decryption_failures (employee_id, failure_reason, masked_at, status)
+
+  [X] rrhh.v_staff_chr  (1 refs)
+     api\routes\manufacturing_orders.py:862   FROM rrhh.v_staff_chr WHERE company_id = ? AND is_active = 1""",
+
+  [X] rrhh_wellbeing.py  (1 refs)
+     schemas\rrhh.py:512   # WELLBEING & ERGONOMÍA — Extracted from rrhh_wellbeing.py (Phase 0.6)
+
+  [X] security.incidents  (1 refs)
+     api\error_handling_standard.py:398   """INSERT INTO security.incidents (employee_id, incident_type, severity, status, timestamp)
+
+  [X] spare_parts.py  (1 refs)
+     schemas\stock.py:188   # SPARE PARTS MANAGEMENT — Extracted from spare_parts.py (Phase 0.6)
+
+  [X] supply.subcontracts  (2 refs)
+     api\routes\dome.py:1136   FROM supply.subcontracts WHERE is_active = 1
+     api\routes\simulations.py:1219   FROM supply.subcontracts WHERE is_active = 1
+
+  [X] visi_integration.py  (1 refs)
+     schemas\engineering.py:246   # VISI INTEGRATION — Extracted from visi_integration.py (Phase 0.6)

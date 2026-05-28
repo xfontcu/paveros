@@ -71,7 +71,7 @@ class LogTraceabilityEventRequest(BaseModel):
     notes: Optional[str] = Field(None, max_length=500)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "item_instance_id": "550e8400-e29b-41d4-a716-446655440000",
                 "batch_id": "550e8400-e29b-41d4-a716-446655440001",
@@ -93,7 +93,7 @@ class MapItemToBatchRequest(BaseModel):
     material_usage_code: str = Field(default="ALLOCATED", description="CONSUMED, RESERVED, ALLOCATED, SCRAPED")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "item_instance_id": "550e8400-e29b-41d4-a716-446655440000",
                 "batch_id": "550e8400-e29b-41d4-a716-446655440001",
@@ -114,7 +114,7 @@ class LogMachineUsageRequest(BaseModel):
     machine_status: Optional[MachineStatusEnum] = None
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "machine_id": "550e8400-e29b-41d4-a716-446655440002",
                 "start_datetime": "2026-05-09T14:00:00",
@@ -138,7 +138,7 @@ class LogOperatorActionRequest(BaseModel):
     performance_rating: Optional[float] = Field(None, ge=1.0, le=5.0)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "operator_id": "550e8400-e29b-41d4-a716-446655440003",
                 "machine_id": "550e8400-e29b-41d4-a716-446655440002",
@@ -168,7 +168,7 @@ class TraceabilityEventResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "event_id": 12345,
                 "event_type": "PROCESSED",
@@ -194,7 +194,7 @@ class TraceabilityChainResponse(BaseModel):
     total_duration_hours: Optional[float]
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "events": [],
                 "total_events": 5,
@@ -268,7 +268,7 @@ class ImpactAnalysisResponse(BaseModel):
     remediation_status: str
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "source_batch_id": "550e8400-e29b-41d4-a716-446655440001",
                 "source_batch_code": "BATCH-2026-001",

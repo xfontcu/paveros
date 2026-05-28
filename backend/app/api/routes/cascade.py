@@ -285,7 +285,7 @@ async def create_cascade_document(
     if data.customer_id:
         cust = db.execute_query(
             "SELECT customer_code, customer_name "
-            "FROM commercial.customers WHERE id = ?", (data.customer_id,))
+            "FROM engineering.customers WHERE id = ?", (data.customer_id,))
         if cust:
             header['customer'] = dict(cust[0])
 

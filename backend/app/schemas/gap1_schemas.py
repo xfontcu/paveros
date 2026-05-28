@@ -64,7 +64,7 @@ class QualityReportRequest(BaseModel):
         return v
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "start_date": "2026-04-09",
                 "end_date": "2026-05-09",
@@ -107,7 +107,7 @@ class ProductionAnalyticsRequest(BaseModel):
     granularity: str = Field(default="daily", pattern="^(hourly|daily|weekly)$")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "days_back": 30,
                 "include_forecast": False,
@@ -149,7 +149,7 @@ class SupplierPerformanceRequest(BaseModel):
     sort_by: str = Field(default="score", pattern="^(score|name|recent)$")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "limit": 100,
                 "min_tier": "SILVER",
@@ -193,7 +193,7 @@ class TraceabilityAnalyticsRequest(BaseModel):
     include_impact_analysis: bool = False
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "days_back": 30,
                 "event_types": ["PROCESSED", "INSPECTED", "SHIPPED"],
@@ -240,7 +240,7 @@ class ExecutiveSummaryRequest(BaseModel):
     theme: str = Field(default="light", pattern="^(light|dark)$")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "include_forecast": False,
                 "include_recommendations": True,
@@ -271,7 +271,7 @@ class DashboardExportRequest(BaseModel):
     include_raw_data: bool = True
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "report_type": "QUALITY",
                 "format": "excel",
@@ -304,7 +304,7 @@ class BatchMetricsRequest(BaseModel):
     group_by: str = Field(default="daily", pattern="^(hourly|daily|weekly|monthly)$")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "metric_types": ["QUALITY", "PRODUCTION"],
                 "date_from": "2026-04-09",

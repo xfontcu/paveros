@@ -82,7 +82,9 @@ const ExternalProjectCreate = lazy(() => import('./pages/ExternalProjectCreate')
 const RawMaterialList = lazy(() => import('./pages/RawMaterialList'))
 const RawMaterialDetail = lazy(() => import('./pages/RawMaterialDetail'))
 const VisiDashboard = lazy(() => import('./pages/VisiDashboard'))
+const VisiFileBrowser = lazy(() => import('./pages/VisiFileBrowser'))
 const VisiColorStandards = lazy(() => import('./pages/VisiColorStandards'))
+const ZeroTypingViolations = lazy(() => import('./pages/ZeroTypingViolations'))
 const MachiningEstimate = lazy(() => import('./pages/MachiningEstimate'))
 const WireEdmCalculator = lazy(() => import('./pages/WireEdmCalculator'))
 const QuotationList = lazy(() => import('./pages/QuotationList'))
@@ -525,6 +527,8 @@ function AppContent() {
         <Route path="/raw-materials/:id" element={<RequireAuth minLevel={2}><RawMaterialDetail /></RequireAuth>} />
         <Route path="/visi" element={<RequireAuth minLevel={3}><VisiDashboard /></RequireAuth>} />
         <Route path="/visi/colors" element={<RequireAuth minLevel={3}><VisiColorStandards /></RequireAuth>} />
+        <Route path="/visi/files" element={<RequireAuth minLevel={3}><VisiFileBrowser /></RequireAuth>} />
+        <Route path="/ai/zero-typing" element={<RequireAuth minLevel={5}><ZeroTypingViolations /></RequireAuth>} />
         <Route path="/machining-estimate" element={<RequireAuth minLevel={2}><MachiningEstimate /></RequireAuth>} />
         <Route path="/machining/wire-edm" element={<RequireAuth minLevel={2}><WireEdmCalculator /></RequireAuth>} />
         <Route path="/quotations" element={<RequireAuth minLevel={2}><QuotationList /></RequireAuth>} />

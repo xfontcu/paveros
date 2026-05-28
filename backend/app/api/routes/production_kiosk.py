@@ -98,7 +98,7 @@ def start_run(
 
     # Check OF exists
     of_row = db.execute_query(
-        "SELECT id, order_number, die_id FROM production.manufacturing_orders WHERE id = ?",
+        "SELECT id, of_number AS order_number, die_id FROM maintenance.manufacturing_orders WHERE id = ?",
         [of_id],
     )
     if not of_row:

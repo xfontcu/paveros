@@ -85,6 +85,12 @@ try {
 }
 
 # ─── 3. Backend FastAPI ──────────────────────────────────────────────────────
+# Env vars Piper TTS (2026-05-27): speech_worker requiere piper.exe instalado
+$env:SPEECH_PIPER_BIN = "F:\PaverOS\ai\piper\piper\piper.exe"
+$env:SPEECH_PIPER_MODEL = "F:\PaverOS\ai\piper\voices\es_ES-davefx-medium.onnx"
+$env:EMBEDDING_MODEL = "nomic-embed-text:latest"
+$env:OLLAMA_MODELS = "F:\PaverOS\ai\ollama\models"
+
 Write-Host ""
 Write-Host "[3/4] Backend FastAPI (puerto 8012)" -ForegroundColor Yellow
 $backend_running = (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq 8012 | Measure-Object).Count

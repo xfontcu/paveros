@@ -227,11 +227,11 @@ async def list_demand_forecasts(
 ):
     """Lista previsiones de demanda."""
     rls_sql, rls_params = rls_company_filter(current_user, "df.")
-    base = """SELECT df.id, df.product_id, p.product_name,
+    base = """SELECT df.id, df.product_id, p.name AS product_name,
                      df.forecast_month, df.forecast_qty, df.actual_qty,
                      df.confidence_pct, df.source, df.deviation_pct
               FROM production.demand_forecasts df
-              LEFT JOIN products.products p ON p.id = df.product_id
+              LEFT JOIN engineering.products p ON p.id = df.product_id
               WHERE df.is_active = 1 AND """ + rls_sql
     params = list(rls_params)
     if product_id:

@@ -75,7 +75,7 @@ def create_validation(
     prev_row = db.execute_query(
         """
         SELECT TOP 1 curr_hash
-        FROM notary.notary_validations
+        FROM security.notary_validations
         ORDER BY created_at DESC
         """
     )
@@ -94,7 +94,7 @@ def create_validation(
 
     result = db.execute_query(
         """
-        INSERT INTO notary.notary_validations
+        INSERT INTO security.notary_validations
             (level_scope, scope_id, entity_type, entity_id, validation_type,
              validation_result, validation_method, evidence_payload,
              prev_hash, curr_hash, created_by, created_at)
@@ -147,7 +147,7 @@ def get_validations(
         SELECT TOP (?) id, level_scope, scope_id, entity_type, entity_id,
                validation_type, validation_result, validation_method,
                prev_hash, curr_hash, created_by, created_at
-        FROM notary.notary_validations
+        FROM security.notary_validations
         {where_clause}
         ORDER BY created_at DESC
         """,
@@ -172,7 +172,7 @@ def timestamp_seal(
     Llama sp_create_timestamp_seal que solicita token TSA y lo almacena.
     """
     result = db.execute_query(
-        "EXEC notary.sp_create_timestamp_seal "
+        "EXEC security.sp_create_timestamp_seal "
         "@entity_type=?, @entity_id=?, @content_hash=?, @tsa_url=?, @created_by=?",
         [
             data.entity_type,
@@ -207,7 +207,7 @@ def verify_chain(
     Resultado: CHAIN_INTEGRITY_OK | CHAIN_TAMPER_DETECTED
     """
     result = db.execute_query(
-        "EXEC notary.sp_verify_notary_chain @limit=?, @verified_by=?",
+        "EXEC security.sp_verify_notary_chain @limit=?, @verified_by=?",
         [data.limit, user["staff_id"]],
     )
     status = result[0].get("chain_status", "UNKNOWN") if result else "UNKNOWN"
@@ -241,13 +241,13 @@ def notary_dashboard(
         params.append(company_id)
 
     total_row = db.execute_query(
-        f"SELECT COUNT(*) AS total FROM notary.notary_validations WHERE is_active = 1 {company_filter}",
+        f"SELECT COUNT(*) AS total FROM security.notary_validations WHERE is_active = 1 {company_filter}",
         params,
     )
     failed_row = db.execute_query(
         f"""
         SELECT COUNT(*) AS failed_24h
-        FROM notary.notary_validations
+        FROM security.notary_validations
         WHERE validation_result = 'FAIL'
           AND created_at >= DATEADD(HOUR, -24, SYSDATETIME())
           AND is_active = 1
@@ -255,11 +255,13 @@ def notary_dashboard(
         """,
         params,
     )
-    chain_row = db.execute_query(
-        "SELECT TOP 1 chain_status, verified_at FROM notary.chain_verifications ORDER BY verified_at DESC"
-    )
+    # 2026-05-27: tabla cache `notary.chain_verifications` no implementada.
+    # El estado real se obtiene invocando security.sp_verify_notary_chain on-demand
+    # (modifica state, no aplicable en GET /stats). Pendiente Director: V510 cache
+    # con cron worker que ejecute la verificación cada N horas y persista resultado.
+    chain_row: list = []
     acr_row = db.execute_query(
-        "SELECT COUNT(*) AS acr_pending FROM quality.incidents WHERE status = 'open' AND is_active = 1"
+        "SELECT COUNT(*) AS acr_pending FROM quality.die_quality_incidents WHERE status = 'open' AND is_active = 1"
     )
 
     return {
@@ -288,7 +290,7 @@ def audit_consolidated(
 
     return db.execute_query(
         f"""
-        SELECT * FROM notary.v_audit_consolidated
+        SELECT * FROM security.v_audit_consolidated
         WHERE event_at >= DATEADD(DAY, -?, SYSDATETIME())
           {company_filter}
         ORDER BY event_at DESC

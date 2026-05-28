@@ -314,6 +314,15 @@ def adapt_component(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
         # Nuevos: obligatorios de plantilla Recanvis con persistencia BD
         "proveedor": proveedor,
         "medidas_brutas": medidas_brutas,
+        # V515c 2026-05-27 — fields adicionales que el endpoint INSERT necesita:
+        # mass (kg) desde extractor body.Mass(); plantilla Recanvis trazabilidad.
+        "mass": raw.get("mass"),
+        "n_plano": fld("Nº_Plano") or fld("N_Plano") or None,
+        "part_number": fld("Part Number") or fld("Nomenclature") or None,
+        "cliente": fld("Cliente") or None,
+        # _posicion_source viene del extractor V509 (FIELD_MAP / GetValueBy /
+        # GetEntityPosition / AssemblyTreeXML — auditoría origen Posición)
+        "_posicion_source": raw.get("_posicion_source"),
     }
 
     # Detectar fields fuera de plantilla en raw_fields (Director debe revisar).

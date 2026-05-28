@@ -77,7 +77,7 @@ class CreateScoringRuleRequest(BaseModel):
         return v
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "rule_name": "Standard Q1-2026",
                 "weight_quality": 40,
@@ -97,7 +97,7 @@ class UpdateQualityIndicatorRequest(BaseModel):
     compliance_rating: float = Field(..., ge=0, le=100, description="Compliance rating")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "quality_score": 92.5,
                 "on_time_delivery_pct": 96.0,
@@ -126,7 +126,7 @@ class CreateAlertThresholdRequest(BaseModel):
         return v
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "alert_type": "QUALITY_DROP",
@@ -142,7 +142,7 @@ class CalculateScoresRequest(BaseModel):
     trigger_reason: Optional[str] = Field(default="auto_calc")
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "trigger_reason": "audit_result"
@@ -194,7 +194,7 @@ class QualityIndicatorResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "indicator_id": "550e8400-e29b-41d4-a716-446655440001",
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -232,7 +232,7 @@ class SupplierRankingResponse(BaseModel):
     filters: dict = Field(default_factory=dict)
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "total_suppliers": 45,
                 "suppliers": [
@@ -293,7 +293,7 @@ class SupplierTrendResponse(BaseModel):
     trend_direction: str  # "UP", "DOWN", "STABLE"
 
     class Config:
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "supplier_name": "Supplier A",
@@ -318,7 +318,7 @@ class CalculateScoresResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        schema_extra = {
+        json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "weighted_score": 93.8,

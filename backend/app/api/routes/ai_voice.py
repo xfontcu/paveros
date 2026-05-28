@@ -11,21 +11,19 @@ Endpoints:
   GET  /api/v1/ai/speak/{id}  → status + audio_path
   GET  /api/v1/ai/speak       → list recientes (50 últimas)
 """
-from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.database import db
-from app.api.deps import get_current_user
+from app.api.dependencies import get_current_user
 from app.middleware.rate_limit import limiter
-from app.utils.error_handlers import catch_api_errors
+from app.api.error_handler_fixed import catch_api_errors
 
 router = APIRouter()
 
@@ -62,7 +60,7 @@ class SpeakStatus(BaseModel):
 @router.post("/speak", response_model=SpeakResponse)
 @limiter.limit("60/minute")
 @catch_api_errors
-def enqueue_speak(req: SpeakRequest, current_user: dict = Depends(get_current_user)):
+def enqueue_speak(request: Request, req: SpeakRequest, current_user: dict = Depends(get_current_user)):
     """Encola utterance para TTS async. Worker Piper procesa cola."""
     company_id = str(current_user.get("company_id") or "")
     staff_id = str(current_user.get("staff_id") or "")
@@ -89,7 +87,7 @@ def enqueue_speak(req: SpeakRequest, current_user: dict = Depends(get_current_us
 @router.get("/speak/{utterance_id}", response_model=SpeakStatus)
 @limiter.limit("120/minute")
 @catch_api_errors
-def get_speak_status(utterance_id: UUID, current_user: dict = Depends(get_current_user)):
+def get_speak_status(request: Request, utterance_id: UUID, current_user: dict = Depends(get_current_user)):
     """Status + URL audio. RLS por company_id automática."""
     rows = db.execute_query(
         """
@@ -112,7 +110,7 @@ def get_speak_status(utterance_id: UUID, current_user: dict = Depends(get_curren
 @router.get("/audio/{utterance_id}")
 @limiter.limit("120/minute")
 @catch_api_errors
-def serve_audio(utterance_id: UUID, current_user: dict = Depends(get_current_user)):
+def serve_audio(request: Request, utterance_id: UUID, current_user: dict = Depends(get_current_user)):
     """Sirve WAV. RLS automática via SELECT con company_id implícito."""
     rows = db.execute_query(
         "SELECT audio_path, audio_format, status FROM ai.spoken_responses WHERE id=?",
@@ -140,7 +138,7 @@ def serve_audio(utterance_id: UUID, current_user: dict = Depends(get_current_use
 @router.get("/speak")
 @limiter.limit("30/minute")
 @catch_api_errors
-def list_recent_utterances(current_user: dict = Depends(get_current_user), limit: int = 50):
+def list_recent_utterances(request: Request, current_user: dict = Depends(get_current_user), limit: int = 50):
     """Últimas 50 utterances del company del user (RLS)."""
     limit = max(1, min(200, limit))
     rows = db.execute_query(

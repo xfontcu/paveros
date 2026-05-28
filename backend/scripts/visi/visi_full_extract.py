@@ -276,6 +276,38 @@ def extract_component(
         except Exception:
             pass
 
+        # 2026-05-27: Director indica que "Posición" no está en Atributos
+        # de Elementos sino en Administrador de Ensamble (BOM tree).
+        # 3 estrategias en orden de preferencia:
+        #   A) GetValueBySolidEntity2(body_id, name) por nombre string
+        #   B) GetEntityPosition(body_id) → ordinal int del árbol BOM
+        # (C dump XML tree completo se hace 1 sola vez fuera del loop —
+        #  ver `dump_assembly_tree_posiciones` abajo.)
+        if not comp.get("posicion"):
+            for nombre in ("Posición", "Posicion", "Position", "Pos"):
+                try:
+                    r = asm.GetValueBySolidEntity2(body_id, nombre)
+                    if isinstance(r, tuple) and len(r) >= 2 and r[0] == 0 and r[1]:
+                        comp["posicion"] = str(r[1]).strip()
+                        comp["_posicion_source"] = f"GetValueBySolidEntity2:{nombre}"
+                        break
+                except Exception:
+                    continue
+
+        if not comp.get("posicion"):
+            try:
+                rpos = asm.GetEntityPosition(body_id)
+                if isinstance(rpos, tuple) and len(rpos) >= 2 and rpos[0] == 0:
+                    val = rpos[1]
+                    if val is not None and int(val) >= 0:
+                        comp["posicion"] = str(int(val))
+                        comp["_posicion_source"] = "GetEntityPosition"
+                elif isinstance(rpos, int) and rpos >= 0:
+                    comp["posicion"] = str(rpos)
+                    comp["_posicion_source"] = "GetEntityPosition"
+            except Exception:
+                pass
+
     # Foto isométrica (opcional). Solo si caller pasa visi+image_out_dir.
     if visi is not None and image_out_dir is not None and body_id:
         try:
@@ -286,6 +318,73 @@ def extract_component(
             comp["_image_error"] = str(e)[:200]
 
     return comp
+
+
+def dump_assembly_tree_posiciones(asm, out_path: Path | str | None = None) -> dict[int, str]:
+    """Exporta árbol Administrador de Ensamble a XML y mapea body_id → Posición.
+
+    Estrategia C (Sonnet 2026-05-27): el "Administrador de Ensamble" expone
+    Posición como nodo del árbol jerárquico (BOM number), no como campo plano
+    de AssemblyManager. Se obtiene 1 sola vez por archivo .wkf llamando
+    `SaveCurrentAssemblyTreeToXMLFile` y parseando el XML resultante.
+
+    El campo de atributos `posicion` en cada body queda como fallback (raramente
+    rellenado). Esta función es complementaria — el caller la invoca después de
+    visi.OpenFile + InitVeroIDData, y el resultado se merge a comp["posicion"]
+    cuando GetValueBySolidEntity2 + GetEntityPosition no devuelven valor.
+
+    Args:
+        asm: instancia VISICAD.VISIAssemblyManager activa.
+        out_path: ruta destino XML temp. Default temp del sistema.
+
+    Returns:
+        dict {body_id: "Posición string"}. Vacío si falla o no encuentra campo.
+    """
+    import tempfile
+    import xml.etree.ElementTree as ET
+
+    if out_path is None:
+        out_path = Path(tempfile.gettempdir()) / f"visi_tree_{os.getpid()}.xml"
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    try:
+        asm.SaveCurrentAssemblyTreeToXMLFile(str(out_path))
+    except Exception:
+        return {}
+
+    if not out_path.is_file() or out_path.stat().st_size == 0:
+        return {}
+
+    posiciones: dict[int, str] = {}
+    try:
+        tree = ET.parse(str(out_path))
+        root = tree.getroot()
+        # Iterar todos los nodos buscando combinación SolidID + atributo Posición.
+        # Los nombres exactos varían según versión VISI — probar varios.
+        id_attrs = ("SolidID", "EntityID", "ID", "BodyID")
+        pos_attrs = ("Position", "Posicion", "Posición", "Pos", "BomPosition", "Number")
+        for node in root.iter():
+            body_id_val = None
+            for a in id_attrs:
+                v = node.get(a)
+                if v and v.isdigit():
+                    body_id_val = int(v)
+                    break
+            if body_id_val is None:
+                continue
+            pos_val = None
+            for a in pos_attrs:
+                v = node.get(a)
+                if v and v.strip():
+                    pos_val = v.strip()
+                    break
+            if pos_val:
+                posiciones[body_id_val] = pos_val
+    except ET.ParseError:
+        pass
+
+    return posiciones
 
 
 def open_or_reuse(file_path: str):

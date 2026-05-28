@@ -11,6 +11,7 @@ import {
   Zap, Files, BookOpen, GitBranch, ShieldAlert, ArrowRight,
 } from 'lucide-react'
 import type { Message } from './types'
+import SpeakButton from '../SpeakButton'
 
 const DynamicChart = lazy(() => import('../AiItChat/DynamicChart'))
 
@@ -35,13 +36,24 @@ export default function MessageBubble({
   return (
     <div className={clsx('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
       <div className={clsx(
-        'max-w-[90%] rounded-xl px-3 py-2 text-[12px]',
+        'relative max-w-[90%] rounded-xl px-3 py-2 text-[12px]',
         msg.role === 'user'
           ? 'bg-slate-800 text-white rounded-br-sm'
           : msg.role === 'system'
           ? 'bg-red-50 text-red-600 border border-red-100 rounded-bl-sm'
           : 'bg-white border border-gray-100 text-gray-700 rounded-bl-sm shadow-sm'
       )}>
+        {/* Icono reproducir audio — solo en respuestas assistant, top-right
+            con fondo discreto para destacar sobre fondo blanco del bubble. */}
+        {msg.role === 'assistant' && msg.content && msg.content.trim().length > 0 && (
+          <SpeakButton
+            variant="icon"
+            size={14}
+            text={msg.content}
+            options={{ contextType: 'ai_chat', triggeredBy: 'assistant' }}
+            className="absolute top-1.5 right-1.5 bg-gray-50 hover:bg-paver-gold/10 rounded-full p-1 shadow-sm border border-gray-200 transition-all"
+          />
+        )}
         {msg.role === 'user' && msg.fileName && (
           <div className="flex items-center gap-1 mb-1 text-white/70">
             {msg.fileCount && msg.fileCount > 1 ? <Files size={9} /> : <Paperclip size={9} />}

@@ -265,17 +265,17 @@ def get_simulation_detail(
     """, [scenario_id] + rls_params)
 
     shadow_stock = db.execute_query(f"""
-        SELECT ssl.*, ct.name AS component_type_name
+        SELECT ssl.*, ct.description AS component_type_name
         FROM dome_core.shadow_stock_levels ssl
-        LEFT JOIN maintenance.component_types ct ON ct.id = ssl.component_type_id
+        LEFT JOIN engineering.die_components ct ON ct.id = ssl.component_type_id
         WHERE ssl.scenario_id = ?
         AND {rls_sql}
     """, [scenario_id] + rls_params)
 
     shadow_components = db.execute_query(f"""
-        SELECT sci.*, ct.name AS component_type_name
+        SELECT sci.*, ct.description AS component_type_name
         FROM dome_core.shadow_component_instances sci
-        LEFT JOIN maintenance.component_types ct ON ct.id = sci.component_type_id
+        LEFT JOIN engineering.die_components ct ON ct.id = sci.component_type_id
         WHERE sci.scenario_id = ?
         AND {rls_sql}
     """, [scenario_id] + rls_params)
@@ -361,7 +361,7 @@ def create_simulation(
                 SELECT ?, ci.id, ci.company_id, ci.component_type_id,
                        ci.die_id, ci.status, ci.current_strokes, ci.max_strokes,
                        ci.position_in_die
-                FROM maintenance.component_instances ci
+                FROM engineering.component_instances ci
                 WHERE ci.is_active = 1 AND ci.company_id = ?
             """, [scenario_id, company_id])
             ci_count = cur.rowcount
@@ -622,7 +622,7 @@ def compare_scenario(
     """, [scenario_id])
     real_strokes = db.execute_query(f"""
         SELECT SUM(CAST(ISNULL(current_strokes, 0) AS BIGINT)) AS strokes
-        FROM maintenance.component_instances WHERE is_active = 1 AND {rls_sql}
+        FROM engineering.component_instances WHERE is_active = 1 AND {rls_sql}
     """, rls_params)
     sim_s = _v(comp_strokes[0].get("strokes")) if comp_strokes else 0
     real_s = _v(real_strokes[0].get("strokes")) if real_strokes else 0
@@ -1104,7 +1104,7 @@ async def simulation_ask_ai(
 
             multi_machine = db.execute_query("""
                 SELECT COUNT(DISTINCT operator_id) AS operarios_multi_maquina
-                FROM production.operator_machine_assignments
+                FROM production.operator_machine_sessions
                 WHERE is_active = 1
                 GROUP BY operator_id HAVING COUNT(*) > 1
             """)
@@ -1156,7 +1156,7 @@ async def simulation_ask_ai(
                 SELECT m.name, m.machine_category, ms.tonnage,
                        m.status, m.location
                 FROM master.machines m
-                LEFT JOIN master.machine_specs ms ON ms.machine_id = m.id AND ms.spec_key = 'tonnage'
+                LEFT JOIN master.v_machine_specs ms ON ms.machine_id = m.id AND ms.spec_key = 'tonnage'
                 WHERE m.is_active = 1 AND m.machine_category LIKE '%press%'
             """)
             if presses:
@@ -1185,9 +1185,9 @@ async def simulation_ask_ai(
             real_context['calidad'] = {}
             quality = db.execute_query("""
                 SELECT COUNT(*) AS inspecciones_mes,
-                       SUM(CASE WHEN result = 'NOK' THEN 1 ELSE 0 END) AS no_conformes
-                FROM quality.inspection_records
-                WHERE created_at > DATEADD(MONTH, -1, GETDATE())
+                       SUM(CASE WHEN result = 'rechazado' THEN 1 ELSE 0 END) AS no_conformes
+                FROM quality.aql_inspections
+                WHERE inspected_at > DATEADD(MONTH, -1, GETDATE())
             """)
             if quality:
                 real_context['calidad']['inspecciones'] = quality[0]
@@ -1215,8 +1215,8 @@ async def simulation_ask_ai(
             subcontracts = db.execute_query("""
                 SELECT COUNT(*) AS total,
                        SUM(CASE WHEN status IN ('sent','in_progress') THEN 1 ELSE 0 END) AS en_curso,
-                       SUM(CASE WHEN planned_return_date < GETDATE() AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) AS retrasadas
-                FROM supply.subcontracts WHERE is_active = 1
+                       SUM(CASE WHEN delivery_date_confirmed < GETDATE() AND status NOT IN ('completed','cancelled') THEN 1 ELSE 0 END) AS retrasadas
+                FROM procurement.subcontract_orders WHERE is_active = 1
             """)
             if subcontracts:
                 real_context['subcontratacion']['estado'] = subcontracts[0]

@@ -37,34 +37,19 @@ export function useBiometricAPI() {
 
   /**
    * Register biometric enrollment
-   * POST /api/auth/fido2/register
+   * DEPRECATED 2026-05-27: endpoint /auth/fido2/register → 410 Gone.
+   * V503 dropeó dome_biometric.biometric_enrollments. Migración a W3C standard:
+   *   POST /webauthn/register/begin    → challenge
+   *   POST /webauthn/register/complete → public key + sign count
+   * Director #44 biometría sesión dedicada pendiente.
    */
   const register = useCallback(
-    async (data: BiometricEnrollmentRequest): Promise<BiometricResponse> => {
-      setLoading(true)
-      setError(null)
-      try {
-        const response = await api.post('/auth/fido2/register', {
-          biometricType: data.biometricType,
-          enrollmentHash: data.enrollmentHash,
-          qualityScore: data.qualityScore,
-        })
-        return {
-          success: true,
-          message: 'Biometric enrolled successfully',
-          enrollmentId: response.data.enrollmentId,
-        }
-      } catch (err: any) {
-        const errorMsg = err.response?.data?.detail || 'Enrollment failed'
-        setError(errorMsg)
-        return {
-          success: false,
-          message: errorMsg,
-          error: errorMsg,
-        }
-      } finally {
-        setLoading(false)
-      }
+    async (_data: BiometricEnrollmentRequest): Promise<BiometricResponse> => {
+      const msg =
+        'Registro biométrico W3C aún no implementado en frontend. ' +
+        'Use credenciales tradicionales mientras se migra a /webauthn/register/*.'
+      setError(msg)
+      return { success: false, message: msg, error: 'endpoint_gone' }
     },
     []
   )
@@ -104,37 +89,19 @@ export function useBiometricAPI() {
 
   /**
    * Passwordless login with WebAuthn
-   * POST /api/auth/fido2/login
+   * DEPRECATED 2026-05-27: endpoint /auth/fido2/login → 410 Gone.
+   * Pendiente migración a flujo W3C standard (webauthn_real.py):
+   *   POST /webauthn/authenticate/begin   → challenge
+   *   POST /webauthn/authenticate/complete → response signature
+   * Director #44 biometría: sesión dedicada pendiente.
    */
   const login = useCallback(
-    async (data: WebAuthnLoginRequest): Promise<BiometricResponse> => {
-      setLoading(true)
-      setError(null)
-      try {
-        const response = await api.post('/auth/fido2/login', {
-          webauthnId: data.webauthnId,
-          credentialSignature: data.credentialSignature,
-          signCount: data.signCount,
-        })
-
-        // JWT ya guardado en httpOnly cookie por backend (auth.py:1503).
-        // NO duplicar en sessionStorage — XSS-vulnerable y rompe SameSite.
-        return {
-          success: true,
-          message: 'Login successful',
-          jwt: response.data.jwt,
-        }
-      } catch (err: any) {
-        const errorMsg = err.response?.data?.detail || 'Login failed'
-        setError(errorMsg)
-        return {
-          success: false,
-          message: errorMsg,
-          error: errorMsg,
-        }
-      } finally {
-        setLoading(false)
-      }
+    async (_data: WebAuthnLoginRequest): Promise<BiometricResponse> => {
+      const msg =
+        'Login biométrico W3C aún no implementado en frontend. ' +
+        'Use login tradicional mientras se migra a /webauthn/authenticate/*.'
+      setError(msg)
+      return { success: false, message: msg, error: 'endpoint_gone' }
     },
     []
   )

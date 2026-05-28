@@ -66,10 +66,10 @@ async def list_cannibalisms(
     where = " AND ".join(conditions)
     rows = db.execute_query(f"""
         SELECT cc.id, cc.source_die_id, sd.die_number AS source_die_number,
-               sd.description AS source_die_desc,
+               sd.notes AS source_die_desc,
                cc.source_position, cc.source_spare_id,
                cc.target_die_id, td.die_number AS target_die_number,
-               td.description AS target_die_desc,
+               td.notes AS target_die_desc,
                cc.target_position, cc.reason, cc.urgency,
                cc.authorized_by, au.full_name AS authorized_by_name,
                cc.source_die_status_before, cc.source_die_impact,
@@ -79,8 +79,8 @@ async def list_cannibalisms(
                cc.performed_by, pu.full_name AS performed_by_name,
                cc.performed_at, cc.created_at
         FROM maintenance.component_cannibalism cc
-        JOIN master.dies sd ON sd.id = cc.source_die_id
-        JOIN master.dies td ON td.id = cc.target_die_id
+        JOIN engineering.dies sd ON sd.id = cc.source_die_id
+        JOIN engineering.dies td ON td.id = cc.target_die_id
         LEFT JOIN auth.users au ON au.id = cc.authorized_by
         LEFT JOIN auth.users pu ON pu.id = cc.performed_by
         WHERE {where}
@@ -103,18 +103,18 @@ async def active_cannibalisms(
     rls_sql, rls_params = rls_company_filter(user, "cc.")
     rows = db.execute_query("""
         SELECT cc.id, cc.source_die_id, sd.die_number AS source_die_number,
-               sd.description AS source_die_desc,
+               sd.notes AS source_die_desc,
                cc.source_position, cc.target_die_id,
                td.die_number AS target_die_number,
-               td.description AS target_die_desc,
+               td.notes AS target_die_desc,
                cc.target_position, cc.reason, cc.urgency,
                cc.source_die_impact, cc.estimated_replacement_date,
                cc.performed_by, pu.full_name AS performed_by_name,
                cc.performed_at,
                DATEDIFF(DAY, cc.performed_at, SYSUTCDATETIME()) AS days_open
         FROM maintenance.component_cannibalism cc
-        JOIN master.dies sd ON sd.id = cc.source_die_id
-        JOIN master.dies td ON td.id = cc.target_die_id
+        JOIN engineering.dies sd ON sd.id = cc.source_die_id
+        JOIN engineering.dies td ON td.id = cc.target_die_id
         LEFT JOIN auth.users pu ON pu.id = cc.performed_by
         WHERE cc.resolved = 0 AND cc.is_active = 1
         AND {}
@@ -164,15 +164,15 @@ async def get_cannibalism(
     rls_sql, rls_params = rls_company_filter(user, "cc.")
     rows = db.execute_query("""
         SELECT cc.*, sd.die_number AS source_die_number,
-               sd.description AS source_die_desc,
+               sd.notes AS source_die_desc,
                td.die_number AS target_die_number,
-               td.description AS target_die_desc,
+               td.notes AS target_die_desc,
                au.full_name AS authorized_by_name,
                pu.full_name AS performed_by_name,
                ru.full_name AS resolved_by_name
         FROM maintenance.component_cannibalism cc
-        JOIN master.dies sd ON sd.id = cc.source_die_id
-        JOIN master.dies td ON td.id = cc.target_die_id
+        JOIN engineering.dies sd ON sd.id = cc.source_die_id
+        JOIN engineering.dies td ON td.id = cc.target_die_id
         LEFT JOIN auth.users au ON au.id = cc.authorized_by
         LEFT JOIN auth.users pu ON pu.id = cc.performed_by
         LEFT JOIN auth.users ru ON ru.id = cc.resolved_by
@@ -206,11 +206,11 @@ async def create_cannibalism(
     if body.source_die_id == body.target_die_id:
         raise HTTPException(status_code=400, detail="El troquel origen y destino deben ser diferentes")
 
-    source = db.execute_query("SELECT id, die_number FROM master.dies WHERE id = ?", [body.source_die_id])
+    source = db.execute_query("SELECT id, die_number FROM engineering.dies WHERE id = ?", [body.source_die_id])
     if not source:
         raise HTTPException(status_code=404, detail="Troquel origen no encontrado")
 
-    target = db.execute_query("SELECT id, die_number FROM master.dies WHERE id = ?", [body.target_die_id])
+    target = db.execute_query("SELECT id, die_number FROM engineering.dies WHERE id = ?", [body.target_die_id])
     if not target:
         raise HTTPException(status_code=404, detail="Troquel destino no encontrado")
 
