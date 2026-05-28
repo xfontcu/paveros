@@ -122,19 +122,38 @@ async def ai_warmup_once() -> None:
     start_all = time.monotonic()
 
     async with httpx.AsyncClient() as client:
-        # Sanity check: Ollama vivo?
-        try:
-            resp = await client.get(f"{OLLAMA_BASE}/api/tags", timeout=5.0)
-            if resp.status_code != 200:
-                logger.warning(
-                    "AI warmup: Ollama /api/tags devolvio HTTP %d. Aborto warmup.",
-                    resp.status_code,
+        # Sanity check con retry — evita race con Ollama lento al arranque.
+        # Backoff: 2s, 4s, 8s, 16s, 32s (max 5 intentos = 62s tolerados).
+        retry_delays = [2, 4, 8, 16, 32]
+        last_exc: Exception | None = None
+        ollama_ready = False
+        for attempt, delay in enumerate(retry_delays, start=1):
+            try:
+                resp = await client.get(f"{OLLAMA_BASE}/api/tags", timeout=5.0)
+                if resp.status_code == 200:
+                    if attempt > 1:
+                        logger.info(
+                            "AI warmup: Ollama listo tras %d intento(s).", attempt,
+                        )
+                    ollama_ready = True
+                    break
+                logger.info(
+                    "AI warmup: intento %d/%d Ollama HTTP %d, reintento en %ds...",
+                    attempt, len(retry_delays), resp.status_code, delay,
                 )
-                return
-        except Exception as exc:
+            except Exception as exc:
+                last_exc = exc
+                logger.info(
+                    "AI warmup: intento %d/%d Ollama no responde (%s), reintento en %ds...",
+                    attempt, len(retry_delays), exc.__class__.__name__, delay,
+                )
+            await asyncio.sleep(delay)
+
+        if not ollama_ready:
             logger.warning(
-                "AI warmup: Ollama no responde en %s (%s). Aborto warmup.",
-                OLLAMA_BASE, exc,
+                "AI warmup: Ollama no responde tras %d intentos (~%ds). Aborto warmup. "
+                "Ultimo error: %s. AiPanel funcionara cuando Ollama vuelva a estar disponible.",
+                len(retry_delays), sum(retry_delays), last_exc,
             )
             return
 

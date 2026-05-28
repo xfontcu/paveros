@@ -37,6 +37,9 @@ WATCHED_EXTENSIONS: set = {".wkf", ".step", ".stp"}
 MIN_BACKOFF: float = 30.0
 MAX_BACKOFF: float = 300.0
 
+PAVER_COMPANY_ID: str = "1960BF0D-541E-F111-BD92-3CE9F7C1ABEB"
+SYNCED_BY: str = "VISI_AUTO"
+
 # ── Cache local de hashes (evita queries innecesarias al arrancar) ────────────
 
 _file_hashes: Dict[str, str] = {}
@@ -60,10 +63,10 @@ def _sha256_file(filepath: str) -> str:
 def _get_last_hash(filepath: str) -> Optional[str]:
     """Obtiene el último hash registrado para un archivo en visi_sync_log."""
     result = db.execute_scalar(
-        """SELECT TOP 1 file_hash
+        """SELECT TOP 1 visi_file_hash
            FROM engineering.visi_sync_log
-           WHERE file_path = ?
-           ORDER BY detected_at DESC""",
+           WHERE visi_file_path = ?
+           ORDER BY synced_at DESC""",
         (filepath,),
     )
     return str(result) if result else None
@@ -71,14 +74,12 @@ def _get_last_hash(filepath: str) -> Optional[str]:
 
 def _insert_sync_log(filepath: str, file_hash: str, file_size: int) -> None:
     """Registra un cambio detectado en visi_sync_log."""
-    filename = os.path.basename(filepath)
-    extension = os.path.splitext(filepath)[1].lower()
     db.execute_non_query(
         """INSERT INTO engineering.visi_sync_log
-               (id, file_path, file_name, file_extension, file_hash, file_size_bytes,
-                sync_type, detected_at, is_active)
-           VALUES (NEWID(), ?, ?, ?, ?, ?, 'cambio_detectado', GETDATE(), 1)""",
-        (filepath, filename, extension, file_hash, file_size),
+               (id, sync_type, visi_file_path, visi_file_hash, visi_file_size,
+                synced_by, synced_at, sync_status, company_id, is_active)
+           VALUES (NEWID(), 'cambio_detectado', ?, ?, ?, ?, GETDATE(), 'parcial', ?, 1)""",
+        (filepath, file_hash, file_size, SYNCED_BY, PAVER_COMPANY_ID),
     )
 
 
