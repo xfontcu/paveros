@@ -20,6 +20,7 @@ database/backups/
 ai/ollama/
 ai/models/
 ai/cache/
+ai/piper/
 *.gguf
 *.onnx
 *.safetensors
