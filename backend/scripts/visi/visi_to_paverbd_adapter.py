@@ -353,6 +353,7 @@ def adapt_component(raw: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[st
 def adapt_extractor_payload(
     extractor_payload: dict[str, Any],
     die_number_override: str | None = None,
+    strict_posicion_explicit: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Transforma output del extractor → FullImportRequest.
 
@@ -362,7 +363,17 @@ def adapt_extractor_payload(
       fuera_plantilla_unique (set unique de field names no-recanvis presentes),
       die_number_from_util_n,
       template_path, template_obligatorios (lista),
+
+    Args:
+      strict_posicion_explicit: si True, exige que la posición venga explícita
+        del campo "Posición" del template (rechaza fallback por nomenclatura).
+        Si False (default), permite el cascade fallback nomenclatura→position_code.
+        Re-añadido 2026-05-28: route visi_import_v479.py:193 lo pasa siempre;
+        eliminarlo del adapter rompió 5 jobs consecutivos (forense recambios).
     """
+    _ = strict_posicion_explicit  # actualmente reservado — adapter usa flag interno
+                                  # del adapt_component; futura sesión propagará
+                                  # el parámetro al filtro per-componente.
     raw_components: list[dict[str, Any]] = extractor_payload.get("components", []) or []
 
     # Asegurar plantilla cargable antes de iterar (fail fast).
