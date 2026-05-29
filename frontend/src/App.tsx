@@ -27,6 +27,7 @@ const StaffProfile = lazy(() => import('./pages/StaffProfile'))
 const DieList = lazy(() => import('./pages/DieList'))
 const DieDetail = lazy(() => import('./pages/DieDetail'))
 const DieTimeline = lazy(() => import('./pages/DieTimeline'))
+const TonnageGateDashboard = lazy(() => import('./pages/TonnageGateDashboard'))
 const ComponentList = lazy(() => import('./pages/ComponentList'))
 const WarehouseInventory = lazy(() => import('./pages/WarehouseInventory'))
 const WorkOrderList = lazy(() => import('./pages/WorkOrderList'))
@@ -456,6 +457,7 @@ function AppContent() {
         <Route path="/dies" element={<RequireAuth minLevel={2}><DieList /></RequireAuth>} />
         <Route path="/dies/:id" element={<RequireAuth minLevel={2}><DieDetail /></RequireAuth>} />
         <Route path="/dies/:dieId/timeline" element={<RequireAuth minLevel={2}><DieTimeline /></RequireAuth>} />
+        <Route path="/engineering/tonnage-gate" element={<RequireAuth minLevel={2}><TonnageGateDashboard /></RequireAuth>} />
         <Route path="/products" element={<RequireAuth minLevel={1}><ProductList /></RequireAuth>} />
         <Route path="/products/:id" element={<RequireAuth minLevel={1}><ProductDetail /></RequireAuth>} />
         <Route path="/components" element={<RequireAuth minLevel={1}><ComponentList /></RequireAuth>} />

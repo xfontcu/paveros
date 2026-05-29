@@ -55,6 +55,7 @@ from app.api.routes import (
     system_status,
     dies,
     components,
+    tonnage_gate,
     work_orders,
     work_order_operations,
     stock,
@@ -559,6 +560,7 @@ app.include_router(i18n.router, prefix=f"{settings.API_PREFIX}/i18n", tags=["i18
 app.include_router(sidebar.router, prefix=f"{settings.API_PREFIX}/sidebar", tags=["Sidebar Editor"])
 app.include_router(dies.router, prefix=f"{settings.API_PREFIX}/dies", tags=["Troqueles"])
 app.include_router(components.router, prefix=f"{settings.API_PREFIX}/components", tags=["Componentes"])
+app.include_router(tonnage_gate.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Tonnage Gate"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
 app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
 app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])
