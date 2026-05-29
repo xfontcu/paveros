@@ -709,13 +709,13 @@ def calculate_impact(
         }
     except (KeyError, IndexError) as data_err:
         logger.debug("Simulation impacto produccion: key/index error: %s", data_err)
-        impact["produccion"] = {"error": "Error interno"}
+        impact["produccion"] = {"error": "Error interno", "code": "DATA_KEY_MISSING"}
     except (ValueError, TypeError) as type_err:
         logger.debug("Simulation impacto produccion: type error: %s", type_err)
-        impact["produccion"] = {"error": "Error interno"}
-    except Exception as e:
+        impact["produccion"] = {"error": "Error interno", "code": "DATA_TYPE_INVALID"}
+    except Exception:
         logger.exception("Error calculando impacto produccion para escenario %s", scenario_id)
-        impact["produccion"] = {"error": "Error interno"}
+        impact["produccion"] = {"error": "Error interno", "code": "PRODUCTION_IMPACT_UNEXPECTED"}
 
     # 2. COSTE
     try:
@@ -743,13 +743,13 @@ def calculate_impact(
         }
     except (KeyError, IndexError) as data_err:
         logger.debug("Simulation impacto coste: key/index error: %s", data_err)
-        impact["coste"] = {"error": "Error interno"}
+        impact["coste"] = {"error": "Error interno", "code": "DATA_KEY_MISSING"}
     except (ValueError, TypeError) as type_err:
         logger.debug("Simulation impacto coste: type error: %s", type_err)
-        impact["coste"] = {"error": "Error interno"}
-    except Exception as e:
+        impact["coste"] = {"error": "Error interno", "code": "DATA_TYPE_INVALID"}
+    except Exception:
         logger.exception("Error calculando impacto coste")
-        impact["coste"] = {"error": "Error interno"}
+        impact["coste"] = {"error": "Error interno", "code": "COST_IMPACT_UNEXPECTED"}
 
     # 3. PLAZO — basado en horas pendientes
     try:
@@ -775,13 +775,13 @@ def calculate_impact(
         }
     except (KeyError, IndexError) as data_err:
         logger.debug("Simulation impacto plazo: key/index error: %s", data_err)
-        impact["plazo"] = {"error": "Error interno"}
+        impact["plazo"] = {"error": "Error interno", "code": "DATA_KEY_MISSING"}
     except (ValueError, TypeError) as type_err:
         logger.debug("Simulation impacto plazo: type error: %s", type_err)
-        impact["plazo"] = {"error": "Error interno"}
-    except Exception as e:
+        impact["plazo"] = {"error": "Error interno", "code": "DATA_TYPE_INVALID"}
+    except Exception:
         logger.exception("Error calculando impacto plazo")
-        impact["plazo"] = {"error": "Error interno"}
+        impact["plazo"] = {"error": "Error interno", "code": "PLAZO_IMPACT_UNEXPECTED"}
 
     # 4. PERSONAL — impacto en horas-hombre
     try:
@@ -797,10 +797,10 @@ def calculate_impact(
         }
     except (KeyError, IndexError, TypeError) as err:
         logger.debug("Simulation impacto personal: error: %s", err)
-        impact["personal"] = {"error": "Error interno"}
-    except Exception as e:
+        impact["personal"] = {"error": "Error interno", "code": "DATA_PERSONAL_INVALID"}
+    except Exception:
         logger.exception("Error calculando impacto personal")
-        impact["personal"] = {"error": "Error interno"}
+        impact["personal"] = {"error": "Error interno", "code": "PERSONAL_IMPACT_UNEXPECTED"}
 
     # 5. CALIDAD — impacto en stock bajo minimo y componentes
     try:
@@ -821,13 +821,13 @@ def calculate_impact(
         }
     except (KeyError, IndexError) as data_err:
         logger.debug("Simulation impacto calidad: key/index error: %s", data_err)
-        impact["calidad"] = {"error": "Error interno"}
+        impact["calidad"] = {"error": "Error interno", "code": "DATA_KEY_MISSING"}
     except (ValueError, TypeError) as type_err:
         logger.debug("Simulation impacto calidad: type error: %s", type_err)
-        impact["calidad"] = {"error": "Error interno"}
-    except Exception as e:
+        impact["calidad"] = {"error": "Error interno", "code": "DATA_TYPE_INVALID"}
+    except Exception:
         logger.exception("Error calculando impacto calidad")
-        impact["calidad"] = {"error": "Error interno"}
+        impact["calidad"] = {"error": "Error interno", "code": "CALIDAD_IMPACT_UNEXPECTED"}
 
     return {
         "scenario_id": scenario_id,
@@ -1013,7 +1013,7 @@ async def simulation_ask_ai(
                 real_context['produccion']['maquinas'] = machines[0]
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (produccion): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (produccion): unexpected error")
 
     # --- GROUP 2: Troqueles / Rotura / Recambios ---
@@ -1050,7 +1050,7 @@ async def simulation_ask_ai(
                 real_context['troqueles']['top5_desgaste'] = wear
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (troqueles): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (troqueles): unexpected error")
 
     # --- GROUP 3: Proveedores / Material / Coste / Precio ---
@@ -1077,7 +1077,7 @@ async def simulation_ask_ai(
                 real_context['costes']['materiales'] = materials[0]
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (costes): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (costes): unexpected error")
 
     # --- GROUP 4: Operarios / RRHH / Contratacion ---
@@ -1111,7 +1111,7 @@ async def simulation_ask_ai(
             real_context['rrhh']['operarios_multi_maquina'] = len(multi_machine) if multi_machine else 0
         except (KeyError, IndexError, ValueError, TypeError):
             logger.debug("Simulation context gather (rrhh): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (rrhh): unexpected error")
 
     # --- GROUP 5: OEE / Mejora / Kaizen ---
@@ -1145,7 +1145,7 @@ async def simulation_ask_ai(
                 real_context['oee_detalle']['tendencia_6m'] = oee_trend
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (oee): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (oee): unexpected error")
 
     # --- GROUP 6: Inversion / Compra / Prensa / ROI ---
@@ -1176,7 +1176,7 @@ async def simulation_ask_ai(
                 real_context['inversiones']['utilizacion_prensas'] = utilization
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (inversiones): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (inversiones): unexpected error")
 
     # --- GROUP 7: Calidad / CMM / Inspeccion ---
@@ -1205,7 +1205,7 @@ async def simulation_ask_ai(
                 real_context['calidad']['scrap'] = scrap[0]
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (calidad): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (calidad): unexpected error")
 
     # --- GROUP 8: Subcontratacion / TT / Retraso ---
@@ -1222,7 +1222,7 @@ async def simulation_ask_ai(
                 real_context['subcontratacion']['estado'] = subcontracts[0]
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (subcontratacion): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (subcontratacion): unexpected error")
 
     # --- GROUP 9: Clientes / Comercial ---
@@ -1249,7 +1249,7 @@ async def simulation_ask_ai(
                 real_context['comercial']['cotizaciones'] = quotations[0]
         except (KeyError, IndexError, ValueError):
             logger.debug("Simulation context gather (comercial): data structure error")
-        except Exception as e:
+        except Exception:
             logger.exception("Simulation context gather (comercial): unexpected error")
 
     # ── 4. Construir contexto enriquecido ──
@@ -1341,7 +1341,7 @@ REGLAS ESTRICTAS:
     except (ValueError, KeyError):
         error_msg = "Error al procesar respuesta de la IA"
         logger.debug("Simulation ask-ai response parse error")
-    except Exception as e:
+    except Exception:
         error_msg = "Error inesperado al consultar IA"
         logger.exception("Simulation ask-ai unexpected error")
 
@@ -1654,7 +1654,7 @@ async def run_simpy_simulation(
     except (ValueError, TypeError, KeyError, IndexError):
         logger.debug("SimPy invalid input data")
         raise HTTPException(status_code=400, detail="Parametros de simulacion invalidos")
-    except Exception as e:
+    except Exception:
         logger.exception("SimPy engine unexpected error")
         raise HTTPException(status_code=500, detail="Error inesperado en simulacion")
 

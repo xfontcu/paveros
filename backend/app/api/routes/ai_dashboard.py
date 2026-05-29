@@ -207,22 +207,19 @@ def get_predictions(
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_security_level(3)),
 ):
-    """Counts de predicciones por modelo y estado de la cola."""
-    try:
-        rows = db.execute_query("""
-            SELECT
-                model_name,
-                status,
-                COUNT(*) AS cnt,
-                AVG(CAST(confidence AS FLOAT)) AS avg_confidence
-            FROM ai.predictions
-            GROUP BY model_name, status
-            ORDER BY model_name, status
-        """)
-        return {"items": rows, "total": len(rows)}
-    except Exception as e:
-        logger.warning("ai.predictions query failed: %s", e)
-        return {"items": [], "total": 0, "error": str(e)}
+    """Counts de predicciones por modelo y nivel de riesgo."""
+    rows = db.execute_query("""
+        SELECT
+            m.model_name,
+            p.risk_level,
+            COUNT(*) AS cnt,
+            AVG(CAST(p.confidence_pct AS FLOAT)) AS avg_confidence
+        FROM ai.predictions p
+        JOIN ai.predictive_models m ON m.id = p.model_id
+        GROUP BY m.model_name, p.risk_level
+        ORDER BY m.model_name, p.risk_level
+    """)
+    return {"items": rows, "total": len(rows)}
 
 
 # ══════════════════════════════════════════════════════════════════════════

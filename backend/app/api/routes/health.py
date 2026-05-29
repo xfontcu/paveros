@@ -227,7 +227,7 @@ async def get_predictions(
     entity_type: str = None,
     risk_level: str = None,
     db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Get active predictions from trained models.
 
@@ -235,7 +235,7 @@ async def get_predictions(
     (L5+ sees all companies).
     """
     # Apply RLS filter (predictions linked to company via entity tables)
-    rls_sql, rls_params = rls_company_filter(user, "ent.")
+    rls_sql, rls_params = rls_company_filter(current_user, "ent.")
 
     conditions = [
         "p.created_at > DATEADD(DAY, -30, SYSDATETIME())",
@@ -275,33 +275,30 @@ async def get_predictions(
 # GET /ai/predictions/models — List trained models
 # -------------------------------------------------------------------
 @router.get("/ai/predictions/models", tags=["Predictive Maintenance"])
-@rls_required("ai.predictive_models")
 @handle_api_error
 @catch_api_errors
 async def get_prediction_models(
     db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """List all predictive models with their accuracy metrics.
 
-    RLS: Filters models by company_id (L5+ sees all companies).
+    Nota: ai.predictive_models es catálogo IA del Hub (no multi-empresa).
+    Modelos compartidos entre Páver/Relem/Fontime — sin RLS por company_id.
+    Alineado arquitectura enjambre: misma copia en réplica RO de cada caja.
     """
-    # Apply RLS filter
-    rls_sql, rls_params = rls_company_filter(user, "m.")
-
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT m.id, m.model_name, m.model_type, m.target_entity_type,
                m.algorithm, m.training_samples,
                m.accuracy_pct, m.precision_pct, m.recall_pct, m.f1_score,
-               m.is_active, m.created_at, m.company_id,
+               m.is_active, m.created_at,
                (SELECT COUNT(*) FROM ai.predictions p
                 WHERE p.model_id = m.id) AS total_predictions,
                (SELECT COUNT(*) FROM ai.predictions p
                 WHERE p.model_id = m.id AND p.was_accurate = 1) AS accurate_predictions
         FROM ai.predictive_models m
-        WHERE {rls_sql}
         ORDER BY m.created_at DESC
-    """, rls_params)
+    """)
     return rows or []
 
 
@@ -313,7 +310,7 @@ async def get_prediction_models(
 @catch_api_errors
 async def ai_metrics_summary(
     db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """AI response metrics summary (last 30 days)."""
     rows = db.execute_query("""
@@ -339,11 +336,11 @@ async def ai_metrics_summary(
 @catch_api_errors
 async def vda_evidence(
     db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    current_user: dict = Depends(get_current_user),
 ):
     """Generate VDA 6.3 audit evidence compilation."""
-    rls_sql, rls_params = rls_company_filter(user)
-    company_id = user.get("company_id", 20)
+    rls_sql, rls_params = rls_company_filter(current_user)
+    company_id = current_user.get("company_id", 20)
     try:
         # Execute SP that returns multiple result sets
         elements = []
