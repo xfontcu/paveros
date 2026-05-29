@@ -8,8 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   ClipboardList, Plus, Trash2, Save, CheckCircle, Copy,
-  Star, Loader2, ArrowLeft, GripVertical, AlertTriangle
+  Star, Loader2, GripVertical, AlertTriangle
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { getErrorMessage } from '../services/api'
 import { controlPlansApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
@@ -188,44 +189,40 @@ export default function ControlPlanEditor() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 p-6">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-800 rounded-lg">
-          <ArrowLeft size={18} />
-        </button>
-        <ClipboardList className="w-7 h-7 text-blue-400" />
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold">{plan.plan_code}</h1>
-            <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${sc.bg} ${sc.text}`}>
-              {sc.label}
-            </span>
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={plan.plan_code}
+        subtitle={<>{plan.title}</>}
+        badges={
+          <>
+            <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${sc.bg} ${sc.text}`}>{sc.label}</span>
             <span className="text-sm text-gray-500">Rev {plan.revisión}</span>
+          </>
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            {isEditable && canApprove && (
+              <button
+                onClick={handleApprove}
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+              >
+                <CheckCircle size={16} /> {t('controlPlanEditor.approve')}
+              </button>
+            )}
+            {(plan.status === 'aprobada' || plan.status === 'aprobado') ? (
+              <button
+                onClick={handleNewRevision}
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+              >
+                <Copy size={16} /> {t('controlPlanEditor.newRevision')}
+              </button>
+            ) : null}
           </div>
-          <p className="text-sm text-gray-400 mt-0.5">{plan.title}</p>
-        </div>
-
-        {/* Actions */}
-        <div className="flex items-center gap-2">
-          {isEditable && canApprove && (
-            <button
-              onClick={handleApprove}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-            >
-              <CheckCircle size={16} /> {t('controlPlanEditor.approve')}
-            </button>
-          )}
-          {plan.status === 'aprobada' || plan.status === 'aprobado' ? (
-            <button
-              onClick={handleNewRevision}
-              disabled={saving}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
-            >
-              <Copy size={16} /> {t('controlPlanEditor.newRevision')}
-            </button>
-          ) : null}
-        </div>
-      </div>
+        }
+        className="mb-6"
+      />
 
       {error && (
         <div className="mb-4 px-4 py-3 bg-red-900/30 border border-red-800 rounded-xl text-red-300 text-sm flex items-center gap-2">

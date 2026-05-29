@@ -10,6 +10,7 @@ import {
   Plus, ArrowLeft, ChevronRight, Send, ClipboardList,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
  
 type R = Record<string, any>
@@ -310,16 +311,15 @@ export default function SubcontractingDashboard() {
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100 p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-100">{t('subcontracting.title')}</h1>
-          <p className="text-sm text-gray-400">{t('subcontracting.subtitle')}</p>
-        </div>
-        <button onClick={() => setShowCreate(!showCreate)}
+      <PageHeader
+        backTo={null}
+        title={t('subcontracting.title')}
+        subtitle={<>{t('subcontracting.subtitle')}</>}
+        actions={<button onClick={() => setShowCreate(!showCreate)}
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm text-white font-medium">
           <Plus size={16} /> {t('subcontractingDashboard.newOrder')}
-        </button>
-      </div>
+        </button>}
+      />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

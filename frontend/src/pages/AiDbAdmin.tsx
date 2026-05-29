@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import api from '../services/api'
 import clsx from 'clsx'
+import { PageHeader } from '../components/ui/PageHeader'
 
 interface SqlBlock {
   sql: string
@@ -278,34 +279,21 @@ export default function AiDbAdmin() {
     <div className="h-[calc(100vh-120px)] flex flex-col">
       {/* ═══ Header ═══ */}
       <div className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 rounded-xl border border-[#c8a96e]/30 p-4 mb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-[#c8a96e] to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-[#c8a96e]/20">
-              <Brain size={26} className="text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-gray-100 flex items-center gap-2">
-                IA Administrador de BD
-                <span className="text-[10px] bg-[#c8a96e]/20 text-[#c8a96e] px-2 py-0.5 rounded-full font-mono">
-                  qwen2.5-coder:32b
-                </span>
-              </h1>
-              <p className="text-xs text-gray-400">
-                {loadingCtx ? t('aiDbAdmin.cargandoContexto') :
-                  dbContext ? `${dbContext.tables_count} ${t('aiDbAdmin.tablasSchema')} cargados en contexto` : t('aiDbAdmin.sinContexto')}
-                {sessionId && <span className="ml-2 text-gray-500">Session: {sessionId.slice(-8)}</span>}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* Auto-execute toggle */}
+        <PageHeader
+          title={<h1 className="text-lg font-bold text-gray-100 flex items-center gap-2">
+            IA Administrador de BD
+            <span className="text-[10px] bg-[#c8a96e]/20 text-[#c8a96e] px-2 py-0.5 rounded-full font-mono">qwen2.5-coder:32b</span>
+          </h1>}
+          subtitle={<span className="text-xs text-gray-400">
+            {loadingCtx ? t('aiDbAdmin.cargandoContexto') :
+              dbContext ? `${dbContext.tables_count} ${t('aiDbAdmin.tablasSchema')} cargados en contexto` : t('aiDbAdmin.sinContexto')}
+            {sessionId && <span className="ml-2 text-gray-500">Session: {sessionId.slice(-8)}</span>}
+          </span>}
+          actions={<div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 cursor-pointer">
               <span className="text-[10px] text-gray-400">Auto SELECT</span>
               <div className="relative">
-                <input
-                  type="checkbox" checked={autoExec} onChange={e => setAutoExec(e.target.checked)}
-                  className="sr-only"
-                />
+                <input type="checkbox" checked={autoExec} onChange={e => setAutoExec(e.target.checked)} className="sr-only" />
                 <div className={clsx('w-8 h-4 rounded-full transition-colors', autoExec ? 'bg-[#c8a96e]' : 'bg-gray-600')}>
                   <div className={clsx('w-3 h-3 bg-white rounded-full transition-transform mt-0.5', autoExec ? 'translate-x-4.5 ml-0.5' : 'translate-x-0.5')} />
                 </div>
@@ -314,8 +302,8 @@ export default function AiDbAdmin() {
             <button onClick={clearSession} className="p-2 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-red-400 transition-colors" title={t('aiDbAdmin.nuevaSesion')} aria-label={t('aiDbAdmin.nuevaSesion')}>
               <Trash2 size={16} />
             </button>
-          </div>
-        </div>
+          </div>}
+        />
 
         {/* Quick actions */}
         <div className="flex flex-wrap gap-2 mt-3">

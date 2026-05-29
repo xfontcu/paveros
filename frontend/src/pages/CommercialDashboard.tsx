@@ -11,6 +11,7 @@ import {
   AlertTriangle, Users, BarChart3, Target, DollarSign,
 } from 'lucide-react'
 import { StatsCard, Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import {
   useSalesPipeline, useClientOrders, useDeliveryNotesV2,
@@ -94,9 +95,10 @@ export default function CommercialDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">{t('commercial.title')}</h1>
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('commercial.title')}
+      />
 
       {/* KPI Cards */}
       <SectionErrorBoundary fallbackTitle={t('commercialDashboard.errorLoadingKpis')}>

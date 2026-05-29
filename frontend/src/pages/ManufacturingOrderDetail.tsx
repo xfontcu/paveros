@@ -6,9 +6,10 @@ import { useState, useEffect, useCallback, Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, Plus, CheckCircle, Factory, Package, Truck,
+  Plus, CheckCircle, Factory, Package, Truck,
   Trash2, Hash, ChevronDown, ChevronRight, ShieldCheck,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import EntityLink from '../components/ui/EntityLink'
 import { Button, Badge, Card } from '../components/ui'
 import {
@@ -159,34 +160,35 @@ export default function ManufacturingOrderDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/manufacturing-orders')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <Factory size={24} className="text-paver-blue" />
-            <h1 className="text-2xl font-bold text-gray-800 font-mono">{String(of.of_number)}</h1>
-            <Badge value={status} type="wo-status" />
-            <Badge value={String(of.priority)} type="priority" />
-          </div>
-          <p className="text-sm text-gray-500 mt-1 flex items-center gap-2 flex-wrap">
+      <PageHeader
+        backTo="/manufacturing-orders"
+        title={String(of.of_number)}
+        subtitle={
+          <>
             <span>{t('mfgOrder.die')}:</span>
             <EntityLink type="die" id={dieId} label={String(of.die_number || '')} fallback={t('mfgOrder.noDie')} className="text-sm" />
             {of.assigned_to_name ? <><span>·</span> {t('mfgOrder.operator')}: <EntityLink type="staff" id={of.assigned_to as string} label={String(of.assigned_to_name)} showIcon={false} className="text-sm" /></> : null}
-          </p>
-        </div>
-        {(status === 'draft' || status === 'active') && (
-          <Button
-            size="sm"
-            variant={preproductionMut.data?.result === 'GO' ? 'success' : 'secondary'}
-            loading={preproductionMut.isPending}
-            onClick={() => preproductionMut.mutate(id!, { onSuccess: () => setShowPreproductionModal(true) })}
-          >
-            <ShieldCheck size={16} /> {t('manufacturingOrderDetail.preProduction')}
-          </Button>
-        )}
-      </div>
+          </>
+        }
+        badges={
+          <>
+            <Badge value={status} type="wo-status" />
+            <Badge value={String(of.priority)} type="priority" />
+          </>
+        }
+        actions={
+          (status === 'draft' || status === 'active') ? (
+            <Button
+              size="sm"
+              variant={preproductionMut.data?.result === 'GO' ? 'success' : 'secondary'}
+              loading={preproductionMut.isPending}
+              onClick={() => preproductionMut.mutate(id!, { onSuccess: () => setShowPreproductionModal(true) })}
+            >
+              <ShieldCheck size={16} /> {t('manufacturingOrderDetail.preProduction')}
+            </Button>
+          ) : undefined
+        }
+      />
 
       {/* Info + Costs */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -11,6 +11,7 @@ import {
   Search, Plus, Filter, Archive, FileText, Image, FileCode,
   ChevronLeft, ChevronRight, FolderOpen, X,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useDocVaultRepositories, useDocVaultDocuments } from '../hooks/useApi'
 import { usePermissions } from '../hooks/usePermissions'
 import clsx from 'clsx'
@@ -184,17 +185,9 @@ export default function DocumentManager() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 space-y-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {!sidebarOpen && (
-              <button onClick={() => setSidebarOpen(true)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-                <FolderOpen size={20} className="text-gray-500" />
-              </button>
-            )}
-            <Archive className="text-paver-blue" size={28} />
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{t('documentManager.title')}</h1>
-          </div>
-          {canWrite('gmao') && (
+        <PageHeader
+          title={t('documentManager.title')}
+          actions={canWrite('gmao') ? (
             <button
               onClick={() => navigate('/documents/upload')}
               className="flex items-center gap-2 px-4 py-2.5 bg-paver-blue text-white rounded-lg hover:bg-paver-blue/90 transition-colors text-sm font-medium"
@@ -202,8 +195,8 @@ export default function DocumentManager() {
               <Plus size={16} />
               {t('documentManager.uploadDocument')}
             </button>
-          )}
-        </div>
+          ) : undefined}
+        />
 
         {/* Search */}
         <div className="relative">

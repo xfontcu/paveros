@@ -9,6 +9,7 @@ import { logger } from '../utils/logger'
 import { FileCheck, Plus, CheckCircle, XCircle } from 'lucide-react'
 import { spareParts, getErrorMessage } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { PageHeader } from '../components/ui/PageHeader'
 
  
 type R = Record<string, any>
@@ -75,17 +76,14 @@ export default function CertificatesList() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <FileCheck className="w-6 h-6 text-emerald-400" />
-          <h1 className="text-2xl font-bold text-white">{t('certificatesList.title')}</h1>
-          {pending > 0 && <span className="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-xs">{pending} {t('certificatesList.pendingCount')}</span>}
-        </div>
-        <button onClick={() => setShowCreate(true)}
+      <PageHeader
+        title={t('certificatesList.title')}
+        badges={pending > 0 ? <span className="bg-amber-500/20 text-amber-300 px-2 py-1 rounded text-xs">{pending} {t('certificatesList.pendingCount')}</span> : undefined}
+        actions={<button onClick={() => setShowCreate(true)}
           className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded text-sm">
           <Plus className="w-4 h-4" /> {t('certificatesList.newCertificate')}
-        </button>
-      </div>
+        </button>}
+      />
 
       {error && (
         <div className="bg-red-500/20 text-red-300 p-3 rounded text-sm flex items-center justify-between">

@@ -10,6 +10,7 @@ import {
   ArrowLeft, Loader2, Wifi, WifiOff, AlertCircle, Settings2,
   Activity, Clock,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useMachineLatest, useMachineOEE, useMachineSignals, useQualityFlags, useAcknowledgeFlag } from '../hooks/useApi'
 import OEEGaugeCard from '../components/OEEGaugeCard'
 import SensorGaugePanel from '../components/SensorGaugePanel'
@@ -97,58 +98,38 @@ export default function MachineTelemetryDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <PageHeader
+        backTo="/telemetry"
+        entityType="maquina"
+        entityId={machineId}
+        imageAlt={m.machine_name}
+        imageSize="sm"
+        title={<div className="flex items-center gap-3">
+          <h1 className="text-2xl font-black text-white">{m.machine_name}</h1>
+          <span className="text-xs font-mono text-gray-500 bg-gray-800 px-2 py-1 rounded">{m.asset_code}</span>
+          {isConnected ? <Wifi className="w-5 h-5 text-green-400" /> : <WifiOff className="w-5 h-5 text-gray-500" />}
+        </div>}
+        subtitle={<>
+          <span className="text-xs text-gray-500">{m.machine_category}</span>
+          <span className={`text-xs font-bold ${statusColors[m.effective_status] || 'text-gray-500'}`}>{m.effective_status}</span>
+          {m.last_heartbeat_at && (
+            <span className="text-xs text-gray-600 flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {t('machineTelemetry.lastHeartbeat')}: {new Date(m.last_heartbeat_at).toLocaleString('es-ES')}
+            </span>
+          )}
+        </>}
+        actions={<>
+          <QualityFlagBadge flags={flagList} onAcknowledge={(flagId) => ackMutation.mutate(flagId)} />
           <button
-            onClick={() => navigate('/telemetry')}
-            className="p-2 rounded-lg bg-gray-800 border border-gray-700 hover:bg-gray-700 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-400" />
-          </button>
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-black text-white">{m.machine_name}</h1>
-              <span className="text-xs font-mono text-gray-500 bg-gray-800 px-2 py-1 rounded">
-                {m.asset_code}
-              </span>
-              {isConnected ? (
-                <Wifi className="w-5 h-5 text-green-400" />
-              ) : (
-                <WifiOff className="w-5 h-5 text-gray-500" />
-              )}
-            </div>
-            <div className="flex items-center gap-4 mt-1">
-              <span className="text-xs text-gray-500">
-                {m.machine_category}
-              </span>
-              <span className={`text-xs font-bold ${statusColors[m.effective_status] || 'text-gray-500'}`}>
-                {m.effective_status}
-              </span>
-              {m.last_heartbeat_at && (
-                <span className="text-xs text-gray-600 flex items-center gap-1">
-                  <Clock className="w-3 h-3" />
-                  {t('machineTelemetry.lastHeartbeat')}: {new Date(m.last_heartbeat_at).toLocaleString('es-ES')}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Quality Flags Badge */}
-          <QualityFlagBadge
-            flags={flagList}
-            onAcknowledge={(flagId) => ackMutation.mutate(flagId)}
-          />
-          <button
-            onClick={() => navigate(`/machines`)}
+            onClick={() => navigate('/machines')}
             className="flex items-center gap-2 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-400 hover:text-white transition-colors"
           >
             <Settings2 className="w-4 h-4" />
             {t('telemetry.configure')}
           </button>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Machine stats bar */}
       <div className="grid grid-cols-4 gap-4">

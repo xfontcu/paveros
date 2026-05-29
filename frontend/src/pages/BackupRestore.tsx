@@ -12,6 +12,7 @@ import {
   FileArchive, FileText, Archive,
 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { PageHeader } from '../components/ui/PageHeader'
 
 interface BackupFile {
   filename: string
@@ -146,21 +147,17 @@ export default function BackupRestore() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 p-6">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <HardDrive size={28} className="text-blue-400" />
-          <div>
-            <h1 className="text-2xl font-bold">{t('backupRestore.title')}</h1>
-            <p className="text-sm text-gray-400">{t('backupRestore.subtitle')}</p>
-          </div>
-        </div>
-        <button
+      <PageHeader
+        title={t('backupRestore.title')}
+        subtitle={t('backupRestore.subtitle')}
+        actions={<button
           onClick={() => qc.invalidateQueries({ queryKey: ['backups-list'] })}
           className="flex items-center gap-2 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded text-sm"
         >
           <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> {t('backupRestore.refresh')}
-        </button>
-      </div>
+        </button>}
+        className="mb-6"
+      />
 
       {/* Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">

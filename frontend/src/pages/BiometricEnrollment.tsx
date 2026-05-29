@@ -15,6 +15,7 @@ import { useWebAuthnRegister } from '../hooks/useWebAuthnRegister'
 import {
   CheckCircle, AlertCircle, Fingerprint, Shield, Loader2, ChevronRight,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 
 type EnrollStep = 'idle' | 'requesting_challenge' | 'waiting_authenticator' | 'verifying' | 'success' | 'error'
 
@@ -76,15 +77,12 @@ export default function BiometricEnrollment({ staffId }: Props) {
         <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-8">
 
           {/* Cabecera */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-2.5 bg-gradient-to-br from-paver-gold to-amber-500 rounded-xl">
-              <Fingerprint className="text-paver-dark" size={26} />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-white">Registro Biométrico</h1>
-              <p className="text-xs text-gray-400">WebAuthn FIDO2 — Cripto real</p>
-            </div>
-          </div>
+          <PageHeader
+            onBack={() => navigate(-1)}
+            title={<h1 className="text-xl font-bold text-white">Registro Biométrico</h1>}
+            subtitle={<span className="text-xs text-gray-400">WebAuthn FIDO2 — Registro de autenticador</span>}
+            className="mb-6"
+          />
 
           {/* Paso a paso */}
           <div className="mb-6 space-y-2">

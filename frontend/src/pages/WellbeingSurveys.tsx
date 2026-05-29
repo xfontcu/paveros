@@ -13,6 +13,7 @@ import {
   CheckCircle, AlertCircle, RefreshCw,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useAuth } from '../contexts/AuthContext'
 
  
@@ -543,19 +544,11 @@ export default function WellbeingSurveys() {
       <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
 
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-rose-500/20 rounded-xl">
-            <Heart size={24} className="text-rose-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">
-              {t('nav.wellbeing', 'Bienestar y Clima Laboral')}
-            </h1>
-            <p className="text-sm text-gray-400">
-              Encuestas de satisfaccion y seguimiento de bienestar del equipo
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          backTo={null}
+          title={t('nav.wellbeing', 'Bienestar y Clima Laboral')}
+          subtitle={<>Encuestas de satisfaccion y seguimiento de bienestar del equipo</>}
+        />
 
         {/* KPI Cards (solo L3+) */}
         {canSeeResults && (

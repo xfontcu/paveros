@@ -7,11 +7,12 @@ import { useState, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, Globe, Calendar, CheckCircle, Clock, AlertTriangle,
+  Globe, Calendar, CheckCircle, Clock, AlertTriangle,
   FileText, DollarSign, Upload, Download, Truck, Users,
   Target, FileSpreadsheet, Package, MapPin, BarChart3,
 } from 'lucide-react'
 import { Button, Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import EntityLink from '../components/ui/EntityLink'
 import { useExternalProject, useExternalProjectMilestones, useExternalProjectDocuments, useExternalProjectCosts, useCompleteMilestone, useDelayMilestone } from '../hooks/useApi'
 import { externalProjects, extractItems } from '../services/api'
@@ -93,23 +94,14 @@ export default function ExternalProjectDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/external-projects')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-100">{String(p.project_name || p.project_code)}</h1>
-            <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
-              {t(statusLabelKeys[status] || status)}
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 mt-0.5">
-            <span className="font-mono">{String(p.project_code || '')}</span>
-            {Boolean(p.die_number) && <> - {t('externalProjectDetail.die')}: <EntityLink type="die" id={p.die_id as string} label={String(p.die_number)} className="font-mono text-blue-400 hover:text-blue-300" /></>}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/external-projects"
+        title={String(p.project_name || p.project_code)}
+        subtitle={<><span className="font-mono">{String(p.project_code || '')}</span>{Boolean(p.die_number) && <> - {t('externalProjectDetail.die')}: <EntityLink type="die" id={p.die_id as string} label={String(p.die_number)} className="font-mono text-blue-400 hover:text-blue-300" /></>}</>}
+        badges={<span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
+          {t(statusLabelKeys[status] || status)}
+        </span>}
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-800/50 p-1 rounded-lg overflow-x-auto">

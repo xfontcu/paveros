@@ -7,8 +7,9 @@ import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
-import { ArrowLeft, FileText, Search } from 'lucide-react'
+import { FileText, Search } from 'lucide-react'
 import { Button } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useCreateQuotation, useCustomers } from '../hooks/useApi'
 
 // Define typeOptions inside component to use translation
@@ -85,15 +86,10 @@ export default function QuotationCreate() {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/quotations')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex items-center gap-2">
-          <FileText className="text-[#c8a96e]" size={24} />
-          <h1 className="text-2xl font-bold text-gray-100">{t('quotationCreate.title')}</h1>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/quotations"
+        title={t('quotationCreate.title')}
+      />
 
       {/* Form */}
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-6 space-y-5">

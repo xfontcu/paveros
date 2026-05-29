@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { FileText, Users, TrendingUp, DollarSign, ChevronDown, ChevronUp, Save, Search, X } from 'lucide-react'
 import { Card, Button, StatsCard } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 
 import { convenio } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
@@ -445,32 +446,22 @@ export default function ConvenioColectivo() {
   return (
     <div className="p-6 space-y-6 max-w-screen-xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 rounded-xl">
-            <FileText className="text-blue-600" size={28} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('convenio.title')}</h1>
-            <p className="text-sm text-gray-500">
-              {t('convenio.subtitle')}
-            </p>
-          </div>
-        </div>
-        {info && (
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-block px-2 py-1 text-xs font-semibold bg-green-100 text-green-800 rounded">
-              {t('convenioColectivo.activeFrom', { from: info.effective_date, to: info.expiry_date })}
-            </span>
-            <span className="inline-block px-2 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded">
-              {t('convenioColectivo.totalIncrementLabel', { total: info.total_increment, y2025: info.increment_2025, y2026: info.increment_2026, y2027: info.increment_2027 })}
-            </span>
-            <span className="inline-block px-2 py-1 text-xs font-semibold bg-gray-100 text-gray-600 rounded">
-              {t('convenioColectivo.extraPaymentsLabel', { count: info.extra_payments, months: info.extra_payment_months })}
-            </span>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('convenio.title')}
+        subtitle={<>{t('convenio.subtitle')}</>}
+        badges={info ? <>
+          <span className="inline-block px-2 py-1 text-xs font-semibold bg-green-100 text-green-800 rounded">
+            {t('convenioColectivo.activeFrom', { from: info.effective_date, to: info.expiry_date })}
+          </span>
+          <span className="inline-block px-2 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded">
+            {t('convenioColectivo.totalIncrementLabel', { total: info.total_increment, y2025: info.increment_2025, y2026: info.increment_2026, y2027: info.increment_2027 })}
+          </span>
+          <span className="inline-block px-2 py-1 text-xs font-semibold bg-gray-100 text-gray-600 rounded">
+            {t('convenioColectivo.extraPaymentsLabel', { count: info.extra_payments, months: info.extra_payment_months })}
+          </span>
+        </> : undefined}
+      />
 
       {/* Reference bar */}
       {info && (

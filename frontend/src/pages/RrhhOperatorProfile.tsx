@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import EntityLink from '../components/ui/EntityLink'
+import { PageHeader } from '../components/ui/PageHeader'
 import { GoToMaster } from '../components/ui/DropdownActions'
 import { IluoBadge, badgeCategoryColors, ifcRiskColors, taskTypeLabels } from './rrhh/shared'
 
@@ -1405,27 +1406,11 @@ export default function RrhhOperatorProfile() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={() => navigate(-1)}
-          className="p-2 rounded-lg bg-gray-800/50 border border-gray-700/50 hover:bg-gray-700/50 transition-colors"
-          title={t('common.back', 'Volver')}
-        >
-          <ArrowLeft className="w-5 h-5 text-gray-400" />
-        </button>
-        <div className="flex items-center gap-3 flex-1">
-          <div className="w-12 h-12 rounded-full bg-[#c8a96e]/10 flex items-center justify-center text-lg font-bold text-[#c8a96e]">
-            {staff.first_name?.charAt(0)}{staff.last_name?.charAt(0)}
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-white">{staff.nombre_completo}</h1>
-            <p className="text-sm text-gray-400">
-              {staff.employee_code} &middot; {staff.company_name}
-              {staff.department_name && <> &middot; {staff.department_name}</>}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={staff.nombre_completo}
+        subtitle={<>{staff.employee_code} · {staff.company_name}{staff.department_name && <> · {staff.department_name}</>}</>}
+      />
 
       {/* Tabs */}
       <div className="border-b border-gray-700/50">

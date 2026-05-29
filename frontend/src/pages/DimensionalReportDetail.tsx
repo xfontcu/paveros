@@ -7,7 +7,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Plus, Edit, Save, X, AlertTriangle } from 'lucide-react'
+import { Plus, Edit, Save, X, AlertTriangle } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { Button, Input, Card } from '../components/ui'
 import Table, { type Column } from '../components/ui/Table'
 import EntityLink from '../components/ui/EntityLink'
@@ -276,22 +277,15 @@ export default function DimensionalReportDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => navigate('/quality/dimensional-reports')}
-          className="p-2 hover:bg-gray-700/50 rounded-lg transition-colors"
-        >
-          <ArrowLeft size={20} className="text-gray-400" />
-        </button>
-        <h1 className="text-2xl font-bold text-gray-100 font-mono">
-          {report.report_number}
-        </h1>
-        <div className="ml-auto flex items-center gap-2">
+      <PageHeader
+        backTo="/quality/dimensional-reports"
+        title={report.report_number}
+        badges={
           <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${resultCfg.bg} ${resultCfg.text}`}>
             {report.result}
           </span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Error */}
       {error && (

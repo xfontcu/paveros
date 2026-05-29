@@ -15,6 +15,7 @@ import {
   BarChart3, FileCheck, Zap, Globe, Beaker, Gauge, Award,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 
 // ── Standard grouping config ────────────────────────────────────────────────
 
@@ -118,19 +119,10 @@ export default function ComplianceDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl shadow-lg">
-            <Shield className="text-white" size={28} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{t('compliance.title')}</h1>
-            <p className="text-sm text-gray-500">
-              {summary.total_standards} normas | {summary.total_clausulas} cláusulas | {summary.total_conformes} conformes
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t('compliance.title')}
+        subtitle={`${summary.total_standards} normas | ${summary.total_clausulas} cláusulas | ${summary.total_conformes} conformes`}
+      />
 
       {/* Global Score Card */}
       <GlobalScoreCard summary={summary} />

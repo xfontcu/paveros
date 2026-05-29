@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import { IluoBadge } from './rrhh/shared'
 import EntityLink from '../components/ui/EntityLink'
 import { useStaff, useStaffIluoQualifications } from '../hooks/useApi'
@@ -549,72 +550,24 @@ export default function StaffProfile() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-5">
-      {/* Breadcrumb / back */}
-      <nav className="flex items-center gap-2 text-sm text-gray-400">
-        <Link to="/rrhh" className="hover:text-paver-blue transition-colors">RRHH</Link>
-        <ChevronRight size={14} />
-        <span className="text-gray-700 font-medium">{fullName}</span>
-      </nav>
-
-      {/* Header card */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
-        {/* Avatar placeholder */}
-        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-paver-blue/20 to-paver-blue/10 flex items-center justify-center shrink-0">
-          <span className="text-2xl font-bold text-paver-blue">
-            {(staffData.first_name as string ?? '?')[0]}{(staffData.last_name as string ?? '')[0]}
-          </span>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-3 mb-1">
-            <h1 className="text-xl font-bold text-gray-900">{fullName}</h1>
-            {!!staffData.is_external && (
-              <span className="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium">
-                {t('staffProfile.external', 'Extern')}
-              </span>
-            )}
-            {!!(staffData.group_code as string) && (
-              <span className={`px-3 py-1 rounded-full text-sm font-bold ${GP_COLORS[staffData.group_code as string] ?? 'bg-gray-100 text-gray-700'}`}>
-                {staffData.group_code as string}
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-gray-500">{staffData.job_title as string ?? '—'}</p>
-          <div className="flex flex-wrap gap-4 mt-2 text-xs text-gray-400">
-            <span className="flex items-center gap-1.5">
-              <Hash size={12} />
-              {staffData.employee_code as string}
+      {/* Header */}
+      <PageHeader
+        backTo="/rrhh"
+        title={fullName}
+        subtitle={<>{staffData.job_title as string ?? '—'} {staffData.employee_code ? <>· <span className="font-mono">{staffData.employee_code as string}</span></> : ''}{staffData.company_name ? <> · {staffData.company_name as string}</> : ''}{staffData.department_name ? <> · {staffData.department_name as string}</> : ''}{staffData.hire_date ? <> · {fmtDate(staffData.hire_date as string)}</> : ''}</>}
+        badges={<>
+          {!!staffData.is_external && (
+            <span className="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-700 text-xs font-medium">
+              {t('staffProfile.external', 'Extern')}
             </span>
-            {!!(staffData.company_name as string) && (
-              <span className="flex items-center gap-1.5">
-                <Building2 size={12} />
-                {staffData.company_name as string}
-              </span>
-            )}
-            {!!(staffData.department_name as string) && (
-              <span className="flex items-center gap-1.5">
-                <Briefcase size={12} />
-                {staffData.department_name as string}
-              </span>
-            )}
-            {!!(staffData.hire_date as string) && (
-              <span className="flex items-center gap-1.5">
-                <Calendar size={12} />
-                {fmtDate(staffData.hire_date as string)}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <ArrowLeft size={15} />
-          {t('common.back', 'Tornar')}
-        </button>
-      </div>
+          )}
+          {!!(staffData.group_code as string) && (
+            <span className={`px-3 py-1 rounded-full text-sm font-bold ${GP_COLORS[staffData.group_code as string] ?? 'bg-gray-100 text-gray-700'}`}>
+              {staffData.group_code as string}
+            </span>
+          )}
+        </>}
+      />
 
       {/* Tab bar */}
       <div className="flex gap-1 border-b border-gray-200 overflow-x-auto">

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { aiNaturalQuery } from '../services/api'
 import { Brain, Send, Loader2, Database, Code, AlertTriangle } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 
 interface QueryResult {
   question: string
@@ -59,21 +60,17 @@ export default function AiNaturalQuery() {
   return (
     <div className="flex flex-col h-[calc(100vh-12rem)]">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <Brain className="text-purple-600" size={28} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('aiNaturalQuery.title')}</h1>
-          <p className="text-sm text-gray-500">{t('aiNaturalQuery.subtitle')}</p>
-        </div>
-        <div className="ml-auto">
-          <select value={model} onChange={e => setModel(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="paverbd-experts:7b">paverbd-experts:7b</option>
-            <option value="qwen2.5-coder:7b">qwen2.5-coder:7b</option>
-            <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
-          </select>
-        </div>
-      </div>
+      <PageHeader
+        title={t('aiNaturalQuery.title')}
+        subtitle={t('aiNaturalQuery.subtitle')}
+        actions={<select value={model} onChange={e => setModel(e.target.value)}
+          className="border rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="paverbd-experts:7b">paverbd-experts:7b</option>
+          <option value="qwen2.5-coder:7b">qwen2.5-coder:7b</option>
+          <option value="qwen2.5-coder:32b">qwen2.5-coder:32b</option>
+        </select>}
+        className="mb-4"
+      />
 
       {/* Info banner */}
       <div className="bg-purple-50 border border-purple-200 rounded-xl px-4 py-3 mb-4 flex items-start gap-3">

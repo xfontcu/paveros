@@ -4,7 +4,8 @@
  */
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Factory, Clock, Gauge, Package } from 'lucide-react'
+import { Factory, Clock, Gauge, Package } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import CascadeTreeView from '../components/CascadeTreeView'
 import QualityGatesPanel from '../components/QualityGatesPanel'
 import EntityLink from '../components/ui/EntityLink'
@@ -52,17 +53,12 @@ export default function ProductionOrderDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate('/production/orders')} className="p-2 hover:bg-gray-700/50 rounded-lg transition-colors">
-          <ArrowLeft size={20} className="text-gray-400" />
-        </button>
-        <Factory className="text-[#c8a96e]" size={24} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-100 font-mono">{order.po_number as string}</h1>
-          <p className="text-sm text-gray-500">{order.empresa as string}</p>
-        </div>
-        <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium ml-auto', stCfg.bg, stCfg.text)}>{stCfg.label}</span>
-      </div>
+      <PageHeader
+        backTo="/production/orders"
+        title={order.po_number as string}
+        subtitle={<>{order.empresa as string}</>}
+        badges={<span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{stCfg.label}</span>}
+      />
 
       {/* Info grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

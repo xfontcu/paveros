@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBiometricAPI } from '../hooks/useBiometricAPI'
 import { CheckCircle, AlertCircle, XCircle } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 
 export default function BiometricVerification() {
   const navigate = useNavigate()
@@ -49,7 +50,12 @@ export default function BiometricVerification() {
     <div className="min-h-screen flex items-center justify-center bg-paver-dark p-4">
       <div className="w-full max-w-md">
         <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-8">
-          <h1 className="text-2xl font-bold text-white mb-6">Verificación Biométrica</h1>
+          <PageHeader
+            onBack={() => navigate(-1)}
+            title={<h1 className="text-2xl font-bold text-white">Verificación Biométrica</h1>}
+            subtitle={<span className="text-xs text-gray-400">WebAuthn FIDO2 — Verificación de identidad</span>}
+            className="mb-6"
+          />
 
           {error && (
             <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-lg px-4 py-3 mb-5">

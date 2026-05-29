@@ -14,6 +14,7 @@ import {
   Layers, Wrench, RefreshCw, Shield,
 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { PageHeader } from '../components/ui/PageHeader'
 
 // ---- Types ----
 interface HealthCheck {
@@ -114,26 +115,17 @@ export default function SystemDiagnostics() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Activity className="text-paver-blue" size={28} />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">{t('systemDiagnostics.title')}</h1>
-            <p className="text-sm text-gray-500">{t('systemDiagnostics.subtitle')}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={t('systemDiagnostics.title')}
+        subtitle={t('systemDiagnostics.subtitle')}
+        actions={<>
           {health && isAdmin && health.overall_status !== 'healthy' && (
             <button
               onClick={handleAutoFix}
               disabled={autoFix.isPending}
               className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors text-sm font-medium disabled:opacity-50"
             >
-              {autoFix.isPending ? (
-                <RefreshCw size={16} className="animate-spin" />
-              ) : (
-                <Wrench size={16} />
-              )}
+              {autoFix.isPending ? <RefreshCw size={16} className="animate-spin" /> : <Wrench size={16} />}
               {t('systemDiagnostics.autoRepair')}
             </button>
           )}
@@ -142,15 +134,11 @@ export default function SystemDiagnostics() {
             disabled={isLoading || isFetching}
             className="flex items-center gap-2 px-4 py-2.5 bg-paver-blue text-white rounded-lg hover:bg-paver-blue/90 transition-colors text-sm font-medium disabled:opacity-50"
           >
-            {(isLoading || isFetching) ? (
-              <RefreshCw size={16} className="animate-spin" />
-            ) : (
-              <Play size={16} />
-            )}
+            {(isLoading || isFetching) ? <RefreshCw size={16} className="animate-spin" /> : <Play size={16} />}
             {health ? t('systemDiagnostics.reRun') : t('systemDiagnostics.runDiagnostic')}
           </button>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Not yet run */}
       {!runDiagnostic && !health && (

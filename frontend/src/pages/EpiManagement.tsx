@@ -10,6 +10,7 @@ import {
   Ear, Wind, Hand, Footprints, Shirt, ArrowDown,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
  
 type R = Record<string, any>
@@ -131,17 +132,11 @@ export default function EpiManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-            <Shield className="text-orange-400" size={28} />
-            {t('epiManagement.title', 'Gestión de EPIs')}
-          </h1>
-          <p className="text-sm text-gray-400 mt-1">
-            {t('epiManagement.subtitle', 'Equipos de Protección Individual - Catálogo, entregas y stock')}
-          </p>
-        </div>
-        <div className="flex gap-3">
+      <PageHeader
+        backTo={null}
+        title={t('epiManagement.title', 'Gestión de EPIs')}
+        subtitle={<>{t('epiManagement.subtitle', 'Equipos de Protección Individual - Catálogo, entregas y stock')}</>}
+        actions={<div className="flex gap-3">
           <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600" aria-label={t('epiManagement.refresh')}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -157,8 +152,8 @@ export default function EpiManagement() {
           >
             <Plus size={16} /> {t('epiManagement.nuevoEpi')}
           </button>
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-4">

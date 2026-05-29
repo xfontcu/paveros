@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, CheckCircle, Play, Archive, Cpu, ShieldCheck,
+  CheckCircle, Play, Archive, Cpu, ShieldCheck,
   FileDigit, Hash, Calendar, AlertTriangle, Info,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { Button, Badge, Card } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { useCncProgram } from '../hooks/useApi'
@@ -76,63 +77,55 @@ export default function CncProgramDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/cnc-programs')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <Cpu size={24} className="text-paver-blue" />
-            <h1 className="text-2xl font-bold text-gray-800 font-mono">{String(p.program_number)}</h1>
+      <PageHeader
+        backTo="/cnc-programs"
+        title={String(p.program_number)}
+        subtitle={
+          <>
+            <span>Troquel:</span> <EntityLink type="die" id={p.die_id as string} label={String(p.die_number || '')} fallback="-" className="text-sm" />
+            <span className="mx-1">&middot;</span>
+            <span>Máquina:</span> <EntityLink type="machine" id={p.machine_id as string} label={machineLabels[String(p.machine_type)] || String(p.machine_type)} fallback="-" className="text-sm" />
+          </>
+        }
+        badges={
+          <>
             <Badge value={st} type="cnc-status" />
             <span className="inline-flex items-center px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-xs font-mono font-medium">
               {String(p.version_id)}
             </span>
+          </>
+        }
+        actions={
+          <div className="flex gap-2 flex-wrap">
+            <Button variant="ghost" size="sm" icon={<ShieldCheck size={16} />}
+              loading={validateMut.isPending}
+              onClick={() => validateMut.mutate()}>
+              {t('cncProgramDetail.validar')}
+            </Button>
+            {st === 'draft' && canApprove('gmao') && (
+              <Button variant="primary" icon={<CheckCircle size={16} />}
+                disabled={anyPending}
+                onClick={() => setShowApproveDialog(true)}>
+                {t('cncProgramDetail.aprobar')}
+              </Button>
+            )}
+            {st === 'approved' && canApprove('gmao') && (
+              <Button variant="success" icon={<Play size={16} />}
+                loading={activateMut.isPending} disabled={anyPending}
+                onClick={() => activateMut.mutate()}>
+                {t('cncProgramDetail.activar')}
+              </Button>
+            )}
+            {st !== 'retired' && canApprove('gmao') && (
+              <Button variant="danger" icon={<Archive size={16} />}
+                loading={retireMut.isPending} disabled={anyPending}
+                onClick={() => retireMut.mutate()}>
+                {t('cncProgramDetail.retirar')}
+              </Button>
+            )}
           </div>
-          <p className="text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
-            <span>Troquel:</span> <EntityLink type="die" id={p.die_id as string} label={String(p.die_number || '')} fallback="-" className="text-sm" />
-            <span className="mx-1">&middot;</span>
-            <span>Máquina:</span> <EntityLink type="machine" id={p.machine_id as string} label={machineLabels[String(p.machine_type)] || String(p.machine_type)} fallback="-" className="text-sm" />
-          </p>
-        </div>
-
-        {/* Botones de flujo */}
-        <div className="flex gap-2 flex-wrap">
-          {/* Validar integridad */}
-          <Button variant="ghost" size="sm" icon={<ShieldCheck size={16} />}
-            loading={validateMut.isPending}
-            onClick={() => validateMut.mutate()}>
-            {t('cncProgramDetail.validar')}
-          </Button>
-
-          {/* Aprobar: draft → approved (nivel 4+) */}
-          {st === 'draft' && canApprove('gmao') && (
-            <Button variant="primary" icon={<CheckCircle size={16} />}
-              disabled={anyPending}
-              onClick={() => setShowApproveDialog(true)}>
-              {t('cncProgramDetail.aprobar')}
-            </Button>
-          )}
-
-          {/* Activar: approved → active (nivel 3+) */}
-          {st === 'approved' && canApprove('gmao') && (
-            <Button variant="success" icon={<Play size={16} />}
-              loading={activateMut.isPending} disabled={anyPending}
-              onClick={() => activateMut.mutate()}>
-              {t('cncProgramDetail.activar')}
-            </Button>
-          )}
-
-          {/* Retirar: cualquier estado no retirado (nivel 3+) */}
-          {st !== 'retired' && canApprove('gmao') && (
-            <Button variant="danger" icon={<Archive size={16} />}
-              loading={retireMut.isPending} disabled={anyPending}
-              onClick={() => retireMut.mutate()}>
-              {t('cncProgramDetail.retirar')}
-            </Button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Diálogo de aprobación */}
       {showApproveDialog && (

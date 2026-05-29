@@ -8,10 +8,11 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
-  ArrowLeft, Package, ShieldCheck, Link2, FileText,
+  Package, ShieldCheck, Link2, FileText,
   Download, CheckCircle, XCircle, AlertTriangle,
   ExternalLink,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import EntityLink from '../components/ui/EntityLink'
 import { Button, Card } from '../components/ui'
 import {
@@ -62,24 +63,22 @@ export default function RawMaterialDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/raw-materials')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-100 font-mono">{String(m.lot_code)}</h1>
-            <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', insCfg.bg, insCfg.text)}>
-              {t(insCfg.labelKey)}
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 mt-0.5 flex items-center gap-1 flex-wrap">
+      <PageHeader
+        backTo="/raw-materials"
+        title={String(m.lot_code)}
+        subtitle={
+          <>
             <span>{String(m.material_name || 'Material')}</span>
             <span>-</span>
             <EntityLink type="supplier" id={m.supplier_id as string} label={String(m.supplier_name || 'Proveedor')} className="text-sm" />
-          </p>
-        </div>
-      </div>
+          </>
+        }
+        badges={
+          <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', insCfg.bg, insCfg.text)}>
+            {t(insCfg.labelKey)}
+          </span>
+        }
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-800/50 p-1 rounded-lg overflow-x-auto">

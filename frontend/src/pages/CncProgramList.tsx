@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { logger } from '../utils/logger'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Search, Cpu, X } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { Button, Badge, Input } from '../components/ui'
 import Table, { type Column } from '../components/ui/Table'
 import { useCncPrograms, useDies } from '../hooks/useApi'
@@ -148,18 +149,16 @@ export default function CncProgramList() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Cpu size={28} className="text-paver-blue" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">{t('cncProgramList.title')}</h1>
-            <p className="text-sm text-gray-500">{t('cncProgramList.subtitle')} · {total} {t('cncProgramList.records')}</p>
-          </div>
-        </div>
-        {canWrite('gmao') && (
-          <Button icon={<Plus size={16} />} onClick={() => setShowCreate(true)}>{t('cncProgramList.newProgram')}</Button>
-        )}
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('cncProgramList.title')}
+        subtitle={<>{t('cncProgramList.subtitle')} · {total} {t('cncProgramList.records')}</>}
+        actions={
+          canWrite('gmao') ? (
+            <Button icon={<Plus size={16} />} onClick={() => setShowCreate(true)}>{t('cncProgramList.newProgram')}</Button>
+          ) : undefined
+        }
+      />
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">

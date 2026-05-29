@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import Card from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import {
   AlertCircle,
   Database,
@@ -47,21 +48,17 @@ export function SystemAdmin() {
   return (
     <div className="space-y-6 p-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Shield className="h-8 w-8 text-red-600" />
-          <h1 className="text-3xl font-bold text-gray-900">System Admin</h1>
-        </div>
-        <p className="text-gray-600">
-          Panel de administración para gestión del sistema, base de datos y configuración crítica.
+      <PageHeader
+        title="System Admin"
+        subtitle="Panel de administración L6 — base de datos y configuración crítica"
+        badges={<span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs font-medium"><Shield className="h-3 w-3" /> L6 Solo</span>}
+      />
+      <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded">
+        <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
+        <p className="text-sm text-amber-700">
+          <strong>Zona Crítica:</strong> Solo usuarios L6 (Dios/Admin IT) pueden acceder a estos controles.
+          Cambios aquí afectan toda la aplicación.
         </p>
-        <div className="flex items-center gap-2 mt-2 p-3 bg-amber-50 border border-amber-200 rounded">
-          <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0" />
-          <p className="text-sm text-amber-800">
-            <strong>Zona Crítica:</strong> Solo usuarios L6 (Dios/Admin IT) pueden acceder a estos controles.
-            Cambios aquí afectan toda la aplicación.
-          </p>
-        </div>
       </div>
 
       {/* Tab Navigation */}

@@ -4,6 +4,7 @@ import { useEnumValues } from '../hooks/useEnumValues'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Edit, Plus, Box, Layers, Package, Wrench, Clock, FileText, X, Save, Search, Upload, Loader2, ExternalLink, Sparkles, ChevronDown, ChevronRight, DollarSign, AlertTriangle } from 'lucide-react'
 import { Button, Badge, Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import Table, { type Column } from '../components/ui/Table'
 import {
   useProduct, useProductVersions, useProductPackaging, useProductDieMap,
@@ -432,22 +433,20 @@ export default function ProductDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/products')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-800 font-mono">{String(p.internal_code || '')}</h1>
-            <Badge value={String(p.status || '')} />
-            {p.product_family ? <span className="text-sm text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{String(p.product_family)}</span> : null}
-          </div>
-          <p className="text-sm text-gray-500">{String(p.name || '')} {p.customer_part_number ? `| ${t('productDetail.customerRef')}: ${p.customer_part_number}` : ''}</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/products"
+        entityType="pieza"
+        entityId={p.id as string}
+        imageAlt={String(p.internal_code || '')}
+        imageSize="sm"
+        title={<span className="font-mono">{String(p.internal_code || '')}</span>}
+        subtitle={<>{String(p.name || '')} {p.customer_part_number ? `| ${t('productDetail.customerRef')}: ${p.customer_part_number}` : ''}</>}
+        badges={<>
+          <Badge value={String(p.status || '')} />
+          {p.product_family ? <span className="text-sm text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{String(p.product_family)}</span> : null}
+        </>}
+        actions={<Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>}
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-lg overflow-x-auto">

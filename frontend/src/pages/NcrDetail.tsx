@@ -4,8 +4,9 @@
  * Dark theme, responsive.
  */
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, AlertTriangle, Clock, DollarSign } from 'lucide-react'
+import { AlertTriangle, Clock, DollarSign } from 'lucide-react'
 import EntityLink from '../components/ui/EntityLink'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useNcr } from '../hooks/useApi'
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
@@ -69,20 +70,17 @@ export default function NcrDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate('/quality/ncr')} className="p-2 hover:bg-gray-700/50 rounded-lg transition-colors">
-          <ArrowLeft size={20} className="text-gray-400" />
-        </button>
-        <AlertTriangle className="text-[#c8a96e]" size={24} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-100 font-mono">{ncr.ncr_number as string}</h1>
-          <p className="text-sm text-gray-500">{ncr.empresa as string}</p>
-        </div>
-        <div className="flex items-center gap-2 ml-auto">
-          <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', svCfg.bg, svCfg.text)}>{t(svCfg.i18nKey)}</span>
-          <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{t(stCfg.i18nKey)}</span>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/quality/ncr"
+        title={ncr.ncr_number as string}
+        subtitle={<>{ncr.empresa as string}</>}
+        badges={
+          <>
+            <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', svCfg.bg, svCfg.text)}>{t(svCfg.i18nKey)}</span>
+            <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{t(stCfg.i18nKey)}</span>
+          </>
+        }
+      />
 
       {/* Info cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

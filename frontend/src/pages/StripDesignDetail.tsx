@@ -2,7 +2,8 @@
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
-import { ArrowLeft, Check, AlertTriangle, Sparkles, Layers, Edit2, Image, Upload, Gauge, Target, Weight, Zap, CircleDot, Factory, Clock, DollarSign, BarChart3 } from 'lucide-react'
+import { Check, AlertTriangle, Sparkles, Layers, Edit2, Image, Upload, Gauge, Target, Weight, Zap, CircleDot, Factory, Clock, DollarSign, BarChart3 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { Button, Badge } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { useStripDesign, useApproveStripDesign, useSetStripDesignQuality, useStripDesignsSimilar, useStampingMaterials, useStripAnalysis, useAnalyzeStrip } from '../hooks/useApi'
@@ -190,43 +191,46 @@ export default function StripDesignDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/strip-designs')} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-            <ArrowLeft size={20} className="text-gray-500" />
-          </button>
-          <Layers size={24} className="text-paver-blue dark:text-blue-400" />
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-              Troquel <EntityLink type="die" id={design.die_id} label={String(design.die_number || '')} fallback="" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300" /> — v{String(design.design_version || 1)}
-            </h1>
-            <div className="flex items-center gap-2 mt-1">
-              <Badge value={String(design.status || '')} />
-              <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${qualityColors[qOutcome] || ''}`}>
-                {qOutcome.replace('_', ' ')}
-              </span>
-              {design.empresa ? <span className="text-xs text-gray-500 dark:text-gray-400">{String(design.empresa)}</span> : null}
-            </div>
+      <PageHeader
+        backTo="/strip-designs"
+        entityType="troquel"
+        entityId={design.die_id || undefined}
+        imageAlt={String(design.die_number || 'Troquel')}
+        imageSize="sm"
+        title={
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            Troquel <EntityLink type="die" id={design.die_id} label={String(design.die_number || '')} fallback="" className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300" /> — v{String(design.design_version || 1)}
+          </h1>
+        }
+        badges={
+          <>
+            <Badge value={String(design.status || '')} />
+            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${qualityColors[qOutcome] || ''}`}>
+              {qOutcome.replace('_', ' ')}
+            </span>
+            {design.empresa ? <span className="text-xs text-gray-500 dark:text-gray-400">{String(design.empresa)}</span> : null}
+          </>
+        }
+        actions={
+          <div className="flex gap-2">
+            {canWrite('gmao') && design.status === 'borrador' && (
+              <Button
+                icon={<Check size={16} />}
+                onClick={handleApprove}
+                loading={approveMut.isPending}
+                className="bg-green-600 hover:bg-green-700 text-white border-0"
+              >
+                {t('stripDesign.approve', 'Aprobar')}
+              </Button>
+            )}
+            {canWrite('gmao') && (
+              <Button variant="secondary" icon={<Edit2 size={16} />} onClick={() => navigate(`/strip-designs/${id}/edit`)}>
+                {t('common.edit', 'Editar')}
+              </Button>
+            )}
           </div>
-        </div>
-        <div className="flex gap-2">
-          {canWrite('gmao') && design.status === 'borrador' && (
-            <Button
-              icon={<Check size={16} />}
-              onClick={handleApprove}
-              loading={approveMut.isPending}
-              className="bg-green-600 hover:bg-green-700 text-white border-0"
-            >
-              {t('stripDesign.approve', 'Aprobar')}
-            </Button>
-          )}
-          {canWrite('gmao') && (
-            <Button variant="secondary" icon={<Edit2 size={16} />} onClick={() => navigate(`/strip-designs/${id}/edit`)}>
-              {t('common.edit', 'Editar')}
-            </Button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Tabs */}
       <div className="border-b border-gray-200 dark:border-gray-700">

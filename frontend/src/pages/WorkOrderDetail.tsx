@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
-  ArrowLeft, CheckCircle, Play, Pause, PlayCircle, XCircle,
+  CheckCircle, Play, Pause, PlayCircle, XCircle,
   Clock, DollarSign, Wrench, Users, ClipboardList,
   ExternalLink, User, Cog, Scissors,
   ShoppingCart, Boxes, ShieldCheck, AlertTriangle, Eye,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import CascadeTreeView from '../components/CascadeTreeView'
 import EntityLink from '../components/ui/EntityLink'
+import { PageHeader } from '../components/ui/PageHeader'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import { Button, Badge, Card } from '../components/ui'
 import {
@@ -117,13 +118,26 @@ export default function WorkOrderDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/work-orders')}>
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-800 font-mono">{String(w.wo_number)}</h1>
+      <PageHeader
+        backTo="/work-orders"
+        entityType="troquel"
+        entityId={w.die_id ? String(w.die_id) : undefined}
+        imageAlt={String(w.die_number || 'Troquel')}
+        imageSize="sm"
+        title={String(w.wo_number)}
+        subtitle={
+          <>
+            <span>{t('workOrderDetail.die', 'Troquel')}:</span>
+            <EntityLink type="die" id={String(w.die_id || '')} label={String(w.die_number || '')} fallback={t('workOrderDetail.noDie', 'Sin troquel')} className="text-sm" />
+            {w.of_number ? <>
+              <span className="mx-1">·</span>
+              <span>{t('workOrderDetail.of', 'OF')}:</span>
+              <EntityLink type="manufacturing-order" id={String(w.of_id || '')} label={String(w.of_number || '')} className="text-sm" />
+            </> : null}
+          </>
+        }
+        badges={
+          <>
             <Badge value={status} type="wo-status" />
             <Badge value={String(w.priority)} type="priority" />
             {tCfg && (
@@ -132,57 +146,48 @@ export default function WorkOrderDetail() {
                 {tCfg.label}
               </span>
             )}
+          </>
+        }
+        actions={
+          <div className="flex gap-2 flex-wrap">
+            {allowed.includes('in_progress') && status === 'assigned' && canWrite('maintenance') && (
+              <Button variant="primary" icon={<Play size={16} />}
+                loading={startMut.isPending} disabled={anyPending}
+                onClick={() => startMut.mutate(id!)}>
+                {t('workOrderDetail.buttonStart', 'Iniciar')}
+              </Button>
+            )}
+            {allowed.includes('in_progress') && status === 'on_hold' && canWrite('maintenance') && (
+              <Button variant="primary" icon={<PlayCircle size={16} />}
+                loading={resumeMut.isPending} disabled={anyPending}
+                onClick={() => resumeMut.mutate(id!)}>
+                {t('workOrderDetail.buttonResume', 'Reanudar')}
+              </Button>
+            )}
+            {allowed.includes('on_hold') && canWrite('maintenance') && (
+              <Button variant="secondary" icon={<Pause size={16} />}
+                loading={holdMut.isPending} disabled={anyPending}
+                onClick={() => holdMut.mutate(id!)}>
+                {t('workOrderDetail.buttonPause', 'Pausar')}
+              </Button>
+            )}
+            {allowed.includes('completed') && canApprove('maintenance') && (
+              <Button variant="success" icon={<CheckCircle size={16} />}
+                loading={completeMut.isPending} disabled={anyPending}
+                onClick={() => completeMut.mutate(id!)}>
+                {t('workOrderDetail.buttonComplete', 'Completar')}
+              </Button>
+            )}
+            {allowed.includes('cancelled') && canApprove('maintenance') && (
+              <Button variant="danger" icon={<XCircle size={16} />}
+                disabled={anyPending}
+                onClick={() => setShowCancelDialog(true)}>
+                {t('workOrderDetail.buttonCancel', 'Cancelar')}
+              </Button>
+            )}
           </div>
-          <p className="text-sm text-gray-500 mt-0.5 flex items-center gap-1">
-            <span>{t('workOrderDetail.die', 'Troquel')}:</span>
-            <EntityLink type="die" id={String(w.die_id || '')} label={String(w.die_number || '')} fallback={t('workOrderDetail.noDie', 'Sin troquel')} className="text-sm" />
-            {w.of_number ? <>
-              <span className="mx-1">·</span>
-              <span>{t('workOrderDetail.of', 'OF')}:</span>
-              <EntityLink type="manufacturing-order" id={String(w.of_id || '')} label={String(w.of_number || '')} className="text-sm" />
-            </> : null}
-          </p>
-        </div>
-
-        {/* Action buttons */}
-        <div className="flex gap-2 flex-wrap">
-          {allowed.includes('in_progress') && status === 'assigned' && canWrite('maintenance') && (
-            <Button variant="primary" icon={<Play size={16} />}
-              loading={startMut.isPending} disabled={anyPending}
-              onClick={() => startMut.mutate(id!)}>
-              {t('workOrderDetail.buttonStart', 'Iniciar')}
-            </Button>
-          )}
-          {allowed.includes('in_progress') && status === 'on_hold' && canWrite('maintenance') && (
-            <Button variant="primary" icon={<PlayCircle size={16} />}
-              loading={resumeMut.isPending} disabled={anyPending}
-              onClick={() => resumeMut.mutate(id!)}>
-              {t('workOrderDetail.buttonResume', 'Reanudar')}
-            </Button>
-          )}
-          {allowed.includes('on_hold') && canWrite('maintenance') && (
-            <Button variant="secondary" icon={<Pause size={16} />}
-              loading={holdMut.isPending} disabled={anyPending}
-              onClick={() => holdMut.mutate(id!)}>
-              {t('workOrderDetail.buttonPause', 'Pausar')}
-            </Button>
-          )}
-          {allowed.includes('completed') && canApprove('maintenance') && (
-            <Button variant="success" icon={<CheckCircle size={16} />}
-              loading={completeMut.isPending} disabled={anyPending}
-              onClick={() => completeMut.mutate(id!)}>
-              {t('workOrderDetail.buttonComplete', 'Completar')}
-            </Button>
-          )}
-          {allowed.includes('cancelled') && canApprove('maintenance') && (
-            <Button variant="danger" icon={<XCircle size={16} />}
-              disabled={anyPending}
-              onClick={() => setShowCancelDialog(true)}>
-              {t('workOrderDetail.buttonCancel', 'Cancelar')}
-            </Button>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Cancel dialog */}
       {showCancelDialog && (

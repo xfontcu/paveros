@@ -10,6 +10,7 @@ import {
   ChevronDown, ChevronUp, Loader2, AlertTriangle, Gauge,
 } from 'lucide-react'
 import { aiHitlApi, getErrorMessage } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
 type ReviewAction = 'approved' | 'rejected' | 'edited' | 'escalated'
 
@@ -99,17 +100,10 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
       )}
 
       {/* Cabecera */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-purple-100 rounded-xl">
-            <Brain size={22} className="text-purple-600" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">Revisión IA — HITL</h2>
-            <p className="text-xs text-gray-500">Human-in-the-Loop: {suggestions.length} sugerencias pendientes</p>
-          </div>
-        </div>
-        <select
+      <PageHeader
+        title="Revisión IA — HITL"
+        subtitle={`Human-in-the-Loop: ${suggestions.length} sugerencias pendientes`}
+        actions={<select
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
           className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 text-gray-600"
@@ -122,8 +116,8 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
           <option value="STAFF_ASSIGNMENT">Asignación personal</option>
           <option value="ANOMALY_DETECTION">Anomalía</option>
           <option value="COST_REDUCTION">Reducción costes</option>
-        </select>
-      </div>
+        </select>}
+      />
 
       {isLoading && (
         <div className="flex justify-center py-12">

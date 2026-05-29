@@ -12,6 +12,7 @@ import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   FileText, TrendingUp, TrendingDown, Minus,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useQuotations, usePipeline } from '../hooks/useApi'
 import { usePermissions } from '../hooks/usePermissions'
 import { useAuth } from '../contexts/AuthContext'
@@ -147,15 +148,11 @@ export default function QuotationList() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <FileText className="text-[#c8a96e]" size={28} />
-          <h1 className="text-2xl font-bold text-gray-100">{t('title')}</h1>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#c8a96e]/10 text-[#c8a96e] text-sm font-semibold">
-            {pipelineStats.total}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        backTo={null}
+        title={t('title')}
+        badges={<span className="px-2.5 py-0.5 rounded-full bg-[#c8a96e]/10 text-[#c8a96e] text-sm font-semibold">{pipelineStats.total}</span>}
+        actions={<div className="flex items-center gap-2">
           <div className="flex bg-gray-800 rounded-lg p-0.5">
             <button
               onClick={() => setViewMode('table')}
@@ -181,8 +178,8 @@ export default function QuotationList() {
               {t('newQuotation')}
             </button>
           )}
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Pipeline cards */}
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">

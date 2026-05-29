@@ -11,6 +11,7 @@ import {
   ArrowLeft, ClipboardList, Star, Loader2, AlertTriangle,
   Shield, Pencil, Package, Wrench,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import clsx from 'clsx'
 import api, { getErrorMessage } from '../services/api'
 import EntityLink from '../components/ui/EntityLink'
@@ -157,36 +158,26 @@ export default function ControlPlanDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start gap-3">
-        <button
-          onClick={() => navigate(-1)}
-          className="p-2 hover:bg-gray-800 rounded-lg text-gray-400 hover:text-gray-200 mt-0.5 flex-shrink-0"
-        >
-          <ArrowLeft size={18} />
-        </button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <ClipboardList className="text-[#c8a96e]" size={22} />
-            <h1 className="text-xl font-bold text-gray-100">{plan.plan_code}</h1>
-            <span className={clsx('px-2.5 py-0.5 rounded-full text-xs font-semibold', sc.bg, sc.text)}>
-              {sc.label}
-            </span>
-            {tc && (
-              <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', tc.bg, tc.text)}>
-                {tc.label}
-              </span>
-            )}
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={plan.plan_code}
+        subtitle={<>{plan.title}</>}
+        badges={
+          <>
+            <span className={clsx('px-2.5 py-0.5 rounded-full text-xs font-semibold', sc.bg, sc.text)}>{sc.label}</span>
+            {tc && <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', tc.bg, tc.text)}>{tc.label}</span>}
             <span className="text-sm text-gray-500">Rev {plan.revision ?? plan.revisión ?? 1}</span>
-          </div>
-          <p className="text-sm text-gray-400">{plan.title}</p>
-        </div>
-        <button
-          onClick={() => navigate(`/quality/control-plans/${id}/edit`)}
-          className="flex items-center gap-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors flex-shrink-0"
-        >
-          <Pencil size={14} /> {t('controlPlanDetail.edit')}
-        </button>
-      </div>
+          </>
+        }
+        actions={
+          <button
+            onClick={() => navigate(`/quality/control-plans/${id}/edit`)}
+            className="flex items-center gap-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-lg text-sm font-medium transition-colors"
+          >
+            <Pencil size={14} /> {t('controlPlanDetail.edit')}
+          </button>
+        }
+      />
 
       {/* Info cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

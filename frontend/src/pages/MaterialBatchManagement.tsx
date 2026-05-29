@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card, Tabs, Button, Form, Input, Select, DatePicker, Table, Modal, Upload, Tag, Spin, message, Empty } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
+import { PageHeader } from '../components/ui/PageHeader';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { api } from '../api';
 
@@ -211,6 +212,11 @@ const MaterialBatchManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
+      <PageHeader
+        title="Gestión de Lotes de Material"
+        subtitle="Control documental de coladas + Certificados 3.1"
+        className="mb-6"
+      />
       <Card title="Material Batch Management - Control Documental de Coladas + Certificados 3.1" bordered={false}>
         <Tabs
           defaultActiveKey="1"

@@ -10,6 +10,7 @@ import {
   Plus, Filter, Search, ChevronLeft, ChevronRight,
   ShoppingCart, Package,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useOrders } from '../hooks/useApi'
 import { usePermissions } from '../hooks/usePermissions'
 import { useAuth } from '../contexts/AuthContext'
@@ -91,15 +92,11 @@ export default function OrderList() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <ShoppingCart className="text-[#c8a96e]" size={28} />
-          <h1 className="text-2xl font-bold text-gray-100">{t('orderList.title')}</h1>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#c8a96e]/10 text-[#c8a96e] text-sm font-semibold">
-            {stats.total}
-          </span>
-        </div>
-        {canWrite('gmao') && (
+      <PageHeader
+        backTo={null}
+        title={t('orderList.title')}
+        badges={<span className="px-2.5 py-0.5 rounded-full bg-[#c8a96e]/10 text-[#c8a96e] text-sm font-semibold">{stats.total}</span>}
+        actions={canWrite('gmao') ? (
           <button
             onClick={() => navigate('/orders/new')}
             className="flex items-center gap-2 px-4 py-2.5 bg-[#c8a96e] text-gray-900 rounded-lg hover:bg-[#c8a96e]/90 transition-colors text-sm font-medium"
@@ -107,8 +104,8 @@ export default function OrderList() {
             <Plus size={16} />
             {t('orderList.newOrder')}
           </button>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

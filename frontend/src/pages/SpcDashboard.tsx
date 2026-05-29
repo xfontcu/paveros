@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BarChart3, AlertTriangle, CheckCircle, TrendingUp } from 'lucide-react'
 import api from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
  
 type R = Record<string, any>
@@ -239,10 +240,10 @@ export default function SpcDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <BarChart3 className="text-[#c8a96e]" size={28} />
-        <h1 className="text-2xl font-bold text-gray-100">{t('spc.title')}</h1>
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('spc.title')}
+      />
 
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">

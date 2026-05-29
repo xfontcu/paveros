@@ -8,10 +8,11 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
-  ArrowLeft, FileText, DollarSign, Dna, Activity,
+  FileText, DollarSign, Dna, Activity,
   Send, CheckCircle, XCircle, Plus, TrendingUp, Calendar,
 } from 'lucide-react'
 import { Button, Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import EntityLink from '../components/ui/EntityLink'
 import {
   useQuotation, useQuotationLines, useQuotationActivity,
@@ -72,23 +73,15 @@ export default function QuotationDetail() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/quotations')}>
-          <ArrowLeft size={16} /> {t('quotationDetail.back')}
-        </Button>
-        <div className="flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-100">{String(q.quotation_number)}</h1>
-            <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
-              {statusLabelMap[status] || stCfg.bg}
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {String(q.customer_name || '')}
-          </p>
-        </div>
-        <QuotationActions quotationId={id!} status={status} />
-      </div>
+      <PageHeader
+        backTo="/quotations"
+        title={String(q.quotation_number)}
+        subtitle={<>{String(q.customer_name || '')}</>}
+        badges={<span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
+          {statusLabelMap[status] || stCfg.bg}
+        </span>}
+        actions={<QuotationActions quotationId={id!} status={status} />}
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-800/50 p-1 rounded-lg overflow-x-auto">

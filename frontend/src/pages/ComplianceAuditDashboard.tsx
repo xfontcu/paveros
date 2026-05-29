@@ -18,6 +18,7 @@ import {
   Modal,
   Input,
 } from "antd";
+import { PageHeader } from "../components/ui/PageHeader";
 import {
   CheckCircleOutlined,
   WarningOutlined,
@@ -222,6 +223,11 @@ const AuditDashboard: React.FC = () => {
 
   return (
     <div style={{ padding: "24px" }}>
+      <PageHeader
+        title="Auditoría y Cumplimiento"
+        subtitle="Trazabilidad de cambios, verificación hash-chain y GDPR"
+        className="mb-6"
+      />
       <Card title="📋 Audit & Compliance Dashboard">
         <Row gutter={16} style={{ marginBottom: "24px" }}>
           {kpiStats.map((stat, idx) => (

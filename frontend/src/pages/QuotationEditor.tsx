@@ -7,9 +7,10 @@ import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Save, Send, ArrowLeft, FileText, Settings, Package, Handshake, Download, AlertCircle,
+  Save, Send, FileText, Settings, Package, Handshake, Download, AlertCircle,
 } from 'lucide-react'
 import { Card, Button } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import { GoToMaster, AddNewButton } from '../components/ui/DropdownActions'
 import { useQuotationV2 } from '../hooks/useApi'
 import { commercialV2, engineeringWorkflowApi, staffManagementApi, getErrorMessage, customers } from '../services/api'
@@ -253,20 +254,13 @@ export default function QuotationEditor() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              if (isDirty && !confirm(t('quotationEditor.unsavedChangesConfirm'))) return
-              navigate(-1)
-            }}
-            className="p-2 hover:bg-gray-100 rounded-lg"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-2xl font-bold text-gray-900">
-            {isEdit ? `${t('quotationEditor.offer')} ${existing?.quotation_code || ''}` : t('quotationEditor.newOffer')}
-          </h1>
+      <PageHeader
+        onBack={() => {
+          if (isDirty && !confirm(t('quotationEditor.unsavedChangesConfirm'))) return
+          navigate(-1)
+        }}
+        title={isEdit ? `${t('quotationEditor.offer')} ${existing?.quotation_code || ''}` : t('quotationEditor.newOffer')}
+        badges={<>
           {isDirty && (
             <span className="text-xs text-amber-600 font-medium bg-amber-50 border border-amber-200 rounded px-2 py-0.5">
               {t('quotationEditor.unsaved')}
@@ -277,8 +271,8 @@ export default function QuotationEditor() {
               {t(statusCfg.labelKey)} (Rev. {existing?.revision || existing?.revisión || 1})
             </span>
           )}
-        </div>
-        <div className="flex items-center gap-2">
+        </>}
+        actions={<div className="flex items-center gap-2">
           {isEdit && currentStatus === 'borrador' && (
             <Button onClick={handleSend} disabled={sending}>
               <Send className="w-4 h-4 mr-1" />
@@ -289,8 +283,8 @@ export default function QuotationEditor() {
             <Save className="w-4 h-4 mr-1" />
             {saving ? t('common.saving') : t('common.save')}
           </Button>
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Error banners */}
       {saveError && (

@@ -7,10 +7,11 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  FileWarning, ArrowLeft, ChevronDown, ChevronRight,
+  FileWarning, ChevronDown, ChevronRight,
   CheckCircle, Clock, AlertTriangle, Save,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
  
 type R = Record<string, any>
@@ -104,21 +105,18 @@ export default function EightDReport() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-gray-200">
-          <ArrowLeft size={20} />
-        </button>
-        <FileWarning className="text-[#c8a96e]" size={24} />
-        <div className="flex-1">
-          <h1 className="text-xl font-bold text-gray-100">{report.report_code}</h1>
-          <p className="text-sm text-gray-400">{report.title}</p>
-        </div>
-        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-          isClosed ? 'bg-green-500/20 text-green-300' : 'bg-blue-500/20 text-blue-300'
-        }`}>
-          {report.status}
-        </span>
-      </div>
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={report.report_code}
+        subtitle={<>{report.title}</>}
+        badges={
+          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+            isClosed ? 'bg-green-500/20 text-green-300' : 'bg-blue-500/20 text-blue-300'
+          }`}>
+            {report.status}
+          </span>
+        }
+      />
 
       {/* Step indicator */}
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">

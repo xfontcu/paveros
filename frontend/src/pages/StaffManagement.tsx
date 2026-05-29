@@ -16,6 +16,7 @@ import { clsx } from 'clsx'
 import { staffManagementApi } from '../services/api'
 import { getErrorMessage } from '../services/api'
 import EntityLink from '../components/ui/EntityLink'
+import { PageHeader } from '../components/ui/PageHeader'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -1009,25 +1010,19 @@ export default function StaffManagement() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <Users size={28} className="text-paver-blue" />
-            {t('staffManagement.title')}
-          </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            {t('staffManagement.subtitle')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        backTo={null}
+        title={t('staffManagement.title')}
+        subtitle={<>{t('staffManagement.subtitle')}</>}
+        badges={<>
           <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-orange-50 text-orange-700 text-xs font-medium rounded-full">
             <Shield size={12} /> {t('staffManagement.gdprActive', 'RGPD activo')}
           </span>
           <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-medium rounded-full">
             <Clock size={12} /> {t('staffManagement.level3Plus', 'Nivel 3+')}
           </span>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Tab bar */}
       <div className="flex items-center gap-1 border-b border-gray-200">

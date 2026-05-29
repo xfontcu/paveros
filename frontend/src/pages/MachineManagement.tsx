@@ -10,6 +10,7 @@ import {
   Wrench, Shield, ChevronDown, ChevronUp, Activity, Settings2,
 } from 'lucide-react'
 import { Button, Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import {
   useMachines, useCreateMachine, useUpdateMachine, useDeleteMachine,
   useLookupCompanies, useLookupDepartments, useMachineCategorySpecs,
@@ -305,22 +306,17 @@ export default function MachineManagement() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-            <Cog size={24} className="text-paver-blue" />
-            {t('machineManagement.title')}
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            {t('machineManagement.activeMachines', '{count} maquinas activas').replace('{count}', String(items.length))}
-            {alertCount > 0 && (
-              <span className="ml-2 inline-flex items-center gap-1 text-amber-600">
-                <AlertTriangle size={12} /> {t('machineManagement.activeAlerts', '{count} alertas activas').replace('{count}', String(alertCount))}
-              </span>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title={t('machineManagement.title')}
+        subtitle={<>
+          {t('machineManagement.activeMachines', '{count} maquinas activas').replace('{count}', String(items.length))}
+          {alertCount > 0 && (
+            <span className="inline-flex items-center gap-1 text-amber-600">
+              <AlertTriangle size={12} /> {t('machineManagement.activeAlerts', '{count} alertas activas').replace('{count}', String(alertCount))}
+            </span>
+          )}
+        </>}
+        actions={<div className="flex items-center gap-2">
           <select className="border rounded-lg p-2 text-sm" value={filterCategory}
             onChange={e => setFilterCategory(e.target.value)}>
             <option value="">{t('machineManagement.allCategories', 'Todas categorias')}</option>
@@ -334,8 +330,8 @@ export default function MachineManagement() {
           <Button onClick={() => { setShowCreate(true); setCreateForm(emptyForm) }} icon={<Plus size={16} />}>
             {t('machineManagement.newMachine', 'Nueva Maquina')}
           </Button>
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Create form */}
       {showCreate && (

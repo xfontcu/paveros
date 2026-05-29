@@ -11,6 +11,7 @@ import {
   ShoppingCart, Factory, Truck, Receipt, XCircle, Search, Plus,
 } from 'lucide-react'
 import { Card } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useOrderTracking } from '../hooks/useApi'
 import { commercialV2 } from '../services/api'
 
@@ -110,9 +111,10 @@ export default function OrderTracking() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">{t('orderTracking.title')}</h1>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        backTo={null}
+        title={t('orderTracking.title')}
+        actions={<div className="flex items-center gap-2">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
             <input
@@ -132,8 +134,8 @@ export default function OrderTracking() {
             />
             {t('orderTracking.cancelled')}
           </label>
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Kanban Board */}
       {isLoading ? (

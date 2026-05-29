@@ -9,6 +9,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Shield, ShieldCheck, ShieldOff, Smartphone, Mail, MessageSquare, CheckCircle2, XCircle, Clock, RefreshCw, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import { PageHeader } from '../components/ui/PageHeader'
 import axios from 'axios'
 
 // ---------------------------------------------------------------------------
@@ -266,15 +267,10 @@ export default function MfaSetup() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-10">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-          <Shield size={22} className="text-blue-600" />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-gray-900">{t('header.title')}</h1>
-          <p className="text-sm text-gray-500">{t('header.subtitle')}</p>
-        </div>
-      </div>
+      <PageHeader
+        title={t('header.title')}
+        subtitle={t('header.subtitle')}
+      />
 
       {/* KPI Row */}
       {loading ? (

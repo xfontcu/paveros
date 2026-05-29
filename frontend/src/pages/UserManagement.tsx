@@ -11,6 +11,7 @@ import {
   Users, Plus, Search, Shield, UserCheck, UserX, Edit2, X, Check,
 } from 'lucide-react'
 import { Button, Modal } from '../components/ui'
+import { PageHeader } from '../components/ui/PageHeader'
 import {
   useStaffList, useCreateStaff, useUpdateStaff,
   useDeactivateStaff, useActivateStaff, useAssignRole, useDomeRoles,
@@ -246,24 +247,15 @@ export default function UserManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-gradient-to-br from-paver-blue to-paver-dark rounded-xl flex items-center justify-center">
-            <Users size={24} className="text-paver-gold" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">{t('userManagement.title')}</h1>
-            <p className="text-sm text-gray-500">
-              {totalCount} usuario{totalCount !== 1 ? 's' : ''} registrado{totalCount !== 1 ? 's' : ''}
-            </p>
-          </div>
-        </div>
-        {isManager && (
+      <PageHeader
+        title={t('userManagement.title')}
+        subtitle={`${totalCount} usuario${totalCount !== 1 ? 's' : ''} registrado${totalCount !== 1 ? 's' : ''}`}
+        actions={isManager ? (
           <Button icon={<Plus size={16} />} onClick={openCreate}>
             {t('userManagement.newUser', 'Nuevo Usuario')}
           </Button>
-        )}
-      </div>
+        ) : undefined}
+      />
 
       {/* Search + Toggle */}
       <div className="flex flex-col sm:flex-row gap-3">

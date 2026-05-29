@@ -97,6 +97,7 @@ import {
   ChevronDown, ChevronRight, Plus, Download,
   CheckCircle, Clock, XCircle, Search, Filter,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 
 type Tab = 'my-audits' | 'calendar' | 'findings' | 'auditors'
 

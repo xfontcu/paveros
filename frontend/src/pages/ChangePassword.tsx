@@ -5,9 +5,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Lock, Eye, EyeOff, CheckCircle2, AlertTriangle, ArrowLeft } from 'lucide-react'
+import { Lock, Eye, EyeOff, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { useChangePassword } from '../hooks/useApi'
 import { useAuth } from '../contexts/AuthContext'
+import { PageHeader } from '../components/ui/PageHeader'
 
 export default function ChangePassword() {
   const { t } = useTranslation()
@@ -75,24 +76,11 @@ export default function ChangePassword() {
   return (
     <div className="max-w-lg mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft size={20} />
-        </button>
-        <Lock size={24} className="text-paver-blue" />
-        <h1 className="text-2xl font-bold text-gray-900">{t('changePassword.title')}</h1>
-      </div>
-
-      {/* User info */}
-      <div className="bg-gray-50 rounded-xl p-4 flex items-center gap-3">
-        <div className="w-10 h-10 bg-paver-blue rounded-full flex items-center justify-center text-white text-sm font-bold">
-          {user?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'PV'}
-        </div>
-        <div>
-          <p className="font-medium text-gray-900">{user?.full_name}</p>
-          <p className="text-sm text-gray-500">{user?.email}</p>
-        </div>
-      </div>
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={t('changePassword.title')}
+        subtitle={user?.email}
+      />
 
       {/* Success */}
       {success && (
