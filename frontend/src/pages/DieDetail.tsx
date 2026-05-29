@@ -840,6 +840,19 @@ export default function DieDetail() {
       {tab === 'components' && (
         <SectionErrorBoundary fallbackTitle={t('dieDetail.errorLoadingComponents')}>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          {/* Acciones tab Componentes */}
+          <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
+            <h3 className="text-sm font-semibold text-gray-700">
+              {t('dieDetail.tabComponents')} ({compItems.length})
+            </h3>
+            <Button
+              icon={<Plus size={16} />}
+              size="sm"
+              onClick={() => navigate(`/components/new?die_id=${id}`)}
+            >
+              Nuevo componente
+            </Button>
+          </div>
           {/* Header de la tabla */}
           <div className="grid grid-cols-12 gap-2 px-4 py-3 bg-gray-50 border-b text-xs font-medium text-gray-500 uppercase tracking-wider">
             <div className="col-span-1"></div>
@@ -853,7 +866,14 @@ export default function DieDetail() {
           </div>
           {/* Filas */}
           {compItems.length === 0 && (
-            <div className="text-center py-12 text-gray-400">{t('dieDetail.noComponentsRegistered')}</div>
+            <div className="text-center py-12 text-gray-400">
+              {t('dieDetail.noComponentsRegistered')}
+              <div className="mt-3">
+                <Button size="sm" icon={<Plus size={14} />} onClick={() => navigate(`/components/new?die_id=${id}`)}>
+                  Crear primer componente
+                </Button>
+              </div>
+            </div>
           )}
           {compItems.map((comp) => {
             const posCode = String(comp.position_code)

@@ -3,11 +3,12 @@
  * Detalle de AMFE/FMEA con líneas mostrando Severidad/Ocurrencia/Detectabilidad + RPN.
  * IATF §10.2 FMEA. Base de priorización por modo de fallo.
  */
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ShieldAlert, User, Calendar, Wrench, FileText } from 'lucide-react'
+import { ShieldAlert, User, Calendar, Wrench, FileText } from 'lucide-react'
 import { qualityModule } from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
 interface AmfeLine {
   id: string
@@ -75,22 +76,19 @@ export default function AmfeDetail() {
 
   return (
     <div className="p-6 space-y-4 bg-gray-900 min-h-screen text-gray-100">
-      <Link to="/quality/amfes" className="inline-flex items-center gap-2 text-paver-gold hover:underline">
-        <ArrowLeft size={16} /> AMFE list
-      </Link>
+      <PageHeader
+        backTo="/quality/amfe"
+        title={<span className="text-2xl font-bold font-mono text-paver-gold">{data.amfe_code} · Rev {data.revision}</span>}
+        subtitle={data.title}
+        badges={<span className="text-xs px-3 py-1 rounded bg-paver-gold/20 text-paver-gold">{data.amfe_type} · {data.status}</span>}
+      />
 
-      <div className="bg-gray-800 rounded-lg p-5 border border-gray-700 space-y-2">
-        <div className="flex items-center gap-3">
-          <ShieldAlert className="w-7 h-7 text-paver-gold" />
-          <div>
-            <h1 className="text-xl font-bold font-mono">{data.amfe_code} · Rev {data.revision}</h1>
-            <p className="text-sm text-gray-400">{data.title}</p>
-          </div>
-          <span className="ml-auto text-xs px-3 py-1 rounded bg-paver-gold/20 text-paver-gold">
-            {data.amfe_type} · {data.status}
-          </span>
+      <div className="bg-gray-800 rounded-lg p-5 border border-gray-700">
+        <div className="flex items-center gap-3 mb-2">
+          <ShieldAlert className="w-5 h-5 text-paver-gold" />
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-300">Datos clave</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-400 mt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-400">
           {data.die_number && <span><Wrench size={12} className="inline mr-1" />Troquel {data.die_number}</span>}
           {data.product_code && <span><FileText size={12} className="inline mr-1" />Producto {data.product_code}</span>}
           {data.responsable && <span><User size={12} className="inline mr-1" />{data.responsable}</span>}

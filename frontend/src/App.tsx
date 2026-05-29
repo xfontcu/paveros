@@ -5,7 +5,7 @@
  * Login es la única ruta pública.
  */
 import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from './contexts/AuthContext'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useConflictHandler } from './hooks/useConflictHandler'
@@ -30,6 +30,8 @@ const DieTimeline = lazy(() => import('./pages/DieTimeline'))
 const TonnageGateDashboard = lazy(() => import('./pages/TonnageGateDashboard'))
 const BcpDashboard = lazy(() => import('./pages/BcpDashboard'))
 const ComponentList = lazy(() => import('./pages/ComponentList'))
+const ComponentDetail = lazy(() => import('./pages/ComponentDetail'))
+const ComponentNew = lazy(() => import('./pages/ComponentNew'))
 const WarehouseInventory = lazy(() => import('./pages/WarehouseInventory'))
 const WorkOrderList = lazy(() => import('./pages/WorkOrderList'))
 const WorkOrderDetail = lazy(() => import('./pages/WorkOrderDetail'))
@@ -337,11 +339,8 @@ const GDPRConsentPanel = lazy(() => import('./pages/GDPRConsentPanel'))
 const AIHITLPanel = lazy(() => import('./pages/AIHITLPanel'))
 const ILUODashboard = lazy(() => import('./pages/ILUODashboard'))
 
-/** Redirect /components/:id → /spare-parts/:id */
-function ComponentRedirect() {
-  const { id } = useParams()
-  return <Navigate to={`/spare-parts/${id}`} replace />
-}
+// ComponentRedirect eliminado 2026-05-29: ahora /components/:id apunta directamente
+// a ComponentDetail (editor #107). Para vista recambio: ruta /spare-parts/:id.
 
 /** Wrappers Sprint 1-4: inyectan el usuario autenticado como prop */
 function GDPRConsentPanelWrapper() {
@@ -467,7 +466,8 @@ function AppContent() {
         <Route path="/products" element={<RequireAuth minLevel={1}><ProductList /></RequireAuth>} />
         <Route path="/products/:id" element={<RequireAuth minLevel={1}><ProductDetail /></RequireAuth>} />
         <Route path="/components" element={<RequireAuth minLevel={1}><ComponentList /></RequireAuth>} />
-        <Route path="/components/:id" element={<RequireAuth minLevel={1}><ComponentRedirect /></RequireAuth>} />
+        <Route path="/components/new" element={<RequireAuth minLevel={2}><ComponentNew /></RequireAuth>} />
+        <Route path="/components/:id" element={<RequireAuth minLevel={1}><ComponentDetail /></RequireAuth>} />
         <Route path="/warehouse-inventory" element={<RequireAuth minLevel={2}><WarehouseInventory /></RequireAuth>} />
         <Route path="/work-orders" element={<RequireAuth minLevel={1}><WorkOrderList /></RequireAuth>} />
         <Route path="/work-orders/new" element={<RequireAuth minLevel={2}><WorkOrderCreate /></RequireAuth>} />
