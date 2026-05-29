@@ -33,10 +33,13 @@ database/security/
 master_key*.txt
 
 # ── Docs masivos (86 GB) — Director decide qué tracking ──────────────────────
-docs/
-# Excepción si quieres tracking selectivo:
+# Patrón docs/* (no docs/) para que excepciones !docs/sub-path/ funcionen.
+docs/*
+# Excepción: ADRs son corpus de gobierno crítico → tracking obligatorio
+!docs/adr/
+!docs/adr/**
+# Excepción si quieres tracking selectivo de otros sub-paths:
 # !docs/README.md
-# !docs/adr/
 
 # ── Python ───────────────────────────────────────────────────────────────────
 **/.venv/
