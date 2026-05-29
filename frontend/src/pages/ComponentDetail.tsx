@@ -18,11 +18,12 @@ import { useTranslation } from 'react-i18next'
 import { useParams, Link } from 'react-router-dom'
 import {
   Package, Tag, Wrench, Image as ImageIcon, FileText, Layers, Ruler,
-  Shield, Euro, Clock, Hash, ArrowLeft, XCircle, AlertTriangle,
+  Shield, Euro, Clock, Hash, ArrowLeft, XCircle, AlertTriangle, Edit, Save, X,
 } from 'lucide-react'
 import { components } from '../services/api'
 import { Card } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
+import { EntityImageHero } from '../components/ui/EntityImageHero'
 import clsx from 'clsx'
 
 interface Row { label: string; value: unknown; mono?: boolean; badge?: 'green' | 'red' | 'yellow' | 'gray' | 'blue' }
@@ -70,12 +71,58 @@ function fmtDate(v: unknown): string {
   try { return new Date(v).toLocaleString('es-ES') } catch { return v }
 }
 
+// CMP-EDIT #107 — Director 2026-05-29: gap "no se pueden editar componentes" cerrado.
+// Backend ComponentDefUpdate (11 campos) + frontend modal limpio agrupado por experto ergonomía.
+const CATEGORIES = [
+  'punch', 'die', 'spring', 'guide', 'ejector', 'cutting_edge',
+  'lift_pin', 'ruler', 'centerer', 'holder', 'intermediate_plate',
+  'stripper', 'other',
+]
+
+interface EditForm {
+  component_category: string
+  material_id: string
+  coating_id: string
+  nominal_length_mm: string
+  minimum_safe_length_mm: string
+  max_regrind_cycles: string
+  supplier_id: string
+  supplier_ref: string
+  unit_cost_eur: string
+  min_stock_level: string
+  reorder_quantity: string
+}
+
+function emptyEditForm(): EditForm {
+  return {
+    component_category: '', material_id: '', coating_id: '',
+    nominal_length_mm: '', minimum_safe_length_mm: '', max_regrind_cycles: '',
+    supplier_id: '', supplier_ref: '',
+    unit_cost_eur: '', min_stock_level: '', reorder_quantity: '',
+  }
+}
+
 export default function ComponentDetail() {
   useTranslation()
   const { id } = useParams<{ id: string }>()
   const [comp, setComp] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [editForm, setEditForm] = useState<EditForm>(emptyEditForm())
+  const [saving, setSaving] = useState(false)
+  const [materials, setMaterials] = useState<Array<{id: string; name: string}>>([])
+  const [coatings, setCoatings] = useState<Array<{id: string; name: string}>>([])
+  const [suppliers, setSuppliers] = useState<Array<{id: string; name: string}>>([])
+
+  const reload = () => {
+    if (!id) return
+    setLoading(true)
+    components.get(id)
+      .then(setComp)
+      .catch((e: any) => setError(e?.response?.data?.detail || e?.message || 'Error'))
+      .finally(() => setLoading(false))
+  }
 
   useEffect(() => {
     if (!id) return
@@ -85,6 +132,65 @@ export default function ComponentDetail() {
       .catch((e: any) => setError(e?.response?.data?.detail || e?.message || 'Error'))
       .finally(() => setLoading(false))
   }, [id])
+
+  // Carga catálogos cuando se abre el modal
+  useEffect(() => {
+    if (!editing || !comp) return
+    import('../services/api').then(({ default: api }) => {
+      Promise.all([
+        api.get('/masters/materials').then(r => r.data),
+        api.get('/masters/coatings').then(r => r.data),
+        api.get('/masters/suppliers').then(r => r.data),
+      ]).then(([mats, coat, sup]) => {
+        const norm = (d: any) => Array.isArray(d) ? d : (d?.items ?? [])
+        setMaterials(norm(mats))
+        setCoatings(norm(coat))
+        setSuppliers(norm(sup))
+      }).catch(() => { /* silent */ })
+    })
+    setEditForm({
+      component_category: comp.component_category || '',
+      material_id: comp.material_id || '',
+      coating_id: comp.coating_id || '',
+      nominal_length_mm: comp.nominal_length_mm != null ? String(comp.nominal_length_mm) : '',
+      minimum_safe_length_mm: comp.minimum_safe_length_mm != null ? String(comp.minimum_safe_length_mm) : '',
+      max_regrind_cycles: comp.max_regrind_cycles != null ? String(comp.max_regrind_cycles) : '',
+      supplier_id: comp.supplier_id || '',
+      supplier_ref: comp.supplier_ref || '',
+      unit_cost_eur: comp.unit_cost_eur != null ? String(comp.unit_cost_eur) : '',
+      min_stock_level: comp.min_stock_level != null ? String(comp.min_stock_level) : '',
+      reorder_quantity: comp.reorder_quantity != null ? String(comp.reorder_quantity) : '',
+    })
+  }, [editing, comp])
+
+  const handleSave = async () => {
+    if (!id) return
+    setSaving(true)
+    setError(null)
+    try {
+      const payload: Record<string, unknown> = {}
+      const f = editForm
+      if (f.component_category) payload.component_category = f.component_category
+      if (f.material_id) payload.material_id = f.material_id
+      if (f.coating_id) payload.coating_id = f.coating_id
+      if (f.supplier_id) payload.supplier_id = f.supplier_id
+      if (f.supplier_ref.trim()) payload.supplier_ref = f.supplier_ref.trim()
+      if (f.nominal_length_mm) payload.nominal_length_mm = parseFloat(f.nominal_length_mm)
+      if (f.minimum_safe_length_mm) payload.minimum_safe_length_mm = parseFloat(f.minimum_safe_length_mm)
+      if (f.max_regrind_cycles) payload.max_regrind_cycles = parseInt(f.max_regrind_cycles, 10)
+      if (f.unit_cost_eur) payload.unit_cost_eur = parseFloat(f.unit_cost_eur)
+      if (f.min_stock_level) payload.min_stock_level = parseInt(f.min_stock_level, 10)
+      if (f.reorder_quantity) payload.reorder_quantity = parseInt(f.reorder_quantity, 10)
+
+      await components.update(id, payload)
+      setEditing(false)
+      reload()
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || e?.message || 'Error al guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (loading) return <div className="p-6 text-gray-500">Cargando…</div>
   if (error) return <div className="p-6"><div className="bg-red-50 border-l-4 border-red-500 p-4 text-red-700">{error}</div></div>
@@ -103,6 +209,12 @@ export default function ComponentDetail() {
           <Link to="/components" className="text-gray-500 hover:text-gray-700 mt-1.5">
             <ArrowLeft className="w-5 h-5" />
           </Link>
+          {/* Foto componente parte superior izquierda — experto ergonomía visual 2026-05-29 */}
+          {comp.id && (
+            <div className="w-24 h-24 md:w-32 md:h-32 flex-shrink-0">
+              <EntityImageHero entityType="componente" entityId={String(comp.id)} alt={`Foto componente ${comp.position_code}`} heightClass="h-full" />
+            </div>
+          )}
           <div className="space-y-2">
             {/* Smart-code MDCT 4.3.35 (POS-DescCamel-REV-NºTroquel) — Director constitucional 2026-05-25 */}
             <h1 className="text-2xl font-bold font-mono text-paver-gold leading-tight">
@@ -196,7 +308,133 @@ export default function ComponentDetail() {
             </div>
           </div>
         </div>
+
+        {/* Botón Editar — CMP-EDIT #107 */}
+        <button
+          onClick={() => setEditing(true)}
+          className="inline-flex items-center gap-2 px-3 py-2 bg-paver-gold hover:bg-paver-gold/90 text-white rounded-md text-sm font-semibold transition-colors"
+        >
+          <Edit className="w-4 h-4" /> Editar
+        </button>
       </div>
+
+      {/* Modal de edición — agrupado en 3 secciones por experto ergonomía visual */}
+      {editing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/50" onClick={() => !saving && setEditing(false)} />
+          <div className="relative bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Editar componente <span className="font-mono text-paver-gold">{comp.position_code}</span></h2>
+              <button onClick={() => setEditing(false)} disabled={saving} className="text-gray-400 hover:text-gray-700 disabled:opacity-50">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5">
+              {/* 1. Identidad técnica */}
+              <section>
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Tag className="w-3 h-3" /> Identidad técnica</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Categoría</span>
+                    <select value={editForm.component_category} onChange={e => setEditForm(f => ({ ...f, component_category: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                      <option value="">— sin cambios —</option>
+                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Material</span>
+                    <select value={editForm.material_id} onChange={e => setEditForm(f => ({ ...f, material_id: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                      <option value="">— sin cambios —</option>
+                      {materials.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Recubrimiento</span>
+                    <select value={editForm.coating_id} onChange={e => setEditForm(f => ({ ...f, coating_id: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                      <option value="">— sin cambios —</option>
+                      {coatings.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </label>
+                </div>
+              </section>
+
+              {/* 2. Dimensiones / desgaste */}
+              <section>
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Ruler className="w-3 h-3" /> Dimensiones y desgaste</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Longitud nominal (mm)</span>
+                    <input type="number" step="0.01" value={editForm.nominal_length_mm} onChange={e => setEditForm(f => ({ ...f, nominal_length_mm: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Longitud mín. segura (mm)</span>
+                    <input type="number" step="0.01" value={editForm.minimum_safe_length_mm} onChange={e => setEditForm(f => ({ ...f, minimum_safe_length_mm: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Máx. ciclos de rectificado</span>
+                    <input type="number" min="0" value={editForm.max_regrind_cycles} onChange={e => setEditForm(f => ({ ...f, max_regrind_cycles: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                </div>
+              </section>
+
+              {/* 3. Comercial / stock */}
+              <section>
+                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Euro className="w-3 h-3" /> Comercial y stock</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Proveedor</span>
+                    <select value={editForm.supplier_id} onChange={e => setEditForm(f => ({ ...f, supplier_id: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                      <option value="">— sin cambios —</option>
+                      {suppliers.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Ref. proveedor</span>
+                    <input type="text" value={editForm.supplier_ref} onChange={e => setEditForm(f => ({ ...f, supplier_ref: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Coste unitario (€)</span>
+                    <input type="number" step="0.01" min="0" value={editForm.unit_cost_eur} onChange={e => setEditForm(f => ({ ...f, unit_cost_eur: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="text-xs text-gray-600">Stock mínimo</span>
+                      <input type="number" min="0" value={editForm.min_stock_level} onChange={e => setEditForm(f => ({ ...f, min_stock_level: e.target.value }))}
+                        className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs text-gray-600">Lote reposición</span>
+                      <input type="number" min="0" value={editForm.reorder_quantity} onChange={e => setEditForm(f => ({ ...f, reorder_quantity: e.target.value }))}
+                        className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                    </label>
+                  </div>
+                </div>
+              </section>
+
+              {error && <div className="bg-red-50 border-l-4 border-red-500 p-3 text-sm text-red-700">{error}</div>}
+            </div>
+
+            <div className="sticky bottom-0 bg-white border-t border-gray-200 px-5 py-3 flex justify-end gap-2">
+              <button onClick={() => setEditing(false)} disabled={saving} className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 disabled:opacity-50">
+                Cancelar
+              </button>
+              <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 bg-paver-gold hover:bg-paver-gold/90 text-white rounded-md text-sm font-semibold disabled:opacity-60">
+                <Save className="w-4 h-4" /> {saving ? 'Guardando…' : 'Guardar cambios'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Imagen si existe */}
       {comp.component_image_path && (
