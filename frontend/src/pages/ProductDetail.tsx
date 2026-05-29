@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useEnumValues } from '../hooks/useEnumValues'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Edit, Plus, Box, Layers, Package, Wrench, Clock, FileText, X, Save, Search, Upload, Loader2, ExternalLink, Sparkles, ChevronDown, ChevronRight, DollarSign, AlertTriangle } from 'lucide-react'
 import { Button, Badge, Card } from '../components/ui'
@@ -299,13 +300,7 @@ function ProductCreateForm() {
             {/* Product type — dropdown */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">{t('productDetail.productType')}</label>
-              <select value={form.product_type} onChange={e => setForm(f => ({ ...f, product_type: e.target.value }))} className={inputClass}>
-                <option value="stamped_part">{t('productDetail.typeStampedPart')}</option>
-                <option value="bought_part">{t('productDetail.typeBoughtPart')}</option>
-                <option value="subassembly">{t('productDetail.typeSubassembly')}</option>
-                <option value="welded_assembly">{t('productDetail.typeWeldedAssembly')}</option>
-                <option value="other">{t('productDetail.typeOther')}</option>
-              </select>
+              <ProductTypeSelect value={form.product_type} onChange={v => setForm(f => ({ ...f, product_type: v }))} className={inputClass} />
             </div>
 
             {/* Family — dropdown from DB + link to master */}
@@ -354,6 +349,19 @@ function ProductCreateForm() {
         </div>
       </Card>
     </div>
+  )
+}
+
+function ProductTypeSelect({ value, onChange, className }: { value: string; onChange: (v: string) => void; className: string }) {
+  const { values, isLoading } = useEnumValues('engineering.products', 'product_type')
+  const { t } = useTranslation()
+  if (isLoading) return <select disabled className={className}><option>...</option></select>
+  return (
+    <select value={value} onChange={e => onChange(e.target.value)} className={className}>
+      {values.map(v => (
+        <option key={v} value={v}>{t(`productDetail.type_${v}`, { defaultValue: v })}</option>
+      ))}
+    </select>
   )
 }
 

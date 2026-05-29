@@ -167,7 +167,7 @@ async def display_quality(
     inspections = db.execute_query("""
         SELECT COUNT(*) AS pending
         FROM quality.incoming_inspections
-        WHERE is_active = 1 AND status = 'pending'
+        WHERE is_active = 1 AND result IS NULL
     """)
 
     return {
@@ -205,7 +205,7 @@ async def display_maintenance(
     dies_due = db.execute_query("""
         SELECT COUNT(*) AS dies_maintenance_due
         FROM engineering.dies
-        WHERE is_active = 1 AND next_maintenance_date <= CAST(SYSDATETIME() AS DATE)
+        WHERE is_active = 1 AND next_maintenance_due <= CAST(SYSDATETIME() AS DATE)
     """)
 
     return {

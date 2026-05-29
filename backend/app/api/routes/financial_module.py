@@ -308,7 +308,7 @@ async def list_payments(
 async def accounts_receivable(
     company_id: Optional[int] = Query(None),
     db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(require_security_level(4)),
 ):
     """Cuentas por cobrar con vencimientos."""
     rls_sql, rls_params = rls_company_filter(user)

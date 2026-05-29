@@ -6,10 +6,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Banknote, RefreshCw, AlertTriangle, DollarSign, Users, Clock,
+  Banknote, RefreshCw, AlertTriangle, DollarSign, Users, Clock, Shield,
 } from 'lucide-react'
 import api from '../services/api'
 import clsx from 'clsx'
+import { useAuth } from '../contexts/AuthContext'
 
 interface ARRow {
   customer_id: string
@@ -46,9 +47,28 @@ function fmtDate(d: string | null): string {
 
 export default function AccountsReceivable() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const [rows, setRows] = useState<ARRow[]>([])
   const [totals, setTotals] = useState<Totals>({ total_pendiente: 0, total_vencido: 0, clientes_con_deuda: 0 })
   const [loading, setLoading] = useState(true)
+
+  // NM2-5: defensa frontend GDPR + ISO 27001 A.5.34 need-to-know.
+  // Datos financieros nivel L4+ (financiero/admin). Concilio Compliance 2026-05-29.
+  const securityLevel = Number((user as { security_level?: number } | null)?.security_level ?? 0)
+  if (securityLevel < 4) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] text-[#c8a96e] p-8 flex items-center justify-center">
+        <div className="max-w-md text-center space-y-4">
+          <Shield className="w-12 h-12 mx-auto text-red-400" />
+          <h1 className="text-2xl font-bold">Acceso restringido</h1>
+          <p className="text-sm text-gray-300">
+            Estos datos financieros requieren nivel de seguridad L4+ (financiero/admin).
+            Cumplimiento GDPR + ISO 27001 A.5.34 (need-to-know).
+          </p>
+        </div>
+      </div>
+    )
+  }
 
   const fetch = useCallback(async () => {
     try {
