@@ -235,19 +235,23 @@ def create_component(data: ComponentDefCreate, db: Database = Depends(get_db), c
 
     smart_code = generate_smart_code_base(data.position_code, data.revision_code, die[0]["die_number"])
 
+    # company_id obligatorio (NOT NULL). Backend lo resuelve desde JWT
+    # current_user, no del payload (mismo patrón dies.py). Fix bug 515
+    # smoke E2E S11 2026-05-29.
     sql = """
         DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_components
-            (die_id, position_code, revision_code, component_category,
+            (die_id, company_id, position_code, revision_code, component_category,
              material_id, coating_id, nominal_length_mm, minimum_safe_length_mm,
              max_regrind_cycles, supplier_id, supplier_ref,
              unit_cost_eur, min_stock_level, reorder_quantity, created_by)
         OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                SELECT id FROM @tmp;
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     params = [
-        str(data.die_id), data.position_code, data.revision_code,
+        str(data.die_id), current_user["company_id"],
+        data.position_code, data.revision_code,
         data.component_category.value, str(data.material_id),
         str(data.coating_id) if data.coating_id else None,
         data.nominal_length_mm, data.minimum_safe_length_mm,
