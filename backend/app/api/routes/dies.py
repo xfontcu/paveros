@@ -205,14 +205,20 @@ def create_die(data: DieCreate, db: Database = Depends(get_db), current_user: di
     # OUTPUT requiere INTO @table_var porque engineering.dies tiene triggers
     # habilitados (V564+V566 los activaron QI+XACT_ABORT). Patrón idéntico a
     # V568 (ai.sp_speech_dequeue). Fix bug 500 Director 2026-05-29.
+    # is_demo_data auto-derivado de SESSION_CONTEXT(see_demo_data) — cuando
+    # el Director (login real, see_demo_data='false') crea, is_demo_data=0
+    # para que él mismo lo vea sin RLS demo filter (ADR-005). Cuando demo/
+    # sandbox/admin crea, is_demo_data=1 (filtrado a Director normal).
     sql = """
         DECLARE @new_die TABLE (id UNIQUEIDENTIFIER, die_number NVARCHAR(50));
         INSERT INTO engineering.dies
             (company_id, die_number, process_type_id, press_line_id,
              shut_height_mm, strip_width_mm, progression_mm, num_stages,
-             status, notes, created_by)
+             status, notes, created_by, is_demo_data)
         OUTPUT INSERTED.id, INSERTED.die_number INTO @new_die
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                CASE WHEN CONVERT(NVARCHAR(10), SESSION_CONTEXT(N'see_demo_data')) = N'false'
+                     THEN CAST(0 AS BIT) ELSE CAST(1 AS BIT) END);
         SELECT id, die_number FROM @new_die;
     """
     params = [
