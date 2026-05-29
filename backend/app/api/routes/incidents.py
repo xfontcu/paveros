@@ -351,13 +351,15 @@ def create_incident(
     requires_restart = data.severity == "critical"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, incident_number NVARCHAR(50));
         INSERT INTO maintenance.of_incidents
             (company_id, incident_number, of_id, incident_type, severity,
              description, press_line_id, die_id, component_instance_id,
              of_component_phase_id,
              detected_at, detected_by, status, requires_restart_approval, created_by)
-        OUTPUT INSERTED.id, INSERTED.incident_number
+        OUTPUT INSERTED.id, INSERTED.incident_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME(), ?, 'open', ?, ?)
+                SELECT id, incident_number FROM @tmp;
     """
     params = [
         of[0]["company_id"], incident_number, str(data.of_id),
@@ -616,11 +618,13 @@ def create_rca(incident_id: UUID, data: RCACreate, db: Database = Depends(get_db
         raise HTTPException(400, f"Ya existe un analisis {data.methodology} para esta incidencia")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.incident_rca_analysis
             (incident_id, methodology, lead_analyst_id, conclusion,
              company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [str(incident_id), data.methodology, data.lead_analyst_id,
           data.conclusion, incident["company_id"], current_user["staff_id"]])
 
@@ -721,12 +725,14 @@ def create_rca_node(rca_id: UUID, data: RCANodeCreate, db: Database = Depends(ge
         raise HTTPException(400, f"Tipo evidencia invalido. Validos: {', '.join(sorted(_VALID_EVIDENCE_TYPES))}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.incident_rca_nodes
             (rca_id, parent_node_id, node_level, ishikawa_branch,
              description, is_root_cause, evidence, evidence_type,
              company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [str(rca_id), data.parent_node_id, data.node_level,
           data.ishikawa_branch, data.description,
           1 if data.is_root_cause else 0, data.evidence, data.evidence_type,

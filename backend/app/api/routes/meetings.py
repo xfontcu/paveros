@@ -428,11 +428,13 @@ def complete_action(
         company_id = meeting[0]["company_id"] if meeting else 1
 
         kh_sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO knowledge.entries
                 (company_id, title, content, domain, category,
                  source_type, source_id, created_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, 'leccion_aprendida', 'reunion', ?, ?)
+                    SELECT id FROM @tmp;
         """
         kh_result = db.execute_query(kh_sql, [
             company_id, data.knowhow_title,
@@ -539,11 +541,13 @@ def create_meeting(
     meeting_date = data.meeting_date or __import__('datetime').datetime.now().isoformat()
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.meetings
             (company_id, title, meeting_type, meeting_date, location,
              duration_minutes, convener_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         company_id, data.title, meeting_type, meeting_date,
@@ -635,10 +639,12 @@ def add_attendee(
             raise HTTPException(status_code=409, detail="Este asistente ya está registrado")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.meeting_attendees
             (meeting_id, staff_id, external_name, external_company, role, attended)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(meeting_id),
@@ -847,12 +853,14 @@ def create_action(
     if data.requires_staff_time:
         try:
             wo_sql = """
+                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO maintenance.work_orders
                     (company_id, wo_number, maintenance_type, status,
                      priority, description, assigned_to, created_by)
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES (?, CONCAT('WO-ACC-', FORMAT(SYSDATETIME(), 'yyyyMMdd-HHmmss')),
                         'otro', 'draft', ?, ?, ?, ?)
+                        SELECT id FROM @tmp;
             """
             wo_params = [
                 meeting["company_id"],
@@ -870,13 +878,15 @@ def create_action(
             # Continuar sin OT — la acción se crea igualmente
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.meeting_actions
             (meeting_id, description, detailed_notes, assigned_to, deadline,
              escalate_to, priority, requires_staff_time, estimated_hours,
              work_location, milestone_date, milestone_description,
              generated_wo_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(meeting_id), data.description, data.detailed_notes,
@@ -920,11 +930,13 @@ def create_decision(
     # Generar know-how automáticamente si se solicita
     if data.generate_knowhow:
         kh_sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO knowledge.entries
                 (company_id, title, content, domain, category,
                  source_type, source_id, created_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, 'decision', 'reunion', ?, ?)
+                    SELECT id FROM @tmp;
         """
         kh_result = db.execute_query(kh_sql, [
             meeting["company_id"],
@@ -938,10 +950,12 @@ def create_decision(
             generated_entry_id = kh_result[0]["id"]
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.acta_decisions
             (meeting_id, decision_text, decision_domain, generated_entry_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         str(meeting_id), data.decision_text, data.decision_domain,
@@ -1011,9 +1025,11 @@ def add_meeting_link(
         raise HTTPException(status_code=409, detail="Este vínculo ya existe")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.meeting_links (meeting_id, entity_type, entity_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         str(meeting_id), data.entity_type, str(data.entity_id),
@@ -1421,12 +1437,14 @@ def create_template(
         raise HTTPException(400, f"Recurrencia no valida: {data.recurrence}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.meeting_templates
             (company_id, template_code, template_name, meeting_type,
              default_duration_min, default_location, objectives_template,
              rules, required_roles, recurrence, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         current_user.get("company_id", 1), data.template_code, data.template_name,

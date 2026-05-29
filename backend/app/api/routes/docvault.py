@@ -333,13 +333,15 @@ async def upload_document(
 
     # Insertar documento
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.documents
             (company_id, document_number, repository_id, title, description,
              document_type, confidentiality, current_version,
              file_path, file_name, file_extension, file_size_bytes,
              mime_type, sha256_hash, status, uploaded_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, 'borrador', ?)
+                SELECT id FROM @tmp;
     """
     params = [
         company_id, doc_number, repository_id, title, description,
@@ -639,9 +641,11 @@ def add_link(
         raise HTTPException(status_code=409, detail="Este vinculo ya existe")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO docvault.document_links (document_id, entity_type, entity_id, link_type, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         str(doc_id), data.entity_type, str(data.entity_id), data.link_type, current_user["staff_id"],

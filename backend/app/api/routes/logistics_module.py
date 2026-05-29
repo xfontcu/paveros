@@ -200,11 +200,13 @@ async def create_shipment(
     next_num = num_row[0]["n"] if num_row else 1
     number = f"ENV-{next_num:06d}"
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO logistics.shipment_orders
             (shipment_number, company_id, customer_id, order_id,
              carrier, estimated_delivery, shipping_cost_eur, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         number,
@@ -352,11 +354,13 @@ async def create_delivery_note(
     next_num = num_row[0]["n"] if num_row else 1
     number = f"ALB-{next_num:06d}"
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.delivery_notes
             (delivery_note_number, company_id, shipment_id, customer_id,
              delivery_date, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ISNULL(?, CAST(SYSDATETIME() AS DATE)), ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         number,
@@ -427,11 +431,13 @@ async def create_return(
     next_num = num_row[0]["n"] if num_row else 1
     number = f"DEV-{next_num:06d}"
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO logistics.returns
             (return_number, company_id, delivery_note_id, customer_id,
              reason, quantity_returned, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         number,

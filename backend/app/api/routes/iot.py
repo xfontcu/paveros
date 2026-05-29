@@ -128,13 +128,15 @@ async def receive_heartbeat(
 
     # Insertar heartbeat
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.iot_heartbeats
             (press_line_id, device_id, heartbeat_at, device_status,
              spindle_power_kw, vibration_mm_s,
              temperature_c, coolant_pressure_bar, humidity_pct,
              is_anomaly, anomaly_type)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, SYSDATETIME(), 'online', ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(data.press_line_id),

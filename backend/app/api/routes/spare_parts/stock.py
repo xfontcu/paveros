@@ -145,17 +145,20 @@ def create_spare_part(data: SparePartCreateRequest, db: Database = Depends(get_d
     cid = current_user.get("company_id", 1) or 1
     # M1: New spares enter as 'pendiente_calidad' — quality must release to 'disponible'
     initial_status = 'pendiente_calidad'
-    result = db.execute_query("""INSERT INTO maintenance.spare_part_inventory (
-        company_id, spare_code, component_def_id, die_id, position_in_die,
-        component_category, part_type, material_spec, hardness_spec, weight_kg,
-        max_strokes, max_strokes_before_sharpening, max_sharpenings,
-        status, location_id, fabrication_cost_eur, purchase_cost_eur,
-        replacement_value_eur, fabricated_at,
-        position_code, revision_code, die_number_v64, lot_number,
-        hardness_hrc, coating, units_per_die)
-    OUTPUT inserted.id, inserted.spare_code, inserted.v64_code
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,SYSUTCDATETIME(),
-            ?,?,?,?,?,?,?)""",
+    result = db.execute_query(
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, spare_code NVARCHAR(50), v64_code NVARCHAR(100));
+           INSERT INTO maintenance.spare_part_inventory (
+           company_id, spare_code, component_def_id, die_id, position_in_die,
+           component_category, part_type, material_spec, hardness_spec, weight_kg,
+           max_strokes, max_strokes_before_sharpening, max_sharpenings,
+           status, location_id, fabrication_cost_eur, purchase_cost_eur,
+           replacement_value_eur, fabricated_at,
+           position_code, revision_code, die_number_v64, lot_number,
+           hardness_hrc, coating, units_per_die)
+           OUTPUT inserted.id, inserted.spare_code, inserted.v64_code INTO @tmp
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,SYSUTCDATETIME(),
+                   ?,?,?,?,?,?,?);
+           SELECT id, spare_code, v64_code FROM @tmp;""",
         [cid, spare_code, data.component_def_id, data.die_id, data.position_in_die,
          data.component_category, data.part_type, data.material_spec, data.hardness_spec,
          data.weight_kg, data.max_strokes, data.max_strokes_before_sharpening,

@@ -236,13 +236,15 @@ def create_component(data: ComponentDefCreate, db: Database = Depends(get_db), c
     smart_code = generate_smart_code_base(data.position_code, data.revision_code, die[0]["die_number"])
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_components
             (die_id, position_code, revision_code, component_category,
              material_id, coating_id, nominal_length_mm, minimum_safe_length_mm,
              max_regrind_cycles, supplier_id, supplier_ref,
              unit_cost_eur, min_stock_level, reorder_quantity, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(data.die_id), data.position_code, data.revision_code,
@@ -327,11 +329,13 @@ def create_instance(component_id: UUID, data: ComponentInstanceCreate, db: Datab
     barcode_id = f"BC-{uuid4().hex[:12].upper()}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, barcode_id NVARCHAR(100));
         INSERT INTO engineering.component_instances
             (component_def_id, barcode_id, manufacturing_batch, smart_code_instance,
              status, current_length_mm, location_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.barcode_id
+        OUTPUT INSERTED.id, INSERTED.barcode_id INTO @tmp
         VALUES (?, ?, ?, ?, 'in_stock', ?, ?, ?)
+                SELECT id, barcode_id FROM @tmp;
     """
     params = [
         str(component_id), barcode_id, data.manufacturing_batch,
@@ -849,12 +853,14 @@ async def upload_3d_model(
     is_first = last_version == 0
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.component_3d_models
             (component_def_id, file_name, file_path, file_size_bytes,
              file_hash_sha256, file_format, version, is_primary,
              upload_notes, uploaded_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [
         str(component_id), file.filename, file_path_relative, file_size,
         file_hash, ext.lstrip("."), last_version + 1, 1 if is_first else 0,
@@ -1037,13 +1043,15 @@ def create_regrind(
 
     result = db.execute_query(
         """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.component_regrind_log
             (component_instance_id, work_order_id, regrind_type, regrind_number,
              material_removed_mm, remaining_life_mm, strokes_at_regrind,
              performed_by, performed_at, cost_eur, notes,
              created_by, company_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
         """,
         [
             str(instance_id),

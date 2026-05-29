@@ -109,16 +109,14 @@ def create_control_fixture(
         )
 
     result = db.execute_query(
-        """INSERT INTO engineering.control_fixtures
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, code NVARCHAR(50), description NVARCHAR(255));
+           INSERT INTO engineering.control_fixtures
                (code, description, product_id, manufacturer_id,
                 calibration_interval_days, last_calibration_date,
                 next_calibration_date, company_id, lifecycle_status)
-           OUTPUT inserted.id, inserted.code, inserted.description,
-                  inserted.product_id, inserted.manufacturer_id,
-                  inserted.lifecycle_status, inserted.calibration_interval_days,
-                  inserted.last_calibration_date, inserted.next_calibration_date,
-                  inserted.company_id, inserted.created_at
-           VALUES (?,?,?,?,?,?,?,'active',?)""",
+           OUTPUT inserted.id, inserted.code, inserted.description INTO @tmp
+           VALUES (?,?,?,?,?,?,?,'active',?);
+           SELECT id, code, description FROM @tmp;""",
         [
             data.code,
             data.description,

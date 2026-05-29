@@ -244,11 +244,13 @@ async def create_micro_stop(
     """#6 Registrar micro-paro."""
     company_id = user.get("company_id", user.get("companyId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.micro_stops
             (company_id, machine_id, production_run_id, started_at, ended_at,
              stop_category, cause_detail, detected_by, resolution_note)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.machine_id, body.production_run_id,
           body.started_at, body.ended_at, body.stop_category,
           body.cause_detail, body.detected_by, body.resolution_note])
@@ -301,11 +303,13 @@ async def create_vibration(
 ):
     """#7 Registrar lectura vibración."""
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO telemetry.vibration_readings
             (machine_id, sensor_id, reading_at, axis, amplitude_mm_s,
              frequency_hz, rms_value, peak_value, temperature_c, alarm_level)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [body.machine_id, body.sensor_id, body.reading_at, body.axis,
           body.amplitude_mm_s, body.frequency_hz, body.rms_value,
           body.peak_value, body.temperature_c, body.alarm_level])
@@ -363,14 +367,16 @@ async def create_recipe(
     """#13 Registrar receta de setup."""
     uid = user.get("id", user.get("userId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.press_setup_recipes
             (die_id, machine_id, is_golden, shut_height_mm, tonnage_kn, speed_spm,
              feed_length_mm, feed_speed_mm_s, lubrication_type, lubrication_rate,
              cushion_pressure_bar, nitrogen_pressure_bar, strip_guide_gap_mm,
              pilot_release_deg, scrap_cutter_timing, notes, recorded_by,
              oee_achieved_pct, scrap_rate_pct)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [body.die_id, body.machine_id, 1 if body.is_golden else 0,
           body.shut_height_mm, body.tonnage_kn, body.speed_spm,
           body.feed_length_mm, body.feed_speed_mm_s, body.lubrication_type,
@@ -491,11 +497,13 @@ async def create_achievement(
     company_id = user.get("company_id", user.get("companyId"))
     uid = user.get("id", user.get("userId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.pgo_achievements
             (company_id, user_id, achievement_code, achievement_name,
              achievement_type, category, points, level, description, icon_url, granted_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.user_id, body.achievement_code,
           body.achievement_name, body.achievement_type, body.category,
           body.points, body.level, body.description, body.icon_url, uid])
@@ -642,14 +650,16 @@ async def create_cutting_tool_entry(
     """#26 Registrar uso de herramienta de corte."""
     uid = user.get("id", user.get("userId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.cutting_tool_history
             (cnc_program_id, die_component_id, tool_code, tool_type,
              tool_diameter_mm, tool_length_mm, strategy, feed_mm_min,
              speed_rpm, depth_of_cut_mm, stepover_mm, coolant_type,
              machining_time_min, surface_finish_ra, tool_wear_pct,
              breakage, machine_id, operator_id, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [body.cnc_program_id, body.die_component_id, body.tool_code,
           body.tool_type, body.tool_diameter_mm, body.tool_length_mm,
           body.strategy, body.feed_mm_min, body.speed_rpm,
@@ -712,12 +722,14 @@ async def create_adjustment_diary(
     uid = user.get("id", user.get("userId"))
     company_id = user.get("company_id", user.get("companyId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.adjustment_diaries
             (die_id, machine_id, production_run_id, adjustment_type,
              parameter_name, value_before, value_after, unit,
              reason, result_quality, matricero_id, know_how_rating)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [body.die_id, body.machine_id, body.production_run_id,
           body.adjustment_type, body.parameter_name, body.value_before,
           body.value_after, body.unit, body.reason, body.result_quality,
@@ -780,11 +792,13 @@ async def create_knowledge_transfer(
     """#31 Registrar sesión de transferencia (company_id required)."""
     company_id = user.get("company_id", user.get("companyId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.knowledge_transfer_sessions
             (company_id, mentor_id, mentee_id, topic, domain,
              session_date, duration_min, content_summary, key_insights)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.mentor_id, body.mentee_id, body.topic,
           body.domain, body.session_date, body.duration_min,
           body.content_summary, body.key_insights])
@@ -847,13 +861,15 @@ async def create_press_curve(
     uid = user.get("id", user.get("userId"))
     company_id = user.get("company_id", user.get("companyId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO telemetry.press_curve_profiles
             (machine_id, die_id, profile_name, is_reference, captured_at,
              sample_rate_hz, total_points, peak_force_kn, peak_angle_deg,
              bdc_force_kn, snap_through_kn, work_energy_j, curve_data_json,
              deviation_pct, alarm_triggered, operator_id, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [body.machine_id, body.die_id, body.profile_name,
           1 if body.is_reference else 0, body.captured_at,
           body.sample_rate_hz, body.total_points, body.peak_force_kn,
@@ -924,13 +940,15 @@ async def create_lesson_learned(
     company_id = user.get("company_id", user.get("companyId"))
     uid = user.get("id", user.get("userId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rdi.lessons_learned
             (company_id, title, category, source_type, source_ref_id,
              problem_desc, root_cause, solution, preventive_action,
              impact_level, applies_to_dies, applies_to_machines,
              applies_to_products, keywords, author_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.title, body.category, body.source_type,
           body.source_ref_id, body.problem_desc, body.root_cause,
           body.solution, body.preventive_action, body.impact_level,
@@ -991,13 +1009,15 @@ async def create_asset_lifecycle(
     """#40 Registrar activo en ciclo de vida (company_id required, financial data protection)."""
     company_id = user.get("company_id", user.get("companyId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO master.asset_lifecycle
             (company_id, asset_type, asset_ref_id, asset_name,
              manufacturer, model, serial_number, purchase_date,
              warranty_end, expected_eol, depreciation_years,
              current_book_value_eur, risk_of_failure, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.asset_type, body.asset_ref_id, body.asset_name,
           body.manufacturer, body.model, body.serial_number,
           body.purchase_date, body.warranty_end, body.expected_eol,
@@ -1200,10 +1220,12 @@ async def create_contact_role(
     company_id = user.get("company_id", user.get("companyId"))
     uid = user.get("id", user.get("userId"))
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.contact_roles
             (company_id, contact_id, role_code, is_primary, assigned_by, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [company_id, body.contact_id, body.role_code,
           1 if body.is_primary else 0, uid, body.notes])
     return {"id": result[0]["id"] if result else None, "status": "created"}

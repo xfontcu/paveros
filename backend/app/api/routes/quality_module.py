@@ -283,11 +283,13 @@ def create_amfe(
     amfe_code = f"AMFE-{2026}-{(count or 0) + 1:04d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, amfe_code NVARCHAR(50));
         INSERT INTO quality.amfe_documents
             (company_id, amfe_code, amfe_type, title, die_id, product_id,
              responsible_id, start_date, target_completion_date, notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.amfe_code
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id, INSERTED.amfe_code INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id, amfe_code FROM @tmp;
     """
     params = [
         current_user["company_id"], amfe_code, data.amfe_type, data.title,
@@ -314,13 +316,15 @@ def create_amfe_line(
     _get_amfe_or_404(db, amfe_id)
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, rpn INT);
         INSERT INTO quality.amfe_lines
             (amfe_id, line_number, process_step, potential_failure_mode,
              potential_effect, potential_cause, severity, occurrence, detection,
              current_prevention, current_detection,
              recommended_action, action_responsible_id, action_deadline)
-        OUTPUT INSERTED.id, INSERTED.rpn
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id, INSERTED.rpn INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id, rpn FROM @tmp;
     """
     params = [
         str(amfe_id), data.line_number, data.process_step,
@@ -401,10 +405,12 @@ def create_control_plan(
     plan_code = f"PC-{2026}-{(count or 0) + 1:04d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, plan_code NVARCHAR(50));
         INSERT INTO quality.control_plans
             (company_id, plan_code, plan_type, title, product_id, die_id, amfe_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.plan_code
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id, INSERTED.plan_code INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id, plan_code FROM @tmp;
     """
     params = [
         current_user["company_id"], plan_code, data.plan_type, data.title,
@@ -537,13 +543,15 @@ async def create_ncr(
         ncr_number = f"NCR-{seq_val:05d}"
 
         sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, ncr_number NVARCHAR(50));
             INSERT INTO quality.non_conformances
                 (company_id, ncr_number, ncr_type, ncr_source, severity_level,
                  description, product_id, die_id, manufacturing_order_id,
                  customer_id, supplier_id, responsible_id,
                  affected_quantity, total_quantity, target_closure_date, created_by)
-            OUTPUT INSERTED.id, INSERTED.ncr_number
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            OUTPUT INSERTED.id, INSERTED.ncr_number INTO @tmp
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            SELECT id, ncr_number FROM @tmp;
         """
         params = [
             current_user["company_id"], ncr_number, data.ncr_type, data.ncr_source, data.severity_level,
@@ -725,12 +733,14 @@ async def create_spc_measurement(
     """Registrar medicion SPC."""
     async def perform_create_spc_measurement():
         sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, is_in_spec BIT);
             INSERT INTO quality.spc_measurements
                 (company_id, die_id, manufacturing_order_id, control_plan_char_id,
                  characteristic_name, nominal_value, upper_limit, lower_limit,
                  measured_value, sample_number, instrument_id, measured_by)
-            OUTPUT INSERTED.id, INSERTED.is_in_spec
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            OUTPUT INSERTED.id, INSERTED.is_in_spec INTO @tmp
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            SELECT id, is_in_spec FROM @tmp;
         """
         params = [
             current_user["company_id"],
@@ -830,12 +840,14 @@ def create_certificate(
     cert_number = f"CERT-{2026}-{(count or 0) + 1:05d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, certificate_number NVARCHAR(50));
         INSERT INTO quality.lot_certificates
             (company_id, manufacturing_order_id, product_id, customer_id,
              certificate_number, lot_size, inspected_quantity, accepted_quantity,
              result, inspector_id)
-        OUTPUT INSERTED.id, INSERTED.certificate_number
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id, INSERTED.certificate_number INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id, certificate_number FROM @tmp;
     """
     params = [
         current_user["company_id"],
@@ -1003,10 +1015,12 @@ async def create_homologation_checklist(
 
     # Crear checklist
     result = db.execute_query(
-        """INSERT INTO quality.homologation_checklists
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO quality.homologation_checklists
                (die_id, product_id, company_id, checklist_type, created_by, notes)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, ?)""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?);
+           SELECT id FROM @tmp;""",
         (
             str(data.die_id),
             str(data.product_id) if data.product_id else None,

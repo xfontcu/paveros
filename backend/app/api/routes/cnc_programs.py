@@ -194,13 +194,15 @@ def create_cnc_program(
         raise HTTPException(status_code=404, detail="Troquel no encontrado")
 
     sql = """
+        DECLARE @new_row TABLE (id UNIQUEIDENTIFIER, program_number NVARCHAR(50));
         INSERT INTO maintenance.cnc_programs
             (company_id, program_number, die_id, version_id, machine_type,
              component_def_id, visi_project_ref, cutting_strategy,
              estimated_cycle_minutes, press_line_id, file_hash_sha256,
              status, created_by)
-        OUTPUT INSERTED.id, INSERTED.program_number
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)
+        OUTPUT INSERTED.id, INSERTED.program_number INTO @new_row
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?);
+        SELECT id, program_number FROM @new_row;
     """
     params = [
         die[0]["company_id"], data.program_number, str(data.die_id),

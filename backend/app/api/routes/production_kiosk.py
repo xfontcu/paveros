@@ -132,11 +132,13 @@ def start_run(
 
     # Insert run
     run_id = db.execute_insert_returning_id(
-        """INSERT INTO quality.production_runs
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO quality.production_runs
            (company_id, of_id, die_id, machine_id, control_plan_id,
             status, current_operator_id, shift)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, 'setup', ?, ?)""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, 'setup', ?, ?);
+           SELECT id FROM @tmp;""",
         [
             user.get('company_id', 1),
             of_id,

@@ -271,12 +271,14 @@ def create_manufacturing_order(
         logger.warning("Manufacturing order SEQUENCE fallback: UUID-based OF number: %s", of_number)
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, of_number NVARCHAR(50));
         INSERT INTO maintenance.manufacturing_orders
             (company_id, of_number, die_id, notes, batch_size, priority,
              planned_start, planned_end, estimated_cost, estimated_hours,
              press_line_id, status, created_by)
-        OUTPUT INSERTED.id, INSERTED.of_number
+        OUTPUT INSERTED.id, INSERTED.of_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)
+                SELECT id, of_number FROM @tmp;
     """
     params = [
         current_user["company_id"], of_number, str(data.die_id),
@@ -633,11 +635,13 @@ def start_time_session(
     _close_open_sessions(db, str(of_id), current_user["staff_id"])
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.of_time_sessions
             (of_id, operator_id, session_type, started_at,
              press_line_id, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, SYSDATETIME(), ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(of_id), current_user["staff_id"], data.session_type,

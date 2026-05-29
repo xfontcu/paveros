@@ -219,13 +219,15 @@ def create_fatigue_record(
         raise HTTPException(403, "No puede registrar fatiga de otra empresa")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.fatigue_records
             (staff_id, record_date, shift, cognitive_load, physical_load,
              hours_worked, consecutive_days, ambient_noise_db, ambient_temp_c,
              hydration_level, commute_distance_km, recommendation,
              registered_by, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [
         data.staff_id, data.record_date, data.shift,
         data.cognitive_load, data.physical_load,
@@ -310,10 +312,12 @@ def create_badge(data: BadgeCreate, db: Database = Depends(get_db), user: dict =
         raise HTTPException(400, f"Trigger invalido. Validos: {', '.join(sorted(_VALID_AWARD_TRIGGERS))}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, badge_code NVARCHAR(50));
         INSERT INTO rrhh.reputation_badges
             (badge_code, badge_name, description, badge_category, award_trigger, icon_code, points_value, created_by)
-        OUTPUT INSERTED.id, INSERTED.badge_code
+        OUTPUT INSERTED.id, INSERTED.badge_code INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, badge_code FROM @tmp;
     """, [data.badge_code, data.badge_name, data.description, data.badge_category,
           data.award_trigger, data.icon_code, data.points_value, user["staff_id"]])
 
@@ -360,11 +364,13 @@ def award_badge(data: BadgeAward, db: Database = Depends(get_db), user: dict = D
         raise HTTPException(404, "Badge no encontrado")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, awarded_at DATETIME2);
         INSERT INTO rrhh.staff_badges
             (staff_id, badge_id, awarded_by, award_context,
              related_entity_type, related_entity_id, company_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.awarded_at
+        OUTPUT INSERTED.id, INSERTED.awarded_at INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, awarded_at FROM @tmp;
     """, [data.staff_id, data.badge_id, user["staff_id"], data.award_context,
           data.related_entity_type,
           data.related_entity_id,
@@ -556,10 +562,12 @@ def pgo_recognition_create(
     points = POINTS_MAP.get(data.recognition_type, 5)
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.pgo_recognitions (id, company_id, from_staff_id, to_staff_id, pillar_id,
             recognition_type, message, expert_id, points, is_public)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), str(from_id), data.to_staff_id, data.pillar_id,
           data.recognition_type, data.message, data.expert_id, points, data.is_public])
 
@@ -614,10 +622,12 @@ def pgo_knowledge_share_create(
         raise HTTPException(400, "Tu usuario no tiene staff_id asociado")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.pgo_knowledge_shares (id, company_id, teacher_id, learner_id,
             skill_category, topic, duration_hours, iluo_before, iluo_after, notes)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), str(teacher_id), data.learner_id,
           data.skill_category, data.topic, data.duration_hours,
           data.iluo_before, data.iluo_after, data.notes])
@@ -700,10 +710,12 @@ def pgo_kaizen_create(
         raise HTTPException(400, f"Categoria invalida. Validas: {VALID_CATS}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, proposal_code NVARCHAR(50));
         INSERT INTO rrhh.pgo_improvement_proposals (id, company_id, proposer_id, pillar_id,
             category, title, description, expected_benefit, estimated_saving_eur, status)
-        OUTPUT inserted.id, inserted.proposal_code
+        OUTPUT inserted.id, inserted.proposal_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, 'submitted')
+                SELECT id, proposal_code FROM @tmp;
     """, [user.get("company_id", 1), str(proposer_id), data.pillar_id,
           data.category, data.title, data.description,
           data.expected_benefit, data.estimated_saving_eur])
@@ -797,12 +809,14 @@ def customer_satisfaction_create(
         raise HTTPException(400, f"Tipo invalido. Validos: {VALID_TYPES}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.customer_satisfaction (id, company_id, customer_id, customer_name,
             survey_date, survey_type, overall_score, quality_score, delivery_score,
             communication_score, flexibility_score, nps_score, comments,
             action_required, action_notes, surveyed_by)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), data.customer_id, data.customer_name,
           data.survey_date, data.survey_type, data.overall_score,
           data.quality_score, data.delivery_score, data.communication_score,
@@ -895,12 +909,14 @@ def safety_incident_create(
     """Reportar accidente/near-miss laboral."""
     code = f"WPI-{__import__('datetime').datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.workplace_incidents (id, company_id, incident_code, incident_date,
             incident_type, severity, staff_id, external_person_name, area, machine_id,
             specific_location, description, body_part_affected, injury_type, immediate_cause,
             reported_by, status)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'reported')
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), code, data.incident_date, data.incident_type,
           data.severity, data.staff_id, data.external_person_name, data.area,
           data.machine_id, data.specific_location, data.description,
@@ -972,12 +988,14 @@ def safety_risk_create(
     """Crear evaluacion de riesgo laboral."""
     code = f"RA-{__import__('datetime').datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.risk_assessments (id, company_id, assessment_code, assessment_date,
             area, workstation, machine_id, hazard_description, hazard_category,
             probability, severity_score, exposure, existing_controls,
             control_hierarchy, proposed_controls, assessed_by, status)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, CAST(SYSDATETIME() AS DATE), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'assessed')
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), code, data.area, data.workstation, data.machine_id,
           data.hazard_description, data.hazard_category, data.probability,
           data.severity_score, data.exposure, data.existing_controls,
@@ -1022,11 +1040,13 @@ def create_biometric(data: BiometricCreate, db: Database = Depends(get_db), user
         raise HTTPException(404, "Empleado no encontrado")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO box00_adn.staff_biometrics
             (staff_id, biometric_type, biometric_hash, hash_algorithm,
              is_primary, enrolled_by, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.staff_id, data.biometric_type, data.biometric_hash,
           data.hash_algorithm, 1 if data.is_primary else 0,
           user["staff_id"], staff[0]["company_id"], user["staff_id"]])
@@ -1116,12 +1136,14 @@ def create_or_update_medical(data: MedicalProfileCreate, db: Database = Depends(
         return {"message": "Perfil medico actualizado", "id": str(existing[0]["id"])}
     else:
         result = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO box00_adn.staff_medical_profile
                 (staff_id, blood_type_enc, allergies_enc, chronic_conditions_enc,
                  emergency_contact_enc, medical_clearance_date, medical_clearance_expires,
                  has_physical_restrictions, company_id, created_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    SELECT id FROM @tmp;
         """, [data.staff_id, data.blood_type_enc, data.allergies_enc,
               data.chronic_conditions_enc, data.emergency_contact_enc,
               data.medical_clearance_date, data.medical_clearance_expires,
@@ -1183,12 +1205,14 @@ def submit_survey(
         raise HTTPException(400, "Ya has completado la encuesta de hoy")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.wellbeing_surveys
             (staff_id, survey_date, enps_score, stress_level, engagement_score,
              work_life_balance, growth_satisfaction, team_collaboration,
              comments, is_anonymous)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, CAST(GETDATE() AS DATE), ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [current_user["staff_id"], data.enps_score, data.stress_level,
           data.engagement_score, data.work_life_balance,
           data.growth_satisfaction, data.team_collaboration,

@@ -815,12 +815,14 @@ def create_treatment(
 
     result = db_dep.execute_query(
         """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.component_treatment_log
             (component_instance_id, treatment_type, treatment_date,
              supplier, hardness_hrc, coating_thickness_um, certificate_ref,
              cost_eur, notes, created_by, company_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
         """,
         [
             str(instance_id),

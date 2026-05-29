@@ -146,15 +146,17 @@ def create_schedule(
         raise HTTPException(400, f"Tipo target no valido: {', '.join(VALID_TARGETS)}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.maintenance_schedules
             (schedule_code, description, maintenance_section, target_type,
              target_machine_id, target_die_id, target_instrument_id,
              frequency_type, frequency_value, warning_threshold_pct,
              estimated_minutes, priority, task_type, assigned_to_default,
              requires_parts, parts_list, company_id, next_due_at)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                 DATEADD(DAY, ?, GETDATE()))
+                SELECT id FROM @tmp;
     """, [data.schedule_code, data.description, data.maintenance_section,
           data.target_type, data.target_machine_id, data.target_die_id,
           data.target_instrument_id, data.frequency_type, data.frequency_value,
@@ -437,12 +439,14 @@ def create_asset(
         raise HTTPException(400, f"Criticidad no valida: {', '.join(VALID_CRITICALITIES)}")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.asset_register
             (asset_code, asset_name, asset_class, location, criticality,
              replacement_value_eur, installation_date, expected_life_years,
              company_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.asset_code, data.asset_name, data.asset_class,
           data.location, data.criticality, data.replacement_value_eur,
           data.installation_date, data.expected_life_years,

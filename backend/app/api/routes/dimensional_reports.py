@@ -209,14 +209,16 @@ def create_dimensional_report(
     report_number = f"DIM-{current_year}-{next_seq:05d}"
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, report_number NVARCHAR(50));
         INSERT INTO quality.dimensional_reports
             (report_number, component_instance_id, component_def_id, die_id,
              smart_code, position_code, revision_code, die_number, batch_number,
              report_date, inspector_id, machine_cmm_id,
              source_format, notes,
              company_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.report_number
+        OUTPUT INSERTED.id, INSERTED.report_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME(), ?, ?, ?, ?, ?, ?)
+                SELECT id, report_number FROM @tmp;
     """, [
         report_number,
         str(data.component_instance_id) if data.component_instance_id else None,

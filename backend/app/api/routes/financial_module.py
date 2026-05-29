@@ -120,16 +120,18 @@ async def create_invoice(
     total_with_tax = round(subtotal + tax_amount, 4)
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.invoices
             (invoice_number, company_id, customer_id, order_id, delivery_note_id,
              invoice_date, due_date,
              total_amount_eur, tax_rate_pct, tax_amount_eur, total_with_tax_eur,
              currency_code, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?,
                 CAST(SYSDATETIME() AS DATE), DATEADD(DAY, 30, CAST(SYSDATETIME() AS DATE)),
                 ?, ?, ?, ?,
                 ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         number,
@@ -241,12 +243,14 @@ async def register_payment(
         raise HTTPException(400, "No se puede cobrar una factura anulada")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO financial.payments
             (invoice_id, payment_date, amount_eur,
              payment_method, bank_reference, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ISNULL(?, CAST(SYSDATETIME() AS DATE)), ?,
                 ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(invoice_id),

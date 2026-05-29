@@ -130,12 +130,14 @@ async def upload_document(
     async def perform_insert_document():
         company_id = current_user.get("company_id", 20)
         result = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO maintenance.documents
                 (company_id, entity_type, entity_id, file_name, file_path,
                  file_size_bytes, file_hash_sha256, mime_type, file_extension,
                  document_type, tags, description, uploaded_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    SELECT id FROM @tmp;
         """, [
             company_id, entity_type, entity_id, file.filename, file_path_relative,
             file_size, file_hash, mime_type, ext,
@@ -414,13 +416,15 @@ async def upload_new_version(
         new_version = doc["version"] + 1
         company_id = current_user.get("company_id", 20)
         result = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO maintenance.documents
                 (company_id, entity_type, entity_id, file_name, file_path,
                  file_size_bytes, file_hash_sha256, mime_type, file_extension,
                  document_type, tags, description, version, is_current_version,
                  previous_version_id, uploaded_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                    SELECT id FROM @tmp;
         """, [
             company_id, doc["entity_type"], str(doc["entity_id"]),
             file.filename, file_path_relative,

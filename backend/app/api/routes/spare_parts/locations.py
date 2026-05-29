@@ -47,9 +47,13 @@ def list_locations(zone: Optional[str] = None, db: Database = Depends(get_db), c
 @catch_api_errors
 def create_location(data: LocationCreateRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("stock.write"))):
     """Create a warehouse location."""
-    result = db.execute_query("""INSERT INTO maintenance.spare_part_locations
-        (location_code,zone,shelf,level_code,position_code,description,max_capacity)
-        OUTPUT inserted.id, inserted.location_code VALUES (?,?,?,?,?,?,?)""",
+    result = db.execute_query(
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, location_code NVARCHAR(50));
+           INSERT INTO maintenance.spare_part_locations
+           (location_code,zone,shelf,level_code,position_code,description,max_capacity)
+           OUTPUT inserted.id, inserted.location_code INTO @tmp
+           VALUES (?,?,?,?,?,?,?);
+           SELECT id, location_code FROM @tmp;""",
         [data.location_code, data.zone, data.shelf, data.level_code, data.position_code, data.description, data.max_capacity])
     return result[0] if result else {"status": "created"}
 

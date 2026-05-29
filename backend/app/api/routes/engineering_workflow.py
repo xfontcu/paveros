@@ -1291,12 +1291,14 @@ async def import_cam_program(
     else:
         # Create new
         result = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, program_number NVARCHAR(50));
             INSERT INTO maintenance.cnc_programs
                 (company_id, program_number, die_id, version_id, machine_type,
                  component_def_id, visi_project_ref, cutting_strategy,
                  estimated_cycle_minutes, notes, status, created_by)
-            OUTPUT INSERTED.id, INSERTED.program_number
+            OUTPUT INSERTED.id, INSERTED.program_number INTO @tmp
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?)
+                    SELECT id, program_number FROM @tmp;
         """, [
             company_id, program_number, data.die_id, data.version_id, data.machine_type,
             data.component_def_id, data.source_file_path, data.cutting_strategy,

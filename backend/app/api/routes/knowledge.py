@@ -284,11 +284,13 @@ def create_entry(
         raise HTTPException(status_code=400, detail=f"Origen no válido: {data.source_type}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.entries
             (company_id, title, content, domain, category, severity,
              source_type, source_id, search_tags, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.title, data.content,
@@ -448,9 +450,11 @@ def rate_entry(
         return {"message": "Valoración actualizada"}
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.entry_ratings (entry_id, staff_id, score, comment)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         str(entry_id), current_user["staff_id"], data.score, data.comment,
@@ -555,12 +559,14 @@ async def upload_attachment(
 
     # Insertar registro en BD
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.entry_attachments
             (entry_id, file_path, file_name, file_extension,
              file_size_bytes, mime_type, sha256_hash,
              attachment_type, description, uploaded_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(entry_id), relative_path, file.filename, ext if ext else None,
@@ -658,9 +664,11 @@ def add_link(
         raise HTTPException(status_code=409, detail="Este vínculo ya existe")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO knowledge.entry_links (entry_id, entity_type, entity_id, relevance)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         str(entry_id), data.entity_type, str(data.entity_id), data.relevance,

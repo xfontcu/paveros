@@ -139,14 +139,16 @@ def create_product_version(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.product_versions
             (product_id, change_level, valid_from,
              change_reason, change_requested_by,
              drawing_url, plano_sha256, tolerances_json,
              meeting_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ISNULL(?, CAST(SYSDATETIME() AS DATE)),
                 ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(product_id), data.version_code, data.version_date,
@@ -369,13 +371,15 @@ def create_die_revision(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_revisions
             (die_id, revision_code, revision_date,
              product_version_id, change_description, change_type,
              components_affected, visi_sync_id, meeting_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ISNULL(?, CAST(SYSDATETIME() AS DATE)),
                 ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(die_id), data.revision_code, data.revision_date,

@@ -205,14 +205,16 @@ def create_quotation(
     quotation_number = f"QT-{year}-{seq_val:05d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, quotation_number NVARCHAR(50));
         INSERT INTO commercial.quotations
             (company_id, quotation_number, customer_id, part_description,
              quotation_type, material_spec, annual_volume,
              customer_contact_name, customer_reference,
              product_id, part_drawing_ref, sales_rep_id,
              validity_days, notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.quotation_number
+        OUTPUT INSERTED.id, INSERTED.quotation_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, quotation_number FROM @tmp;
     """
     params = [
         current_user["company_id"], quotation_number, str(data.customer_id),
@@ -345,11 +347,13 @@ def win_quotation(
     order_value = q_data.get("selling_price_eur") or 0
 
     order_sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, order_number NVARCHAR(50));
         INSERT INTO commercial.orders
             (company_id, order_number, quotation_id, customer_id,
              product_id, order_value_eur, sales_rep_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.order_number
+        OUTPUT INSERTED.id, INSERTED.order_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, order_number FROM @tmp;
     """
     order_params = [
         q_data["company_id"], order_number, str(quotation_id),
@@ -453,13 +457,15 @@ def create_quotation_line(
     next_line = (max_line or 0) + 1
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, line_number INT);
         INSERT INTO commercial.quotation_lines
             (quotation_id, line_number, concept, description,
              estimated_hours, cost_per_hour_eur, material_cost_eur,
              subcontract_cost_eur, total_cost_eur, selling_price_eur,
              phase_type_id, machine_type, notes)
-        OUTPUT INSERTED.id, INSERTED.line_number
+        OUTPUT INSERTED.id, INSERTED.line_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, line_number FROM @tmp;
     """
     params = [
         str(quotation_id), next_line, data.concept, data.description,
@@ -523,13 +529,15 @@ def execute_dna_match(
 
     # 1) Registrar criterios de busqueda
     criteria_sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.dna_match_criteria
             (quotation_id, process_type, material_spec,
              num_stages_min, num_stages_max,
              strip_width_min_mm, strip_width_max_mm,
              part_complexity, searched_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     criteria_params = [
         str(quotation_id), data.process_type, data.material_spec,
@@ -603,10 +611,12 @@ def execute_dna_match(
         if score > 0:
             import json
             result_sql = """
+                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO commercial.dna_match_results
                     (criteria_id, die_id, match_score, score_breakdown_json)
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES (?, ?, ?, ?)
+                        SELECT id FROM @tmp;
             """
             db.execute_query(result_sql, [
                 str(criteria_id), str(cand["id"]),
@@ -766,14 +776,16 @@ def create_order(
     order_number = f"PO-{year}-{seq_val:05d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, order_number NVARCHAR(50));
         INSERT INTO commercial.orders
             (company_id, order_number, quotation_id, customer_id,
              customer_po_number, product_id, die_id,
              order_value_eur, sales_rep_id, project_manager_id,
              payment_terms, requested_delivery, confirmed_delivery,
              notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.order_number
+        OUTPUT INSERTED.id, INSERTED.order_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, order_number FROM @tmp;
     """
     params = [
         current_user["company_id"], order_number,
@@ -876,12 +888,14 @@ def create_contact(
         raise HTTPException(status_code=400, detail=f"Tipo de contacto no valido: {data.contact_type}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.customer_contacts
             (customer_id, first_name, last_name, position, department,
              email, phone, mobile, contact_type, is_primary,
              preferred_language, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(customer_id), data.first_name, data.last_name,
@@ -945,11 +959,13 @@ def create_activity(
         raise HTTPException(status_code=400, detail=f"Tipo de actividad no valido: {data.activity_type}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.activity_log
             (company_id, entity_type, entity_id, activity_type, description,
              performed_by, customer_contact_id, next_action, next_action_date)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.entity_type, str(data.entity_id),
@@ -1019,12 +1035,14 @@ def create_cost_estimate(
 ):
     """Crear escandallo de oferta."""
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, total_estimated_eur DECIMAL(18,2), status NVARCHAR(50));
         INSERT INTO commercial.cost_estimates
             (manufacturing_order_id, quotation_id, die_id,
              material_cost_eur, labor_cost_eur, machining_cost_eur, subcontract_cost_eur,
              overhead_pct, margin_pct, notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.total_estimated_eur, INSERTED.status
+        OUTPUT INSERTED.id, INSERTED.total_estimated_eur, INSERTED.status INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, total_estimated_eur, status FROM @tmp;
     """, [
         str(data.manufacturing_order_id) if data.manufacturing_order_id else None,
         str(data.quotation_id) if data.quotation_id else None,

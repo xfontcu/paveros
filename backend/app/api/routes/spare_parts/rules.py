@@ -51,9 +51,13 @@ def list_minimum_rules(db: Database = Depends(get_db), current_user: dict = Depe
 @catch_api_errors
 def create_minimum_rule(data: MinStockRuleCreateRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("stock.write"))):
     """Create a minimum stock rule."""
-    result = db.execute_query("""INSERT INTO maintenance.spare_part_minimum_stock
-        (component_def_id,die_id,minimum_qty,reorder_qty,criticality,lead_time_days,last_reviewed_at)
-        OUTPUT inserted.id VALUES (?,?,?,?,?,?,SYSUTCDATETIME())""",
+    result = db.execute_query(
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO maintenance.spare_part_minimum_stock
+           (component_def_id,die_id,minimum_qty,reorder_qty,criticality,lead_time_days,last_reviewed_at)
+           OUTPUT inserted.id INTO @tmp
+           VALUES (?,?,?,?,?,?,SYSUTCDATETIME());
+           SELECT id FROM @tmp;""",
         [data.component_def_id, data.die_id, data.minimum_qty, data.reorder_qty, data.criticality, data.lead_time_days])
     return result[0] if result else {"status": "created"}
 

@@ -344,6 +344,7 @@ async def create_cascade_document(
         ))
     else:
         rows = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO quality.document_chain (
                 document_code, document_type, title, description,
                 parent_id, chain_root_id, chain_level, chain_position,
@@ -351,7 +352,7 @@ async def create_cascade_document(
                 operator_id, machine_id, material_id,
                 header_snapshot, body_data, status, created_by
             )
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (
                 ?, ?, ?, ?,
                 ?, ?, ?, ?,
@@ -359,6 +360,7 @@ async def create_cascade_document(
                 ?, ?, ?,
                 ?, ?, ?, ?
             )
+                    SELECT id FROM @tmp;
         """, (
             data.document_code, data.document_type, data.title, data.description,
             data.parent_id, chain_root_id, chain_level, chain_position,
@@ -1038,14 +1040,16 @@ async def record_cascade_measurement(
     operator = data.operator_id or user_id
 
     rows = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.control_measurements (
             plan_item_id, of_id, document_chain_id,
             stroke_number, sample_number,
             measured_value, result, visual_result, visual_notes,
             operator_id, source
         )
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, (
         data.plan_item_id, data.of_id, data.document_chain_id,
         data.stroke_number, data.sample_number,
@@ -1136,12 +1140,14 @@ async def record_initial_series(
                 pass
 
         rows = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO quality.control_measurements (
                 plan_item_id, of_id, stroke_number, sample_number,
                 measured_value, result, operator_id, source
             )
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, 0, ?, ?, ?, ?, ?)
+                    SELECT id FROM @tmp;
         """, (data.plan_item_id, of_id, i, value, result, operator, data.source))
 
         if rows:
@@ -1207,13 +1213,15 @@ async def create_cascade_register(
     register_json = json.dumps(data.register_data) if data.register_data else None
 
     rows = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.production_registers (
             of_id, register_type, stroke_number,
             operator_id, machine_id, shift,
             register_data, result, notes, registered_by
         )
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, (
         data.of_id, data.register_type, data.stroke_number,
         data.operator_id or user_id, data.machine_id, data.shift,

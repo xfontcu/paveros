@@ -288,10 +288,12 @@ def create_simulation(
         try:
             # 1. Crear escenario
             cur.execute("""
+                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO dome_core.simulation_scenarios
                     (scenario_name, description, created_by_staff, status, created_by)
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES (?, ?, ?, 'active', ?)
+                        SELECT id FROM @tmp;
             """, [data.scenario_name, data.description, staff_id, staff_id])
             row = cur.fetchone()
             scenario_id = str(row[0])

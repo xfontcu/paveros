@@ -305,6 +305,7 @@ def create_raw_material_lot(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.raw_material_lots
             (company_id, lot_code, internal_lot_code,
              material_id, material_grade,
@@ -315,8 +316,9 @@ def create_raw_material_lot(
              status, received_date, received_by,
              unit_cost_eur_kg, total_cost_eur, invoice_ref,
              created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'recibido', ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.lot_code, data.internal_lot_code,

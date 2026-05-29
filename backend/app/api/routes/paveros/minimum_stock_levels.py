@@ -97,13 +97,13 @@ def create_minimum_stock_level(
     el mas reciente por (component_def_id, company_id).
     """
     result = db.execute_query(
-        """INSERT INTO master.minimum_stock_levels
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, component_def_id UNIQUEIDENTIFIER, company_id INT);
+           INSERT INTO master.minimum_stock_levels
                (component_def_id, company_id, minimum_qty, maximum_qty,
                 reorder_point, set_by, notes)
-           OUTPUT inserted.id, inserted.component_def_id, inserted.company_id,
-                  inserted.minimum_qty, inserted.maximum_qty, inserted.reorder_point,
-                  inserted.set_by, inserted.notes, inserted.created_at
-           VALUES (?,?,?,?,?,?,?)""",
+           OUTPUT inserted.id, inserted.component_def_id, inserted.company_id INTO @tmp
+           VALUES (?,?,?,?,?,?,?);
+           SELECT id, component_def_id, company_id FROM @tmp;""",
         [
             str(data.component_def_id),
             data.company_id,

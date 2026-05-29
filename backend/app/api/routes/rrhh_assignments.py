@@ -138,12 +138,14 @@ def create_staff_assignment(
             "Cierrala primero con PUT /rrhh/staff-assignments/{id}/end")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO box00_adn.staff_assignments
             (staff_id, home_company_id, working_company_id,
              start_date, end_date, assignment_type, approved_by, notes,
              company_id, created_by, is_active)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 10, ?, 1)
+                SELECT id FROM @tmp;
     """, [data.staff_id, data.home_company_id, data.working_company_id,
           data.start_date, data.end_date, data.assignment_type,
           data.approved_by, data.notes, user.get("staff_id")])

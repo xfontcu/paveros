@@ -141,13 +141,15 @@ def register_downtime_spare(
         raise HTTPException(status_code=403, detail="Requiere nivel de seguridad 3 o superior")
     cid = current_user.get("company_id", 1) or 1
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.downtime_events
             (company_id, machine_id, production_order_id, start_time, end_time,
              duration_minutes, reason, is_spare_related,
              spare_part_id, component_def_id, die_id, estimated_cost_eur,
              reported_by)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [
         cid, data.machine_id, data.production_order_id,
         data.start_time, data.end_time, data.duration_minutes, data.reason,

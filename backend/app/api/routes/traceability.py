@@ -365,12 +365,14 @@ def create_traceability(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.material_traceability
             (component_instance_id, of_id, material_code, heat_lot,
              hardness_hrc, hardness_measured_at, hardness_measured_by,
              thermal_treatment_type, thermal_overstock_mm, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, SYSDATETIME(), ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(data.component_instance_id),

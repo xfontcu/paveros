@@ -72,11 +72,13 @@ def create_weibull_validation(
     if current_user.get("security_level", 0) < 3:
         raise HTTPException(status_code=403, detail="Requiere nivel de seguridad 3 o superior")
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.weibull_validation_log
             (spare_id, component_def_id, beta_shape, eta_scale,
              r_squared, sample_size, validation_notes, validated_by)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [
         data.spare_id, data.component_def_id, data.beta_shape, data.eta_scale,
         data.r_squared, data.sample_size, data.validation_notes, current_user.get("id")

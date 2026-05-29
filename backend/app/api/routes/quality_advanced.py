@@ -101,11 +101,13 @@ async def get_fmea(fmea_id: str, user: dict = Depends(get_current_user)):
 async def create_fmea(data: FmeaHeaderCreate, user: dict = Depends(require_permission(2))):
     """Crear cabecera FMEA."""
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.fmea_headers
             (company_id, fmea_type, title, product_id, die_id, process_name,
              responsible_id, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.fmea_type, data.title, data.product_id,
@@ -162,13 +164,15 @@ async def add_fmea_item(fmea_id: str, data: FmeaItemCreate, user: dict = Depends
     rpn = data.severity * data.occurrence * data.detection
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.fmea_items
             (fmea_id, process_step, potential_failure_mode, potential_effect,
              potential_cause, severity, occurrence, detection, rpn,
              current_prevention, current_detection,
              recommended_action, action_responsible_id, action_deadline)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         fmea_id, data.process_step, data.potential_failure_mode,
@@ -279,10 +283,12 @@ async def list_control_plans(
 async def create_control_plan(data: ControlPlanHeaderCreate, user: dict = Depends(require_permission(2))):
     """Crear cabecera de plan de control."""
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.control_plan_headers
             (company_id, title, plan_type, product_id, die_id, fmea_id, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.title, data.plan_type, data.product_id,
@@ -307,12 +313,14 @@ async def add_control_plan_item(cp_id: str, data: ControlPlanItemCreate, user: d
         raise HTTPException(status_code=404, detail="Plan de control no encontrado")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.control_plan_items
             (control_plan_id, process_step, characteristic_name, characteristic_type,
              specification, nominal_value, upper_limit, lower_limit,
              measurement_method, sample_size, sample_frequency, reaction_plan)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         cp_id, data.process_step, data.characteristic_name, data.characteristic_type,
@@ -363,13 +371,15 @@ async def list_spc_charts(
 async def create_spc_chart(data: SpcChartCreate, user: dict = Depends(require_permission(2))):
     """Crear gráfico SPC."""
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.spc_charts
             (company_id, chart_name, chart_type, characteristic_name,
              control_plan_id, die_id, product_id,
              nominal_value, upper_spec_limit, lower_spec_limit,
              ucl, lcl, center_line, sample_size)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.chart_name, data.chart_type, data.characteristic_name,
@@ -445,11 +455,13 @@ async def add_spc_reading(chart_id: str, data: SpcReadingCreate, user: dict = De
     values_str = ",".join(str(v) for v in values)
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.spc_readings
             (chart_id, values_json, sample_size, mean_value, range_value,
              std_dev, operator_id, notes)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         chart_id, values_str, n, mean_val, range_val,
@@ -541,12 +553,14 @@ async def get_8d_report(report_id: str, user: dict = Depends(get_current_user)):
 async def create_8d_report(data: Report8DCreate, user: dict = Depends(require_permission(2))):
     """Crear reporte 8D."""
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.problem_reports_8d
             (company_id, title, problem_description, severity, source,
              product_id, die_id, manufacturing_order_id,
              customer_id, responsible_id, current_step, status)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'open')
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.title, data.problem_description,
@@ -654,11 +668,13 @@ async def list_capa(
 async def create_capa(data: CapaCreate, user: dict = Depends(require_permission(2))):
     """Crear acción correctiva/preventiva."""
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.corrective_actions
             (company_id, capa_type, title, description, source_type, source_id,
              responsible_id, due_date, priority, status)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open')
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.capa_type, data.title, data.description,
@@ -754,11 +770,13 @@ async def msa_study_create(data: MsaStudyCreate, user: dict = Depends(require_pe
     """Crear estudio MSA."""
     code = f"MSA-{datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, study_code NVARCHAR(50));
         INSERT INTO quality.msa_studies (id, company_id, study_code, study_type, study_date,
             instrument_name, characteristic, usl, lsl,
             num_operators, num_parts, num_trials, verdict)
-        OUTPUT inserted.id, inserted.study_code
+        OUTPUT inserted.id, inserted.study_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+                SELECT id, study_code FROM @tmp;
     """, [current_user["company_id"], code, data.study_type, data.study_date,
           data.instrument_name, data.characteristic, data.usl, data.lsl,
           data.num_operators, data.num_parts, data.num_trials])
@@ -832,10 +850,12 @@ async def ppap_create(data: PpapCreate, user: dict = Depends(require_permission(
     """Crear submission PPAP."""
     code = f"PPAP-{datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, ppap_code NVARCHAR(50));
         INSERT INTO quality.ppap_submissions (id, company_id, ppap_code, submission_level,
             submission_date, product_name, part_number, revision, customer_name, status)
-        OUTPUT inserted.id, inserted.ppap_code
+        OUTPUT inserted.id, inserted.ppap_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, 'in_preparation')
+                SELECT id, ppap_code FROM @tmp;
     """, [current_user["company_id"], code, data.submission_level, data.submission_date,
           data.product_name, data.part_number, data.revision, data.customer_name])
     return {"created": True, "id": str(result[0]["id"]), "code": code}
@@ -930,11 +950,13 @@ async def capability_study_create(data: CapabilityStudyCreate, user: dict = Depe
     """Crear estudio de capacidad."""
     code = f"CS-{datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, study_code NVARCHAR(50));
         INSERT INTO quality.capability_studies (id, company_id, study_code, study_type,
             study_date, machine_id, process_name, characteristic, usl, lsl,
             sample_size, min_cpk_required, verdict)
-        OUTPUT inserted.id, inserted.study_code
+        OUTPUT inserted.id, inserted.study_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+                SELECT id, study_code FROM @tmp;
     """, [current_user["company_id"], code, data.study_type, data.study_date,
           data.machine_id, data.process_name, data.characteristic,
           data.usl, data.lsl, data.sample_size, data.min_cpk_required])

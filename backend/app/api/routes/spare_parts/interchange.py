@@ -61,10 +61,12 @@ def create_interchangeable(data: InterchangeableCreateRequest, db: Database = De
     if data.compatibility_type not in valid_types:
         raise HTTPException(status_code=400, detail=f"compatibility_type must be one of: {', '.join(valid_types)}")
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.component_interchangeable
             (component_a_id, component_b_id, compatibility_type, notes, verified_by, verified_at)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (?,?,?,?,?,SYSUTCDATETIME())
+                SELECT id FROM @tmp;
     """, [data.component_a_id, data.component_b_id, data.compatibility_type, data.notes, current_user.get("id")])
     return result[0] if result else {"status": "created"}
 

@@ -116,10 +116,12 @@ async def create_cost_center(
     if body.center_type not in _VALID_CENTER_TYPES:
         raise HTTPException(400, f"center_type invalido. Validos: {sorted(_VALID_CENTER_TYPES)}")
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO costing.cost_centers
             (center_code, center_name, center_type, department_id, company_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         body.center_code.upper(),
@@ -172,10 +174,12 @@ async def create_expense(
     if body.expense_type not in _VALID_EXPENSE_TYPES:
         raise HTTPException(400, f"expense_type invalido. Validos: {sorted(_VALID_EXPENSE_TYPES)}")
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO costing.annual_expenses
             (cost_center_id, fiscal_year, expense_type, amount_eur, description)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         body.cost_center_id,
@@ -227,11 +231,13 @@ async def create_salary(
     """Registrar componente salarial."""
     ss_eur = round(body.base_salary_eur * body.social_security_pct / 100, 2)
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO costing.salary_components
             (staff_id, fiscal_year, base_salary_eur, social_security_pct,
              social_security_eur, is_direct_labor, cost_center_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         body.staff_id,

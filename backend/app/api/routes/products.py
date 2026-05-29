@@ -293,6 +293,7 @@ def create_customer(data: CustomerCreate, db: Database = Depends(get_db), curren
     """Crear un nuevo cliente."""
     new_id = str(uuid4())
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, customer_code NVARCHAR(50));
         INSERT INTO engineering.customers (
             id, customer_code, customer_name, trade_name, tax_id,
             country, city, address, postal_code,
@@ -301,8 +302,9 @@ def create_customer(data: CustomerCreate, db: Database = Depends(get_db), curren
             odette_code, duns_number, edi_enabled,
             customer_type, customer_tier, is_active_supplier,
             company_id, created_by
-        ) OUTPUT INSERTED.id, INSERTED.customer_code
+        ) OUTPUT INSERTED.id, INSERTED.customer_code INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, customer_code FROM @tmp;
     """
     params = [
         new_id, data.customer_code, data.customer_name, data.trade_name, data.tax_id,
@@ -924,13 +926,15 @@ def create_product(data: ProductCreate, db: Database = Depends(get_db), current_
     """Crear un nuevo producto. El trigger auto-asigna drawing_number si no se provee."""
     new_id = str(uuid4())
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, internal_code NVARCHAR(100), drawing_number NVARCHAR(100));
         INSERT INTO engineering.products (
             id, internal_code, customer_part_number, drawing_number,
             name, description, project_code, customer_id,
             product_family, product_type, image_url,
             company_id, created_by
-        ) OUTPUT INSERTED.id, INSERTED.internal_code, INSERTED.drawing_number
+        ) OUTPUT INSERTED.id, INSERTED.internal_code, INSERTED.drawing_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, internal_code, drawing_number FROM @tmp;
     """
     params = [
         new_id, data.internal_code, data.customer_part_number, data.drawing_number,
@@ -1053,6 +1057,7 @@ def create_version(product_id: UUID, data: VersionCreate, db: Database = Depends
     new_id = str(uuid4())
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, version_number INT, is_current BIT);
         INSERT INTO engineering.product_versions (
             id, product_id, change_level, version_number,
             valid_from, valid_to, is_current,
@@ -1062,8 +1067,9 @@ def create_version(product_id: UUID, data: VersionCreate, db: Database = Depends
             change_origin, die_impact_notes, price_impact_notes,
             die_cost_delta_eur, piece_price_delta_eur,
             created_by
-        ) OUTPUT INSERTED.id, INSERTED.version_number, INSERTED.is_current
+        ) OUTPUT INSERTED.id, INSERTED.version_number, INSERTED.is_current INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, version_number, is_current FROM @tmp;
     """
     params = [
         new_id, str(product_id), data.change_level, new_ver,
@@ -1133,6 +1139,7 @@ def set_raw_material(product_id: UUID, version_id: UUID, data: RawMaterialCreate
     )
     new_id = str(uuid4())
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.raw_materials (
             id, product_version_id, material_norm, material_grade, material_type,
             thickness_mm, width_mm, coil_inner_diameter_mm,
@@ -1140,8 +1147,9 @@ def set_raw_material(product_id: UUID, version_id: UUID, data: RawMaterialCreate
             tensile_strength_mpa_min, tensile_strength_mpa_max,
             yield_strength_mpa_min, elongation_pct_min,
             density_g_cm3, cost_eur_per_kg, supplier_id
-        ) OUTPUT INSERTED.id
+        ) OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         new_id, str(version_id), data.material_norm, data.material_grade, data.material_type,
@@ -1194,14 +1202,16 @@ def create_packaging(product_id: UUID, data: PackagingCreate, db: Database = Dep
     total_qty = data.parts_per_layer * data.layers_per_container
     new_id = str(uuid4())
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.packaging_specs (
             id, product_id, customer_id, container_type, container_code,
             container_dimensions, parts_per_layer, layers_per_container, total_qty,
             stackability, max_stack_height, tare_weight_kg, gross_weight_kg,
             label_type, odette_label_code, galia_label_code,
             packing_diagram_url, instructions, is_default
-        ) OUTPUT INSERTED.id
+        ) OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         new_id, str(product_id),
@@ -1266,12 +1276,14 @@ def create_die_map(product_id: UUID, data: DieMapCreate, db: Database = Depends(
     """Asociar un troquel a un producto."""
     new_id = str(uuid4())
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_production_map (
             id, die_id, product_id, cavities, cavities_description,
             strokes_per_minute_target, pitch_mm, parts_per_stroke,
             is_primary, valid_from, valid_to
-        ) OUTPUT INSERTED.id
+        ) OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         new_id, str(data.die_id), str(product_id),

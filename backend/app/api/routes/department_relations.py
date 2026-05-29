@@ -89,11 +89,13 @@ def create_department_relation(
         raise HTTPException(409, "Ya existe una relacion entre estos departamentos")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO box00_adn.department_relations
             (client_department_id, supplier_department_id, relation_type,
              service_description, sla_days, cost_allocation_method)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [
         data.client_department_id, data.supplier_department_id,
         data.relation_type, data.service_description,

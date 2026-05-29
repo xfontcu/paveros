@@ -184,12 +184,14 @@ async def create_order(data: OrderCreate, user: dict = Depends(get_current_user)
     total_eur = (data.unit_price_eur or 0) * data.quantity if data.unit_price_eur else None
 
     result = db.execute_query(
-        """INSERT INTO procurement.subcontract_orders
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO procurement.subcontract_orders
            (company_id, order_code, wo_id, component_def_id, supplier_id, supplier_name,
             service_type, specification, quantity, unit_price_eur, total_eur,
             delivery_date_requested, created_by)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+           SELECT id FROM @tmp;""",
         [
             user.get("company_id"), order_code, data.wo_id, data.component_def_id,
             data.supplier_id, data.supplier_name, data.service_type,
@@ -329,11 +331,13 @@ async def create_shipment(data: ShipmentCreate, user: dict = Depends(get_current
     received_by = f"'{user.get('staff_id')}'" if data.shipment_type == "entrada" else "NULL"
 
     result = db.execute_query(
-        f"""INSERT INTO procurement.subcontract_shipments
+        f"""DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO procurement.subcontract_shipments
            (order_id, shipment_type, shipment_code, quantity, weight_kg, carrier,
             condition_notes, received_at, received_by)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, ?, ?, {received_at}, {received_by})""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?, ?, {received_at}, {received_by});
+           SELECT id FROM @tmp;""",
         [
             data.order_id, data.shipment_type, shipment_code,
             data.quantity, data.weight_kg, data.carrier, data.condition_notes,
@@ -377,11 +381,13 @@ async def create_certificate(data: CertificateCreate, user: dict = Depends(get_c
     cert_code = code_row[0]["code"] if code_row else f"CRT-{datetime.now().strftime('%Y%m%d%H%M%S')}"
 
     result = db.execute_query(
-        """INSERT INTO procurement.subcontract_certificates
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO procurement.subcontract_certificates
            (order_id, shipment_id, certificate_type, certificate_code,
             result_value, result_ok, specification_met, file_path)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+           SELECT id FROM @tmp;""",
         [
             data.order_id, data.shipment_id, data.certificate_type, cert_code,
             data.result_value, 1 if data.result_ok else (0 if data.result_ok is not None else None),

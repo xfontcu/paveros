@@ -144,12 +144,14 @@ def create_sidebar_item(
                 raise HTTPException(404, "Parent sidebar item not found")
 
         new_id_row = db.execute_query(
-            """INSERT INTO nexus.sidebar_items (
+            """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+               INSERT INTO nexus.sidebar_items (
                    parent_id, label_i18n_key, default_label_es, icon, route,
                    order_index, min_security_level, required_permission,
                    company_id, is_separator, badge_type, created_by, modified_by)
-               OUTPUT INSERTED.id
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               OUTPUT INSERTED.id INTO @tmp
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+               SELECT id FROM @tmp;""",
             [
                 str(payload.parent_id) if payload.parent_id else None,
                 payload.label_i18n_key, payload.default_label_es,

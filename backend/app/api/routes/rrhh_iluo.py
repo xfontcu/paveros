@@ -138,11 +138,13 @@ def create_machine_iluo(data: MachineIluoCreate, db: Database = Depends(get_db),
         raise HTTPException(404, "Linea de prensa no encontrada")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.machine_iluo_requirements
             (press_line_id, skill_id, required_iluo_level, die_id,
              restriction_reason, valid_from, valid_to, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ISNULL(?, CAST(SYSDATETIME() AS DATE)), ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.press_line_id, data.skill_id, data.required_iluo_level,
           data.die_id, data.restriction_reason, data.valid_from, data.valid_to,
           pl[0]["company_id"], user["staff_id"]])
@@ -331,11 +333,13 @@ def create_iluo_qualification(
         return {"updated": True, "id": str(existing[0]["id"])}
     else:
         result = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO rrhh.iluo_qualifications
                 (staff_id, phase_type_id, level, required_level,
                  certified_at, expiry_date, notes, company_id, certified_by, is_active)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, ISNULL(?,CAST(SYSDATETIME() AS DATE)), ?, ?, ?, ?, 1)
+                    SELECT id FROM @tmp;
         """, [str(staff_id), data.phase_type_id, data.level, data.required_level,
               certified_at, expiry_date, data.notes, company_id, certified_by])
         logger.info("ILUO qualification creada staff=%s phase=%s level=%s",

@@ -131,17 +131,14 @@ def create_inter_company_loan(
 ):
     """Crea solicitud de prestamo inter-empresa (estado inicial: pending)."""
     result = db.execute_query(
-        """INSERT INTO master.inter_company_loans
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, component_instance_id UNIQUEIDENTIFIER);
+           INSERT INTO master.inter_company_loans
                (component_instance_id, from_company_id, to_company_id,
                 quantity, status, expected_return_date, reason,
                 requested_by, authorized_by)
-           OUTPUT inserted.id, inserted.component_instance_id,
-                  inserted.from_company_id, inserted.to_company_id,
-                  inserted.quantity, inserted.status,
-                  inserted.expected_return_date, inserted.actual_return_date,
-                  inserted.reason, inserted.requested_by, inserted.authorized_by,
-                  inserted.created_at, inserted.modified_at
-           VALUES (?,?,?,?,'pending',?,?,?,?)""",
+           OUTPUT inserted.id, inserted.component_instance_id INTO @tmp
+           VALUES (?,?,?,?,'pending',?,?,?,?);
+           SELECT id, component_instance_id FROM @tmp;""",
         [
             str(data.component_instance_id),
             data.from_company_id,

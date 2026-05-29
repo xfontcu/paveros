@@ -97,15 +97,13 @@ def create_manufacturer(
         )
 
     result = db.execute_query(
-        """INSERT INTO master.manufacturers
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, code NVARCHAR(50), name NVARCHAR(255));
+           INSERT INTO master.manufacturers
                (code, name, manufacturer_type, country_code,
                 tax_id, contact_email, contact_phone, company_id)
-           OUTPUT inserted.id, inserted.code, inserted.name,
-                  inserted.manufacturer_type, inserted.country_code,
-                  inserted.tax_id, inserted.contact_email, inserted.contact_phone,
-                  inserted.company_id, inserted.is_active,
-                  inserted.created_at, inserted.modified_at
-           VALUES (?,?,?,?,?,?,?,?)""",
+           OUTPUT inserted.id, inserted.code, inserted.name INTO @tmp
+           VALUES (?,?,?,?,?,?,?,?);
+           SELECT id, code, name FROM @tmp;""",
         [
             data.code,
             data.name,

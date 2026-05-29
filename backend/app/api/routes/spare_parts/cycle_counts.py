@@ -80,10 +80,12 @@ def create_cycle_count(data: CycleCountCreateRequest, db: Database = Depends(get
     """, [data.location_id])
     expected_count = expected[0]["cnt"] if expected else 0
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.inventory_cycle_counts
             (location_id, scheduled_date, total_items_expected, notes)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (?,?,?,?)
+                SELECT id FROM @tmp;
     """, [data.location_id, data.scheduled_date, expected_count, data.notes])
     return result[0] if result else {"status": "created"}
 

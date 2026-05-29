@@ -184,11 +184,13 @@ def create_inspection_report(
     report_number = f"DIR-{current_year}-{next_seq:05d}"
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, report_number NVARCHAR(50));
         INSERT INTO quality.dimensional_reports
             (of_component_id, report_number, inspector_id, notes,
              company_id, created_by)
-        OUTPUT INSERTED.id, INSERTED.report_number
+        OUTPUT INSERTED.id, INSERTED.report_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id, report_number FROM @tmp;
     """, [
         str(line_id), report_number,
         str(data.inspector_id) if data.inspector_id else None,

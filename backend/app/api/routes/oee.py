@@ -212,14 +212,16 @@ def create_oee_snapshot(
     oee_pct = (availability_pct * performance_pct * quality_pct) / 10000
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.oee_snapshots
             (company_id, press_line_id, snapshot_date, shift,
              availability_pct, performance_pct, quality_pct, oee_pct,
              planned_minutes, run_minutes,
              setup_minutes, idle_minutes, breakdown_minutes,
              good_parts, total_parts, ideal_cycle_seconds, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"],

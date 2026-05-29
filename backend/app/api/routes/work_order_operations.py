@@ -234,6 +234,7 @@ def create_operation(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.work_order_operations
             (work_order_id, sequence_order, phase_type_id, operation_name,
              operation_description, estimated_minutes, machine_id,
@@ -241,8 +242,9 @@ def create_operation(
              is_subcontracted, supplier_id, subcontract_cost_eur,
              subcontract_po_ref, supplier_delivery_date,
              status, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(wo_id),
@@ -580,9 +582,10 @@ def assign_staff(
         for a in to_insert
     ]
     inserted = db.execute_query(
-        """INSERT INTO maintenance.work_order_operation_staff
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO maintenance.work_order_operation_staff
                (operation_id, staff_id, role, chr_snapshot_eur_hour, started_at, notes, created_by)
-           OUTPUT INSERTED.id
+           OUTPUT INSERTED.id INTO @tmp
            SELECT
                CAST(j.operation_id AS UNIQUEIDENTIFIER),
                CAST(j.staff_id     AS UNIQUEIDENTIFIER),
@@ -598,7 +601,8 @@ def assign_staff(
                chr_snapshot DECIMAL(18,4)  '$.chr_snapshot',
                notes        NVARCHAR(MAX)  '$.notes',
                created_by   NVARCHAR(50)   '$.created_by'
-           ) j""",
+           ) j;
+           SELECT id FROM @tmp;""",
         [json.dumps(payload)],
     )
     assigned_ids = [str(r["id"]) for r in inserted]
@@ -845,13 +849,15 @@ def auto_load_phases_logic(
         operator_id = best_operator["staff_id"] if best_operator else None
 
         sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO maintenance.work_order_operations
                 (work_order_id, sequence_order, phase_type_id, operation_name,
                  operation_description, estimated_minutes, machine_id,
                  assigned_operator_id, component_def_id, quantity,
                  is_subcontracted, status, notes, created_by)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, ?)
+                    SELECT id FROM @tmp;
         """
         params = [
             str(wo_id),
@@ -1274,11 +1280,13 @@ def create_phase(
 
     # Insertar nueva fase
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.of_component_phases
             (of_component_id, phase_type_id, sequence_order, estimated_minutes,
              notes, status, created_by, company_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [
         of_comp[0]["id"],

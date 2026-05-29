@@ -125,13 +125,15 @@ def register_sync(
     sync_status = "error" if data.error_message else "exitoso"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.visi_sync_log
             (die_id, component_def_id, sync_type,
              visi_file_path, visi_file_hash, visi_file_size,
              version_before, version_after, changes_detected,
              synced_by, sync_status, error_message)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     params = [
         str(data.die_id) if data.die_id else None,
@@ -214,12 +216,14 @@ def create_cam_template(
         raise HTTPException(status_code=400, detail=f"Grupo de material no válido: {data.material_group}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.cam_templates
             (template_code, template_name, description,
              machine_type, material_group,
              visi_macro_path, parameters_json, created_by)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     params = [
         data.template_code, data.template_name, data.description,
@@ -342,12 +346,14 @@ def execute_cam_template(
     status = "exitoso" if data.output_file_path else "pendiente"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.cam_executions
             (template_id, component_def_id, machine_id,
              output_file_path, execution_log, status,
              parameters_used, work_order_id, executed_by)
-        OUTPUT INSERTED.id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     params = [
         str(data.template_id), str(data.component_def_id),
@@ -507,10 +513,11 @@ def import_visi_analysis(
             for c in new_comps
         ]
         inserted = db.execute_query(
-            """INSERT INTO engineering.die_components
+            """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, position_code NVARCHAR(50));
+               INSERT INTO engineering.die_components
                    (die_id, position_code, revision_code, component_category, description,
                     nominal_length_mm, material_id, quantity, created_by)
-               OUTPUT INSERTED.id, INSERTED.position_code
+               OUTPUT INSERTED.id, INSERTED.position_code INTO @tmp
                SELECT
                    CAST(j.die_id AS UNIQUEIDENTIFIER),
                    j.position_code,
@@ -529,7 +536,8 @@ def import_visi_analysis(
                    nominal_length_mm DECIMAL(18,4) '$.nominal_length_mm',
                    quantity          INT           '$.quantity',
                    created_by        NVARCHAR(50)  '$.created_by'
-               ) j""",
+               ) j;
+               SELECT id, position_code FROM @tmp;""",
             [_json.dumps(new_payload)],
         )
         for row in inserted:
@@ -773,10 +781,11 @@ def process_visi_import(job_id: str, data: dict, staff_id: str):
                     for c in new_comps
                 ]
                 inserted = sync_db.execute_query(
-                    """INSERT INTO engineering.die_components
+                    """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, position_code NVARCHAR(50));
+                       INSERT INTO engineering.die_components
                            (die_id, position_code, revision_code, component_category, description,
                             nominal_length_mm, material_id, quantity, created_by)
-                       OUTPUT INSERTED.id, INSERTED.position_code
+                       OUTPUT INSERTED.id, INSERTED.position_code INTO @tmp
                        SELECT
                            CAST(j.die_id AS UNIQUEIDENTIFIER),
                            j.position_code, j.revision_code, 'otro', j.description,
@@ -790,7 +799,8 @@ def process_visi_import(job_id: str, data: dict, staff_id: str):
                            nominal_length_mm DECIMAL(18,4) '$.nominal_length_mm',
                            quantity          INT           '$.quantity',
                            created_by        NVARCHAR(50)  '$.created_by'
-                       ) j""",
+                       ) j;
+                       SELECT id, position_code FROM @tmp;""",
                     [_json.dumps(new_payload)],
                 )
                 for r in inserted:
@@ -1674,12 +1684,14 @@ def upload_dimensional_report(
     report_id = None
     try:
         rows = db.execute_query(
-            """INSERT INTO quality.dimensional_reports
+            """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+               INSERT INTO quality.dimensional_reports
                    (report_number, notes, company_id, created_by,
                     spare_instance_id, measurement_date, cmm_operator,
                     overall_result, file_path, status)
-               OUTPUT INSERTED.id
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'passed')""",
+               OUTPUT INSERTED.id INTO @tmp
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'passed');
+               SELECT id FROM @tmp;""",
             [
                 report_number,
                 notes,
@@ -1701,10 +1713,12 @@ def upload_dimensional_report(
         # Fallback: insertar sin columnas opcionales que puedan no existir aún
         try:
             rows = db.execute_query(
-                """INSERT INTO quality.dimensional_reports
+                """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+                   INSERT INTO quality.dimensional_reports
                        (report_number, notes, company_id, created_by, status)
-                   OUTPUT INSERTED.id
-                   VALUES (?, ?, ?, ?, 'passed')""",
+                   OUTPUT INSERTED.id INTO @tmp
+                   VALUES (?, ?, ?, ?, 'passed');
+                   SELECT id FROM @tmp;""",
                 [
                     report_number,
                     f"[Instancia {instance_id}] {measurement_date} op={cmm_operator} "

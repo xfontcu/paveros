@@ -102,11 +102,13 @@ async def get_project(project_id: UUID, user: dict = Depends(get_current_user)):
 async def create_project(data: ProjectCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO commercial.projects
             (company_id, project_name, customer_id, project_type, priority,
              annual_volume_estimated, sop_date, sales_rep_id, notes)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), data.project_name, str(data.customer_id),
@@ -114,7 +116,11 @@ async def create_project(data: ProjectCreate, user: dict = Depends(require_permi
         data.sop_date, str(data.sales_rep_id) if data.sales_rep_id else None,
         data.notes
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM commercial.projects WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/projects/{project_id}")
 @catch_api_errors
@@ -214,12 +220,14 @@ async def list_feasibility(project_id: Optional[UUID] = None, user: dict = Depen
 async def create_feasibility(data: FeasibilityCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.feasibility_studies
             (company_id, project_id, material_grade, part_thickness_min_mm,
              part_thickness_max_mm, press_tonnage_required, num_stations_estimated,
              overall_risk, notes)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.project_id), data.material_grade,
@@ -227,7 +235,11 @@ async def create_feasibility(data: FeasibilityCreate, user: dict = Depends(requi
         data.press_tonnage_required, data.num_stations_estimated,
         data.overall_risk, data.notes
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM engineering.feasibility_studies WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/feasibility/{study_id}/decide")
 @catch_api_errors
@@ -272,18 +284,24 @@ async def list_tryouts(project_id: Optional[UUID] = None, die_id: Optional[UUID]
 async def create_tryout(data: TryoutCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.tryout_sessions
             (company_id, project_id, die_id, machine_id, tryout_number,
              tryout_type, planned_date, observations)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.project_id), str(data.die_id),
         str(data.machine_id) if data.machine_id else None,
         data.tryout_number, data.tryout_type, data.planned_date, data.observations
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM engineering.tryout_sessions WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/tryouts/{tryout_id}/result")
 @catch_api_errors
@@ -355,11 +373,13 @@ async def list_claims(status: Optional[str] = None, customer_id: Optional[UUID] 
 async def create_claim(data: ClaimCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.customer_claims
             (company_id, customer_id, project_id, claim_type, severity,
              description, parts_affected, customer_line_stop)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.customer_id),
@@ -367,7 +387,11 @@ async def create_claim(data: ClaimCreate, user: dict = Depends(require_permissio
         data.claim_type, data.severity, data.description,
         data.parts_affected, data.customer_line_stop
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM quality.customer_claims WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/claims/{claim_id}/status")
 @catch_api_errors
@@ -406,11 +430,13 @@ async def three_button_start(data: ThreeButtonStart, user: dict = Depends(get_cu
     """▶️ Botón INICIO — El operario empieza su sesión."""
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.three_button_sessions
             (company_id, operator_id, machine_id, die_id,
              manufacturing_order_id, session_type)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.operator_id),
@@ -419,7 +445,11 @@ async def three_button_start(data: ThreeButtonStart, user: dict = Depends(get_cu
         str(data.manufacturing_order_id) if data.manufacturing_order_id else None,
         data.session_type
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM production.three_button_sessions WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/three-buttons/{session_id}/end")
 @catch_api_errors
@@ -441,12 +471,14 @@ async def three_button_incident(data: IncidentQuickCreate, user: dict = Depends(
     """⚠️ Botón INCIDENCIA — Reporte rápido."""
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.incident_quick_report
             (company_id, operator_id, incident_category, severity,
              description, machine_id, die_id, manufacturing_order_id,
              machine_stopped)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.operator_id),
@@ -456,7 +488,12 @@ async def three_button_incident(data: IncidentQuickCreate, user: dict = Depends(
         str(data.manufacturing_order_id) if data.manufacturing_order_id else None,
         data.machine_stopped
     ])
-    result = _rows[0] if _rows else None
+    if _rows:
+        new_id = _rows[0]["id"]
+        full = db.execute_query("SELECT * FROM production.incident_quick_report WHERE id = ?", [str(new_id)])
+        result = full[0] if full else None
+    else:
+        result = None
     # Incrementar incident_count en sesión activa
     if data.machine_id:
         db.execute_non_query(
@@ -541,13 +578,15 @@ async def active_die_modifications(user: dict = Depends(get_current_user)):
 async def create_die_modification(data: DieModificationCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_modifications
             (company_id, die_id, project_id, modification_type, reason,
              title, description, origin_type, origin_ref,
              impact_on_dimensions, requires_customer_approval,
              requires_new_ppap, priority, estimated_hours, estimated_cost_eur)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.die_id),
@@ -557,7 +596,11 @@ async def create_die_modification(data: DieModificationCreate, user: dict = Depe
         data.requires_customer_approval, data.requires_new_ppap,
         data.priority, data.estimated_hours, data.estimated_cost_eur
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM engineering.die_modifications WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/die-modifications/{mod_id}/status")
 @catch_api_errors
@@ -626,11 +669,13 @@ async def open_die_quality_incidents(user: dict = Depends(get_current_user)):
 async def create_die_quality_incident(data: DieQualityIncidentCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.die_quality_incidents
             (company_id, die_id, project_id, detection_point, incident_type,
              severity, description, parts_affected, production_stopped, immediate_action)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.die_id),
@@ -639,7 +684,11 @@ async def create_die_quality_incident(data: DieQualityIncidentCreate, user: dict
         data.description, data.parts_affected, data.production_stopped,
         data.immediate_action
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM quality.die_quality_incidents WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/die-quality-incidents/{incident_id}/analyze")
 @catch_api_errors
@@ -702,12 +751,14 @@ async def list_die_improvements(die_id: Optional[UUID] = None, status: Optional[
 async def create_die_improvement(data: DieImprovementCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_improvement_actions
             (company_id, die_id, source_type, source_description,
              improvement_area, title, description, expected_benefit,
              expected_cost_saving_eur, priority, pgo_pillar)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.die_id),
@@ -716,7 +767,11 @@ async def create_die_improvement(data: DieImprovementCreate, user: dict = Depend
         data.expected_benefit, data.expected_cost_saving_eur,
         data.priority, data.pgo_pillar
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM engineering.die_improvement_actions WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/die-improvements/{imp_id}/approve")
 @catch_api_errors
@@ -771,19 +826,25 @@ async def get_task_queue(assigned_to: Optional[UUID] = None, department_id: Opti
 async def create_task(data: TaskQueueCreate, user: dict = Depends(require_permission(2))):
     db = get_db()
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.task_queue
             (company_id, assigned_to, department_id, source_type,
              task_code, task_title, task_description, priority,
              due_date, estimated_minutes)
-        OUTPUT INSERTED.*
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
         str(current_user["company_id"]), str(data.assigned_to), str(data.department_id),
         data.source_type, data.task_code, data.task_title,
         data.task_description, data.priority, data.due_date, data.estimated_minutes
     ])
-    return _rows[0] if _rows else None
+    if not _rows:
+        return None
+    new_id = _rows[0]["id"]
+    full = db.execute_query("SELECT * FROM maintenance.task_queue WHERE id = ?", [str(new_id)])
+    return full[0] if full else None
 
 @router.put("/task-queue/{task_id}/start")
 @catch_api_errors

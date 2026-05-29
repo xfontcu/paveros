@@ -60,11 +60,13 @@ def generate_emergency_code(
     code_hash = bcrypt.hashpw(code.encode(), bcrypt.gensalt()).decode()
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.emergency_codes
             (code_hash, authorized_for, authorized_by,
              reason, valid_from, valid_to, is_used, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ISNULL(?, SYSDATETIME()), ISNULL(?, DATEADD(HOUR, 24, SYSDATETIME())), 0, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         code_hash,

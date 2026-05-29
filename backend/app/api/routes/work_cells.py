@@ -241,10 +241,12 @@ def create_work_cell(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.work_cells
             (company_id, cell_code, cell_name, cell_type, max_operators, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"],
@@ -373,11 +375,13 @@ def assign_operator(
 
     # Crear asignacion
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.cell_assignments
             (cell_id, press_line_id, operator_id, of_id,
              saturation_ratio, cost_split_ratio, assigned_at, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, SYSDATETIME(), ?)
+                SELECT id FROM @tmp;
     """
     params = [
         cell_id_str,

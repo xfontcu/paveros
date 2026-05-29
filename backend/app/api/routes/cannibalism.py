@@ -216,6 +216,7 @@ async def create_cannibalism(
 
     # Insert cannibalism record
     new_id = db.execute_scalar("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.component_cannibalism
             (source_die_id, source_position, source_spare_id,
              target_die_id, target_position,
@@ -223,8 +224,9 @@ async def create_cannibalism(
              source_die_status_before, source_die_impact,
              estimated_replacement_date,
              performed_by, performed_at)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+                SELECT id FROM @tmp;
     """, [
         body.source_die_id, body.source_position, body.source_spare_id,
         body.target_die_id, body.target_position,

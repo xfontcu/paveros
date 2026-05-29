@@ -280,14 +280,16 @@ def create_external_project(
     project_code = f"EXT-{seq_val:05d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, project_code NVARCHAR(50));
         INSERT INTO engineering.external_projects
             (company_id, project_code, project_name, die_id, supplier_id,
              country_code, supplier_contact, supplier_email,
              project_type, relationship_type, budget_eur,
              currency_code, exchange_rate, payment_terms,
              planned_start, planned_delivery, specs_version, created_by)
-        OUTPUT INSERTED.id, INSERTED.project_code
+        OUTPUT INSERTED.id, INSERTED.project_code INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, project_code FROM @tmp;
     """
     params = [
         current_user["company_id"], project_code, data.project_name,
@@ -393,12 +395,14 @@ def create_milestone(
     _get_project_or_404(db, project_id)
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.external_project_milestones
             (project_id, milestone_code, milestone_name, description,
              sequence_order, planned_date, evidence_required,
              escalate_to, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(project_id), data.milestone_code, data.milestone_name,
@@ -607,12 +611,14 @@ async def upload_document(
 
     # Insertar registro en BD
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.external_project_documents
             (project_id, milestone_id, document_type, direction,
              file_path, file_name, file_size_bytes, sha256_hash,
              version, description, uploaded_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(project_id),
@@ -680,12 +686,14 @@ def create_cost(
         )
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.external_project_costs
             (project_id, concept, description,
              estimated_eur, actual_eur,
              invoice_ref, invoice_date, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(project_id), data.concept, data.description,

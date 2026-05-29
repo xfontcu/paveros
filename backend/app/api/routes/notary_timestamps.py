@@ -94,12 +94,14 @@ def create_validation(
 
     result = db.execute_query(
         """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO security.notary_validations
             (level_scope, scope_id, entity_type, entity_id, validation_type,
              validation_result, validation_method, evidence_payload,
              prev_hash, curr_hash, created_by, created_at)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME())
+                SELECT id FROM @tmp;
         """,
         [
             data.level_scope, data.scope_id,

@@ -258,6 +258,7 @@ def suggestion_create(
         raise HTTPException(500, "No hay pilares PGO configurados")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, proposal_code NVARCHAR(50));
         INSERT INTO rrhh.pgo_improvement_proposals (
             id, company_id, proposer_id, pillar_id,
             category, title, description, expected_benefit,
@@ -265,7 +266,7 @@ def suggestion_create(
             is_anonymous, is_public,
             entry_type, priority, involves_department_head
         )
-        OUTPUT inserted.id, inserted.proposal_code
+        OUTPUT inserted.id, inserted.proposal_code INTO @tmp
         VALUES (
             NEWID(), ?, ?, ?,
             ?, ?, ?, ?,
@@ -273,6 +274,7 @@ def suggestion_create(
             ?, 1,
             ?, ?, ?
         )
+                SELECT id, proposal_code FROM @tmp;
     """, [
         user.get("company_id", 1),
         str(proposer_id) if proposer_id else None,

@@ -153,10 +153,12 @@ def clone_company(
     try:
         # 4. Insert new company
         new_company_id = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO [box00_adn].[companies]
                 ([company_id], [name], [tax_id], [address], [is_headquarters], [is_active], [created_by])
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (?, ?, ?, ?, 0, 1, ?)
+                    SELECT id FROM @tmp;
         """, [req.code, req.name, '', req.description, staff_id])
 
         if not new_company_id:
@@ -173,10 +175,12 @@ def clone_company(
         dept_id_map: Dict[str, str] = {}
         for dept in source_depts:
             new_dept = db.execute_query("""
+                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO [box00_adn].[departments]
                     ([company_id], [code], [name], [cost_center], [is_active], [created_by])
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES (?, ?, ?, ?, 1, ?)
+                        SELECT id FROM @tmp;
             """, [req.code, dept['code'], dept['name'],
                   dept.get('cost_center', ''), staff_id])
             if new_dept:

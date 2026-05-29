@@ -130,11 +130,13 @@ def create_onboarding(data: OnboardingCreate, db: Database = Depends(get_db), us
         raise HTTPException(400, "Ya existe un kit de onboarding para este empleado")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.onboarding_kits
             (staff_id, target_arrival_date, preparation_deadline, locker_assigned,
              mentor_staff_id, notes, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.staff_id, data.target_arrival_date, data.preparation_deadline,
           data.locker_assigned, data.mentor_staff_id, data.notes,
           staff[0]["company_id"], user["staff_id"]])
@@ -306,11 +308,13 @@ def create_kt(data: KTCreate, db: Database = Depends(get_db), user: dict = Depen
     initial_status = "successor_assigned" if data.successor_staff_id else "pending"
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.knowledge_transfer_requirements
             (departing_staff_id, skill_id, iluo_level_to_transfer,
              successor_staff_id, status, target_date, notes, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.departing_staff_id, data.skill_id, data.iluo_level_to_transfer,
           data.successor_staff_id, initial_status, data.target_date, data.notes,
           staff[0]["company_id"], user["staff_id"]])
@@ -553,12 +557,14 @@ def safety_training_create(
     """Crear formacion de seguridad."""
     code = f"ST-{__import__('datetime').datetime.now().strftime('%y%m%d%H%M')}"
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO rrhh.safety_trainings (id, company_id, training_code, training_type,
             title, description, scheduled_date, duration_hours, trainer_name,
             trainer_external, location, max_participants, is_mandatory,
             recurrence_months, created_by, status)
-        OUTPUT inserted.id
+        OUTPUT inserted.id INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'planned')
+                SELECT id FROM @tmp;
     """, [user.get("company_id", 1), code, data.training_type, data.title,
           data.description, data.scheduled_date, data.duration_hours,
           data.trainer_name, data.trainer_external, data.location,
@@ -583,9 +589,11 @@ def safety_training_add_attendee(
     payload = _json.dumps([{"staff_id": str(sid)} for sid in staff_ids])
     try:
         rows = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO rrhh.safety_training_attendees (id, training_id, staff_id)
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             SELECT NEWID(), ?, CAST(j.staff_id AS UNIQUEIDENTIFIER)
+                    SELECT id FROM @tmp;
             FROM OPENJSON(?) WITH (staff_id NVARCHAR(50) '$.staff_id') j
             INNER JOIN box00_adn.staff s ON s.id = CAST(j.staff_id AS UNIQUEIDENTIFIER)
                 AND s.is_active = 1

@@ -182,13 +182,15 @@ def create_production_order(
     po_number = f"OP-{seq_val:05d}"
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, po_number NVARCHAR(50));
         INSERT INTO production.production_orders
             (company_id, po_number, die_id, product_id, customer_id,
              workcenter_id, shift_id, quantity_ordered,
              material_spec, planned_start, planned_end,
              estimated_cost_eur, notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.po_number
+        OUTPUT INSERTED.id, INSERTED.po_number INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id, po_number FROM @tmp;
     """
     params = [
         current_user["company_id"], po_number, str(data.die_id),
@@ -370,12 +372,14 @@ def create_workcenter(
         raise HTTPException(status_code=400, detail=f"Tipo de workcenter no valido: {data.workcenter_type}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.workcenters
             (company_id, workcenter_code, workcenter_name, workcenter_type,
              department_id, machine_id, target_oee_pct, target_strokes_per_hour,
              cost_per_hour_eur, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], data.workcenter_code, data.workcenter_name, data.workcenter_type,
@@ -444,12 +448,14 @@ def create_time_entry(
 
     # Crear nueva entrada
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.time_entries
             (company_id, staff_id, shift_id, activity_type, activity_description,
              production_order_id, work_order_id, workcenter_id, machine_id,
              start_at, closed_by_entry_id)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME(), NULL)
+                SELECT id FROM @tmp;
     """
     params = [
         current_user["company_id"], staff_id,
@@ -591,12 +597,14 @@ def create_downtime(
         raise HTTPException(status_code=400, detail=f"Categoria no valida: {data.downtime_category}")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO production.downtime_events
             (production_order_id, workcenter_id, machine_id,
              downtime_type, downtime_category, description,
              start_at, end_at, reported_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(data.production_order_id) if data.production_order_id else None,

@@ -165,11 +165,13 @@ async def create_ppap(data: PpapCreate, user: dict = Depends(get_current_user)):
 
     # Insert submission
     result = db.execute_query(
-        """INSERT INTO quality.ppap_submissions
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO quality.ppap_submissions
            (company_id, ppap_code, product_id, product_name, customer_id,
             customer_name, die_id, ppap_level, status, submission_level)
-           OUTPUT INSERTED.id
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'borrador', ?)""",
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'borrador', ?);
+           SELECT id FROM @tmp;""",
         [
             current_user["company_id"],
             ppap_code,

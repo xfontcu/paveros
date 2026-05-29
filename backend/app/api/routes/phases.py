@@ -1151,10 +1151,12 @@ def add_consumable(
         raise HTTPException(400, f"No se pueden añadir consumibles a una fase '{phase['status']}'")
 
     result = db.execute_query(
-        """INSERT INTO maintenance.phase_consumables
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, total_cost_eur DECIMAL(18,2));
+           INSERT INTO maintenance.phase_consumables
            (of_component_phase_id, description, quantity, unit_cost_eur, company_id, created_by)
-           OUTPUT INSERTED.id, INSERTED.total_cost_eur
-           VALUES (?, ?, ?, ?, ?, ?)""",
+           OUTPUT INSERTED.id, INSERTED.total_cost_eur INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?);
+           SELECT id, total_cost_eur FROM @tmp;""",
         [str(phase_id), data.description, data.quantity, data.unit_cost_eur,
          phase["company_id"], current_user["staff_id"]]
     )

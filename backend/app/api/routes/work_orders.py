@@ -228,11 +228,13 @@ async def create_work_order(data: WorkOrderCreate, db: Database = Depends(get_db
     async def perform_create_work_order():
         wo_number = generate_wo_number(db)
         sql = """
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, wo_number NVARCHAR(50));
             INSERT INTO maintenance.work_orders
                 (company_id, wo_number, die_id, maintenance_type, status,
                  priority, description, scheduled_date, assigned_to, created_by)
-            OUTPUT INSERTED.id, INSERTED.wo_number
+            OUTPUT INSERTED.id, INSERTED.wo_number INTO @tmp
             VALUES (?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)
+                    SELECT id, wo_number FROM @tmp;
         """
         params = [
             current_user["company_id"], wo_number, str(data.die_id),
@@ -492,12 +494,14 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
         with db.transaction() as tx:
             # 1. Insert the work_order_component record
             tx.execute("""
+                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO maintenance.work_order_components
                     (work_order_id, component_instance_id, component_def_id,
                      action_type, quantity, old_instance_id,
                      old_instance_destination, stock_processed, notes, created_by)
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        SELECT id FROM @tmp;
             """, [
                 wo_id_str,
                 str(data.component_instance_id) if data.component_instance_id else None,
@@ -1271,12 +1275,14 @@ def create_wo_spare_part(
     company_id = wo[0]["company_id"]
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.work_order_spare_parts
             (work_order_id, component_instance_id, quantity, imputed_cost_eur,
              unit_cost_at_install, currency_code, notes,
              installed_by, company_id, created_by, modified_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         str(wo_id),
@@ -1463,12 +1469,14 @@ def create_wo_cost_summary(
     company_id = wo[0]["company_id"]
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.work_order_cost_summary
             (work_order_id, total_components_cost, total_labor_cost,
              total_subcontract_cost, total_cost, currency_code,
              calculation_status, company_id, created_by, modified_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, 0, 0, 0, 0, 'EUR', 'pending', ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [str(wo_id), company_id, staff_id, staff_id])
     new_id = result[0]["id"]

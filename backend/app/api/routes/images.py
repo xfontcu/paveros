@@ -187,12 +187,14 @@ async def upload_image(
 
     # Insertar registro en BD
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO master.entity_images
             (entity_type, entity_id, image_type, file_name, file_path,
              file_size_bytes, mime_type, sha256_hash, is_primary,
              alt_text, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         entity_type, str(entity_id), image_type,

@@ -202,12 +202,14 @@ def create_vda_audit(
         grade = "D"
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.vda_audit_summary
             (audit_date, audit_type, auditor_name, auditee_process,
              overall_score, grade, major_ncs, minor_ncs, observations,
              status, company_id, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?, ?)
+                SELECT id FROM @tmp;
     """, [data.audit_date, data.audit_type, data.auditor_name,
           data.auditee_process, overall, grade, major_ncs, minor_ncs,
           data.observations, current_user.get("company_id", 10),
@@ -323,11 +325,13 @@ def create_asset_assessment(
         raise HTTPException(400, "condition_score debe ser 1-5")
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.asset_condition_assessments
             (asset_id, assessment_date, condition_score, assessment_method,
              findings, recommendations, next_action, assessed_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, CAST(GETDATE() AS DATE), ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, [data.asset_id, data.condition_score, data.assessment_method,
           data.findings, data.recommendations, data.next_action,
           current_user["staff_id"]])
@@ -394,10 +398,12 @@ def enroll_mfa(
     secret = secrets.token_hex(20)
 
     result = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO dome_iam.mfa_enrollments
             (staff_id, method, secret_enc, is_active, enrolled_at)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, 1, SYSDATETIME())
+                SELECT id FROM @tmp;
     """, [current_user["staff_id"], method, secret])
 
     qr_uri = f"otpauth://totp/PaverBD:{current_user.get('email', 'user')}?secret={secret}&issuer=PaverBD"

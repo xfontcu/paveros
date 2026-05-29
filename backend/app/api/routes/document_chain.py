@@ -238,6 +238,7 @@ async def create_document_in_chain(
         # Insert with a placeholder, then update
         rows = db.execute_query("""
             DECLARE @new_id UNIQUEIDENTIFIER;
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO quality.document_chain (
                 document_code, document_type, title, description,
                 parent_id, chain_root_id, chain_level, chain_position,
@@ -245,7 +246,7 @@ async def create_document_in_chain(
                 product_id, customer_id, operator_id, material_id,
                 header_snapshot, body_data, status, created_by
             )
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (
                 ?, ?, ?, ?,
                 NULL, NEWID(), ?, ?,
@@ -253,6 +254,7 @@ async def create_document_in_chain(
                 ?, ?, ?, ?,
                 ?, ?, ?, ?
             );
+                    SELECT id FROM @tmp;
         """, (
             data.document_code, data.document_type, data.title, data.description,
             data.chain_level, data.chain_position,
@@ -283,6 +285,7 @@ async def create_document_in_chain(
                 raise HTTPException(400, "Parent document not found")
 
         rows = db.execute_query("""
+            DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
             INSERT INTO quality.document_chain (
                 document_code, document_type, title, description,
                 parent_id, chain_root_id, chain_level, chain_position,
@@ -290,7 +293,7 @@ async def create_document_in_chain(
                 product_id, customer_id, operator_id, material_id,
                 header_snapshot, body_data, status, created_by
             )
-            OUTPUT INSERTED.id
+            OUTPUT INSERTED.id INTO @tmp
             VALUES (
                 ?, ?, ?, ?,
                 ?, ?, ?, ?,
@@ -298,6 +301,7 @@ async def create_document_in_chain(
                 ?, ?, ?, ?,
                 ?, ?, ?, ?
             )
+                    SELECT id FROM @tmp;
         """, (
             data.document_code, data.document_type, data.title, data.description,
             data.parent_id, chain_root, data.chain_level, data.chain_position,
@@ -647,13 +651,15 @@ async def create_new_revision(
     new_code = f"{p['plan_code']}_R{new_rev}"
 
     rows = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.control_plans (
             plan_code, plan_type, title, revision, product_id, die_id,
             amfe_id, status, initial_series_count, requires_supervisor_approval,
             created_by
         )
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, 'borrador', ?, ?, ?)
+                SELECT id FROM @tmp;
     """, (
         new_code, p.get('plan_type'), p.get('title'), new_rev,
         str(p['product_id']) if p.get('product_id') else None,
@@ -686,6 +692,7 @@ async def record_measurement(
         raise HTTPException(400, f"Invalid source: {data.source}")
 
     rows = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.control_measurements (
             plan_item_id, of_id, wo_id, document_chain_id,
             stroke_number, sample_number,
@@ -693,8 +700,9 @@ async def record_measurement(
             x_bar, r_value, cp, cpk,
             operator_id, source
         )
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, (
         data.plan_item_id, data.of_id, data.wo_id, data.document_chain_id,
         data.stroke_number, data.sample_number,
@@ -727,12 +735,13 @@ async def record_measurement(
             if not nc_result:
                 # Create NC manually from measurement
                 nc_rows = db.execute_query("""
+                    DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, nc_code NVARCHAR(50));
                     INSERT INTO quality.non_conformities (
                         company_id, nc_code, source_type, title,
                         severity, source_of_id, source_measurement_id,
                         stroke_number, status
                     )
-                    OUTPUT INSERTED.id, INSERTED.nc_code
+                    OUTPUT INSERTED.id, INSERTED.nc_code INTO @tmp
                     VALUES (
                         1,
                         'NC-AUTO-' + FORMAT(SYSUTCDATETIME(), 'yyMMddHHmmss'),
@@ -741,6 +750,7 @@ async def record_measurement(
                         'menor',
                         ?, ?, ?, 'abierta'
                     )
+                            SELECT id, nc_code FROM @tmp;
                 """, (
                     f"Medicion NOK auto-detectada (valor: {data.measured_value})",
                     data.of_id, measurement_id, data.stroke_number,
@@ -862,13 +872,15 @@ async def create_production_register(
     register_json = json.dumps(data.register_data) if data.register_data else None
 
     rows = db.execute_query("""
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.production_registers (
             of_id, register_type, stroke_number,
             operator_id, machine_id, shift,
             register_data, result, notes, registered_by
         )
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """, (
         data.of_id, data.register_type, data.stroke_number,
         data.operator_id, data.machine_id, data.shift,
