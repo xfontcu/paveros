@@ -16,6 +16,7 @@ import { engineeringWorkflowApi, dies as diesApi, masters, products as productsA
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 import { EntityImageUpload, useEntityImageUploader } from '../components/ui/EntityImageUpload'
+import { EntityImageHero } from '../components/ui/EntityImageHero'
 import { mastersApi, QUERY_KEYS } from '../api'
 import { imagesApi } from '../services/api'
 
@@ -687,6 +688,10 @@ export default function DieDetail() {
           <Button icon={<Plus size={16} />} size="sm" onClick={() => navigate(`/work-orders?new=true&die_id=${id}`)}>{t('dieDetail.createWO')}</Button>
         </div>
       </div>
+
+      {/* Foto del troquel — Director 2026-05-29 solicitud parte superior */}
+      <EntityImageHero entityType="troquel" entityId={String(d.id)} alt={`Foto troquel ${d.die_number}`} />
+
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-lg overflow-x-auto">
