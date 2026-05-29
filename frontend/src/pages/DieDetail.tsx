@@ -196,6 +196,7 @@ function DieCreateForm() {
   const [digits, setDigits] = useState('')
   const [form, setForm] = useState({
     process_type_id: '',
+    press_line_id: '',
     num_stages: 4,
     shut_height_mm: 0,
     strip_width_mm: 0,
@@ -203,6 +204,7 @@ function DieCreateForm() {
     notes: '',
   })
   const [processTypes, setProcessTypes] = useState<Array<{ id: string; name: string }>>([])
+  const [pressLines, setPressLines] = useState<Array<{ id: string; name: string }>>([])
   const [numberStatus, setNumberStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
   const [defaultDigits, setDefaultDigits] = useState('')
 
@@ -223,12 +225,18 @@ function DieCreateForm() {
     })
   )
 
-  // Load process types + default die number
+  // Load process types + press lines + default die number
   useEffect(() => {
     masters.getProcessTypes()
       .then((r: unknown) => {
         const items = Array.isArray(r) ? r : (r as Record<string, unknown>)?.items
         if (Array.isArray(items)) setProcessTypes(items as Array<{ id: string; name: string }>)
+      })
+      .catch(() => {})
+    masters.getPressLines()
+      .then((r: unknown) => {
+        const items = Array.isArray(r) ? r : (r as Record<string, unknown>)?.items
+        if (Array.isArray(items)) setPressLines(items as Array<{ id: string; name: string }>)
       })
       .catch(() => {})
   }, [])
@@ -304,6 +312,7 @@ function DieCreateForm() {
       // CompanyMixin ge=1 → 422 Validation Error. Bug fix 2026-05-29.
       const result = await diesApi.create({
         process_type_id: form.process_type_id,
+        press_line_id: form.press_line_id || undefined,
         die_number: fullDieNumber || undefined,
         num_stages: form.num_stages || undefined,
         shut_height_mm: form.shut_height_mm || undefined,
@@ -475,6 +484,23 @@ function DieCreateForm() {
                   })
                 }
                 queryKey={QUERY_KEYS.masters.processTypes()}
+                selectClassName={inputClass}
+              />
+            </div>
+
+            {/* Línea de prensa — entidad física, sin alta desde frontend */}
+            <div>
+              <div className="flex items-center gap-1 mb-1">
+                <label className="block text-sm font-medium text-gray-300">Línea de prensa</label>
+                <GoToMaster path="/master-data" title="Líneas de Prensa" />
+              </div>
+              <DropdownWithAddButton<{ id: string; name: string }>
+                items={pressLines}
+                value={form.press_line_id}
+                onChange={(v) => setForm((f) => ({ ...f, press_line_id: v }))}
+                getOptionId={(pl) => pl.id}
+                getOptionLabel={(pl) => pl.name}
+                placeholder={t('common.select')}
                 selectClassName={inputClass}
               />
             </div>
