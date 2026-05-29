@@ -7,9 +7,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, AlertTriangle, FileText, Link2, Send,
+  FileText, Link2, Send,
   CheckCircle, Search, Package, Factory, Wrench, User,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { Card, Button } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { useClaim } from '../hooks/useApi'
@@ -98,21 +99,16 @@ export default function ClaimDetail() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <AlertTriangle className="w-6 h-6 text-red-500" />
-            {t('claimDetail.claimTitle')} {claim.claim_code}
-          </h1>
-          <div className="flex items-center gap-2 mt-1">
+      <PageHeader
+        onBack={() => navigate(-1)}
+        title={`${t('claimDetail.claimTitle')} ${claim.claim_code}`}
+        badges={
+          <>
             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${sevCfg.css}`}>{sevCfg.label}</span>
             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${stCfg.css}`}>{stCfg.label}</span>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Claim Info */}
       <Card>

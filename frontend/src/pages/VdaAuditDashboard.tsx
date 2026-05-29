@@ -16,6 +16,7 @@ import {
   AlertTriangle,
   XCircle,
 } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import api, { getErrorMessage } from '../services/api'
 
  
@@ -519,17 +520,11 @@ export default function VdaAuditDashboard() {
   return (
     <div className="space-y-6 p-1">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <Shield className="text-[#c8a96e]" size={28} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-100">
-            {t('vda.title', 'Auditorias VDA 6.3')}
-          </h1>
-          <p className="text-sm text-slate-400 mt-0.5">
-            {t('vda.subtitle', 'Gestión de auditorías de proceso según VDA 6.3')}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('vda.title', 'Auditorias VDA 6.3')}
+        subtitle={<>{t('vda.subtitle', 'Gestión de auditorías de proceso según VDA 6.3')}</>}
+      />
 
       {/* Tabs */}
       <div className="flex gap-1 bg-slate-800/50 rounded-xl p-1 w-fit">

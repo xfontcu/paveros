@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { FileText, Users, TrendingUp, DollarSign, ChevronDown, ChevronUp, Save, Search, X } from 'lucide-react'
+import { Users, TrendingUp, DollarSign, ChevronDown, ChevronUp, Save, Search, X } from 'lucide-react'
 import { Card, Button, StatsCard } from '../components/ui'
 import { PageHeader } from '../components/ui/PageHeader'
 

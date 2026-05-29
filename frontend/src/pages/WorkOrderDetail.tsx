@@ -50,7 +50,6 @@ type TabKey = 'general' | 'mantenimiento' | 'operaciones' | 'personal' | 'costes
 export default function WorkOrderDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: wo, isLoading } = useWorkOrder(id!)
   const { data: woComponents } = useWoComponents(id!)
   const { canWrite, canApprove } = usePermissions()

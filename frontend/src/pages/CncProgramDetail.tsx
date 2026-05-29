@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
-  CheckCircle, Play, Archive, Cpu, ShieldCheck,
+  CheckCircle, Play, Archive, ShieldCheck,
   FileDigit, Hash, Calendar, AlertTriangle, Info,
 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -32,7 +32,6 @@ const approvalLabels: Record<string, string> = {
 export default function CncProgramDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: program, isLoading } = useCncProgram(id!)
   const { canApprove } = usePermissions()

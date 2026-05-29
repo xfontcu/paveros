@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
-  ArrowLeft, Loader2, Wifi, WifiOff, AlertCircle, Settings2,
+  Loader2, Wifi, WifiOff, AlertCircle, Settings2,
   Activity, Clock,
 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'

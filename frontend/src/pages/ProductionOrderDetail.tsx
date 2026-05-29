@@ -3,7 +3,7 @@
  * Detalle con runs, tiempo, OEE, costes. Dark theme, responsive.
  */
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Factory, Clock, Gauge, Package } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import CascadeTreeView from '../components/CascadeTreeView'
@@ -24,7 +24,6 @@ const statusConfig: Record<string, { label: string; bg: string; text: string }> 
 export default function ProductionOrderDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: order, isLoading } = useProductionOrder(id || '')
 
   if (isLoading) {

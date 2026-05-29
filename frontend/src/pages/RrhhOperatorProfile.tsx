@@ -19,7 +19,7 @@ import {
 } from '../services/api'
 import {
   User, Award, BookOpen, Activity, ArrowRightLeft, GraduationCap,
-  ArrowLeft, Mail, Building2, Shield, Briefcase, Hash, ChevronRight,
+  Mail, Building2, Shield, Briefcase, Hash, ChevronRight,
   AlertTriangle, CheckCircle, Clock, Star, DollarSign, CalendarDays,
   Plus, X as XIcon, Edit2, TrendingUp, TrendingDown, Minus,
 } from 'lucide-react'

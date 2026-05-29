@@ -5,7 +5,7 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
   FileText, DollarSign, Dna, Activity,
@@ -40,7 +40,6 @@ type TabKey = 'general' | 'lineas' | 'dna' | 'actividad'
 export default function QuotationDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: quotation, isLoading } = useQuotation(id!)
   const [activeTab, setActiveTab] = useState<TabKey>('general')
 

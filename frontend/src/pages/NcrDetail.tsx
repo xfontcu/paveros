@@ -3,7 +3,7 @@
  * Detalle NCR con pasos 8D (D1-D8), timeline, coste.
  * Dark theme, responsive.
  */
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { AlertTriangle, Clock, DollarSign } from 'lucide-react'
 import EntityLink from '../components/ui/EntityLink'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -30,7 +30,6 @@ const severityConfig: Record<string, { label: string; bg: string; text: string; 
 export default function NcrDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: ncr, isLoading } = useNcr(id || '')
 
   if (isLoading) {

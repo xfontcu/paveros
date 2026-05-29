@@ -41,7 +41,6 @@ const tabs: { key: TabKey; label: string; icon: typeof Package }[] = [
 export default function RawMaterialDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: lot, isLoading } = useRawMaterial(id!)
   const [activeTab, setActiveTab] = useState<TabKey>('general')
 

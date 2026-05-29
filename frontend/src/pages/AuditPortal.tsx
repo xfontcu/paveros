@@ -162,13 +162,11 @@ export default function AuditPortal() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <ClipboardCheck className="text-paver-blue" size={28} />
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('auditPortal.title')}</h1>
-          <p className="text-sm text-gray-500">{t('auditPortal.subtitle')}</p>
-        </div>
-      </div>
+      <PageHeader
+        backTo={null}
+        title={t('auditPortal.title')}
+        subtitle={<>{t('auditPortal.subtitle')}</>}
+      />
 
       {/* Tabs */}
       <div className="border-b border-gray-200">

@@ -6,7 +6,7 @@
  */
 import { Fragment, useState } from 'react'
 import {
-  Plus, Pencil, Trash2, Save, X, Cog, Check, AlertTriangle,
+  Plus, Pencil, Trash2, Save, X, Check, AlertTriangle,
   Wrench, Shield, ChevronDown, ChevronUp, Activity, Settings2,
 } from 'lucide-react'
 import { Button, Card } from '../components/ui'

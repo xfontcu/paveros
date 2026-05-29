@@ -5,7 +5,7 @@
  */
 import { useState, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   Globe, Calendar, CheckCircle, Clock, AlertTriangle,
   FileText, DollarSign, Upload, Download, Truck, Users,
@@ -72,7 +72,6 @@ const tabDefs: { key: TabKey; labelKey: string; icon: typeof Globe }[] = [
 export default function ExternalProjectDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: project, isLoading } = useExternalProject(id!)
   const [activeTab, setActiveTab] = useState<TabKey>('general')
 

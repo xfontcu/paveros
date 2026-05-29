@@ -6,11 +6,11 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ArrowLeft, User, Mail, Phone, Building2, Briefcase, Calendar,
+  User, Mail, Phone, Briefcase,
   DollarSign, BookOpen, History, CheckCircle, AlertTriangle,
-  Clock, Award, Activity, Hash, ChevronRight,
+  Clock, Award, Activity,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '../components/ui'

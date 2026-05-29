@@ -4,7 +4,7 @@
  */
 import { useState, useEffect, useCallback, Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   Plus, CheckCircle, Factory, Package, Truck,
   Trash2, Hash, ChevronDown, ChevronRight, ShieldCheck,
@@ -35,7 +35,6 @@ import { CheckoutModal, ConsumableModal, AddComponentModal, CompleteModal, Prepr
 export default function ManufacturingOrderDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { canWrite } = usePermissions()
 
   // Data queries

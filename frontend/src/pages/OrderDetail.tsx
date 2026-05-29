@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import {
   ShoppingCart, DollarSign, Activity,
@@ -49,7 +49,6 @@ type TabKey = 'general' | 'actividad'
 export default function OrderDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
   const { data: order, isLoading } = useOrder(id!)
   const [activeTab, setActiveTab] = useState<TabKey>('general')
 

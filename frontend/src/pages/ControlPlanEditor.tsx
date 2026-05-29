@@ -7,7 +7,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
-  ClipboardList, Plus, Trash2, Save, CheckCircle, Copy,
+  Plus, Trash2, Save, CheckCircle, Copy,
   Star, Loader2, GripVertical, AlertTriangle
 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'

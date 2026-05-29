@@ -5,7 +5,7 @@
  * Dark theme, responsive
  */
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Plus, Edit, Save, X, AlertTriangle } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -59,7 +59,6 @@ const resultBadgeConfig: Record<string, { bg: string; text: string }> = {
 export default function DimensionalReportDetail() {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
 
   const [report, setReport] = useState<DimensionalReport | null>(null)
   const [isLoading, setIsLoading] = useState(true)

@@ -4,7 +4,8 @@
  * Sprint 3 ERS Fractal 4.0
  */
 import { useState, useMemo } from 'react'
-import { ClipboardCheck, Filter, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react'
+import { Filter, ChevronDown, ChevronRight, AlertTriangle } from 'lucide-react'
+import { PageHeader } from '../components/ui/PageHeader'
 import { useDashboardAuditorIatf } from '../hooks/useFractalCompliance'
 
 interface AuditSession {
@@ -129,10 +130,10 @@ export default function AuditorIATFDashboard() {
   return (
     <div className="p-6 space-y-6">
       {/* Título */}
-      <div className="flex items-center gap-3">
-        <ClipboardCheck size={24} className="text-indigo-600" />
-        <h1 className="text-2xl font-bold text-gray-900">Auditor IATF / VDA 6.3</h1>
-      </div>
+      <PageHeader
+        backTo={null}
+        title="Auditor IATF / VDA 6.3"
+      />
 
       {/* KPIs rápidos */}
       <div className="grid grid-cols-3 gap-4">
