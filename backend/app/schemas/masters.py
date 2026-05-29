@@ -46,6 +46,15 @@ class LocationResponse(BaseModel):
     parent_location_id: Optional[UUID] = None
 
 
+class ProcessTypeCreate(BaseModel):
+    """Payload de alta de un tipo de proceso.
+    Requiere permiso masters.write (ROL47 L7 en el estado actual del proyecto).
+    """
+    code: str
+    name: str
+    description: Optional[str] = None
+
+
 class ProcessTypeResponse(BaseModel):
     id: UUID
     code: str

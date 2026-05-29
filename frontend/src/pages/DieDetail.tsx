@@ -14,6 +14,8 @@ import Table, { type Column } from '../components/ui/Table'
 import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle } from '../hooks/useApi'
 import { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
 import { useQueryClient } from '@tanstack/react-query'
+import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
+import { mastersApi, QUERY_KEYS } from '../api'
 
 type Tab = 'general' | 'components' | 'bom' | 'orders' | 'history' | 'cascada' | 'strip_study'
 type Row = Record<string, unknown>
@@ -366,17 +368,6 @@ function DieCreateForm() {
             <p className="text-xs text-gray-500 mt-1">{t('dieDetail.prefixInfo')}</p>
           </div>
 
-          <div>
-            <div className="flex items-center gap-1 mb-1">
-              <label className="block text-sm font-medium text-gray-300">{t('dieDetail.processType')}</label>
-              <GoToMaster path="/master-data" title="Tipos de Proceso" />
-            </div>
-            <select value={form.process_type_id} onChange={e => setForm(f => ({ ...f, process_type_id: e.target.value }))} className={inputClass}>
-              <option value="">{t('common.select')}</option>
-              {processTypes.map(pt => (<option key={pt.id} value={pt.id}>{pt.name}</option>))}
-            </select>
-          </div>
-
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">{t('dieDetail.stages')}</label>
@@ -399,6 +390,60 @@ function DieCreateForm() {
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">{t('common.notes')}</label>
             <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} className={inputClass} />
+          </div>
+        </div>
+      </Card>
+
+      {/* Ingeniería — campos maestros y especificaciones técnicas */}
+      <Card>
+        <div className="space-y-4 p-4">
+          <h2 className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+            <Wrench size={18} /> Ingeniería
+          </h2>
+
+          {/* Subsección: campos maestros (tipo de proceso, etc.) */}
+          <div className="space-y-3 border-l-2 border-gray-700 pl-4">
+            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide">
+              Campos maestros
+            </h3>
+
+            <div>
+              <div className="flex items-center gap-1 mb-1">
+                <label className="block text-sm font-medium text-gray-300">{t('dieDetail.processType')}</label>
+                <GoToMaster path="/master-data" title="Tipos de Proceso" />
+              </div>
+              <DropdownWithAddButton<{ id: string; name: string }>
+                items={processTypes}
+                value={form.process_type_id}
+                onChange={(v) => setForm((f) => ({ ...f, process_type_id: v }))}
+                getOptionId={(pt) => pt.id}
+                getOptionLabel={(pt) => pt.name}
+                placeholder={t('common.select')}
+                addModalTitle="Nuevo tipo de proceso"
+                backLabel="Volver al troquel"
+                addFields={[
+                  { key: 'code', label: 'Codigo', required: true, placeholder: 'Ej: PROGRESIVO' },
+                  { key: 'name', label: 'Nombre', required: true, placeholder: 'Ej: Progresivo' },
+                  { key: 'description', label: 'Descripcion', required: false, placeholder: 'Descripcion opcional' },
+                ]}
+                onAdd={(data) =>
+                  mastersApi.createProcessType({
+                    code: String(data.code),
+                    name: String(data.name),
+                    description: data.description ? String(data.description) : undefined,
+                  }).then((newPt) => {
+                    const pt = newPt as { id: string; name: string }
+                    if (pt?.id) {
+                      setProcessTypes((prev) => [...prev, pt])
+                      setForm((f) => ({ ...f, process_type_id: pt.id }))
+                    }
+                    return newPt
+                  })
+                }
+                queryKey={QUERY_KEYS.masters.processTypes()}
+                selectClassName={inputClass}
+              />
+            </div>
           </div>
         </div>
       </Card>

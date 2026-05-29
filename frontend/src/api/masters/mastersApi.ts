@@ -3,6 +3,13 @@
  */
 import { api } from '../common/httpClient'
 
+/** Payload de alta de un tipo de proceso en engineering.process_types */
+export interface ProcessTypeCreate {
+  code: string
+  name: string
+  description?: string
+}
+
 export const mastersApi = {
   getMaterials: () =>
     api.get<unknown>('/masters/materials').then((r) => r.data),
@@ -21,4 +28,12 @@ export const mastersApi = {
 
   getPressLines: () =>
     api.get<unknown>('/masters/press-lines').then((r) => r.data),
+
+  /**
+   * Alta de nuevo tipo de proceso.
+   * Solo ejecutable por usuarios con permiso masters.write (ROL47 L7).
+   * Backend genera el UUID; code debe ser unico en engineering.process_types.
+   */
+  createProcessType: (payload: ProcessTypeCreate) =>
+    api.post<unknown>('/masters/process-types', payload).then((r) => r.data),
 }
