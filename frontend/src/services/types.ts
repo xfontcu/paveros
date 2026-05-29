@@ -41,7 +41,14 @@ export interface Die {
 export type DieStatus = 'design' | 'manufacturing' | 'active' | 'maintenance' | 'retired' | 'scrapped'
 
 export interface DieCreate {
-  company_id: number
+  /**
+   * company_id es OPCIONAL: el backend lo resuelve desde el JWT del usuario
+   * autenticado (current_user["company_id"]) en routes/dies.py. Si se envía
+   * en el body con valor 0 o ausente, CompanyMixin (base_schemas.py:107)
+   * lo acepta. Si se envía valor inválido (ej. 0), pydantic ge=1 da 422.
+   * Bug fix 2026-05-29: frontend ya no envía company_id.
+   */
+  company_id?: number
   process_type_id: string
   die_number?: string
   press_line_id?: string

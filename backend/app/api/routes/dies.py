@@ -202,13 +202,18 @@ def create_die(data: DieCreate, db: Database = Depends(get_db), current_user: di
             raise HTTPException(status_code=409, detail=f"El número '{die_number}' ya existe")
     else:
         die_number = generate_die_number(db)
+    # OUTPUT requiere INTO @table_var porque engineering.dies tiene triggers
+    # habilitados (V564+V566 los activaron QI+XACT_ABORT). Patrón idéntico a
+    # V568 (ai.sp_speech_dequeue). Fix bug 500 Director 2026-05-29.
     sql = """
+        DECLARE @new_die TABLE (id UNIQUEIDENTIFIER, die_number NVARCHAR(50));
         INSERT INTO engineering.dies
             (company_id, die_number, process_type_id, press_line_id,
              shut_height_mm, strip_width_mm, progression_mm, num_stages,
              status, notes, created_by)
-        OUTPUT INSERTED.id, INSERTED.die_number
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        OUTPUT INSERTED.id, INSERTED.die_number INTO @new_die
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id, die_number FROM @new_die;
     """
     params = [
         current_user["company_id"], die_number, str(data.process_type_id),
@@ -290,9 +295,11 @@ def add_die_product(
     if dup:
         raise HTTPException(status_code=409, detail="Este producto ya está vinculado a este troquel")
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_production_map (die_id, product_id, cavities, parts_per_stroke, is_primary)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     result = db.execute_query(sql, [str(die_id), product_id, cavities, parts_per_stroke, 1 if is_primary else 0])
     if not result:
@@ -599,11 +606,13 @@ def create_bom_entry(
         raise HTTPException(status_code=400, detail="Componente no pertenece a este troquel")
 
     sql = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_bom
             (die_id, component_def_id, stage_number, position_in_stage,
              quantity_required, is_critical, notes, created_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         did, str(data.component_def_id), data.stage_number,

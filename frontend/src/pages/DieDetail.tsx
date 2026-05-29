@@ -15,7 +15,9 @@ import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle } from '../
 import { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
+import { EntityImageUpload, useEntityImageUploader } from '../components/ui/EntityImageUpload'
 import { mastersApi, QUERY_KEYS } from '../api'
+import { imagesApi } from '../services/api'
 
 type Tab = 'general' | 'components' | 'bom' | 'orders' | 'history' | 'cascada' | 'strip_study'
 type Row = Record<string, unknown>
@@ -212,6 +214,15 @@ function DieCreateForm() {
   const [searchingProducts, setSearchingProducts] = useState(false)
   const [linkedProducts, setLinkedProducts] = useState<LinkedProduct[]>([])
 
+  // Imagen del troquel — Director 2026-05-29 solicitud
+  const imageUploader = useEntityImageUploader((file, entityType, entityId, meta) =>
+    imagesApi.upload(entityType, entityId, file, {
+      image_type: meta.image_type,
+      alt_text: meta.description,
+      is_primary: meta.is_primary,
+    })
+  )
+
   // Load process types + default die number
   useEffect(() => {
     masters.getProcessTypes()
@@ -288,8 +299,10 @@ function DieCreateForm() {
     setCreating(true)
     setError('')
     try {
+      // company_id NO se envía: backend lo resuelve desde el JWT del usuario
+      // (current_user["company_id"]). Antes enviábamos 0 y violaba
+      // CompanyMixin ge=1 → 422 Validation Error. Bug fix 2026-05-29.
       const result = await diesApi.create({
-        company_id: 0,
         process_type_id: form.process_type_id,
         die_number: fullDieNumber || undefined,
         num_stages: form.num_stages || undefined,
@@ -309,6 +322,17 @@ function DieCreateForm() {
             is_primary: lp.is_primary,
           })
         } catch { /* non-blocking */ }
+      }
+
+      // Subir imagen pendiente si la hay (post-creacion para conocer die.id)
+      if (imageUploader.hasPendingFile) {
+        try {
+          await imageUploader.uploadAfterCreate('die', result.id)
+        } catch (imgErr) {
+          // Imagen no es bloqueante; el troquel ya fue creado
+          // eslint-disable-next-line no-console
+          console.warn('Imagen no subida (troquel creado):', imgErr)
+        }
       }
 
       navigate(`/dies/${result.id}`)
@@ -390,6 +414,16 @@ function DieCreateForm() {
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-1">{t('common.notes')}</label>
             <textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} rows={2} className={inputClass} />
+          </div>
+
+          {/* Imagen del troquel (subida diferida — se persiste tras crear el troquel) */}
+          <div className="pt-2 border-t border-gray-700">
+            <EntityImageUpload
+              label="Imagen del troquel"
+              uploadOnSelect={false}
+              onFileSelected={imageUploader.setPendingFile}
+              imageType="foto"
+            />
           </div>
         </div>
       </Card>
