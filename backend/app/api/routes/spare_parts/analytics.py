@@ -30,6 +30,48 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+@router.get("/bcp/critical-components")
+@catch_api_errors
+def bcp_critical_components(
+    risk_level: Optional[str] = Query(None, pattern=r"^(CRITICAL|HIGH|MEDIUM|LOW)$"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """BCP/ISO 22301 — componentes críticos de continuidad de negocio.
+
+    Concilio Forense 2026-05-29 NM4-2. View `engineering.v_bcp_critical_components`
+    (V590) combina wear_class A/B × lead_time > 30d × supplier.
+    Director Compras puede demostrar plan de continuidad ante auditor.
+    """
+    rls_sql, rls_params = rls_company_filter(current_user, "v.")
+    where = [rls_sql]
+    params = list(rls_params)
+    if risk_level:
+        where.append("v.bcp_risk_level = ?")
+        params.append(risk_level)
+    rows = db.execute_query(
+        f"""SELECT v.component_id, v.die_id, v.die_number, v.position_code,
+                   v.component_category, v.wear_class, v.min_stock_level,
+                   v.supplier_name, v.lead_time_days, v.avg_lead_deviation_days,
+                   v.bcp_risk_level, v.bcp_continuity_status
+            FROM engineering.v_bcp_critical_components v
+            WHERE {' AND '.join(where)}
+            ORDER BY
+                CASE v.bcp_risk_level
+                    WHEN 'CRITICAL' THEN 0 WHEN 'HIGH' THEN 1
+                    WHEN 'MEDIUM' THEN 2 ELSE 3
+                END,
+                v.lead_time_days DESC""",
+        params
+    )
+    summary = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+    for r in rows:
+        lvl = r.get("bcp_risk_level")
+        if lvl in summary:
+            summary[lvl] += 1
+    return {"items": rows, "total": len(rows), "summary": summary}
+
+
 @router.get("/dashboard/cost-by-category")
 @handle_api_error
 @catch_api_errors
