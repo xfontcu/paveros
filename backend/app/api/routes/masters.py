@@ -1,5 +1,6 @@
 """Rutas API para Datos Maestros - PaverBD v27"""
-from fastapi import APIRouter, Depends, HTTPException, status
+import re
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from app.database import Database, get_db
 from app.api.dependencies import get_current_user, rls_company_filter
 from app.api.error_handler import handle_api_error
@@ -7,6 +8,52 @@ from app.api.error_handler_fixed import catch_api_errors
 from app.schemas.masters import ProcessTypeCreate
 
 router = APIRouter()
+
+
+@router.get("/enum-values")
+@catch_api_errors
+def get_enum_values(
+    table: str = Query(..., pattern=r"^[a-z_]+\.[a-z_]+$",
+                       description="schema.tabla (lowercase, snake_case)"),
+    column: str = Query(..., pattern=r"^[a-z_]+$",
+                        description="columna (lowercase, snake_case)"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Lee CK_constraint de BD y devuelve valores válidos del enum.
+
+    Single source of truth para dropdowns frontend: en lugar de hardcodear
+    opciones en React, el frontend pregunta a BD qué valores acepta una
+    columna con CHECK constraint. Evita drift como bug product_type 2026-05-29.
+    Alineado arquitectura enjambre: misma respuesta en todas las cajas (réplica RO).
+    """
+    rows = db.execute_query(
+        """
+        SELECT cc.definition
+        FROM sys.check_constraints cc
+        INNER JOIN sys.columns c
+            ON c.object_id = cc.parent_object_id
+           AND c.column_id = cc.parent_column_id
+        WHERE cc.parent_object_id = OBJECT_ID(?)
+          AND c.name = ?
+        """,
+        [table, column]
+    )
+    if not rows:
+        raise HTTPException(404, f"No CHECK constraint en {table}.{column}")
+
+    definition = rows[0]["definition"] or ""
+    matches = re.findall(r"'([^']+)'", definition)
+    values = list(dict.fromkeys(matches))
+
+    if not values:
+        raise HTTPException(
+            422,
+            f"CHECK constraint en {table}.{column} no contiene valores literal "
+            f"extraíbles. Definición: {definition[:200]}"
+        )
+
+    return {"table": table, "column": column, "values": values, "raw_definition": definition}
 
 
 @router.get("/materials")
