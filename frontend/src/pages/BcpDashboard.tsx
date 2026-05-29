@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, AlertCircle, ShieldAlert, ShieldCheck, ChevronRight, Package } from 'lucide-react'
 import api from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
 type RiskLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'
 
@@ -47,16 +48,16 @@ export default function BcpDashboard() {
   if (!data) return null
   return (
     <div className="p-6 space-y-6 min-h-screen bg-gray-950 text-gray-100">
-      <header>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <ShieldAlert className="w-7 h-7 text-paver-gold" />
-          BCP — Componentes críticos de continuidad
-        </h1>
-        <p className="text-sm text-gray-400 mt-1">
-          ISO 22301 §8.3. View <code>engineering.v_bcp_critical_components</code> (V590).
-          Combina wear_class A/B × lead-time × estado supplier. Refresca cada 60s.
-        </p>
-      </header>
+      <PageHeader
+        backTo="/spare-parts"
+        title={
+          <span className="flex items-center gap-2 text-2xl font-bold text-gray-100">
+            <ShieldAlert className="w-7 h-7 text-paver-gold" />
+            BCP — Componentes críticos de continuidad
+          </span>
+        }
+        subtitle={<span className="text-gray-400">ISO 22301 §8.3 · V590 · wear A/B × lead-time × supplier · refresca 60s</span>}
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as RiskLevel[]).map(lv => {

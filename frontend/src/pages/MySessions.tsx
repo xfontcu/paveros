@@ -4,9 +4,10 @@
  * PaverOS dark theme
  */
 import { useEffect, useState } from 'react'
-import { Shield, Globe, CheckCircle2, XCircle, ArrowLeft, RefreshCw } from 'lucide-react'
+import { Shield, Globe, CheckCircle2, XCircle, RefreshCw } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useNavigate } from 'react-router-dom'
+import { PageHeader } from '../components/ui/PageHeader'
 
 interface SessionEntry {
   id: number
@@ -83,25 +84,12 @@ export default function MySessions() {
 
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 p-6">
-      {/* Cabecera */}
       <div className="max-w-5xl mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors"
-            title="Volver"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-300" />
-          </button>
-          <Shield className="w-7 h-7 text-blue-400" />
-          <div>
-            <h1 className="text-xl font-bold text-white">Mis sesiones</h1>
-            <p className="text-xs text-gray-400">
-              Historial de accesos — GDPR Art. 14 · TISAX L4
-            </p>
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-xs text-gray-500">{user?.email}</span>
+        <PageHeader
+          onBack={() => navigate(-1)}
+          title={<span className="flex items-center gap-2 text-xl font-bold text-white"><Shield className="w-6 h-6 text-blue-400" /> Mis sesiones</span>}
+          subtitle={<span className="text-gray-400">Historial accesos · GDPR Art. 14 · TISAX L4 · {user?.email}</span>}
+          actions={
             <button
               onClick={fetchSessions}
               disabled={loading}
@@ -110,8 +98,8 @@ export default function MySessions() {
             >
               <RefreshCw className={`w-4 h-4 text-gray-300 ${loading ? 'animate-spin' : ''}`} />
             </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* Error */}
         {error && (

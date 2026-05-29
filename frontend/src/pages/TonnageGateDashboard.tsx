@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, AlertCircle, CheckCircle2, Clock, Gauge, ChevronRight } from 'lucide-react'
 import api from '../services/api'
+import { PageHeader } from '../components/ui/PageHeader'
 
 type Verdict =
   | 'GREEN'
@@ -58,18 +59,16 @@ export default function TonnageGateDashboard() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+      <PageHeader
+        backTo="/dies"
+        title={
+          <span className="flex items-center gap-2 text-2xl font-bold">
             <Gauge className="w-7 h-7 text-blue-600" />
             Tonnage Gate Dashboard
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Validación carga de prensas según Concilio Jefe Taller Prensas (Experto 17).
-            Umbrales seguridad estampación industria. Actualización cada 30s.
-          </p>
-        </div>
-      </div>
+          </span>
+        }
+        subtitle="Validación carga de prensas — Concilio Experto 17 Jefe Taller Prensas · refresca 30s"
+      />
 
       {/* Semáforo resumen */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">

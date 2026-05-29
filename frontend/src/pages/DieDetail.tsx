@@ -16,7 +16,7 @@ import { engineeringWorkflowApi, dies as diesApi, masters, products as productsA
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 import { EntityImageUpload, useEntityImageUploader } from '../components/ui/EntityImageUpload'
-import { EntityImageHero } from '../components/ui/EntityImageHero'
+import { PageHeader } from '../components/ui/PageHeader'
 import { mastersApi, QUERY_KEYS } from '../api'
 import { imagesApi } from '../services/api'
 
@@ -669,40 +669,26 @@ export default function DieDetail() {
 
   return (
     <div className="space-y-4">
-      {/* Header con foto izquierda — Director 2026-05-29 + experto ergonomía visual */}
-      <div className="flex items-start gap-4">
-        {/* Botón volver (vertical alineado con foto) */}
-        <Button variant="ghost" size="sm" onClick={() => navigate('/dies')} className="mt-2">
-          <ArrowLeft size={16} /> {t('common.back')}
-        </Button>
-
-        {/* Foto troquel — parte superior IZQUIERDA, aspecto cuadrado */}
-        <div className="w-32 h-32 md:w-40 md:h-40 flex-shrink-0">
-          <EntityImageHero
-            entityType="troquel"
-            entityId={String(d.id)}
-            alt={`Foto troquel ${d.die_number}`}
-            heightClass="h-full"
-          />
-        </div>
-
-        {/* Información principal */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-800 font-mono">{String(d.die_number)}</h1>
-            <Badge value={String(d.status)} type="die-status" />
-          </div>
-          <p className="text-sm text-gray-500 flex items-center gap-1 flex-wrap mt-1">
+      <PageHeader
+        backTo="/dies"
+        entityType="troquel"
+        entityId={String(d.id)}
+        imageAlt={`Foto troquel ${d.die_number}`}
+        imageSize="md"
+        title={String(d.die_number)}
+        badges={<Badge value={String(d.status)} type="die-status" />}
+        subtitle={
+          <>
             {String(d.process_type_name || '')} - <EntityLink type="machine" id={d.press_line_id as string} label={String(d.press_line_name || t('dieDetail.noPress'))} showIcon={false} />
-          </p>
-        </div>
-
-        {/* Acciones */}
-        <div className="flex gap-2 flex-shrink-0">
-          <Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>
-          <Button icon={<Plus size={16} />} size="sm" onClick={() => navigate(`/work-orders?new=true&die_id=${id}`)}>{t('dieDetail.createWO')}</Button>
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>
+            <Button icon={<Plus size={16} />} size="sm" onClick={() => navigate(`/work-orders?new=true&die_id=${id}`)}>{t('dieDetail.createWO')}</Button>
+          </>
+        }
+      />
 
 
       {/* Tabs */}
