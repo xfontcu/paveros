@@ -23,13 +23,6 @@ type Alert = {
   entity: { die_number: string; barcode?: string }
 }
 
-interface StockAlertNotif {
-  component_name: string
-  available_quantity: number
-  min_stock_level: number
-  status: string
-}
-
 interface BackendNotification {
   id: string
   notification_type: string

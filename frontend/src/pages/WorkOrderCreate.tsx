@@ -20,6 +20,7 @@ import { useCreateWorkOrder, useDies, useDieBom, usePhasePreview } from '../hook
 import { useAuth } from '../contexts/AuthContext'
 import { extractItems, machiningTemplatesApi, workOrders as workOrdersApi } from '../services/api'
 import { normalizeApiList } from '../utils/normalizeApiList'
+import { safeCast } from '../utils/typeAdapters'
 
 // ---- Types ----
 const getWoTypes = (t: (key: string) => string) => [
@@ -356,7 +357,7 @@ export default function WorkOrderCreate() {
     }
 
     createWO.mutate(
-      payload as import('../services/types').WOCreate,
+      safeCast<import('../services/types').WOCreate>(payload),
       {
         onSuccess: async (data: Record<string, unknown>) => {
           const newId = data?.id || data?.wo_id

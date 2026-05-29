@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { auditPortalApi, complianceApi, staffManagementApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { safeCast } from '../utils/typeAdapters'
 import EntityLink from '../components/ui/EntityLink'
 import { GoToMaster, AddNewButton } from '../components/ui/DropdownActions'
 
@@ -631,7 +632,7 @@ function AuditorsTab() {
   const auditors = (data?.auditors ?? []) as AuditorRow[]
 
   const createMut = useMutation({
-    mutationFn: (d: AuditorCreateData) => auditPortalApi.createAuditor(d as Record<string, unknown>),
+    mutationFn: (d: AuditorCreateData) => auditPortalApi.createAuditor(safeCast<Record<string, unknown>>(d)),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['audit-portal', 'auditors'] })
       setShowCreate(false)

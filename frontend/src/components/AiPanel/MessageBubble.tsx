@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { Message } from './types'
 import SpeakButton from '../SpeakButton'
+import { toChartConfig } from '../../utils/typeAdapters'
 
 const DynamicChart = lazy(() => import('../AiItChat/DynamicChart'))
 
@@ -112,7 +113,7 @@ export default function MessageBubble({
             </div>
           }>
             <DynamicChart
-              config={msg.chartConfig as import('../AiItChat/DynamicChart').ChartConfig}
+              config={toChartConfig(msg.chartConfig)}
               variant="light"
             />
           </Suspense>

@@ -7,6 +7,7 @@ import { useState, lazy, Suspense } from 'react'
 import { Star, Code2, Clock, BarChart3 } from 'lucide-react'
 import type { AiMessage } from '../../hooks/useAiApi'
 import { useRateAiMessage } from '../../hooks/useAiApi'
+import { toChartConfig } from '../../utils/typeAdapters'
 
 const DynamicChart = lazy(() => import('./DynamicChart'))
 
@@ -147,7 +148,7 @@ export default function MessageBubble({ message, conversationId, onOpenSql, char
               <BarChart3 size={14} className="animate-pulse" /> Generando grafico...
             </div>
           }>
-            <DynamicChart config={chartConfig as import('./DynamicChart').ChartConfig} />
+            <DynamicChart config={toChartConfig(chartConfig)} />
           </Suspense>
         )}
 

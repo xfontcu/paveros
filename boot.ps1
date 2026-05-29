@@ -144,7 +144,7 @@ if ($frontend_running -eq 0) {
         $attempts++
     }
     if (-not $vite_ready) {
-        Write-Host "      [FAIL] Vite no arrancó tras 60s — ver F:\PaverOS\frontend\dev.log" -ForegroundColor Red
+        Write-Host "      [FAIL] Vite no arranco tras 60s - ver F:\PaverOS\frontend\dev.log" -ForegroundColor Red
     }
 }
 try {
@@ -165,4 +165,5 @@ Write-Host "  Backend:   http://127.0.0.1:8012/  (docs: /docs)" -ForegroundColor
 Write-Host "  Ollama:    http://127.0.0.1:11434/" -ForegroundColor White
 Write-Host ""
 Write-Host "  Para parar todo: F:\PaverOS\stop.ps1 (a redactar) o cerrar ventanas." -ForegroundColor Gray
+Write-Host "  Acceso LAN:      http://192.168.0.31:3001/  (frontend escucha en 0.0.0.0)" -ForegroundColor Cyan
 Write-Host ""

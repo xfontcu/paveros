@@ -136,12 +136,8 @@ export function useCombinedQueries<T extends Record<string, UseQueryResult<any, 
 
   const allSuccess = Object.values(queries).every((q) => q.isSuccess)
   const data = allSuccess
-    ? (Object.entries(queries).reduce(
-        (acc, [key, query]) => {
-          acc[key] = query.data
-          return acc
-        },
-        {} as { [K in keyof T]: T[K]['data'] },
+    ? (Object.fromEntries(
+        Object.entries(queries).map(([key, query]) => [key, query.data]),
       ) as { [K in keyof T]: T[K]['data'] })
     : null
 
