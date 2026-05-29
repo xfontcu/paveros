@@ -18,6 +18,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import clsx from 'clsx'
 import EntityLink from '../components/ui/EntityLink'
+import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -594,16 +595,16 @@ function HimDetailView() {
           {isNew ? (
             <div className="col-span-full">
               <label className="block text-xs font-medium text-gray-600 mb-1">{t('himInterventions.codigoMatrizRequired')}</label>
-              <select
+              <DropdownWithAddButton<{ id: string; die_number: string; description?: string }>
+                items={dd.dies}
                 value={form.die_id}
-                onChange={e => setForm(prev => ({ ...prev, die_id: e.target.value }))}
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-paver-blue focus:outline-none"
-              >
-                <option value="">{t('himInterventions.selectDie')}</option>
-                {dd.dies.map(d => (
-                  <option key={d.id} value={d.id}>{d.die_number} {d.description ? `- ${d.description}` : ''}</option>
-                ))}
-              </select>
+                onChange={v => setForm(prev => ({ ...prev, die_id: v }))}
+                getOptionId={d => d.id}
+                getOptionLabel={d => d.die_number + (d.description ? ` - ${d.description}` : '')}
+                placeholder={t('himInterventions.selectDie')}
+                backLabel="Volver al HIM"
+                selectClassName="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-paver-blue focus:outline-none"
+              />
             </div>
           ) : (
             <>

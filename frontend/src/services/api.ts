@@ -1556,6 +1556,11 @@ export const sustainabilityEsgApi = {
   supplierEsg: (params?: Record<string, unknown>) => api.get('/supplier-esg', { params }).then(r => r.data),
   createSupplierEsg: (data: Record<string, unknown>) => api.post('/supplier-esg', data).then(r => r.data),
   emissionFactors: () => api.get('/emission-factors').then(r => r.data),
+  exportPcf: (pcfId: string, format: 'json' | 'pdf') =>
+    api.get(`/pcf/${pcfId}/export`, {
+      params: { format },
+      responseType: format === 'pdf' ? 'blob' : 'json',
+    }).then(r => r.data),
 }
 
 // ---- Digital Thread & System (M45) ----

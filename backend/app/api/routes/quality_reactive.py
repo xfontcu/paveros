@@ -686,6 +686,49 @@ def approve_aql(aql_id: str, approved_by: Optional[str] = None, user: dict = Dep
 
 # ── SPC ──────────────────────────────────────────────────────────────────
 
+@router.get("/quality-reactive/spc/western-electric")
+@handle_api_error
+@catch_api_errors
+def spc_western_electric(user: dict = Depends(get_current_user)):
+    """8 reglas Western Electric (IATF §9.1.1, MSA 4ª ed.).
+
+    Concilio Calidad 2026-05-29 NM1-3: backend BD ya tiene la view
+    quality.v_spc_western_electric_violations con columnas rule1-rule8
+    pero no estaba expuesta. Este endpoint agrega y devuelve para UI.
+    """
+    rules = [
+        ("rule1_beyond_3sigma", "Regla 1: 1 punto fuera ±3σ"),
+        ("rule2_9_same_side", "Regla 2: 9 puntos consecutivos al mismo lado de la media"),
+        ("rule5_2of3_beyond_2sigma", "Regla 5: 2 de 3 puntos fuera ±2σ (mismo lado)"),
+        ("rule6_4of5_beyond_1sigma", "Regla 6: 4 de 5 puntos fuera ±1σ (mismo lado)"),
+        ("rule7_15_within_1sigma", "Regla 7: 15 puntos consecutivos dentro ±1σ (hugging)"),
+        ("rule8_8_beyond_1sigma", "Regla 8: 8 puntos consecutivos fuera ±1σ"),
+    ]
+    rows = db.execute_query(
+        """SELECT
+              SUM(CAST(rule1_beyond_3sigma AS INT))   AS rule1_beyond_3sigma,
+              SUM(CAST(rule2_9_same_side AS INT))     AS rule2_9_same_side,
+              SUM(CAST(rule5_2of3_beyond_2sigma AS INT)) AS rule5_2of3_beyond_2sigma,
+              SUM(CAST(rule6_4of5_beyond_1sigma AS INT)) AS rule6_4of5_beyond_1sigma,
+              SUM(CAST(rule7_15_within_1sigma AS INT))   AS rule7_15_within_1sigma,
+              SUM(CAST(rule8_8_beyond_1sigma AS INT))    AS rule8_8_beyond_1sigma,
+              SUM(total_violations) AS total_violations,
+              COUNT(*) AS readings
+           FROM quality.v_spc_western_electric_violations
+           WHERE created_at >= DATEADD(DAY, -30, SYSUTCDATETIME())"""
+    )
+    agg = rows[0] if rows else {}
+    return {
+        "window_days": 30,
+        "total_violations": int(agg.get("total_violations") or 0),
+        "readings_evaluated": int(agg.get("readings") or 0),
+        "rules": [
+            {"code": col, "description": desc, "count": int(agg.get(col) or 0)}
+            for col, desc in rules
+        ],
+    }
+
+
 @router.get("/quality-reactive/spc/dashboard")
 @handle_api_error
 @catch_api_errors

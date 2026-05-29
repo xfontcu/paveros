@@ -218,6 +218,211 @@ async def list_pcf(user: dict = Depends(get_current_user)):
     return {"pcf": rows, "count": len(rows)}
 
 
+@router.get("/pcf/{pcf_id}/export")
+@catch_api_errors
+async def export_pcf(
+    pcf_id: str,
+    format: str = Query("json", pattern="^(json|pdf)$"),
+    user: dict = Depends(get_current_user),
+):
+    """Exportar PCF certificado ISO 14067 §7.2.4 en formato JSON o PDF.
+
+    Incluye: factores de emisión aplicados, desglose por fase del ciclo de vida,
+    lote/producto vinculado y firma digital SHA-256 del documento.
+    """
+    import hashlib
+    import json
+    from datetime import datetime, timezone
+
+    # ── 1. Recuperar registro PCF ─────────────────────────────────────────────
+    rows = db.execute_query(
+        """SELECT pcf.id, pcf.die_id, pcf.product_id, pcf.production_order_id,
+                  pcf.calculation_date, pcf.material_co2_kg, pcf.energy_co2_kg,
+                  pcf.transport_co2_kg, pcf.waste_co2_kg, pcf.recycling_credit_kg,
+                  pcf.total_co2_kg, pcf.co2_per_piece_kg, pcf.pieces_produced,
+                  pcf.notes, pcf.created_at, pcf.created_by, pcf.is_demo_data
+           FROM sustainability.product_carbon_footprint pcf
+           WHERE pcf.id = ?""",
+        (pcf_id,),
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail=f"PCF {pcf_id} no encontrado")
+
+    rec = rows[0]
+
+    # ── 2. Recuperar factores de emisión activos (contexto ISO 14067) ─────────
+    ef_rows = db.execute_query(
+        """SELECT factor_code, factor_name, category, unit, co2_kg_per_unit, source, valid_from, valid_to
+           FROM sustainability.emission_factors
+           WHERE is_active = 1
+           ORDER BY category, factor_code"""
+    )
+
+    # ── 3. Construir documento PCF ISO 14067 §7.2.4 ──────────────────────────
+    calculation_date_str = str(rec.get("calculation_date", ""))
+    generated_at = datetime.now(timezone.utc).isoformat()
+
+    lifecycle_phases = {
+        "A1_A3_material_extraction_and_manufacturing": {
+            "phase": "A1-A3",
+            "description": "Extracción de materias primas y fabricación",
+            "co2_kg": float(rec.get("material_co2_kg") or 0),
+        },
+        "A4_transport_to_customer": {
+            "phase": "A4",
+            "description": "Transporte al cliente",
+            "co2_kg": float(rec.get("transport_co2_kg") or 0),
+        },
+        "B_energy_use_in_production": {
+            "phase": "B",
+            "description": "Uso energético en producción",
+            "co2_kg": float(rec.get("energy_co2_kg") or 0),
+        },
+        "C_waste_and_end_of_life": {
+            "phase": "C",
+            "description": "Residuos y fin de vida",
+            "co2_kg": float(rec.get("waste_co2_kg") or 0),
+        },
+        "D_recycling_credits": {
+            "phase": "D",
+            "description": "Créditos por reciclaje (módulo opcional ISO 14067)",
+            "co2_kg": -float(rec.get("recycling_credit_kg") or 0),
+        },
+    }
+
+    pcf_doc: dict = {
+        "schema": "ISO_14067:2018_PCF_Export_v1",
+        "standard": "ISO 14067:2018 — Greenhouse gases — Carbon footprint of products",
+        "clause": "§7.2.4 Resultados del PCF",
+        "generated_at": generated_at,
+        "system": "PaverBD",
+        "product_carbon_footprint": {
+            "pcf_id": str(rec.get("id", "")),
+            "product_id": str(rec.get("product_id") or ""),
+            "die_id": str(rec.get("die_id") or ""),
+            "production_order_id": str(rec.get("production_order_id") or ""),
+            "calculation_date": calculation_date_str,
+            "pieces_produced": rec.get("pieces_produced"),
+            "notes": rec.get("notes"),
+            "data_quality": "demo" if rec.get("is_demo_data") else "production",
+        },
+        "results_iso14067_s7_2_4": {
+            "total_co2_kg": float(rec.get("total_co2_kg") or 0),
+            "co2_per_piece_kg": float(rec.get("co2_per_piece_kg") or 0),
+            "unit": "kg CO2-eq / pieza",
+            "system_boundary": "cradle-to-gate-with-options",
+            "lifecycle_phases": lifecycle_phases,
+        },
+        "emission_factors_applied": [
+            {
+                "factor_code": ef.get("factor_code"),
+                "factor_name": ef.get("factor_name"),
+                "category": ef.get("category"),
+                "unit": ef.get("unit"),
+                "co2_kg_per_unit": float(ef.get("co2_kg_per_unit") or 0),
+                "source": ef.get("source"),
+                "valid_from": str(ef.get("valid_from", "")),
+                "valid_to": str(ef.get("valid_to") or ""),
+            }
+            for ef in ef_rows
+        ],
+        "created_by": str(rec.get("created_by") or ""),
+        "created_at": str(rec.get("created_at", "")),
+    }
+
+    # ── 4. Firma digital SHA-256 del payload ──────────────────────────────────
+    canonical = json.dumps(pcf_doc, ensure_ascii=False, sort_keys=True)
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    pcf_doc["digital_signature"] = {
+        "algorithm": "SHA-256",
+        "digest": digest,
+        "signed_at": generated_at,
+        "note": "SHA-256 del payload canonicalizado (sort_keys=True, ensure_ascii=False)",
+    }
+
+    # ── 5. Respuesta JSON ──────────────────────────────────────────────────────
+    if format == "json":
+        return pcf_doc
+
+    # ── 6. Respuesta PDF (fpdf2) ───────────────────────────────────────────────
+    try:
+        from fpdf import FPDF
+        from fastapi.responses import Response
+
+        pdf = FPDF()
+        pdf.set_auto_page_break(auto=True, margin=15)
+        pdf.add_page()
+
+        from fpdf.enums import XPos, YPos
+
+        # Cabecera
+        pdf.set_font("Helvetica", "B", 16)
+        pdf.cell(0, 10, "Product Carbon Footprint (PCF)", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+        pdf.set_font("Helvetica", "", 11)
+        pdf.cell(0, 7, "ISO 14067:2018 - Seccion 7.2.4", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+        pdf.cell(0, 7, f"PaverBD | Generado: {generated_at[:19]} UTC", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+        pdf.ln(5)
+
+        # Identificacion
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(0, 8, "Identificacion del producto", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.set_font("Helvetica", "", 10)
+        pcf_section = pcf_doc["product_carbon_footprint"]
+        for k, v in pcf_section.items():
+            if v:
+                pdf.cell(0, 6, f"  {k}: {v}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.ln(3)
+
+        # Resultados ISO 14067
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(0, 8, "Resultados PCF (ISO 14067 sec.7.2.4)", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.set_font("Helvetica", "", 10)
+        res = pcf_doc["results_iso14067_s7_2_4"]
+        pdf.cell(0, 6, f"  CO2 total: {res['total_co2_kg']:.4f} kg CO2-eq", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.cell(0, 6, f"  CO2 por pieza: {res['co2_per_piece_kg']:.6f} kg CO2-eq/pieza", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.cell(0, 6, f"  Frontera del sistema: {res['system_boundary']}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.ln(3)
+
+        # Fases del ciclo de vida
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(0, 8, "Fases del ciclo de vida", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.set_font("Helvetica", "", 10)
+        for phase_key, phase_data in res["lifecycle_phases"].items():
+            pdf.cell(
+                0, 6,
+                f"  [{phase_data['phase']}] {phase_data['description']}: {phase_data['co2_kg']:.4f} kg CO2-eq",
+                new_x=XPos.LMARGIN, new_y=YPos.NEXT,
+            )
+        pdf.ln(3)
+
+        # Firma digital
+        pdf.set_font("Helvetica", "B", 12)
+        pdf.cell(0, 8, "Firma Digital", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.set_font("Helvetica", "", 9)
+        sig = pcf_doc["digital_signature"]
+        pdf.cell(0, 5, f"  Algoritmo: {sig['algorithm']}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+        pdf.multi_cell(0, 5, f"  Digest: {sig['digest']}")
+        pdf.cell(0, 5, f"  Firmado: {sig['signed_at']}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+
+        # Pie de pagina
+        pdf.ln(5)
+        pdf.set_font("Helvetica", "I", 8)
+        pdf.cell(0, 5, "Documento generado automaticamente por PaverBD. Verificar con digest SHA-256.", new_x=XPos.LMARGIN, new_y=YPos.NEXT, align="C")
+
+        pdf_bytes = pdf.output()
+        filename = f"PCF_{pcf_id[:8]}_{calculation_date_str}.pdf"
+        return Response(
+            content=bytes(pdf_bytes),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+    except ImportError:
+        raise HTTPException(
+            status_code=501,
+            detail="fpdf2 no disponible. Instalar: pip install fpdf2. Usar format=json como alternativa.",
+        )
+
+
 @router.post("/pcf")
 @catch_api_errors
 async def create_pcf(req: PCFCreate, user: dict = Depends(require_permission(2))):

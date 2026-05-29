@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { sustainabilityEsgApi } from '../services/api'
 import {
   Leaf, Zap, Factory, Droplets, Trash2, Users, Target,
-  TrendingDown, Loader2, AlertTriangle, CheckCircle2,
+  TrendingDown, Loader2, AlertTriangle, CheckCircle2, Download,
 } from 'lucide-react'
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -216,6 +216,35 @@ function ScoreBadge({ score }: { score: number | null }) {
 }
 
 // ── Main component ───────────────────────────────────────────────────────────
+
+// ── PCF Export handler ───────────────────────────────────────────────────────
+
+async function handleExportPcf(pcfId: string, format: 'json' | 'pdf') {
+  try {
+    const data = await sustainabilityEsgApi.exportPcf(pcfId, format)
+    if (format === 'json') {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `PCF_${pcfId.slice(0, 8)}_ISO14067.json`
+      a.click()
+      URL.revokeObjectURL(url)
+    } else {
+      // PDF: response is already a Blob (responseType: 'blob')
+      const blob = data instanceof Blob ? data : new Blob([data], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `PCF_${pcfId.slice(0, 8)}_ISO14067.pdf`
+      a.click()
+      URL.revokeObjectURL(url)
+    }
+  } catch (err) {
+    console.error('Error exportando PCF:', err)
+    alert('Error al exportar PCF. Consulta la consola para más detalles.')
+  }
+}
 
 export default function EsgDashboard() {
   const { t } = useTranslation()
@@ -453,15 +482,19 @@ export default function EsgDashboard() {
 
               {/* PCF table */}
               <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4">
-                <h3 className="text-sm font-semibold text-[#c8a96e] mb-3">
-                  {t('esgDashboard.pcf', { count: pcfRows.length })}
-                </h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-[#c8a96e]">
+                    {t('esgDashboard.pcf', { count: pcfRows.length })}
+                  </h3>
+                  <span className="text-xs text-gray-500">ISO 14067:2018 §7.2.4</span>
+                </div>
                 {pcfRows.length === 0 ? <EmptyState message={t('esgDashboard.noPcf')} /> : (
                   <div className="overflow-auto max-h-[400px]">
                     <table className="w-full text-sm">
                       <thead className="sticky top-0"><tr>
                         <Th>{t('esgDashboard.date')}</Th><Th>{t('esgDashboard.product')}</Th><Th>{t('esgDashboard.die')}</Th><Th>{t('esgDashboard.totalCo2Kg')}</Th>
                         <Th>{t('esgDashboard.co2PerPiece')}</Th><Th>{t('esgDashboard.pieces')}</Th>
+                        <Th>Exportar PCF</Th>
                       </tr></thead>
                       <tbody>
                         {pcfRows.map((r, i) => (
@@ -469,6 +502,26 @@ export default function EsgDashboard() {
                             <Td>{r.calculation_date}</Td><Td>{r.product_id || '-'}</Td>
                             <Td>{r.die_id || '-'}</Td><Td>{fmt(r.total_co2_kg, 2)}</Td>
                             <Td>{fmt(r.co2_per_piece_kg, 4)}</Td><Td>{fmt(r.pieces_produced, 0)}</Td>
+                            <Td>
+                              {r.id ? (
+                                <div className="flex gap-1">
+                                  <button
+                                    onClick={() => handleExportPcf(String(r.id), 'json')}
+                                    title="Exportar JSON ISO 14067"
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-[#c8a96e]/20 hover:bg-[#c8a96e]/40 text-[#c8a96e] rounded transition-colors"
+                                  >
+                                    <Download size={12} /> JSON
+                                  </button>
+                                  <button
+                                    onClick={() => handleExportPcf(String(r.id), 'pdf')}
+                                    title="Exportar PDF ISO 14067"
+                                    className="flex items-center gap-1 px-2 py-1 text-xs bg-green-900/30 hover:bg-green-900/60 text-green-400 rounded transition-colors"
+                                  >
+                                    <Download size={12} /> PDF
+                                  </button>
+                                </div>
+                              ) : <span className="text-gray-600 text-xs">-</span>}
+                            </Td>
                           </tr>
                         ))}
                       </tbody>

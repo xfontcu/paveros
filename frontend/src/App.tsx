@@ -108,6 +108,7 @@ const QualityDashboard = lazy(() => import('./pages/QualityDashboard'))
 const NcrList = lazy(() => import('./pages/NcrList'))
 const NcrDetail = lazy(() => import('./pages/NcrDetail'))
 const AmfeList = lazy(() => import('./pages/AmfeList'))
+const AmfeDetail = lazy(() => import('./pages/AmfeDetail'))
 const ControlPlanList = lazy(() => import('./pages/ControlPlanList'))
 const ControlPlanDetail = lazy(() => import('./pages/ControlPlanDetail'))
 const ControlPlanEditor = lazy(() => import('./pages/ControlPlanEditor'))
@@ -291,6 +292,9 @@ const IncomingQuality = lazy(() => import('./pages/IncomingQuality'))
 const SupplierContracts = lazy(() => import('./pages/SupplierContracts'))
 const ShippingDashboard = lazy(() => import('./pages/ShippingDashboard'))
 const ConcilioV27Dashboard = lazy(() => import('./pages/ConcilioV27Dashboard'))
+
+// NM2-2: Historial sesiones GDPR Art.14 + TISAX L4
+const MySessions = lazy(() => import('./pages/MySessions'))
 
 // M147: 45 Experts
 const TVDisplay = lazy(() => import('./pages/TVDisplay'))
@@ -557,7 +561,7 @@ function AppContent() {
         <Route path="/quality/ncr/:id" element={<RequireAuth minLevel={2}><NcrDetail /></RequireAuth>} />
         <Route path="/quality/amfe" element={<RequireAuth minLevel={2}><AmfeList /></RequireAuth>} />
         <Route path="/quality/amfe/new" element={<Navigate to="/quality/amfe" replace />} />
-        <Route path="/quality/amfe/:id" element={<RequireAuth minLevel={2}><AmfeList /></RequireAuth>} />
+        <Route path="/quality/amfe/:id" element={<RequireAuth minLevel={2}><AmfeDetail /></RequireAuth>} />
         <Route path="/quality/control-plans" element={<RequireAuth minLevel={2}><ControlPlanList /></RequireAuth>} />
         <Route path="/quality/control-plans/:id" element={<RequireAuth minLevel={2}><ControlPlanDetail /></RequireAuth>} />
         <Route path="/quality/control-plans/:id/edit" element={<RequireAuth minLevel={2}><ControlPlanEditor /></RequireAuth>} />
@@ -808,6 +812,8 @@ function AppContent() {
         <Route path="/executive/holding" element={<RequireAuth minLevel={4}><HoldingExecutiveDashboard /></RequireAuth>} />
         <Route path="/audit/iatf" element={<RequireAuth minLevel={4}><AuditorIATFDashboard /></RequireAuth>} />
         <Route path="/profile/gdpr" element={<RequireAuth minLevel={1}><GDPRConsentPanelWrapper /></RequireAuth>} />
+        {/* NM2-2: historial sesiones GDPR Art.14 + TISAX L4 (minLevel=1: todos los usuarios) */}
+        <Route path="/my-sessions" element={<RequireAuth minLevel={1}><MySessions /></RequireAuth>} />
         <Route path="/ai/hitl" element={<RequireAuth minLevel={3}><AIHITLPanelWrapper /></RequireAuth>} />
         <Route path="/ai-dashboard" element={<RequireAuth minLevel={3}><IADashboard /></RequireAuth>} />
         <Route path="/rrhh/iluo" element={<RequireAuth minLevel={3}><ILUODashboard /></RequireAuth>} />

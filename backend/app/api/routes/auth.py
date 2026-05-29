@@ -650,6 +650,58 @@ def get_current_user_info(request: Request, user: dict = Depends(get_current_use
     return {"user": user}
 
 
+@router.get("/my-sessions")
+@limiter.limit("30/minute")
+@catch_api_errors
+def get_my_sessions(
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """GDPR Art. 14 + TISAX L4 — historial de sesiones del usuario autenticado.
+
+    Devuelve las últimas 30 entradas de dome_iam.login_attempts
+    filtradas por email del usuario actual (campo 'sub' del JWT).
+    Columnas reales verificadas 2026-05-29: id, email, ip_address,
+    user_agent (puede ser NULL), success, failure_reason, attempted_at.
+    """
+    email = current_user.get("sub") or current_user.get("email")
+    if not email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No se pudo obtener el email del usuario autenticado",
+        )
+
+    rows = db.execute_query(
+        """SELECT TOP 30
+               id,
+               email,
+               ip_address,
+               user_agent,
+               success,
+               failure_reason,
+               attempted_at
+           FROM dome_iam.login_attempts
+           WHERE email = ?
+           ORDER BY attempted_at DESC""",
+        [email],
+    )
+
+    sessions = []
+    for r in rows:
+        sessions.append({
+            "id": r["id"],
+            "email": r["email"],
+            "ip_address": r.get("ip_address") or "desconocida",
+            "user_agent": r.get("user_agent") or None,
+            "success": bool(r["success"]),
+            "failure_reason": r.get("failure_reason") or None,
+            "attempted_at": r["attempted_at"].isoformat() if r.get("attempted_at") else None,
+        })
+
+    return {"sessions": sessions, "total": len(sessions)}
+
+
 @router.post("/logout")
 @limiter.limit("30/minute")
 @catch_api_errors

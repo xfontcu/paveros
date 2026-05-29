@@ -186,8 +186,13 @@ export default function MachineManagement() {
 
   const handleCreate = () => {
     if (!createForm.asset_code.trim() || !createForm.name.trim()) return
+    if (!createForm.company_id) {
+      // DT-MACHINE-MGMT-COMPANY-FALLBACK: validar required en lugar de fallback 20.
+      alert('Selecciona empresa antes de crear máquina')
+      return
+    }
     createMut.mutate({
-      company_id: parseInt(createForm.company_id) || 20,
+      company_id: parseInt(createForm.company_id),
       department_id: createForm.department_id || null,
       asset_code: createForm.asset_code.trim().toUpperCase(),
       name: createForm.name.trim(),
@@ -253,8 +258,12 @@ export default function MachineManagement() {
 
   const handleUpdate = () => {
     if (!editingId || !editForm.asset_code.trim() || !editForm.name.trim()) return
+    if (!editForm.company_id) {
+      alert('Selecciona empresa antes de guardar')
+      return
+    }
     const payload: Record<string, unknown> = {
-      company_id: parseInt(editForm.company_id) || 20,
+      company_id: parseInt(editForm.company_id),
       department_id: editForm.department_id || null,
       asset_code: editForm.asset_code.trim().toUpperCase(),
       name: editForm.name.trim(),

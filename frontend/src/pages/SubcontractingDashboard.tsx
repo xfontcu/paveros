@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQuery } from '@tanstack/react-query'
 import {
   Truck, Package, FileCheck, AlertTriangle, Clock, CheckCircle, XCircle,
   Plus, ArrowLeft, ChevronRight, Send, ClipboardList,
@@ -252,8 +253,37 @@ export default function SubcontractingDashboard() {
 
   useEffect(() => { load() }, [load])
 
+  // NM4-1 Concilio Recambios+IATF §8.4: lista proveedores homologados.
+  // Director NO puede emitir OT subcontratación a supplier no-homologado.
+  interface SupplierOpt {
+    id: string
+    name: string
+    code: string
+    is_homologated?: boolean
+    cert_iatf_16949?: boolean
+    cert_iso_9001?: boolean
+  }
+  const { data: suppliersData } = useQuery<{ items?: SupplierOpt[] } | SupplierOpt[]>({
+    queryKey: ['master-suppliers-homologated'],
+    queryFn: () => api.get('/masters/suppliers').then(r => r.data),
+    staleTime: 5 * 60 * 1000,
+  })
+  const suppliers: SupplierOpt[] = Array.isArray(suppliersData) ? suppliersData : (suppliersData?.items ?? [])
+  const homologatedSuppliers = suppliers.filter(s => s.is_homologated !== false)
+
   const handleCreate = async () => {
     if (!form.supplier_name) return
+    // Validar IATF §8.4: si el campo es texto libre, el patrón antiguo permite cualquier nombre.
+    // Hasta migrar a supplier_id FK, al menos comprobar coincidencia con lista homologada.
+    const matched = homologatedSuppliers.find(s =>
+      s.name.toLowerCase() === form.supplier_name.trim().toLowerCase() ||
+      s.code.toLowerCase() === form.supplier_name.trim().toLowerCase()
+    )
+    if (!matched) {
+      alert(`⚠ IATF §8.4: Proveedor "${form.supplier_name}" no encontrado en lista de homologados. ` +
+            `Subcontratación BLOQUEADA. Selecciona uno de la lista o homologa al proveedor antes.`)
+      return
+    }
     try {
       const { data } = await api.post('/subcontracting/orders/', form)
       setSelectedId(data.id)
@@ -304,9 +334,15 @@ export default function SubcontractingDashboard() {
       {showCreate && (
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 space-y-3">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <input placeholder={t('subcontractingDashboard.proveedor')} value={form.supplier_name}
-              onChange={e => setForm(f => ({ ...f, supplier_name: e.target.value }))}
-              className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200" />
+            <div className="flex flex-col">
+              <input list="homologated-suppliers" placeholder={t('subcontractingDashboard.proveedor')} value={form.supplier_name}
+                onChange={e => setForm(f => ({ ...f, supplier_name: e.target.value }))}
+                className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200" />
+              <datalist id="homologated-suppliers">
+                {homologatedSuppliers.map(s => <option key={s.id} value={s.name}>{s.code}</option>)}
+              </datalist>
+              <span className="text-xs text-gray-500 mt-1">IATF §8.4 — solo {homologatedSuppliers.length} homologados</span>
+            </div>
             <select value={form.service_type}
               onChange={e => setForm(f => ({ ...f, service_type: e.target.value }))}
               className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200">

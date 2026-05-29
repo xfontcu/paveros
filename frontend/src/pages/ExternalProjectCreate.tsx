@@ -9,6 +9,8 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Globe, Save } from 'lucide-react'
 import { Button, Card } from '../components/ui'
 import { useCreateExternalProject, useDies, useMasterSuppliers } from '../hooks/useApi'
+import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
+import { suppliersApi } from '../services/api'
 
 // ---- ISO 3166-1 paises frecuentes ----
 interface CountryOption {
@@ -196,18 +198,32 @@ export default function ExternalProjectCreate() {
             {/* Proveedor */}
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">{t('supplier')}</label>
-              <select
+              <DropdownWithAddButton<Record<string, unknown>>
+                items={suppliersList}
                 value={form.supplier_id}
-                onChange={e => update('supplier_id', e.target.value)}
-                className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c8a96e]/30 focus:border-[#c8a96e]"
-              >
-                <option value="">{t('selectSupplier')}</option>
-                {suppliersList.map(s => (
-                  <option key={String(s.id)} value={String(s.id)}>
-                    {String(s.name || s.supplier_name || s.id)}
-                  </option>
-                ))}
-              </select>
+                onChange={v => update('supplier_id', v)}
+                getOptionId={s => String(s.id)}
+                getOptionLabel={s => String(s.name || s.supplier_name || s.id)}
+                placeholder={t('selectSupplier')}
+                addModalTitle="Nuevo proveedor"
+                backLabel="Volver al proyecto"
+                addFields={[
+                  { key: 'code', label: 'Código', required: true, placeholder: 'SUP-XXX' },
+                  { key: 'name', label: 'Nombre', required: true, placeholder: 'Nombre del proveedor' },
+                  { key: 'supplier_type', label: 'Tipo (manufacturer/subcontractor/distributor)', required: false, placeholder: 'manufacturer' },
+                  { key: 'country_code', label: 'País (2 letras)', required: false, placeholder: 'ES' },
+                ]}
+                onAdd={(data) =>
+                  suppliersApi.create({
+                    code: String(data.code),
+                    name: String(data.name),
+                    supplier_type: data.supplier_type ? String(data.supplier_type) : 'manufacturer',
+                    country_code: data.country_code ? String(data.country_code) : 'ES',
+                  })
+                }
+                queryKey={['master-suppliers']}
+                selectClassName="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c8a96e]/30 focus:border-[#c8a96e]"
+              />
             </div>
 
             {/* Pais */}

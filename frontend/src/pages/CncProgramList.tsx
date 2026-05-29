@@ -11,6 +11,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { cncPrograms } from '../services/api'
 import type { CncProgram } from '../services/types'
 import EntityLink from '../components/ui/EntityLink'
+import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 
 // Status and machine type options are defined inside the component now
 
@@ -220,13 +221,16 @@ export default function CncProgramList() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{t('cncProgramList.die')} *</label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-paver-blue/30 focus:outline-none"
-                  value={newProg.die_id} onChange={e => setNewProg(p => ({ ...p, die_id: e.target.value }))}>
-                  <option value="">{t('cncProgramList.selectDie')}</option>
-                  {((diesData as { items?: Array<{id: string; die_number: string}> })?.items || diesData as Array<{id: string; die_number: string}> || []).map((d: {id: string; die_number: string}) => (
-                    <option key={d.id} value={d.id}>{d.die_number}</option>
-                  ))}
-                </select>
+                <DropdownWithAddButton<{ id: string; die_number: string }>
+                  items={((diesData as { items?: Array<{id: string; die_number: string}> })?.items || (diesData as Array<{id: string; die_number: string}>) || [])}
+                  value={newProg.die_id}
+                  onChange={v => setNewProg(p => ({ ...p, die_id: v }))}
+                  getOptionId={d => d.id}
+                  getOptionLabel={d => d.die_number}
+                  placeholder={t('cncProgramList.selectDie')}
+                  backLabel="Volver al programa CNC"
+                  selectClassName="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-paver-blue/30 focus:outline-none"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
