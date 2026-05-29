@@ -3,7 +3,7 @@ CRUD completo sobre box00_adn.staff con control de acceso por security_level
 y Row-Level Security (RLS) por company_id."""
 import uuid
 import logging
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Depends, Query, Request, Response, status
 from pydantic import BaseModel, EmailStr
 from app.database import Database, get_db
@@ -28,7 +28,7 @@ class StaffCreate(BaseModel):
     first_name: str
     last_name: str
     email: str
-    company_id: int
+    company_id: Optional[Any] = None
     job_title: Optional[str] = None
     department_id: Optional[str] = None
 

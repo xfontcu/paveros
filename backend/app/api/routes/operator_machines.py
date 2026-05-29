@@ -20,7 +20,7 @@ Endpoints:
 """
 import logging
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, List, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -43,7 +43,7 @@ class AssignOperatorRequest(BaseModel):
     wo_id: Optional[UUID] = None
     of_id: Optional[UUID] = None
     run_id: Optional[UUID] = None
-    company_id: int = 1
+    company_id: Optional[Any] = None
 
 class EndSessionRequest(BaseModel):
     session_id: Optional[UUID] = None

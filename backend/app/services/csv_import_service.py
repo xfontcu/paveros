@@ -253,13 +253,15 @@ def import_components_from_csv(
 
                 # INSERT componente
                 tx.execute("""
+                    DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                     INSERT INTO engineering.die_components
                         (die_id, position_code, revision_code, component_category,
                          material_id, coating_id, supplier_id, supplier_ref,
                          nominal_length_mm, minimum_safe_length_mm,
                          unit_cost_eur, min_stock_level, reorder_quantity, created_by)
-                    OUTPUT INSERTED.id
+                    OUTPUT INSERTED.id INTO @tmp
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1, 1, ?)
+                            SELECT id FROM @tmp;
                 """, [
                     die_id, row.position_code, rev, category,
                     material_id, coating_id, supplier_id, row.reference_code or None,

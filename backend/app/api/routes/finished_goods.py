@@ -4,7 +4,7 @@ Inventory, Picking Orders, Stock overview, Expedition tracking.
 ~15 endpoints for the complete finished goods workflow.
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from datetime import datetime
 
@@ -22,7 +22,7 @@ router = APIRouter()
 # ── Pydantic Models ──────────────────────────────────────────────────
 
 class InventoryCreate(BaseModel):
-    company_id: int = 1
+    company_id: Optional[Any] = None
     product_id: Optional[UUID] = None
     of_id: Optional[UUID] = None
     lot_code: str = Field(..., min_length=1, max_length=30)
@@ -43,7 +43,7 @@ class InventoryUpdate(BaseModel):
     boxes_count: Optional[int] = None
 
 class PickingCreate(BaseModel):
-    company_id: int = 1
+    company_id: Optional[Any] = None
     order_id: Optional[UUID] = None
     delivery_note_id: Optional[UUID] = None
     assigned_to: Optional[UUID] = None

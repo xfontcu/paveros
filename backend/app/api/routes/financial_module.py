@@ -10,7 +10,7 @@ NOTA: La BD real usa:
   - Views: v_accounts_receivable, v_revenue_by_customer (no v_invoice_summary)
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
@@ -37,7 +37,7 @@ _VALID_PAYMENT_METHODS = {
 
 # -- Schemas --
 class InvoiceCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     customer_id: UUID
     order_id: Optional[UUID] = None
     delivery_note_id: Optional[UUID] = None

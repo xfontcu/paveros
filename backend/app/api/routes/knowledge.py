@@ -5,7 +5,7 @@ import hashlib
 import logging
 import os
 import uuid as uuid_mod
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form
 from pydantic import BaseModel, Field
@@ -51,7 +51,7 @@ _MAX_FILE_SIZE = 50 * 1024 * 1024
 
 class KnowledgeEntryCreate(BaseModel):
     """Datos para crear una entrada de conocimiento."""
-    company_id: int
+    company_id: Optional[Any] = None
     title: str = Field(..., min_length=5, max_length=300)
     content: str = Field(..., min_length=10)
     domain: str = Field(..., description="Dominio del conocimiento")

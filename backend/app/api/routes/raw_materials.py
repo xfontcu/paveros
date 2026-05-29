@@ -3,7 +3,7 @@ Gestión de lotes de materia prima con trazabilidad completa.
 Experto #9 (Logística): 'Saber dónde está cada bobina en tiempo real.'
 Experto #8 (IATF): 'Vincular certificado 3.1 a cada instancia de componente.'"""
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends, Body
 from pydantic import BaseModel, Field
@@ -28,7 +28,7 @@ _VALID_CERTIFICATE_TYPES = {"3.1", "3.2", "2.2", "2.1"}
 
 class RawMaterialLotCreate(BaseModel):
     """Datos para registrar un lote de materia prima recibido."""
-    company_id: int
+    company_id: Optional[Any] = None
     lot_code: str = Field(..., min_length=1, max_length=50)
     internal_lot_code: Optional[str] = None
     material_id: UUID

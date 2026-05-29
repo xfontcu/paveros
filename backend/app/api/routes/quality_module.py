@@ -2,7 +2,7 @@
 AMFE, Planes de Control, No Conformidades (8D), SPC, Certificados.
 Fix 2026-04-03: comp.company_id → comp.id en JOINs box00_adn.companies."""
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
@@ -34,7 +34,7 @@ _VALID_CERT_RESULTS = {"pendiente", "aprobado", "rechazado", "condicional"}
 
 class AmfeCreate(BaseModel):
     """Datos para crear un documento AMFE."""
-    company_id: int
+    company_id: Optional[Any] = None
     amfe_type: str
     title: str = Field(..., min_length=3, max_length=300)
     die_id: Optional[UUID] = None
@@ -64,7 +64,7 @@ class AmfeLineCreate(BaseModel):
 
 class ControlPlanCreate(BaseModel):
     """Datos para crear un plan de control."""
-    company_id: int
+    company_id: Optional[Any] = None
     plan_type: str
     title: str = Field(..., min_length=3, max_length=300)
     product_id: Optional[UUID] = None
@@ -74,7 +74,7 @@ class ControlPlanCreate(BaseModel):
 
 class NcrCreate(BaseModel):
     """Datos para crear una no conformidad."""
-    company_id: int
+    company_id: Optional[Any] = None
     ncr_type: str
     ncr_source: str
     severity_level: str = "menor"
@@ -108,7 +108,7 @@ class NcrUpdate(BaseModel):
 
 class SpcMeasurementCreate(BaseModel):
     """Datos para registrar una medición SPC."""
-    company_id: int
+    company_id: Optional[Any] = None
     die_id: Optional[UUID] = None
     manufacturing_order_id: Optional[UUID] = None
     control_plan_char_id: Optional[UUID] = None
@@ -123,7 +123,7 @@ class SpcMeasurementCreate(BaseModel):
 
 class CertificateCreate(BaseModel):
     """Datos para crear un certificado de calidad por lote."""
-    company_id: int
+    company_id: Optional[Any] = None
     manufacturing_order_id: UUID
     product_id: Optional[UUID] = None
     customer_id: Optional[UUID] = None
@@ -882,7 +882,7 @@ class HomologationChecklistCreate(BaseModel):
     """Datos para crear un checklist de homologación."""
     die_id: UUID
     product_id: Optional[UUID] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
     checklist_type: str = "homologacion_inicial"
     notes: Optional[str] = None
     use_template: bool = True

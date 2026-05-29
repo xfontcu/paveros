@@ -17,7 +17,7 @@ import logging
 import os
 import re
 import tempfile
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID, uuid4
 from datetime import date
 
@@ -94,9 +94,9 @@ class ProductCreate(BaseModel):
     project_code: Optional[str] = None
     customer_id: UUID
     product_family: Optional[str] = None
-    product_type: str = Field("stamped", pattern=r"^(stamped|formed|progressive|transfer|compound|assembly)$")
+    product_type: str = Field("stamped_part", pattern=r"^(stamped_part|bought_part|subassembly|welded_assembly|other)$")
     image_url: Optional[str] = None
-    company_id: int
+    company_id: Optional[Any] = None
 
 class ProductUpdate(BaseModel):
     name: Optional[str] = None
@@ -1274,27 +1274,29 @@ def list_die_map(
 @catch_api_errors
 def create_die_map(product_id: UUID, data: DieMapCreate, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Asociar un troquel a un producto."""
-    new_id = str(uuid4())
     sql = """
         DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO engineering.die_production_map (
-            id, die_id, product_id, cavities, cavities_description,
+            die_id, product_id, company_id, cavities, cavities_description,
             strokes_per_minute_target, pitch_mm, parts_per_stroke,
-            is_primary, valid_from, valid_to
+            is_primary, valid_from, valid_to, created_by
         ) OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                SELECT id FROM @tmp;
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        SELECT id FROM @tmp;
     """
     params = [
-        new_id, str(data.die_id), str(product_id),
+        str(data.die_id), str(product_id), current_user["company_id"],
         data.cavities, data.cavities_description,
         data.strokes_per_minute_target, data.pitch_mm, data.parts_per_stroke,
         data.is_primary,
         str(data.valid_from) if data.valid_from else None,
         str(data.valid_to) if data.valid_to else None,
+        current_user["staff_id"],
     ]
     result = db.execute_query(sql, params)
-    return result[0] if result else {"id": new_id}
+    if not result:
+        raise HTTPException(500, "Error al crear vínculo troquel→producto")
+    return result[0]
 
 @router.delete("/{product_id}/dies/{map_id}", dependencies=[Depends(require_security_level(4))])
 @catch_api_errors

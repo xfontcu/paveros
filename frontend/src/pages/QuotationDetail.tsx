@@ -673,7 +673,6 @@ function TabActividad({ quotationId }: { quotationId: string }) {
   const handleAdd = () => {
     if (!newAct.description.trim()) return
     createActivityMut.mutate({
-      company_id: 1,
       entity_type: 'quotation',
       entity_id: quotationId,
       activity_type: newAct.activity_type,

@@ -10,7 +10,7 @@ NOTA: La BD real usa:
   - No hay sequences ni vistas v_shipment_tracking / v_delivery_notes_overview
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
@@ -32,7 +32,7 @@ _VALID_RETURN_STATUSES = {
 
 # -- Schemas --
 class ShipmentCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     customer_id: UUID
     order_id: Optional[UUID] = None
     carrier: Optional[str] = None
@@ -41,14 +41,14 @@ class ShipmentCreate(BaseModel):
     notes: Optional[str] = None
 
 class DeliveryNoteCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     customer_id: UUID
     shipment_id: Optional[UUID] = None
     delivery_date: Optional[str] = None
     notes: Optional[str] = None
 
 class ReturnCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     customer_id: UUID
     delivery_note_id: Optional[UUID] = None
     reason: str = Field(..., min_length=5, max_length=500)

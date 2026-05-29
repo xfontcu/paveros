@@ -73,7 +73,7 @@ function CategorySpecsHint({ category }: { category: string }) {
 }
 
 const emptyForm = {
-  company_id: '20',
+  company_id: '',
   department_id: '',
   asset_code: '',
   name: '',

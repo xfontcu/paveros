@@ -223,7 +223,6 @@ function TabActividad({ orderId }: { orderId: string }) {
   const handleAdd = () => {
     if (!newAct.description.trim()) return
     createActivityMut.mutate({
-      company_id: 1,
       entity_type: 'order',
       entity_id: orderId,
       activity_type: newAct.activity_type,

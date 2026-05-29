@@ -43,12 +43,14 @@ def register_movement(db: Database, movement: dict, performed_by: str) -> dict:
     """
     # Insertar movimiento
     sql_mov = """
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.stock_movements
             (company_id, component_def_id, component_instance_id, movement_type,
              quantity, from_location_id, to_location_id, reference_document,
              unit_cost_eur, performed_by)
-        OUTPUT INSERTED.id
+        OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
         movement["company_id"], str(movement["component_def_id"]),

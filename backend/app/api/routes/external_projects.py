@@ -5,7 +5,7 @@ import hashlib
 import logging
 import os
 import uuid as uuid_mod
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form
 from pydantic import BaseModel, Field
@@ -49,7 +49,7 @@ _MAX_FILE_SIZE = 50 * 1024 * 1024
 
 class ExternalProjectCreate(BaseModel):
     """Datos para crear un proyecto externo."""
-    company_id: int
+    company_id: Optional[Any] = None
     project_name: str = Field(..., min_length=3, max_length=300)
     die_id: UUID
     supplier_id: UUID

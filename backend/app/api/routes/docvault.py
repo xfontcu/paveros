@@ -6,7 +6,7 @@ import logging
 import os
 import uuid as uuid_mod
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form, Body
 from pydantic import BaseModel, Field
@@ -280,7 +280,7 @@ async def upload_document(
     description: Optional[str] = Form(None),
     document_type: str = Form("otro"),
     confidentiality: str = Form("interno"),
-    company_id: int = Form(...),
+    company_id: Optional[Any] = Form(None),
     tags: Optional[str] = Form(None, description="Tags separados por coma"),
     entity_type: Optional[str] = Form(None),
     entity_id: Optional[str] = Form(None),
@@ -692,7 +692,11 @@ def add_tag(
         raise HTTPException(status_code=409, detail="Este tag ya existe")
 
     result = db.execute_query(
-        "INSERT INTO docvault.document_tags (document_id, tag) OUTPUT INSERTED.id VALUES (?, ?)",
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO docvault.document_tags (document_id, tag)
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?);
+           SELECT id FROM @tmp;""",
         [str(doc_id), data.tag]
     )
     return {"id": result[0]["id"], "message": "Tag anadido"}

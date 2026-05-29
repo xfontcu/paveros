@@ -85,7 +85,7 @@ export default function TimeEntryPanel() {
     if (submitting) return
     setSubmitting(true)
     try {
-      await createEntry.mutateAsync({ company_id: 20, activity_type: activityType })
+      await createEntry.mutateAsync({ activity_type: activityType })
       refetchEntries()
       refetchActive()
     } catch {

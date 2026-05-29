@@ -17,7 +17,6 @@ import {
 import { Button, Modal } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { useCreateWorkOrder, useDies, useDieBom, usePhasePreview } from '../hooks/useApi'
-import { useAuth } from '../contexts/AuthContext'
 import { extractItems, machiningTemplatesApi, workOrders as workOrdersApi } from '../services/api'
 import { normalizeApiList } from '../utils/normalizeApiList'
 import { safeCast } from '../utils/typeAdapters'
@@ -160,7 +159,6 @@ export default function WorkOrderCreate() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { user } = useAuth()
   const createWO = useCreateWorkOrder()
   const { data: diesData } = useDies()
 
@@ -330,7 +328,6 @@ export default function WorkOrderCreate() {
     if (!form.maintenance_type || !form.die_id || !form.description.trim()) return
 
     const payload: Record<string, unknown> = {
-      company_id: user?.company_id ?? 1,
       die_id: form.die_id,
       maintenance_type: form.maintenance_type,
       description: form.description.trim(),

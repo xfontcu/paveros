@@ -7,7 +7,7 @@ import logging
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
-from typing import Optional
+from typing import Any, Optional
 from app.database import Database, get_db
 from app.api.dependencies import get_current_user, rls_company_filter
 from app.api.error_handler_fixed import catch_api_errors
@@ -34,8 +34,8 @@ VALID_ASSIGN_TYPES = ("permanent", "temporary_pgo", "training", "emergency")
 
 class StaffAssignmentCreate(BaseModel):
     staff_id: str
-    home_company_id: int
-    working_company_id: int
+    home_company_id: Optional[Any] = None
+    working_company_id: Optional[Any] = None
     start_date: str
     end_date: Optional[str] = None
     assignment_type: str = "temporary_pgo"

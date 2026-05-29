@@ -4,7 +4,7 @@ Oficina Tecnica: Projects, Tasks, Time entries, Designer assignment, Reviews.
 ~15 endpoints for the complete design project workflow.
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from datetime import date, datetime
 
@@ -22,7 +22,7 @@ router = APIRouter()
 # ── Pydantic Models ──────────────────────────────────────────────────
 
 class ProjectCreate(BaseModel):
-    company_id: int = 1
+    company_id: Optional[Any] = None
     title: str = Field(..., min_length=3, max_length=300)
     description: Optional[str] = None
     customer_id: Optional[UUID] = None

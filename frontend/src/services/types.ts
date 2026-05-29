@@ -130,7 +130,8 @@ export interface WorkOrder {
 }
 
 export interface WOCreate {
-  company_id: number
+  /** Opcional: backend resuelve desde JWT current_user["company_id"]. */
+  company_id?: number
   die_id: string
   maintenance_type: MaintenanceType
   priority?: number

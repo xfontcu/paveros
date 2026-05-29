@@ -64,7 +64,7 @@ function ProductCreateForm() {
     description: '',
     customer_id: '',
     product_family: '',
-    product_type: 'stamped',
+    product_type: 'stamped_part',
     project_code: '',
   })
 
@@ -108,7 +108,7 @@ function ProductCreateForm() {
         project_code: prev.project_code || f.project_code || '',
         customer_id: prev.customer_id || f.customer_id || '',
         product_family: prev.product_family || f.product_family || '',
-        product_type: prev.product_type || f.product_type || 'stamped',
+        product_type: prev.product_type || f.product_type || 'stamped_part',
       }))
     } catch (err) {
       setError(`${t('productDetail.errorExtractingData')}: ${getErrorMessage(err)}`)
@@ -135,7 +135,7 @@ function ProductCreateForm() {
         product_family: form.product_family || undefined,
         product_type: form.product_type,
         project_code: form.project_code || undefined,
-        company_id: 0,
+        // company_id: backend resuelve desde JWT (no enviar 0 que viola ge=1)
       }) as { id: string }
       navigate(`/products/${result.id}`)
     } catch (err: unknown) {
@@ -300,15 +300,11 @@ function ProductCreateForm() {
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-1">{t('productDetail.productType')}</label>
               <select value={form.product_type} onChange={e => setForm(f => ({ ...f, product_type: e.target.value }))} className={inputClass}>
-                <option value="stamped">{t('productDetail.typeStamped')}</option>
                 <option value="stamped_part">{t('productDetail.typeStampedPart')}</option>
-                <option value="formed">{t('productDetail.typeFormed')}</option>
-                <option value="progressive">{t('productDetail.typeProgressive')}</option>
-                <option value="transfer">{t('productDetail.typeTransfer')}</option>
-                <option value="compound">{t('productDetail.typeCompound')}</option>
-                <option value="assembly">{t('productDetail.typeAssembly')}</option>
-                <option value="machined">{t('productDetail.typeMachined')}</option>
-                <option value="injection">{t('productDetail.typeInjection')}</option>
+                <option value="bought_part">{t('productDetail.typeBoughtPart')}</option>
+                <option value="subassembly">{t('productDetail.typeSubassembly')}</option>
+                <option value="welded_assembly">{t('productDetail.typeWeldedAssembly')}</option>
+                <option value="other">{t('productDetail.typeOther')}</option>
               </select>
             </div>
 

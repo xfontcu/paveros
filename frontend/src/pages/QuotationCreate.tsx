@@ -65,7 +65,6 @@ export default function QuotationCreate() {
     if (!form.customer_id || !form.part_description.trim()) return
 
     createMut.mutate({
-      company_id: 1,
       customer_id: form.customer_id,
       quotation_type: form.quotation_type,
       part_description: form.part_description,

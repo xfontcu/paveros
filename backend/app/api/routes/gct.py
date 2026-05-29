@@ -11,7 +11,7 @@ Tablas BD:
   - costing.v_gct_group_hourly_rate (vista precio hora grupo)
 """
 import logging
-from typing import Optional, List
+from typing import Any, Optional, List
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
@@ -38,7 +38,7 @@ class GctConfigUpdate(BaseModel):
 class GctStaffCostCreate(BaseModel):
     id: Optional[str] = None  # para update
     department_id: str
-    company_id: int
+    company_id: Optional[Any] = None
     fiscal_year: int = 2026
     employee_name: str = Field(..., min_length=2, max_length=150)
     is_direct: bool = True
@@ -49,7 +49,7 @@ class GctStaffCostCreate(BaseModel):
 class GctAssetCreate(BaseModel):
     id: Optional[str] = None
     department_id: str
-    company_id: int
+    company_id: Optional[Any] = None
     asset_name: str = Field(..., min_length=2, max_length=100)
     purchase_price_eur: float = Field(..., ge=0)
     useful_life_years: int = Field(5, ge=0, le=100)
@@ -60,7 +60,7 @@ class GctAssetCreate(BaseModel):
 class GctExpenseCreate(BaseModel):
     id: Optional[str] = None
     department_id: Optional[str] = None
-    company_id: int
+    company_id: Optional[Any] = None
     fiscal_year: int = 2026
     expense_type: str = Field("otro", max_length=30)
     expense_name: str = Field(..., min_length=2, max_length=100)

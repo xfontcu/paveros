@@ -7,7 +7,6 @@ import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Plus, Users, AlertTriangle, X, FileText, GripVertical, Trash2 } from 'lucide-react'
 import { Button, Card } from '../components/ui'
-import { useAuth } from '../contexts/AuthContext'
 import { useCreateMeeting, useMeetingStaffLookup, useMeetingTemplates, useTemplateAgenda } from '../hooks/useApi'
 import { extractItems } from '../services/api'
 import { useTranslation } from 'react-i18next'
@@ -62,7 +61,6 @@ interface TemplateItem {
 export default function MeetingCreate() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const createMut = useCreateMeeting()
   const { data: staffRaw } = useMeetingStaffLookup()
   const { data: templatesRaw } = useMeetingTemplates()
@@ -163,7 +161,6 @@ export default function MeetingCreate() {
 
     const payload: Record<string, unknown> = {
       title: form.title.trim(),
-      company_id: user?.company_id ?? 1,
       meeting_type: form.meeting_type || 'general',
       meeting_date: form.meeting_date
         ? (form.meeting_time

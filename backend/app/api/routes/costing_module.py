@@ -10,7 +10,7 @@ NOTA: La BD real usa:
   - Views: v_hourly_rate_calculation, v_project_profitability, v_die_total_cost
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends
 from pydantic import BaseModel, Field
@@ -35,7 +35,7 @@ _VALID_EXPENSE_TYPES = {
 
 # -- Schemas --
 class CostCenterCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     center_code: str = Field(..., min_length=2, max_length=20)
     center_name: str = Field(..., min_length=3, max_length=200)
     center_type: str = Field("directo")

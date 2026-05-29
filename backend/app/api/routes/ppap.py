@@ -13,7 +13,7 @@ Endpoints:
 """
 import logging
 from datetime import datetime, timezone
-from typing import Optional, List
+from typing import Any, Optional, List
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Depends
@@ -60,7 +60,7 @@ class PpapCreate(BaseModel):
     customer_name: str
     die_id: Optional[str] = None
     ppap_level: int = Field(default=3, ge=1, le=5)
-    company_id: int = 1
+    company_id: Optional[Any] = None
 
 
 class ElementUpdate(BaseModel):

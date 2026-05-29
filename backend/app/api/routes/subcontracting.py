@@ -22,7 +22,7 @@ Endpoints:
 """
 import logging
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Depends
@@ -39,7 +39,7 @@ router = APIRouter()
 # ── Models ────────────────────────────────────────────────────────────────
 
 class OrderCreate(BaseModel):
-    company_id: int = 1
+    company_id: Optional[Any] = None
     wo_id: Optional[str] = None
     component_def_id: Optional[str] = None
     supplier_id: Optional[str] = None

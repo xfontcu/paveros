@@ -9,7 +9,6 @@ import { normalizeApiList } from '../utils/normalizeApiList'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Upload, FileText, X, Tag, FolderOpen } from 'lucide-react'
 import { useDocVaultRepositories, useDocVaultUpload } from '../hooks/useApi'
-import { useAuth } from '../contexts/AuthContext'
 import clsx from 'clsx'
 
 // ---- Config ----
@@ -61,7 +60,6 @@ export default function DocumentUpload() {
   const { t } = useTranslation()
   const { t: _t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const uploadMut = useDocVaultUpload()
   const { data: reposRaw } = useDocVaultRepositories()
   const repos = normalizeApiList<Repository>(reposRaw)
@@ -134,7 +132,6 @@ export default function DocumentUpload() {
     formData.append('title', title.trim())
     formData.append('document_type', documentType)
     formData.append('confidentiality', confidentiality)
-    formData.append('company_id', String(user?.company_id || 1))
     if (description.trim()) formData.append('description', description.trim())
     if (tags.length > 0) formData.append('tags', tags.join(','))
 

@@ -9,7 +9,7 @@ Rol 16 (KPIs): CO2/pieza como indicador estratégico
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from typing import Optional
+from typing import Any, Optional
 from app.api.dependencies import get_current_user, require_security_level, rls_company_filter
 from app.database import db
 from app.api.error_handler_fixed import catch_api_errors
@@ -109,7 +109,7 @@ async def list_carbon_targets(
     return {"targets": rows, "count": len(rows)}
 
 class CarbonTargetCreate(BaseModel):
-    company_id: int
+    company_id: Optional[Any] = None
     target_year: int
     target_quarter: Optional[int] = None
     target_co2_tons: float

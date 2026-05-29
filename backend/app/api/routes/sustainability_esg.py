@@ -6,7 +6,7 @@ Rol 17 (Sostenibilidad): generosidad intergeneracional
 """
 
 import logging
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from app.database import db
@@ -29,7 +29,7 @@ class EnergyReadingCreate(BaseModel):
     shift_date: str
     shift_number: Optional[int] = None
     cost_eur: Optional[float] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
 
 
 class PCFCreate(BaseModel):
@@ -44,7 +44,7 @@ class PCFCreate(BaseModel):
     total_co2_kg: float = 0
     co2_per_piece_kg: Optional[float] = None
     pieces_produced: Optional[int] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
 
 
 class TargetUpdate(BaseModel):
@@ -60,7 +60,7 @@ class WasteRecordCreate(BaseModel):
     waste_date: str
     recycler_name: Optional[str] = None
     revenue_eur: Optional[float] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
 
 
 class WaterConsumptionCreate(BaseModel):
@@ -69,7 +69,7 @@ class WaterConsumptionCreate(BaseModel):
     reading_date: str
     area: Optional[str] = None
     cost_eur: Optional[float] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
 
 
 class SupplierEsgScoreCreate(BaseModel):
@@ -81,7 +81,7 @@ class SupplierEsgScoreCreate(BaseModel):
     overall_score: Optional[float] = None
     certifications: Optional[str] = None
     notes: Optional[str] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

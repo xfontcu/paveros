@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from typing import Optional
+from typing import Any, Optional
 from app.database import db
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter
 from app.api.error_handler_fixed import catch_api_errors
@@ -10,7 +10,7 @@ router = APIRouter()
 # ── Pydantic models ──────────────────────────────────────────────────────────
 
 class SupplierCreate(BaseModel):
-    company_id: int = 20
+    company_id: Optional[Any] = None
     name: str
     tax_id: Optional[str] = None
     tier_level: int = 1

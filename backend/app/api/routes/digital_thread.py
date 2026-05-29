@@ -4,7 +4,7 @@ Endpoints para Digital Thread, Production Capabilities, Performance Matrix,
 Shift Handovers, Process Parameters y Performance Monitoring.
 """
 import logging
-from typing import Optional
+from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from app.database import db
@@ -37,7 +37,7 @@ class ProductionCapabilityCreate(BaseModel):
     min_value: Optional[float] = None
     max_value: Optional[float] = None
     unit: Optional[str] = None
-    company_id: int = 20
+    company_id: Optional[Any] = None
     notes: Optional[str] = None
 
 
@@ -71,7 +71,7 @@ class ShiftHandoverCreate(BaseModel):
     shift_from: str
     shift_to: str
     area_name: str
-    company_id: int = 20
+    company_id: Optional[Any] = None
     operator_from: Optional[str] = None
     operator_to: Optional[str] = None
     pending_issues: Optional[str] = None

@@ -8,7 +8,7 @@ Rol 3  (Ciberseguridad): trazabilidad de operaciones
 import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from typing import Optional
+from typing import Any, Optional
 from app.api.dependencies import get_current_user, require_security_level, rls_company_filter
 from app.database import db
 from app.api.error_handler_fixed import catch_api_errors
@@ -26,7 +26,7 @@ class SupplierRatingUpdate(BaseModel):
 
 class PurchaseOrderCreate(BaseModel):
     supplier_id: str
-    company_id: int
+    company_id: Optional[Any] = None
     currency: str = "EUR"
     notes: Optional[str] = None
 
