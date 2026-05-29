@@ -615,13 +615,15 @@ class FeatureClassifier:
 
         try:
             rows = database.execute_query(
-                """INSERT INTO engineering.feature_rules
+                """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+                   INSERT INTO engineering.feature_rules
                    (id, rule_name, feature_type, surface_type,
                     min_diameter_mm, max_diameter_mm,
                     min_depth_mm, max_depth_mm,
                     is_through, confidence_threshold, priority, created_by)
-                   OUTPUT INSERTED.id
-                   VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, 0.65, 80, ?)""",
+                   OUTPUT INSERTED.id INTO @tmp
+                   VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, 0.65, 80, ?);
+                   SELECT id FROM @tmp;""",
                 (
                     rule_name,
                     feature_type,

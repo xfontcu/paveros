@@ -412,7 +412,8 @@ class GeometryAnalysisService:
 
         try:
             result = database.execute_query(
-                """INSERT INTO engineering.geometry_analysis
+                """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+                   INSERT INTO engineering.geometry_analysis
                    (id, source_file_path, source_file_name, source_file_hash,
                     file_format, file_size_bytes, die_id, component_def_id, strip_design_id,
                     num_solids, num_faces, num_edges, num_vertices,
@@ -424,7 +425,7 @@ class GeometryAnalysisService:
                     analysis_status, analysis_engine, analysis_duration_ms,
                     error_message, analyzed_at, analyzed_by,
                     ai_description, ai_suggestions)
-                OUTPUT INSERTED.id
+                OUTPUT INSERTED.id INTO @tmp
                 VALUES
                    (NEWID(), ?, ?, ?,
                     ?, ?, ?, ?, ?,
@@ -436,7 +437,8 @@ class GeometryAnalysisService:
                     ?, ?,
                     ?, ?, ?,
                     ?, ?, ?,
-                    ?, ?)""",
+                    ?, ?);
+                   SELECT id FROM @tmp;""",
                 (
                     analysis.get("source_file_path"),
                     analysis.get("source_file_name"),

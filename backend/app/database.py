@@ -534,16 +534,28 @@ class Database:
             Lista de diccionarios con los resultados.
         """
         t0 = time.monotonic()
+        # SET NOCOUNT ON suprime los mensajes de "rows affected" que pyodbc
+        # confunde con resultsets vacíos. Necesario para SQL multi-statement
+        # tipo "DECLARE @tmp TABLE...; INSERT...OUTPUT INTO @tmp; SELECT * FROM @tmp"
+        # (208 fixes S8.2 + crear troquel + vincular productos). Fix raíz 2026-05-29.
+        sql_with_nocount = sql if "SET NOCOUNT ON" in sql.upper()[:120] else "SET NOCOUNT ON; " + sql
         with self.connection() as conn:
             conn.timeout = self._query_timeout
             cur = conn.cursor()
             try:
                 if params:
-                    cur.execute(sql, params)
+                    cur.execute(sql_with_nocount, params)
                 else:
-                    cur.execute(sql)
+                    cur.execute(sql_with_nocount)
 
-                columns = [desc[0] for desc in cur.description] if cur.description else []
+                # Avanzar al primer resultset que tenga columnas (descartar batches
+                # de INSERT/UPDATE/DELETE sin rowsets explícitos).
+                while cur.description is None:
+                    if not cur.nextset():
+                        # No hay más resultsets — el SQL no devolvió datos.
+                        return []
+
+                columns = [desc[0] for desc in cur.description]
                 rows = cur.fetchall()
                 elapsed = time.monotonic() - t0
                 if elapsed > _SLOW_QUERY_THRESHOLD:
