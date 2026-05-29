@@ -12,8 +12,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, Plus, ClipboardList, AlertTriangle, Search,
   ChevronDown, ChevronRight, Clock, Wrench, User, Cpu,
-  Check, RotateCcw, Zap, FileStack, X,
+  Check, RotateCcw, Zap, FileStack, X, ShieldCheck, FileSignature,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { Button, Modal } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { useCreateWorkOrder, useDies, useDieBom, usePhasePreview } from '../hooks/useApi'
@@ -193,6 +194,30 @@ export default function WorkOrderCreate() {
     }
   }, [paramDieId, diesList]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ---- IATF check (Concilio Calidad+Auditor — norma IATF §8.5.2) ----
+  interface IatfBlocker {
+    code: string
+    message: string
+    action: string
+    next_url: string
+    pending_drawing_ids?: string[]
+  }
+  interface IatfStatus {
+    die_id: string
+    die_number: string
+    can_create_wo: boolean
+    drawings_count: number
+    approved_drawings_count: number
+    blockers: IatfBlocker[]
+    approved_drawings: Array<{ id: string; drawing_code: string; revision: string; engineer_signed_at: string }>
+  }
+  const { data: iatf } = useQuery<IatfStatus>({
+    queryKey: ['wo-iatf-check', form.die_id],
+    queryFn: () => workOrdersApi.iatfCheck(form.die_id),
+    enabled: Boolean(form.die_id),
+    staleTime: 15000,
+  })
+
   // ---- BOM / Component selection ----
   const { data: bomData, isLoading: bomLoading } = useDieBom(form.die_id)
   const bomItems = useMemo(() => {
@@ -326,6 +351,10 @@ export default function WorkOrderCreate() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.maintenance_type || !form.die_id || !form.description.trim()) return
+    if (iatf && !iatf.can_create_wo) {
+      alert(t('workOrderCreate.iatfBlockMessage', { defaultValue: 'No puede emitir la OT: faltan requisitos IATF (plano + firma ingeniero). Ver sección IATF abajo.' }))
+      return
+    }
 
     const payload: Record<string, unknown> = {
       die_id: form.die_id,
@@ -377,7 +406,12 @@ export default function WorkOrderCreate() {
     )
   }
 
-  const canSubmit = form.maintenance_type && form.die_id && form.description.trim().length > 0
+  const canSubmit = Boolean(
+    form.maintenance_type &&
+    form.die_id &&
+    form.description.trim().length > 0 &&
+    (!iatf || iatf.can_create_wo)
+  )
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -471,6 +505,43 @@ export default function WorkOrderCreate() {
               </div>
             )}
           </div>
+
+          {/* ═══ IATF 16949 §8.5.2 Compliance Check ═══ */}
+          {form.die_id && iatf && (
+            <div className={`space-y-2 p-4 rounded-lg border ${iatf.can_create_wo ? 'bg-green-900/20 border-green-700' : 'bg-red-900/20 border-red-700'}`}>
+              <div className="flex items-center gap-2">
+                {iatf.can_create_wo
+                  ? <ShieldCheck size={18} className="text-green-400" />
+                  : <AlertTriangle size={18} className="text-red-400" />}
+                <h3 className="text-sm font-semibold text-gray-100">
+                  {t('workOrderCreate.iatfTitle', { defaultValue: 'IATF 16949 §8.5.2 — Aprobación previa plano' })}
+                </h3>
+                <span className={`ml-auto text-xs font-mono px-2 py-0.5 rounded ${iatf.can_create_wo ? 'bg-green-700 text-green-100' : 'bg-red-700 text-red-100'}`}>
+                  {iatf.can_create_wo ? 'OK' : 'BLOQUEADO'}
+                </span>
+              </div>
+              {iatf.can_create_wo ? (
+                <p className="text-xs text-green-300">
+                  {iatf.approved_drawings_count} plano(s) aprobado(s) y firmado(s).
+                  Trigger BD <code className="text-green-200">trg_require_engineer_signature_on_work_order</code> aprobará.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {iatf.blockers.map((b, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-red-200">
+                      <FileSignature size={14} className="mt-0.5 flex-shrink-0" />
+                      <div className="flex-1">
+                        <div>{b.message}</div>
+                        <a href={b.next_url} className="inline-block mt-1 text-red-300 underline hover:text-red-100">
+                          {t('workOrderCreate.iatfGoToDie', { defaultValue: 'Ir a ficha troquel →' })}
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ═══ BOM Component Selection ═══ */}
           {form.die_id && (

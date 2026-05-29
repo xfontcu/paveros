@@ -161,6 +161,7 @@ export const workOrders = {
   list: (params?: Record<string, unknown>) => api.get('/work-orders/', { params }).then(r => r.data),
   get: (id: string) => api.get(`/work-orders/${id}`).then(r => r.data),
   create: (data: WOCreate) => api.post('/work-orders/', data).then(r => r.data),
+  iatfCheck: (dieId: string) => api.get(`/work-orders/iatf-check/${dieId}`).then(r => r.data),
   update: (id: string, data: Record<string, unknown>) => api.put(`/work-orders/${id}`, data).then(r => r.data),
   addComponent: (id: string, data: Record<string, unknown>) => api.post(`/work-orders/${id}/components`, data).then(r => r.data),
   listComponents: (id: string) => api.get(`/work-orders/${id}/components`).then(r => r.data),

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from enum import Enum
-from typing import Optional, List
+from typing import Any, Optional, List
 from uuid import UUID
 from pydantic import BaseModel, Field
 
@@ -51,7 +51,7 @@ class WOComponentAutoLoad(BaseModel):
 
 
 class WorkOrderCreate(WorkOrderBase):
-    company_id: int
+    company_id: Optional[Any] = None
     components: Optional[List[WOComponentAutoLoad]] = None
 
 

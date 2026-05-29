@@ -26,6 +26,82 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 db_retry_strategy = DatabaseRecoveryStrategy()
 
+
+@router.get("/iatf-check/{die_id}")
+@catch_api_errors
+def iatf_check(
+    die_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Verifica pre-requisitos IATF 16949 antes de crear OT.
+
+    Trigger BD `trg_require_engineer_signature_on_work_order` exige que el
+    die tenga al menos un `engineering.die_drawings` is_active=1 con un
+    `engineering.engineering_reviews` approval_status='APPROVED' + signature
+    + signed_date. Sin esto, INSERT de work_order falla 50000.
+
+    Concilio Jefe Calidad (Experto 4) + Auditor IATF (Experto 26):
+    norma IATF §8.5.2 requiere trazabilidad del aprobador del plano antes
+    de emitir OT manufacturing. Wizard frontend usa este endpoint para
+    bloquear submit y guiar al Director al paso faltante.
+    """
+    die = db.execute_query(
+        "SELECT id, die_number, company_id FROM engineering.dies WHERE id = ? AND is_active = 1",
+        [str(die_id)]
+    )
+    if not die:
+        raise HTTPException(404, "Troquel no encontrado o inactivo")
+    die_row = die[0]
+
+    drawings = db.execute_query(
+        """SELECT d.id, d.drawing_code, d.revision, d.status, d.engineer_signed_at,
+                  (SELECT TOP 1 er.id FROM engineering.engineering_reviews er
+                    WHERE er.drawing_id = d.id
+                      AND er.approval_status = 'APPROVED'
+                      AND er.signature IS NOT NULL
+                      AND er.signed_date IS NOT NULL
+                      AND er.is_active = 1) AS approved_review_id
+           FROM engineering.die_drawings d
+           WHERE d.die_id = ? AND d.is_active = 1
+           ORDER BY d.created_at DESC""",
+        [str(die_id)]
+    )
+    has_drawing = len(drawings) > 0
+    approved = [d for d in drawings if d.get("approved_review_id")]
+    has_approved_review = len(approved) > 0
+
+    blockers = []
+    if not has_drawing:
+        blockers.append({
+            "code": "NO_DRAWING",
+            "message": "Troquel sin plano. Subir plano (engineering.die_drawings) antes de crear OT.",
+            "action": "upload_drawing",
+            "next_url": f"/dies/{die_id}",
+        })
+    elif not has_approved_review:
+        blockers.append({
+            "code": "NO_APPROVED_REVIEW",
+            "message": "Plano(s) sin aprobación de ingeniero firmada (engineering_reviews APPROVED + signature + signed_date).",
+            "action": "request_engineer_approval",
+            "next_url": f"/dies/{die_id}",
+            "pending_drawing_ids": [str(d["id"]) for d in drawings if not d.get("approved_review_id")],
+        })
+
+    return {
+        "die_id": str(die_id),
+        "die_number": die_row.get("die_number"),
+        "can_create_wo": len(blockers) == 0,
+        "drawings_count": len(drawings),
+        "approved_drawings_count": len(approved),
+        "blockers": blockers,
+        "approved_drawings": [
+            {"id": str(d["id"]), "drawing_code": d.get("drawing_code"),
+             "revision": d.get("revision"), "engineer_signed_at": d.get("engineer_signed_at")}
+            for d in approved
+        ],
+    }
+
 # FIX 2.15: Exhaustive State Machine for Work Orders
 # Mapa: estado_actual → set(estados_destino_permitidos)
 # Estados flujo: draft → pending → assigned → in_progress ⇄ on_hold → completed OR cancelled (terminal)
@@ -281,9 +357,29 @@ async def create_work_order(data: WorkOrderCreate, db: Database = Depends(get_db
             perform_create_work_order,
             operation_name="create_work_order"
         )
-    except DatabaseFailureError as e:
-        logger.error(f"Work order creation failed: {e.detail}")
-        raise HTTPException(status_code=503, detail="Database unavailable")
+    except HTTPException:
+        raise
+    except Exception as e:
+        # DatabaseFailureError esta duplicada en app.exceptions y retry_patterns:
+        # capturamos por nombre de clase + contenido para evitar import ambiguo.
+        exc_name = type(e).__name__
+        detail_str = " ".join([
+            str(getattr(e, "detail", "") or ""),
+            str(getattr(e, "internal_detail", "") or ""),
+            str(e),
+        ])
+        if "firma de ingeniero en plano aprobado" in detail_str:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "IATF_NO_APPROVED_DRAWING",
+                    "message": "No se puede emitir la OT: el troquel requiere al menos un plano con firma de ingeniero aprobada (IATF 16949 §8.5.2). Use /work-orders/iatf-check/{die_id} para diagnosticar.",
+                },
+            )
+        if exc_name in ("DatabaseFailureError", "DependencyFailureError"):
+            logger.error(f"Work order creation failed: {detail_str[:300]}")
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        raise
 
     return result
 
