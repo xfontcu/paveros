@@ -298,6 +298,8 @@ const ConcilioV27Dashboard = lazy(() => import('./pages/ConcilioV27Dashboard'))
 
 // NM2-2: Historial sesiones GDPR Art.14 + TISAX L4
 const MySessions = lazy(() => import('./pages/MySessions'))
+// NM2-1: Credenciales biométricas GDPR Art. 7.3 derecho revocación
+const BiometricCredentials = lazy(() => import('./pages/BiometricCredentials'))
 
 // M147: 45 Experts
 const TVDisplay = lazy(() => import('./pages/TVDisplay'))
@@ -816,6 +818,7 @@ function AppContent() {
         <Route path="/profile/gdpr" element={<RequireAuth minLevel={1}><GDPRConsentPanelWrapper /></RequireAuth>} />
         {/* NM2-2: historial sesiones GDPR Art.14 + TISAX L4 (minLevel=1: todos los usuarios) */}
         <Route path="/my-sessions" element={<RequireAuth minLevel={1}><MySessions /></RequireAuth>} />
+        <Route path="/my/biometric-credentials" element={<RequireAuth minLevel={1}><BiometricCredentials /></RequireAuth>} />
         <Route path="/ai/hitl" element={<RequireAuth minLevel={3}><AIHITLPanelWrapper /></RequireAuth>} />
         <Route path="/ai-dashboard" element={<RequireAuth minLevel={3}><IADashboard /></RequireAuth>} />
         <Route path="/rrhh/iluo" element={<RequireAuth minLevel={3}><ILUODashboard /></RequireAuth>} />
