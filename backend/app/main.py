@@ -40,6 +40,9 @@ from app.workers.concilio_worker import concilio_worker_loop             # V452 
 from app.workers.speech_worker import speech_worker_loop                 # V501 F3 BD habla Piper TTS 2026-05-27
 from app.workers.visi_trigger_worker import visi_trigger_worker_loop      # V510 VISI hotkey VBA trigger 2026-05-27
 from app.workers.claude_session_capture import claude_session_capture_loop  # V512 captura conversaciones Claude 2026-05-27
+from app.workers.epi_expiry_notifier import epi_expiry_notifier_loop          # V594 ISO 45001 EPI caducidad 2026-05-30
+from app.workers.calibration_scheduler import calibration_scheduler_loop      # V593 ISO 17025 calibración 2026-05-30
+from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # V590 ISO 22301 BCP componentes críticos 2026-05-30
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -408,8 +411,32 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [claude_session_capture] no pudo iniciarse: %s", e)
 
+        # Worker 16: EPI Expiry Notifier (V594, 2026-05-30) — ISO 45001 §8.1.2
+        try:
+            t = asyncio.create_task(epi_expiry_notifier_loop(), name="epi_expiry_notifier")
+            _worker_tasks.append(t)
+            logger.info("Worker [epi_expiry_notifier] iniciado.")
+        except Exception as e:
+            logger.error("Worker [epi_expiry_notifier] no pudo iniciarse: %s", e)
+
+        # Worker 17: Calibration Scheduler (V593, 2026-05-30) — ISO 17025 §6.4
+        try:
+            t = asyncio.create_task(calibration_scheduler_loop(), name="calibration_scheduler")
+            _worker_tasks.append(t)
+            logger.info("Worker [calibration_scheduler] iniciado.")
+        except Exception as e:
+            logger.error("Worker [calibration_scheduler] no pudo iniciarse: %s", e)
+
+        # Worker 18: BCP Health Monitor (V590, 2026-05-30) — ISO 22301 §8.4
+        try:
+            t = asyncio.create_task(bcp_health_monitor_loop(), name="bcp_health_monitor")
+            _worker_tasks.append(t)
+            logger.info("Worker [bcp_health_monitor] iniciado.")
+        except Exception as e:
+            logger.error("Worker [bcp_health_monitor] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 15", active)
+        logger.info("Workers/one-shots activos: %d / 18", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
