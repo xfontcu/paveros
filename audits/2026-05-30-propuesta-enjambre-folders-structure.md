@@ -1,8 +1,15 @@
 # Propuesta estructura `F:/PaverOS/enjambre/` — Simulación Cajas+Cúpula+Hub
 
 **Estado**: BORRADOR Director propuso 2026-05-30 (tarea #130 cola)
-**Alineación**: ADR-025 enjambre Hub-Cajas air-gapped (directiva permanente) + Constitución 41 Cajas + 16 mecanismos Cúpula
+**Alineación**: ADR-025 enjambre Hub-Cajas air-gapped (directiva permanente) + Constitución 41 Cajas + 16 mecanismos Cúpula + ADR-036 Mesh bidireccional (2026-05-30 directiva permanente)
 **Pre-flight necesario**: Concilio Forense decisión (Concilio 46 expertos cajas-numeración + cuáles compartidas vs por-empresa)
+
+> ⚠️ **DIRECTIVA MESH (Director 2026-05-30)**: todas las cajas conectadas modo enjambre mesh.
+> Actualización en caja principal → propagación automática al resto.
+> Aprendizaje IA bidireccional Hub↔Cajas + Cajas↔Cajas.
+> Mismo principio para ciberseguridad (IoC propagation + quarantine auto).
+> Cada caja en esta estructura debe diseñarse para mesh (no estrella).
+> Ver [[enjambre-mesh-aprendizaje-bidireccional-seguridad]]
 
 ---
 
