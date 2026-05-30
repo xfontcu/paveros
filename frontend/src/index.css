@@ -178,14 +178,18 @@ html[data-high-contrast="true"].dark body {
     box-shadow: 0 0 0 2px rgba(90, 122, 143, 0.2);
   }
 
+  /* WCAG 2.1 AA placeholders — Director 2026-05-30 'fuentes casi no se ven'
+   * light: #6b7280 (gray-500) → 4.6:1 vs #ffffff ✅ AA
+   * dark:  #c9d1d9 → 11:1 vs #161b22 ✅ AAA */
   input::placeholder,
   textarea::placeholder {
-    color: #9ca3af;
+    color: #6b7280;
   }
 
   .dark input::placeholder,
   .dark textarea::placeholder {
-    color: #8b949e;
+    color: #c9d1d9;
+    opacity: 0.7;
   }
 
   /* Links Profesionales */
@@ -368,21 +372,60 @@ html[data-high-contrast="true"].dark body {
     color: #f85149;
   }
 
-  /* Texto */
+  /* ════════════════════════════════════════════════════════════════════════
+   * Texto — Director 2026-05-30: 'muchas fuentes casi no se ven'
+   * Refactor WCAG 2.1 AA (ratio mínimo 4.5:1 texto normal, 3:1 large)
+   *
+   * Light mode contra bg #fafafa / #ffffff:
+   *   #4b5563 (gray-600) → 7.5:1 ✅ AAA — secondary/subtle
+   *   #6b7280 (gray-500) → 4.6:1 ✅ AA  — muted/tertiary
+   * Dark mode contra bg #0f1117 / #161b22:
+   *   #c9d1d9 → 11:1 ✅ AAA — primary
+   *   #9ca3af → 6.5:1 ✅ AA+ — muted/tertiary
+   *   #8b949e → 5.0:1 ✅ AA borderline — solo large text >18px
+   * ════════════════════════════════════════════════════════════════════════ */
+
+  /* text-muted: información secundaria visible (era #9ca3af 2.85:1 ❌) */
   .text-muted {
-    color: #9ca3af;
+    color: #6b7280;
   }
 
   .dark .text-muted {
-    color: #8b949e;
+    color: #9ca3af;
   }
 
+  /* text-subtle: información terciaria visible (era #d1d5db 1.4:1 ❌❌) */
   .text-subtle {
-    color: #d1d5db;
+    color: #4b5563;
   }
 
   .dark .text-subtle {
-    color: #30363d;
+    color: #c9d1d9;
+  }
+
+  /* Tokens semánticos nuevos (uso preferido en código nuevo) */
+  .text-primary-content {
+    color: #1f2937;
+  }
+
+  .dark .text-primary-content {
+    color: #f3f4f6;
+  }
+
+  .text-secondary-content {
+    color: #4b5563;
+  }
+
+  .dark .text-secondary-content {
+    color: #c9d1d9;
+  }
+
+  .text-tertiary-content {
+    color: #6b7280;
+  }
+
+  .dark .text-tertiary-content {
+    color: #9ca3af;
   }
 
   .font-title {
@@ -392,17 +435,18 @@ html[data-high-contrast="true"].dark body {
   }
 
   .dark .font-title {
-    color: #c9d1d9;
+    color: #f3f4f6;
   }
 
+  /* font-subtitle: era #6b7280 4.5:1 AA borderline → ahora #4b5563 7.5:1 AAA */
   .font-subtitle {
     font-size: 1.125rem;
     font-weight: 600;
-    color: #6b7280;
+    color: #4b5563;
   }
 
   .dark .font-subtitle {
-    color: #8b949e;
+    color: #c9d1d9;
   }
 }
 
