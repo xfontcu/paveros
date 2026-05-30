@@ -218,6 +218,7 @@ from app.api.routes import (
     material_recommendations,  # V599+V600 Director 2026-05-30 material estampado→componentes
     qr_decode,                 # NM3-2 ISO 45001 §10.2 QR scan máquina/troquel 2026-05-30
     enjambre,                  # ADR-025 enjambre folder introspection 2026-05-30
+    system_health_executive,   # Health aggregator ejecutivo Director 2026-05-30
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -650,6 +651,7 @@ app.include_router(analytics.router, prefix=f"{settings.API_PREFIX}", tags=["Ana
 app.include_router(material_recommendations.router, prefix=f"{settings.API_PREFIX}", tags=["Material Recommendations"])
 app.include_router(qr_decode.router, prefix=f"{settings.API_PREFIX}", tags=["QR Decode"])
 app.include_router(enjambre.router, prefix=f"{settings.API_PREFIX}", tags=["Enjambre Introspection"])
+app.include_router(system_health_executive.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Executive"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
 app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
 app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])
