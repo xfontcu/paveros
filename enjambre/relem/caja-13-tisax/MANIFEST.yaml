@@ -1,0 +1,28 @@
+# MANIFEST.yaml — Caja 13 tisax Relem
+schema_version: 1.0
+caja:
+  numero: 13
+  slug: tisax
+  empresa: relem
+  tier: full
+  shared_group: false
+
+primary_iaa_models:
+    - paverbd-security
+
+normativas_compliance:
+  - TISAX L4
+  - ISO 27001
+  - VDA
+
+hardware_h3:
+  cpu_min_cores: 8
+  ram_gb_min: 32
+  gpu_vram_gb_min: 12
+  disk_gb_min: 256
+
+migration_h3_status:
+  estructura_folder: complete
+  manifest_yaml: complete
+  poblado_experto: pending
+  director_signature: pending

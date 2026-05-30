@@ -1,0 +1,29 @@
+# MANIFEST.yaml — Caja 15 ingenieria Grupo
+schema_version: 1.0
+caja:
+  numero: 15
+  slug: ingenieria
+  empresa: grupo
+  tier: full
+  shared_group: true
+
+primary_iaa_models:
+    - paverbd-mdct-classifier
+    - paverbd-drawing-analyzer
+
+normativas_compliance:
+  - IATF 16949 §8.3
+  - MDCT v6.3
+  - ISO 9001
+
+hardware_h3:
+  cpu_min_cores: 8
+  ram_gb_min: 32
+  gpu_vram_gb_min: 12
+  disk_gb_min: 256
+
+migration_h3_status:
+  estructura_folder: complete
+  manifest_yaml: complete
+  poblado_experto: pending
+  director_signature: pending

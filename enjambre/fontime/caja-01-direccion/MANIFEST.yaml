@@ -1,0 +1,27 @@
+# MANIFEST.yaml — Caja 1 direccion Fontime
+schema_version: 1.0
+caja:
+  numero: 1
+  slug: direccion
+  empresa: fontime
+  tier: standard
+  shared_group: false
+
+primary_iaa_models:
+    []
+
+normativas_compliance:
+  - ISO 9001
+  - TISAX
+
+hardware_h3:
+  cpu_min_cores: 4
+  ram_gb_min: 16
+  gpu_vram_gb_min: 8
+  disk_gb_min: 128
+
+migration_h3_status:
+  estructura_folder: complete
+  manifest_yaml: complete
+  poblado_experto: pending
+  director_signature: pending

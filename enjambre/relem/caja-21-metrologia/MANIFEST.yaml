@@ -1,0 +1,28 @@
+# MANIFEST.yaml — Caja 21 metrologia Relem
+schema_version: 1.0
+caja:
+  numero: 21
+  slug: metrologia
+  empresa: relem
+  tier: full
+  shared_group: false
+
+primary_iaa_models:
+    - paverbd-msa-gauge-rr
+
+normativas_compliance:
+  - ISO 17025
+  - IATF 16949 §7.1.5
+  - MSA 4th Ed.
+
+hardware_h3:
+  cpu_min_cores: 8
+  ram_gb_min: 32
+  gpu_vram_gb_min: 12
+  disk_gb_min: 256
+
+migration_h3_status:
+  estructura_folder: complete
+  manifest_yaml: complete
+  poblado_experto: pending
+  director_signature: pending
