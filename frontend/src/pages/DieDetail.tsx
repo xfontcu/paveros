@@ -770,6 +770,12 @@ export default function DieDetail() {
                 </div>
               ))}
             </dl>
+            {/* V599 Director 2026-05-30: Material a estampar — visible + editor inline */}
+            <StampingMaterialEditor dieId={String(d.id)}
+              currentMaterialId={d.stamping_material_id as string | null | undefined}
+              currentMaterialName={d.stamping_material_name as string | null | undefined}
+              currentMaterialFamily={d.stamping_material_family as string | null | undefined}
+            />
           </Card>
           <div className="space-y-4">
             <Card title={t('dieDetail.maintenanceSection')}>
@@ -1125,6 +1131,118 @@ export default function DieDetail() {
                 {savingEdit ? t('dieDetail.saving') : t('common.save')}
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+// ── V599+V600 Director 2026-05-30: Editor inline material a estampar ─────────
+
+interface StampingMaterialEditorProps {
+  dieId: string
+  currentMaterialId: string | null | undefined
+  currentMaterialName: string | null | undefined
+  currentMaterialFamily: string | null | undefined
+}
+
+function StampingMaterialEditor({
+  dieId, currentMaterialId, currentMaterialName, currentMaterialFamily,
+}: StampingMaterialEditorProps) {
+  const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(false)
+  const [selected, setSelected] = useState<string>(currentMaterialId || '')
+  const [materials, setMaterials] = useState<Array<{
+    code: string; name: string; material_family: string
+  }>>([])
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!editing) return
+    import('../services/api').then(({ default: api }) => api.get('/engineering/stamping-materials'))
+      .then(r => {
+        const data = r.data
+        const items = Array.isArray(data) ? data : (data?.items ?? [])
+        if (Array.isArray(items)) setMaterials(items)
+      })
+      .catch(() => {})
+  }, [editing])
+
+  const save = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      await diesApi.update(dieId, { stamping_material_id: selected || null } as Record<string, unknown>)
+      await queryClient.invalidateQueries({ queryKey: ['die', dieId] })
+      setEditing(false)
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || 'Error guardando')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="mt-3 pt-3 border-t border-gray-200">
+      <div className="flex items-center justify-between mb-1">
+        <span className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">
+          Material a estampar <span className="text-paver-gold" title="V599 Director 2026-05-30">★</span>
+        </span>
+        {!editing && (
+          <button
+            onClick={() => { setEditing(true); setSelected(currentMaterialId || '') }}
+            className="text-xs text-paver-blue hover:underline"
+          >
+            {currentMaterialId ? 'Editar' : 'Declarar'}
+          </button>
+        )}
+      </div>
+
+      {!editing ? (
+        currentMaterialId ? (
+          <div className="text-sm">
+            <span className="font-medium text-gray-800">{currentMaterialName || currentMaterialId}</span>
+            {currentMaterialFamily && (
+              <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">({currentMaterialFamily})</span>
+            )}
+          </div>
+        ) : (
+          <div className="text-xs text-amber-700 italic">
+            ⚠ Sin declarar — recomendaciones componentes inactivas hasta declarar
+          </div>
+        )
+      ) : (
+        <div className="space-y-2">
+          <select
+            value={selected}
+            onChange={e => setSelected(e.target.value)}
+            disabled={saving}
+            className="w-full text-sm border rounded-md py-1.5 px-2 border-gray-300"
+          >
+            <option value="">— sin declarar —</option>
+            {materials.map(m => (
+              <option key={m.code} value={m.code}>{m.name} ({m.material_family})</option>
+            ))}
+          </select>
+          {error && <div className="text-xs text-red-600">{error}</div>}
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={() => setEditing(false)}
+              disabled={saving}
+              className="text-xs px-3 py-1 text-gray-600 hover:bg-gray-100 rounded"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={save}
+              disabled={saving}
+              className="text-xs px-3 py-1 bg-paver-blue text-white rounded hover:opacity-90"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
           </div>
         </div>
       )}

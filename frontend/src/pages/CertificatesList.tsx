@@ -24,7 +24,7 @@ const VERIF_COLORS: Record<string, string> = {
   pending: 'bg-amber-500/20 text-amber-300',
   verified: 'bg-green-500/20 text-green-300',
   rejected: 'bg-red-500/20 text-red-300',
-  expired: 'bg-gray-500/20 text-gray-400',
+  expired: 'bg-gray-500/20 text-gray-600 dark:text-gray-300',
 }
 
 export default function CertificatesList() {
