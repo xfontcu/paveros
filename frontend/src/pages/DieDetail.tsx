@@ -198,6 +198,7 @@ function DieCreateForm() {
   const [form, setForm] = useState({
     process_type_id: '',
     press_line_id: '',
+    stamping_material_id: '',  // V599 Director 2026-05-30: material a estampar
     num_stages: 4,
     shut_height_mm: 0,
     strip_width_mm: 0,
@@ -206,6 +207,10 @@ function DieCreateForm() {
   })
   const [processTypes, setProcessTypes] = useState<Array<{ id: string; name: string }>>([])
   const [pressLines, setPressLines] = useState<Array<{ id: string; name: string }>>([])
+  // V599+V600 Director 2026-05-30: catálogo materiales a estampar
+  const [stampingMaterials, setStampingMaterials] = useState<Array<{
+    code: string; name: string; material_family: string
+  }>>([])
   const [numberStatus, setNumberStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle')
   const [defaultDigits, setDefaultDigits] = useState('')
 
@@ -238,6 +243,16 @@ function DieCreateForm() {
       .then((r: unknown) => {
         const items = Array.isArray(r) ? r : (r as Record<string, unknown>)?.items
         if (Array.isArray(items)) setPressLines(items as Array<{ id: string; name: string }>)
+      })
+      .catch(() => {})
+    // V599 catálogo stamping materials (engineering.stamping_material_library)
+    import('../services/api').then(({ default: api }) => api.get('/engineering/stamping-materials'))
+      .then((r) => {
+        const data = r.data
+        const items = Array.isArray(data) ? data : (data?.items ?? [])
+        if (Array.isArray(items)) {
+          setStampingMaterials(items as Array<{ code: string; name: string; material_family: string }>)
+        }
       })
       .catch(() => {})
   }, [])
@@ -314,6 +329,7 @@ function DieCreateForm() {
       const result = await diesApi.create({
         process_type_id: form.process_type_id,
         press_line_id: form.press_line_id || undefined,
+        stamping_material_id: form.stamping_material_id || undefined,
         die_number: fullDieNumber || undefined,
         num_stages: form.num_stages || undefined,
         shut_height_mm: form.shut_height_mm || undefined,
@@ -504,6 +520,33 @@ function DieCreateForm() {
                 placeholder={t('common.select')}
                 selectClassName={inputClass}
               />
+            </div>
+
+            {/* V599+V600 Director 2026-05-30: Material a estampar — condiciona componentes */}
+            <div>
+              <div className="flex items-center gap-1 mb-1">
+                <label className="block text-sm font-medium text-gray-300">
+                  Material a estampar
+                  <span className="ml-1 text-xs text-paver-gold" title="Director 2026-05-30: condiciona material y recubrimiento de los componentes">★</span>
+                </label>
+                <GoToMaster path="/master-data" title="Materiales a Estampar (engineering.stamping_material_library)" />
+              </div>
+              <select
+                value={form.stamping_material_id}
+                onChange={(e) => setForm((f) => ({ ...f, stamping_material_id: e.target.value }))}
+                className={inputClass}
+              >
+                <option value="">— sin declarar (no recomendado) —</option>
+                {stampingMaterials.map((m) => (
+                  <option key={m.code} value={m.code}>
+                    {m.name} ({m.material_family})
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                El material a estampar condiciona el steel grade y coating de los componentes del troquel.
+                Cuando lo declares, ComponentNew sugerirá combinaciones compatibles automáticamente.
+              </p>
             </div>
           </div>
         </div>

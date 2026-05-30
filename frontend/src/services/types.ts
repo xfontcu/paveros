@@ -58,6 +58,8 @@ export interface DieCreate {
   num_stages?: number
   status?: DieStatus
   notes?: string
+  // V599 Director 2026-05-30: material a estampar condiciona componentes
+  stamping_material_id?: string
 }
 
 // ---- Componentes ----
