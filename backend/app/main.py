@@ -46,6 +46,7 @@ from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # 
 from app.workers.hash_chain_watchdog import hash_chain_watchdog_loop          # V580/V585/V586 SOC2 + ISO 27001 A.12.4 2026-05-30
 from app.workers.federated_learning_aggregator import federated_learning_loop  # ADR-036 mesh federated H2 stub
 from app.workers.ioc_propagator import ioc_propagator_loop                     # ADR-036 IoC mesh ciberseguridad H2 stub
+from app.workers.pcf_carbon_batch import pcf_carbon_batch_loop                 # ISO 14067 §7.2.4 PCF semanal 2026-05-30
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -465,8 +466,16 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [ioc_propagator] no pudo iniciarse: %s", e)
 
+        # Worker 22: PCF Carbon Batch (ISO 14067 §7.2.4, 2026-05-30) — semanal
+        try:
+            t = asyncio.create_task(pcf_carbon_batch_loop(), name="pcf_carbon_batch")
+            _worker_tasks.append(t)
+            logger.info("Worker [pcf_carbon_batch] iniciado.")
+        except Exception as e:
+            logger.error("Worker [pcf_carbon_batch] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 21", active)
+        logger.info("Workers/one-shots activos: %d / 22", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
