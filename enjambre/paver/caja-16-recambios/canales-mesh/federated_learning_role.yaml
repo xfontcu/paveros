@@ -1,0 +1,54 @@
+# Rol Federated Learning Caja-16 — ADR-036
+# Esta caja es CLIENTE entrenador del modelo paverbd-sku-classifier
+
+caja: paver/caja-16-recambios
+last_review: 2026-05-30
+reviewer_experto: 34_Data_Scientist
+
+federated_role:
+  primary_role: client_trainer
+  models_trains:
+    - paverbd-sku-classifier
+  models_consumes_only:
+    - paverbd-wear-prediction
+    - paverbd-mdct-classifier
+    - paverbd-tonnage-validator
+
+training_schedule:
+  # Cuándo entrena local + envía gradients
+  cron: "0 3 * * *"  # 3 AM diario
+  duration_max_minutes: 60
+  abort_if_production_active: true  # check production.production_active flag
+
+privacy_protections:
+  differential_privacy_epsilon: 1.0
+  noise_addition_method: gaussian
+  gradient_clipping_l2: 1.0
+  secure_aggregation: true
+
+fedprox_parameters:
+  mu_regularization: 0.01  # FedProx-specific (vs FedAvg)
+  local_epochs: 5
+  learning_rate: 0.001
+  batch_size_local: 32
+
+byzantine_protection:
+  # Hub aplica al agregar (no es responsabilidad caja-16)
+  aggregation_method_hub: "FedProx + Krum filter"
+  outlier_rejection_threshold: 2.5_sigma
+
+audit_trail:
+  # Cada upload registrado audit_ledger + hash chain
+  log_to: dbo.audit_ledger
+  include_metadata:
+    - upload_id
+    - batch_window
+    - sample_count
+    - cosign_signature
+    - dp_epsilon_applied
+    - accuracy_local
+
+failure_handling:
+  if_training_fails: "skip_cycle + alert"
+  if_upload_fails: "retry_3x_then_skip"
+  if_aggregated_model_corrupted: "rollback_to_previous + alert Director P0"

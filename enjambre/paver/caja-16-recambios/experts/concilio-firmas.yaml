@@ -1,0 +1,93 @@
+# Firmas Concilio Expertos — Caja-16 Recambios Pàver
+# Append-only registry. Cada experto firma versión específica.
+
+schema_version: 1.0
+caja: paver/caja-16-recambios
+last_update: 2026-05-30
+
+biblias_firmadas:
+
+  - file: BIBLIA_MANTENIMIENTO_TROQUELES_V26.md
+    version: V26 EXCELENCIA ABSOLUTA
+    last_revision: 2026-05-12  # Sesión PaverBD 2026-05-12 V350-V357
+    cosign_hash_placeholder: "sha256:____pending____"
+    firmas:
+      - experto_id: 19_Recambios
+        firma_date: 2026-05-12
+        comment: "Versión maestra mantenimiento troqueles + recambios"
+      - experto_id: 41_MDCT
+        firma_date: 2026-05-12
+        comment: "Smart-code MDCT v6.3 compliant"
+      - experto_id: 18_GMAO
+        firma_date: 2026-05-15
+        comment: "Coherente con Caja08_GMAO_Biblia"
+      - experto_id: 1_Director_Xavier
+        firma_date: 2026-05-19
+        comment: "BD perfecta — ADR-008 alignment"
+
+runbooks_firmados:
+
+  - file: operacion-diaria.md
+    firma_pending_experto: 19_Recambios
+    director_review_pending: true
+
+  - file: incidente-hub-down-rto-60min.md
+    firmas:
+      - experto_id: 11_ISO_22301
+        firma_date: 2026-05-30
+      - experto_id: 30_Arquitecto_SW
+        firma_date: 2026-05-30
+
+  - file: incidente-stock-critico-componente-A.md
+    firmas:
+      - experto_id: 19_Recambios
+        firma_date: 2026-05-30
+      - experto_id: 11_ISO_22301
+        firma_date: 2026-05-30
+
+  - file: dr-failover-a-caja-16-relem.md
+    firmas:
+      - experto_id: 11_ISO_22301
+        firma_date: 2026-05-30
+      - experto_id: 32_DevOps
+        firma_date: 2026-05-30
+
+  - file: recepcion-lote-recambios.md
+    firmas:
+      - experto_id: 19_Recambios
+        firma_date: 2026-05-30
+      - experto_id: 41_MDCT
+        firma_date: 2026-05-30
+
+normativas_aplicables:
+  - standard: IATF 16949:2016
+    sections_aplicables: ["7.5.3", "8.5.2", "8.5.5", "6.1.2.3"]
+    experto_responsable: 2_IATF
+
+  - standard: ISO 9001:2015
+    sections_aplicables: ["8.5.5"]
+    experto_responsable: 4_ISO_9001
+
+  - standard: ISO 22301:2019
+    sections_aplicables: ["8.4"]
+    experto_responsable: 11_ISO_22301
+
+  - standard: VDA 2 PPAP
+    experto_responsable: 3_VDA
+
+  - standard: MDCT v6.3
+    experto_responsable: 41_MDCT
+
+  - standard: GDPR + LOPDGDD 3/2018
+    experto_responsable: 7_GDPR_DPO
+
+historia_revisiones:
+  - revision: 2026-05-30 16:50 UTC
+    autor: Opus 4.7 + Concilio
+    cambios:
+      - "Caja modelo poblada inicial (15 subdirs)"
+      - "5 runbooks redactados"
+      - "Biblia MANTENIMIENTO TROQUELES copiada"
+      - "Manifest TIER 0+1 IAs completo"
+      - "Invariantes BD definidas (5)"
+    pending_director_signature: true

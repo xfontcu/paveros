@@ -1,0 +1,40 @@
+# Quarantine rules Caja-16 — ADR-036 ciberseguridad mesh
+# Cuando IoC detectado en peer + threshold superado → quarantine automática
+
+schema_version: 1.0
+last_review: 2026-05-30
+reviewer_experto: 33_SecOps
+
+quarantine_thresholds:
+  # Si N+ cajas reportan mismo IoC sobre un peer → quarantine
+  ioc_corroborating_boxes_minimum: 3
+
+  # Auto-quarantine si severity CRITICAL del IoC
+  auto_on_critical_severity: true
+
+  # Manual approval requerido si solo 1-2 cajas reportan
+  manual_director_approval_below_threshold: true
+
+quarantine_actions:
+  on_detected:
+    - stop_accepting_traffic_from_peer
+    - stop_sending_traffic_to_peer
+    - alert_director_p0
+    - publish_quarantine_event_to_mesh
+    - audit_ledger_log
+
+  duration_default_minutes: 60
+  max_extension_director_only: 1440  # 24h max
+
+unquarantine_protocol:
+  - investigate_forensic (logs Loki + audit_ledger peer)
+  - cosign_re_verify peer cert
+  - director_signs_unquarantine_action
+  - re_test_peer_basic_handshake
+  - gradual_re_admission (10% traffic → 50% → 100% over 30min)
+
+false_positive_handling:
+  # Si Director determina FP tras investigación
+  - revert_quarantine
+  - tune_ioc_threshold (sensibilidad)
+  - document_lesson_learned in compliance/incidents/

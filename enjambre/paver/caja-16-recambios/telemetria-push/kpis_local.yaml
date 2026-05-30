@@ -1,0 +1,83 @@
+# KPIs específicos Caja-16 — Lean Manufacturing + IATF
+# Reportados a Hub Grafana cada 5min agregados
+
+kpis:
+
+  - name: spare_consumption_velocity
+    description: "Spare parts consumidos por hora producción (Lean indicator)"
+    sql: |
+      SELECT COUNT(*) / 24.0 AS hourly_avg
+      FROM maintenance.stock_movements
+      WHERE created_at >= DATEADD(DAY, -1, GETDATE())
+        AND movement_type IN ('consumption', 'output');
+    target: "20-50/h producción normal"
+    alert_below: 5
+    alert_above: 100
+    grafana_dashboard: spare-kpi-paver
+
+  - name: wear_class_a_stock_safety_ratio
+    description: "Stock actual / safety_stock para wear_class A"
+    sql: |
+      SELECT AVG(CAST(sp.current_stock AS FLOAT) / NULLIF(sp.safety_stock, 0))
+      FROM master.spare_parts sp
+      WHERE sp.wear_class = 'A' AND sp.is_active = 1;
+    target: ">= 1.5x"
+    alert_below: 1.0  # BCP risk!
+    iso_22301_relevant: true
+
+  - name: smart_code_compliance_pct
+    description: "% spare_parts activos con smart-code MDCT válido (Director constitucional)"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN smart_code IS NOT NULL AND smart_code != '' THEN 1 ELSE 0 END) / COUNT(*)
+      FROM master.spare_parts WHERE is_active = 1;
+    target: "100%"
+    alert_below: 99.5
+    iatf_8_5_2_relevant: true
+
+  - name: lot_traceability_complete_pct
+    description: "% movimientos stock con OT y lot_id (IATF traceability)"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN work_order_id IS NOT NULL AND lot_id IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*)
+      FROM maintenance.stock_movements
+      WHERE created_at >= DATEADD(DAY, -7, GETDATE());
+    target: "100%"
+    alert_below: 98
+    iatf_relevant: true
+
+  - name: scrap_rate_weekly_pct
+    description: "Tasa scrap semanal (objetivo Lean reducción)"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN movement_type = 'scrap' THEN quantity ELSE 0 END) /
+             NULLIF(SUM(CASE WHEN movement_type IN ('consumption','output') THEN quantity ELSE 0 END), 0)
+      FROM maintenance.stock_movements
+      WHERE created_at >= DATEADD(DAY, -7, GETDATE());
+    target: "< 2%"
+    alert_above: 5
+
+  - name: wear_prediction_accuracy_pct
+    description: "Accuracy modelo paverbd-wear-prediction últimos 30d"
+    sql: |
+      SELECT 100.0 * SUM(CASE WHEN was_accurate = 1 THEN 1 ELSE 0 END) / COUNT(*)
+      FROM ai.predictions
+      WHERE model_type = 'wear' AND prediction_date >= DATEADD(DAY, -30, GETDATE());
+    target: ">= 85"
+    alert_below: 70
+
+  - name: reorder_drafts_pending_count
+    description: "Drafts compra recambios pendientes aprobación Caja-05"
+    sql: |
+      SELECT COUNT(*) FROM procurement.supplier_comparison_drafts
+      WHERE status IN ('draft', 'requesting') AND created_at >= DATEADD(DAY, -7, GETDATE());
+    target: "< 10"
+    alert_above: 25  # cuello botella Compras
+
+  - name: avg_lead_time_actual_vs_promised_days
+    description: "Lead time real vs prometido por suppliers"
+    sql: |
+      SELECT AVG(DATEDIFF(DAY, po.created_at, po.received_at) - s.lead_time_days)
+      FROM procurement.purchase_orders po
+      JOIN master.suppliers s ON s.id = po.supplier_id
+      WHERE po.received_at IS NOT NULL
+        AND po.received_at >= DATEADD(DAY, -30, GETDATE());
+    target: "< +2 días"
+    alert_above: 5

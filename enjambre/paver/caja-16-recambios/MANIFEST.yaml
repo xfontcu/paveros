@@ -1,0 +1,185 @@
+# MANIFEST.yaml — Caja 16 Recambios Pàver
+# Machine-readable. Consumido por scripts provisioning H3, healthcheck, monitoring.
+# Esquema: https://paveros.local/schemas/caja-manifest-v1.json
+schema_version: 1.0
+generated_at: "2026-05-30T16:45:00Z"
+generated_by: scaffold_enjambre_folders.py + concilio_46_experts
+
+caja:
+  numero: 16
+  slug: recambios
+  empresa: paver
+  empresa_full_name: "Pàver Plàstics SA"
+  empresa_cif: "<pendiente_director>"
+  version: 1.0
+  status: poblada-modelo
+
+responsable:
+  staff_id: null  # pendiente Director asigne
+  email: "jefe.recambios@paver.es"
+  rol_code: ROL_RECAMBIOS_MANAGER
+  security_level_required: 5
+  backup_staff_id: null
+
+hardware_h3:
+  cpu_min_cores: 8
+  ram_gb_min: 32
+  gpu:
+    required: true
+    vram_gb_min: 12
+    recommended_model: "NVIDIA RTX 4070 Super 12GB"
+  disk:
+    ssd_nvme_gb_min: 256  # 100GB modelos + 50GB BD réplica + 50GB datos locales + 56GB margen
+    backup_external_gb: 100
+  network:
+    bandwidth_mbps_min: 100  # mesh peer-to-peer
+    latency_ms_max_to_hub: 50
+
+network:
+  vpn_mesh_peers:
+    - hub
+    - paver/caja-15-ingenieria  # smart-code validation
+    - paver/caja-17-stock-almacen  # stock availability
+    - paver/caja-19-gmao-utillaje  # telemetría uso
+    - paver/caja-05-compras  # reorder drafts
+    - paver/caja-08-gmao  # predicciones fallo
+  ports_inbound:
+    - 8443  # HTTPS API
+    - 4222  # NATS mesh
+    - 9090  # Prometheus metrics
+  ports_outbound:
+    - 443   # HTTPS Hub
+    - 4222  # NATS publish
+    - 3100  # Loki forwarder
+
+modelos_ia:
+  tier0_obligatorio:
+    - name: paverbd-experts
+      version: "1.2.0"
+      tag: "7b"
+      size_gb: 4.8
+      cosign_hash_placeholder: "sha256:f3a2_____pending"
+      purpose: "RAG Q&A operario, conocimiento general PaverOS"
+    - name: paverbd-vision
+      version: "0.9.1"
+      size_gb: 7.2
+      cosign_hash_placeholder: "sha256:a1b9_____pending"
+      purpose: "OCR + QR + defect detection"
+    - name: paverbd-security
+      version: "0.7.0"
+      size_gb: 2.4
+      cosign_hash_placeholder: "sha256:c4d8_____pending"
+      purpose: "IoC + anomaly detection local"
+    - name: paverbd-translator
+      version: "1.0.0"
+      size_gb: 1.5
+      cosign_hash_placeholder: "sha256:9e2f_____pending"
+      purpose: "i18n offline es/en/ca/pt"
+    - name: embeddings-model
+      version: "1.0.0"
+      size_gb: 1.2
+      cosign_hash_placeholder: "sha256:7b3c_____pending"
+      purpose: "RAG FAISS index"
+
+  tier1_especializadas:
+    - name: paverbd-sku-classifier
+      version: "0.8.0"
+      size_gb: 1.8
+      cosign_hash_placeholder: "sha256:5d1e_____pending"
+      primary_caja: 16
+      purpose: "Clasifica recambios entrantes via smart-code MDCT"
+      training_corpus: "fine_tuning_corpus/sku_classifier_corpus.jsonl"
+    - name: paverbd-wear-prediction
+      version: "0.6.2"
+      size_gb: 2.1
+      cosign_hash_placeholder: "sha256:bc7a_____pending"
+      primary_caja: 19
+      purpose: "Predicción vida útil componentes (replicado para cross-caja)"
+    - name: paverbd-mdct-classifier
+      version: "0.7.5"
+      size_gb: 3.0
+      cosign_hash_placeholder: "sha256:2f9b_____pending"
+      primary_caja: 15
+      purpose: "Validación smart-code MDCT POSICIÓN-TROQUEL-REVISIÓN-LOTE"
+    - name: paverbd-tonnage-validator
+      version: "0.5.0"
+      size_gb: 1.0
+      cosign_hash_placeholder: "sha256:8a4c_____pending"
+      primary_caja: 10
+      purpose: "Cross-check tonnage al instalar componente troquel"
+
+canales_subscripcion_nats:
+  - "enjambre.models.update.tier0.>"
+  - "enjambre.models.update.tier1.>"
+  - "enjambre.security.ioc.>"
+  - "enjambre.recambios.events.>"
+  - "enjambre.dies.lifecycle.>"
+  - "enjambre.compras.reorder-approved.>"
+
+canales_publish_nats:
+  - "telemetria.recambios.metrics"
+  - "telemetria.recambios.alerts"
+  - "telemetria.recambios.scrap-rate"
+  - "telemetria.recambios.wear-events"
+  - "federated.uploads.sku-classifier"
+
+federated_learning:
+  participa: true
+  modelos_entrena: ["paverbd-sku-classifier"]
+  rol: cliente
+  upload_frequency: nocturno_03_AM
+  min_samples_per_upload: 100
+  differential_privacy_epsilon: 1.0
+
+normativas_compliance:
+  - standard: "IATF 16949:2016"
+    sections: ["7.5.3", "8.5.2"]
+    experto: 2
+  - standard: "ISO 9001:2015"
+    sections: ["8.5.5"]
+    experto: 4
+  - standard: "ISO 22301:2019"
+    sections: ["8.4"]
+    experto: 11
+  - standard: "VDA 2 PPAP"
+    experto: 3
+  - standard: "MDCT v6.3"
+    experto: 41
+
+invariantes_bd_garantizadas:
+  - INV-CAJA-16-SMART-CODE
+  - INV-CAJA-16-WEAR-A-STOCK
+  - INV-CAJA-16-LOT-TRACEABILITY
+  - INV-CAJA-16-REORDER-CADENCE
+  - INV-CAJA-16-AUDIT-CHAIN
+
+slo:
+  availability_target_annual_pct: 99.5
+  rto_minutes: 60
+  rpo_minutes: 0
+  p95_latency_ms: 100
+  p99_latency_ms: 300
+  wear_prediction_accuracy_target_pct: 85
+
+runbooks_obligatorios:
+  - operacion-diaria.md
+  - incidente-hub-down-rto-60min.md
+  - incidente-stock-critico-componente-A.md
+  - dr-failover-a-caja-16-relem.md
+  - recepcion-lote-recambios.md
+
+migration_h3_status:
+  estructura_folder: complete
+  manifest_yaml: complete
+  modelos_ia_manifests: complete
+  experts_biblias: partial
+  runbooks: partial
+  responsable_asignado: pending
+  smoke_e2e_simulador: pending
+  hardware_h3_asignado: pending
+  deploy_produccion: pending
+
+related_cajas:
+  upstream: [hub, paver/caja-15-ingenieria]
+  downstream: [paver/caja-17-stock-almacen, paver/caja-19-gmao-utillaje, paver/caja-05-compras]
+  cross_pollination_fedlearn: [relem/caja-16-recambios, fontime/caja-16-recambios]

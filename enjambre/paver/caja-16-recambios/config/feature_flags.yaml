@@ -1,0 +1,35 @@
+# Feature flags caja-16 — runtime toggles
+# Cambio en este archivo NO requiere restart (hot-reload)
+
+features:
+  # ML predicciones
+  wear_prediction_enabled: true
+  sku_classifier_enabled: true
+  wear_prediction_min_confidence: 0.75  # < 0.75 → no auto-action, solo notify
+
+  # Reorder automation
+  auto_reorder_drafts: true              # si stock < safety_stock → draft
+  reorder_max_drafts_per_spare_24h: 1   # INV-CAJA-16-REORDER-CADENCE
+  reorder_director_approval_eur: 5000    # >= 5k€ requiere ROL47 approval
+
+  # UI operario
+  show_smart_code_validation_inline: true
+  show_wear_prediction_widget: true
+  zero_typing_enforced: true             # constitucional (operario solo dropdown/QR)
+
+  # Compliance
+  iatf_evidence_auto_collect: true       # toda CRUD operación → evidence pack
+  vda_traceability_enforce: true         # smart-code obligatorio en lote
+
+  # Mesh participation (ADR-036)
+  fed_learning_participation: true       # esta caja entrena paverbd-sku-classifier
+  ioc_local_detection: true              # publica IoC al mesh
+  cross_caja_direct_fetch: true          # consulta caja-15 sin Hub
+
+  # Performance
+  cache_hot_enabled: true                # cache pre-agregado top-100 queries
+  cache_hot_ttl_seconds: 300
+
+deprecated:
+  # Flags antiguos en desuso — eliminar en v1.1
+  legacy_sap_sync: false                 # eliminado V501 paveros

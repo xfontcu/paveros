@@ -1,0 +1,84 @@
+{
+  "_comment": "Caja-16 Recambios Pàver — peers mesh autorizados (ADR-036)",
+  "caja": "paver/caja-16-recambios",
+  "schema_version": 1,
+  "last_review": "2026-05-30",
+  "reviewer_experto": "30_Arquitecto_SW",
+
+  "peers": [
+    {
+      "caja_id": "hub",
+      "endpoint": "https://hub.paveros.local:8443",
+      "nats_url": "nats://hub.paveros.local:4222",
+      "cosign_pub_fingerprint": "sha256:____pending____",
+      "trust_level": "FULL",
+      "channels_subscribe": [
+        "enjambre.models.update.>",
+        "enjambre.security.ioc.>",
+        "enjambre.recambios.events.>"
+      ],
+      "channels_publish": [
+        "telemetria.recambios.>",
+        "federated.uploads.sku-classifier"
+      ]
+    },
+    {
+      "caja_id": "paver/caja-15-ingenieria",
+      "endpoint": "https://caja-15-ing.paver.local:8443",
+      "trust_level": "FULL_PEER",
+      "purpose": "Smart-code MDCT validation real-time",
+      "channels_request_response": ["smart-code.validate", "drawing.metadata"]
+    },
+    {
+      "caja_id": "paver/caja-17-stock-almacen",
+      "endpoint": "https://caja-17-stock.paver.local:8443",
+      "trust_level": "FULL_PEER",
+      "purpose": "Stock availability real-time + reservation",
+      "channels_request_response": ["stock.availability", "stock.reserve"]
+    },
+    {
+      "caja_id": "paver/caja-19-gmao-utillaje",
+      "endpoint": "https://caja-19-gmao-util.paver.local:8443",
+      "trust_level": "FULL_PEER",
+      "purpose": "Component usage telemetry + wear data",
+      "channels_publish": ["recambios.installed", "recambios.retired"]
+    },
+    {
+      "caja_id": "paver/caja-05-compras",
+      "endpoint": "https://caja-05-compras.paver.local:8443",
+      "trust_level": "FULL_PEER",
+      "purpose": "Reorder drafts + supplier comparison",
+      "channels_publish": ["recambios.reorder-needed"],
+      "channels_subscribe": ["compras.reorder-approved.>"]
+    },
+    {
+      "caja_id": "paver/caja-08-gmao",
+      "endpoint": "https://caja-08-gmao.paver.local:8443",
+      "trust_level": "FULL_PEER",
+      "purpose": "Failure prediction → preventive spare reservation",
+      "channels_subscribe": ["gmao.failure-prediction.>"]
+    }
+  ],
+
+  "cross_empresa_federated_only": [
+    {
+      "caja_id": "relem/caja-16-recambios",
+      "purpose": "Federated learning paverbd-sku-classifier weights aggregation",
+      "trust_level": "FEDERATED_ONLY",
+      "_security_note": "NO data exchange directo. Solo gradients via Hub agregador (ADR-036)"
+    },
+    {
+      "caja_id": "fontime/caja-16-recambios",
+      "purpose": "Federated learning paverbd-sku-classifier weights aggregation",
+      "trust_level": "FEDERATED_ONLY"
+    }
+  ],
+
+  "denied_peers": [
+    {
+      "_comment": "Cajas que NO deben acceder directo a esta caja",
+      "caja_id": "relem/caja-09-calidad",
+      "reason": "Soberanía datos Pàver — cross-empresa solo via Hub"
+    }
+  ]
+}

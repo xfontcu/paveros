@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Caja-16 Recambios — Telemetry Metrics Schema",
+  "type": "object",
+  "required": ["caja", "empresa", "timestamp", "metric_name", "value"],
+  "properties": {
+    "caja": {"const": "16"},
+    "empresa": {"const": "paver"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "metric_name": {
+      "type": "string",
+      "enum": [
+        "spare_parts.consumed_count",
+        "spare_parts.low_stock_count",
+        "spare_parts.reorder_drafts_pending",
+        "spare_parts.wear_prediction_accuracy",
+        "spare_parts.scrap_rate_pct",
+        "spare_parts.smart_code_validation_rate_pct",
+        "spare_parts.lot_traceability_complete_pct",
+        "stock_movements.input_count",
+        "stock_movements.output_count",
+        "stock_movements.scrap_count",
+        "ai.sku_classifier.requests_count",
+        "ai.sku_classifier.confidence_p50",
+        "ai.sku_classifier.confidence_p95",
+        "ai.wear_prediction.requests_count",
+        "mesh.peer_latency_ms",
+        "mesh.federated_upload_size_bytes",
+        "iatf.evidence_pack_generated",
+        "iso22301.bcp_drill_passed"
+      ]
+    },
+    "value": {"type": "number"},
+    "unit": {"type": "string", "examples": ["count", "ms", "pct", "bytes", "eur"]},
+    "labels": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "examples": [{"wear_class": "A", "die_number": "M-2395"}]
+    },
+    "severity": {"type": "string", "enum": ["info", "warning", "error", "critical"]}
+  }
+}

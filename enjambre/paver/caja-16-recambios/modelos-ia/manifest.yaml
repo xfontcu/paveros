@@ -1,0 +1,154 @@
+# Modelos IA Caja-16 — manifest completo TIER 0+1
+# Consumido por: ai_warmup worker + cosign verify + Ollama pull script
+
+schema_version: 1.0
+caja: paver/caja-16-recambios
+last_review: 2026-05-30
+reviewer_experto: 43_IA_Local_Ollama
+
+tier0_obligatorio:
+  - id: paverbd-experts-7b
+    name: paverbd-experts
+    tag: "7b"
+    version: 1.2.0
+    family: llm
+    base_model: qwen2.5-7b-instruct
+    fine_tuned_corpus: "paveros-experts-corpus-v1.2"
+    size_gb: 4.8
+    ram_inference_gb: 6
+    vram_inference_gb: 5
+    cosign_signature_path: "tier0/paverbd-experts-7b.cosign"
+    cosign_pub_required: "/etc/paveros/caja-16/secrets/cosign_pub.key"
+    download_source: "hub://modelos-ia/blobs/paverbd-experts-7b.gguf"
+    fallback_source: "sneakernet://USB-sealed"
+    purpose: "RAG Q&A operario + razonamiento general PaverOS"
+    quantization: Q4_K_M
+    license: "MIT (PaverOS internal)"
+
+  - id: paverbd-vision
+    name: paverbd-vision
+    version: 0.9.1
+    family: vision
+    base_model: llava-1.6-7b
+    size_gb: 7.2
+    ram_inference_gb: 9
+    vram_inference_gb: 8
+    cosign_signature_path: "tier0/paverbd-vision.cosign"
+    purpose: "OCR planos + QR scan + defect detection"
+    use_cases:
+      - "Identificar componente desde foto operario"
+      - "Leer smart-code MDCT estampado en pieza"
+      - "Detectar desgaste anómalo en imagen"
+
+  - id: paverbd-security
+    name: paverbd-security
+    version: 0.7.0
+    family: anomaly
+    base_model: codebert-base-finetuned
+    size_gb: 2.4
+    ram_inference_gb: 3
+    cosign_signature_path: "tier0/paverbd-security.cosign"
+    purpose: "Anomaly detection local + IoC matching"
+    use_cases:
+      - "Detectar acceso atípico fuera horario"
+      - "IoC pattern match en logs locales"
+      - "Behavioral anomaly user/role"
+
+  - id: paverbd-translator
+    name: paverbd-translator
+    version: 1.0.0
+    family: translation
+    base_model: nllb-200-distilled-600M
+    size_gb: 1.5
+    languages: [es, en, ca, pt]
+    cosign_signature_path: "tier0/paverbd-translator.cosign"
+    purpose: "i18n offline sin depender Hub"
+
+  - id: embeddings-model
+    name: embeddings-model
+    version: 1.0.0
+    family: embeddings
+    base_model: paverbd-experts-7b-embed
+    dimensions: 3584
+    size_gb: 1.2
+    cosign_signature_path: "tier0/embeddings-model.cosign"
+    purpose: "RAG FAISS index sobre experts/"
+
+tier1_especializadas:
+  - id: paverbd-sku-classifier
+    name: paverbd-sku-classifier
+    version: 0.8.0
+    family: classifier
+    primary_caja: 16  # ESTA caja entrena este modelo
+    federated_role: client_training
+    size_gb: 1.8
+    cosign_signature_path: "tier1/paverbd-sku-classifier.cosign"
+    fine_tuning_corpus: "fine_tuning_corpus/sku_classifier_corpus.jsonl"
+    purpose: "Clasifica recambios entrantes via smart-code MDCT"
+    accuracy_baseline_pct: 87
+    accuracy_target_pct: 92
+    federated_aggregation_method: "FedProx"
+    differential_privacy_epsilon: 1.0
+
+  - id: paverbd-wear-prediction
+    name: paverbd-wear-prediction
+    version: 0.6.2
+    family: regression_ml
+    primary_caja: 19
+    federated_role: client_consumer  # esta caja consume, no entrena
+    size_gb: 2.1
+    cosign_signature_path: "tier1/paverbd-wear-prediction.cosign"
+    purpose: "Predicción vida útil componentes (replicado para cross-caja capability)"
+    inputs: ["component_id", "current_strokes", "die_id", "material_hardness", "operator_id"]
+    output: "ciclos_restantes_estimados + confidence"
+
+  - id: paverbd-mdct-classifier
+    name: paverbd-mdct-classifier
+    version: 0.7.5
+    family: classifier
+    primary_caja: 15
+    federated_role: client_consumer
+    size_gb: 3.0
+    cosign_signature_path: "tier1/paverbd-mdct-classifier.cosign"
+    purpose: "Smart-code MDCT validation POSICIÓN-TROQUEL-REVISIÓN-LOTE"
+
+  - id: paverbd-tonnage-validator
+    name: paverbd-tonnage-validator
+    version: 0.5.0
+    family: rules_engine
+    primary_caja: 10
+    federated_role: client_consumer
+    size_gb: 1.0
+    cosign_signature_path: "tier1/paverbd-tonnage-validator.cosign"
+    purpose: "Cross-check tonnage al instalar componente troquel"
+
+warmup_priority:
+  # ai_warmup worker carga modelos en este orden al startup
+  - paverbd-experts-7b      # 1º crítico
+  - paverbd-sku-classifier  # 2º (primaria caja)
+  - paverbd-vision           # 3º (OCR/QR común)
+  - paverbd-wear-prediction  # 4º
+  - paverbd-mdct-classifier  # 5º
+  - paverbd-translator       # lazy (carga on-demand)
+  - paverbd-security         # background
+  - paverbd-tonnage-validator # lazy
+  - embeddings-model         # lazy
+
+disk_budget:
+  tier0_total_gb: 17.1
+  tier1_total_gb: 7.9
+  prompts_corpus_gb: 0.5
+  fine_tuning_corpus_gb: 2.0
+  total_gb: 27.5
+  margin_safety_gb: 30  # 256GB SSD - 27.5 - 50 (BD réplica) - 50 (datos+cache+logs) = ~128GB margen
+
+cosign_verify_required: true
+cosign_verify_on_load: true
+fallback_if_verify_fails: "REJECT + alert SecOps"
+
+federated_learning_schedule:
+  # ADR-036 nocturno 2-4 AM (cuando producción para)
+  cron: "0 3 * * *"
+  upload_endpoint: "hub://federated/uploads/sku-classifier"
+  min_samples_local: 100
+  batch_window_hours: 24

@@ -1,0 +1,76 @@
+# Device profile Caja-16 — ADR-015 Frontend Adaptive
+# Esta caja opera principalmente con tablets industriales + desktop oficina
+
+primary_device_type: tablet_industrial
+secondary_device_types: [desktop_office, mobile_phone]
+
+# Tablet industrial (operario almacén/taller)
+tablet_industrial:
+  screen_size_inches: 10.1
+  touch_target_min_px: 48          # accesibilidad WCAG AAA
+  font_size_min_pt: 14
+  high_contrast_mode: optional
+  glove_friendly: true              # bordes mayor + sin hover
+  scanner_integration: camera + bluetooth_qr_scanner
+  offline_mode: true                # opera sin red si mesh degrade
+  battery_warning_pct: 20
+
+# Desktop oficina (Jefe Recambios + Director)
+desktop_office:
+  screen_size_inches: 27
+  font_size_min_pt: 11
+  high_contrast_mode: false
+  shortcuts_keyboard: enabled
+  multi_window_support: true
+
+# Mobile (urgencias fuera oficina)
+mobile_phone:
+  screen_size_inches: 6
+  font_size_min_pt: 12
+  touch_target_min_px: 44
+  features_subset:
+    - low_stock_alerts_view
+    - smart_code_validation
+    - approve_reorder_draft
+  no_features:
+    - bulk_operations
+    - data_export
+
+# Widgets fijos en dashboard caja-16
+widgets_pinned:
+  - id: low_stock_alerts
+    position: top_left
+    priority: 1
+  - id: wear_prediction_summary
+    position: top_right
+    priority: 2
+  - id: pending_reorder_drafts
+    position: middle_left
+    priority: 3
+  - id: kpi_scrap_rate_weekly
+    position: middle_right
+    priority: 4
+  - id: smart_code_quick_validator
+    position: bottom_left
+    priority: 5
+
+# I18N específico caja-16 (terminología local)
+i18n_overrides:
+  es:
+    "components.spare_parts": "Recambios"  # Pàver usa "Recambios", no "Repuestos"
+    "movement.consumption": "Consumo OT"   # Específico mantenimiento
+  ca:
+    "components.spare_parts": "Recanvis"
+  en:
+    "components.spare_parts": "Spare Parts"
+
+# Colores branding Pàver
+colors_overrides:
+  primary: "#1e3a5f"   # Pàver corporate blue
+  accent: "#c9a44c"    # paver-gold
+  alert: "#c0392b"
+
+# Constitucional: Zero-Typing OBLIGATORIO
+zero_typing_enforced: true
+allowed_text_input_fields: []  # Ningún campo libre operario
+exception_fields: ["incident.description", "qr_decode.manual_fallback"]
