@@ -13,6 +13,7 @@ caja:
   empresa_cif: "<pendiente_director>"
   version: 1.0
   status: poblada-modelo
+  tier: full
 
 responsable:
   staff_id: null  # pendiente Director asigne
