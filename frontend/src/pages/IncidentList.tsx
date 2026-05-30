@@ -17,6 +17,7 @@ import AiContextButton from '../components/AiContextButton'
 import { extractItems } from '../services/api'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../contexts/AuthContext'
+import { useEnumValues } from '../hooks/useEnumValues'
 import clsx from 'clsx'
 
 import {
@@ -29,6 +30,9 @@ import CreateIncidentModal from '../components/IncidentList/CreateIncidentModal'
 
 export default function IncidentList() {
   const { t } = useTranslation()
+  // useEnumValues — single source of truth BD (V579 audit #44 enum migration)
+  const { values: statusEnumValues } = useEnumValues('production.incidents', 'status')
+  const { values: severityEnumValues } = useEnumValues('production.incidents', 'severity')
   const { user } = useAuth()
   // ---- Filters ----
   const [statusFilter, setStatusFilter] = useState('')
@@ -139,10 +143,9 @@ export default function IncidentList() {
           className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
         >
           <option value="">{t('incidentList.allStatuses')}</option>
-          <option value="open">{t('incidentList.open')}</option>
-          <option value="investigating">{t('incidentList.investigating')}</option>
-          <option value="resolved">{t('incidentList.resolved')}</option>
-          <option value="closed">{t('incidentList.closed')}</option>
+          {statusEnumValues.map(s => (
+            <option key={s} value={s}>{t(`incidentList.${s}`, s)}</option>
+          ))}
         </select>
 
         <select
@@ -151,10 +154,9 @@ export default function IncidentList() {
           className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
         >
           <option value="">{t('incidentList.allSeverities')}</option>
-          <option value="low">{t('incidentList.low')}</option>
-          <option value="medium">{t('incidentList.medium')}</option>
-          <option value="high">{t('incidentList.high')}</option>
-          <option value="critical">{t('incidentList.critical')}</option>
+          {severityEnumValues.map(s => (
+            <option key={s} value={s}>{t(`incidentList.${s}`, s)}</option>
+          ))}
         </select>
 
         <div className="relative flex-1">
