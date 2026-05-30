@@ -49,6 +49,7 @@ from app.workers.ioc_propagator import ioc_propagator_loop                     #
 from app.workers.pcf_carbon_batch import pcf_carbon_batch_loop                 # ISO 14067 §7.2.4 PCF semanal 2026-05-30
 from app.workers.cosign_rotation_monitor import cosign_rotation_loop           # ADR-031 cert rotation 2026-05-30
 from app.workers.drill_scheduler import drill_scheduler_loop                   # ADR-027 ISO 22301 §8.5 DR drill 2026-05-30
+from app.workers.mesh_peer_discovery import mesh_peer_discovery_loop           # ADR-036 mesh topology discovery 2026-05-31
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -219,6 +220,7 @@ from app.api.routes import (
     qr_decode,                 # NM3-2 ISO 45001 §10.2 QR scan máquina/troquel 2026-05-30
     enjambre,                  # ADR-025 enjambre folder introspection 2026-05-30
     system_health_executive,   # Health aggregator ejecutivo Director 2026-05-30
+    metrics_prometheus,        # ADR-032 Prometheus scrape endpoint 2026-05-31
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -494,8 +496,16 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [drill_scheduler] no pudo iniciarse: %s", e)
 
+        # Worker 25: Mesh Peer Discovery (ADR-036, 2026-05-31) — 10min poll
+        try:
+            t = asyncio.create_task(mesh_peer_discovery_loop(), name="mesh_peer_discovery")
+            _worker_tasks.append(t)
+            logger.info("Worker [mesh_peer_discovery] iniciado.")
+        except Exception as e:
+            logger.error("Worker [mesh_peer_discovery] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 24", active)
+        logger.info("Workers/one-shots activos: %d / 25", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
@@ -652,6 +662,7 @@ app.include_router(material_recommendations.router, prefix=f"{settings.API_PREFI
 app.include_router(qr_decode.router, prefix=f"{settings.API_PREFIX}", tags=["QR Decode"])
 app.include_router(enjambre.router, prefix=f"{settings.API_PREFIX}", tags=["Enjambre Introspection"])
 app.include_router(system_health_executive.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Executive"])
+app.include_router(metrics_prometheus.router, prefix=f"{settings.API_PREFIX}", tags=["Prometheus Metrics"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
 app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
 app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])

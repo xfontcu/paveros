@@ -1,0 +1,134 @@
+{
+  "pack_version": "1.0",
+  "generated_at": "2026-05-30T22:37:09.182300Z",
+  "empresa": "paver",
+  "caja_slug": "caja-16-recambios",
+  "caja_numero": 16,
+  "tier": "full",
+  "normativas_aplicables": [
+    {
+      "standard": "IATF 16949:2016",
+      "sections": [
+        "7.5.3",
+        "8.5.2"
+      ],
+      "experto": 2
+    },
+    {
+      "standard": "ISO 9001:2015",
+      "sections": [
+        "8.5.5"
+      ],
+      "experto": 4
+    },
+    {
+      "standard": "ISO 22301:2019",
+      "sections": [
+        "8.4"
+      ],
+      "experto": 11
+    },
+    {
+      "standard": "VDA 2 PPAP",
+      "experto": 3
+    },
+    {
+      "standard": "MDCT v6.3",
+      "experto": 41
+    }
+  ],
+  "files_count": 16,
+  "files": [
+    {
+      "path": "paver/caja-16-recambios/README.md",
+      "size_bytes": 8742,
+      "sha256": "812626d748cabc79ab0c171cbdc820282549de0cf1120de118a5fdd2d912fce7"
+    },
+    {
+      "path": "paver/caja-16-recambios/MANIFEST.yaml",
+      "size_bytes": 5526,
+      "sha256": "0258e691f3233133b02f17a0bfaa3cc72aa1257e95b782c0ffca70a8105b2f5e"
+    },
+    {
+      "path": "paver/caja-16-recambios/runbooks\\dr-failover-a-caja-16-relem.md",
+      "size_bytes": 3144,
+      "sha256": "c0cf07986f6764f94900359f4e32413af0d4929ae300370ae40543478a547363"
+    },
+    {
+      "path": "paver/caja-16-recambios/runbooks\\incidente-hub-down-rto-60min.md",
+      "size_bytes": 3045,
+      "sha256": "3936c316739ab2356d0aba2603da282103e1abba000b877a0786e75526b87640"
+    },
+    {
+      "path": "paver/caja-16-recambios/runbooks\\incidente-stock-critico-componente-A.md",
+      "size_bytes": 2606,
+      "sha256": "097eb38ac371ce53e4512bc968ec648ebc89e405c8a987f381bf8a33c642d8d9"
+    },
+    {
+      "path": "paver/caja-16-recambios/runbooks\\operacion-diaria.md",
+      "size_bytes": 2974,
+      "sha256": "479bf1577246686da5eea6334dc4c90e5a5df360afa354d94d6b247ccb0ac566"
+    },
+    {
+      "path": "paver/caja-16-recambios/runbooks\\recepcion-lote-recambios.md",
+      "size_bytes": 2970,
+      "sha256": "6542504a764552daaf1f2d9bcd761ff6f2d21e7116ef35b4482d3fd9056e550a"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\INV-CAJA-16-AUDIT-CHAIN.sql",
+      "size_bytes": 601,
+      "sha256": "743714f4174aa2a96e398f6ab7683862456be32070349829a99aaf9df89c7c9e"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\INV-CAJA-16-LOT-TRACEABILITY.sql",
+      "size_bytes": 586,
+      "sha256": "4f61aa4dfaaa50f34fc6f6d46fd31abb835d303fbe40d09c325890c641f23b1b"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\INV-CAJA-16-REORDER-CADENCE.sql",
+      "size_bytes": 519,
+      "sha256": "9866adf42a531076f935dd3f4fccaeacb2bb2abbdf63215e6fb1ca43942bdd0f"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\INV-CAJA-16-SMART-CODE.sql",
+      "size_bytes": 528,
+      "sha256": "c9b4d42da677a7714c65cd3eae3b9cc6ea1e8bae4db6bddbd8b989f7cf2edf7c"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\INV-CAJA-16-WEAR-A-STOCK.sql",
+      "size_bytes": 479,
+      "sha256": "167e95300cc3162061d02d6e6ddc0ee06d375db3d22bec0c369c460748b90bd3"
+    },
+    {
+      "path": "paver/caja-16-recambios/invariantes\\smoke_tests_local.py",
+      "size_bytes": 3771,
+      "sha256": "b38d9ae6b20f8bc1ffc9f4402d7759861affc6a87990bca819920166cbb13b41"
+    },
+    {
+      "path": "paver/caja-16-recambios/experts\\BIBLIA_MANTENIMIENTO_TROQUELES_V26.md",
+      "size_bytes": 3803,
+      "sha256": "d93af1a01f8e3faf40db91585d07fdd334e1cb48ab119cc0cfa1827444a26829"
+    },
+    {
+      "path": "paver/caja-16-recambios/experts\\concilio-firmas.yaml",
+      "size_bytes": 2660,
+      "sha256": "aa802c7bb5f0117f8029baecc3416ea4db4886ffd5d08a3146df14848b67f073"
+    },
+    {
+      "path": "paver/caja-16-recambios/compliance\\iatf_evidence\\README.md",
+      "size_bytes": 1747,
+      "sha256": "c4c6097b28705681b89a8822317a2a3e5d16090ea6d0415e4880c6d71e357b1d"
+    }
+  ],
+  "cosign_signature": "_pending_director_",
+  "compliance_clauses_covered": [
+    "IATF 16949 §7.5.3 retention",
+    "IATF 16949 §8.5.2 traceability",
+    "ISO 22301 §8.5 BCP testing",
+    "ISO 27001 A.10.1 cryptographic controls",
+    "GDPR Art. 5.1.f integrity",
+    "SOC2 CC7.2 monitoring"
+  ],
+  "zip_sha256": "bfb91a99009c7dcb82e37ea7e51e2b964fa0df1d59947a4354236d838eb0372f",
+  "zip_size_bytes": 26219
+}
