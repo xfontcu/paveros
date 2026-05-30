@@ -68,7 +68,7 @@ async def create_thread_link(
         logger.error(f"Error creating thread link: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -108,7 +108,7 @@ async def get_thread_graph(
         logger.error(f"Error retrieving thread graph: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -159,7 +159,7 @@ async def record_shift_handover(
         logger.error(f"Error recording handover: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -202,7 +202,7 @@ async def get_shift_handovers(
         logger.error(f"Error retrieving handovers: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -245,7 +245,7 @@ async def get_machine_capabilities(
         logger.error(f"Error retrieving capabilities: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -293,7 +293,7 @@ async def get_process_parameters(
         logger.error(f"Error retrieving parameters: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -331,5 +331,5 @@ async def get_system_census(
         logger.error(f"Error retrieving census: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )

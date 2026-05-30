@@ -83,10 +83,10 @@ async def create_cluster(
         return result
 
     except ValueError as e:
-        logger.warning(f"Validation error: {str(e)}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.warning("gap6_clustering: create_cluster validation error: %s", e)
+        raise HTTPException(status_code=400, detail="Invalid cluster parameters")
     except Exception as e:
-        logger.error(f"Error creating cluster: {str(e)}")
+        logger.exception("gap6_clustering: create_cluster unexpected error")
         raise HTTPException(status_code=500, detail="Failed to create cluster")
 
 
@@ -144,10 +144,10 @@ async def assign_part_to_cluster(
         return result
 
     except ValueError as e:
-        logger.warning(f"Not found: {str(e)}")
-        raise HTTPException(status_code=404, detail=str(e))
+        logger.warning("gap6_clustering: assign_part not found: %s", e)
+        raise HTTPException(status_code=404, detail="Part or cluster not found")
     except Exception as e:
-        logger.error(f"Error assigning part: {str(e)}")
+        logger.exception("gap6_clustering: assign_part unexpected error")
         raise HTTPException(status_code=500, detail="Failed to assign part to cluster")
 
 
@@ -208,10 +208,10 @@ async def find_similar_parts(
         return result
 
     except ValueError as e:
-        logger.warning(f"Part not found: {str(e)}")
-        raise HTTPException(status_code=404, detail=str(e))
+        logger.warning("gap6_clustering: find_similar part not found: %s", e)
+        raise HTTPException(status_code=404, detail="Part not found")
     except Exception as e:
-        logger.error(f"Error searching similar parts: {str(e)}")
+        logger.exception("gap6_clustering: find_similar unexpected error")
         raise HTTPException(status_code=500, detail="Failed to search similar parts")
 
 
@@ -291,10 +291,10 @@ async def register_3d_parameters(
         return result
 
     except ValueError as e:
-        logger.warning(f"Validation error: {str(e)}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.warning("gap6_clustering: register_3d validation error: %s", e)
+        raise HTTPException(status_code=400, detail="Invalid 3D part parameters")
     except Exception as e:
-        logger.error(f"Error registering 3D parameters: {str(e)}")
+        logger.exception("gap6_clustering: register_3d unexpected error")
         raise HTTPException(status_code=500, detail="Failed to register 3D parameters")
 
 
@@ -344,8 +344,8 @@ async def get_cluster_stats(
         return result
 
     except ValueError as e:
-        logger.warning(f"Cluster not found: {str(e)}")
-        raise HTTPException(status_code=404, detail=str(e))
+        logger.warning("gap6_clustering: get_cluster_stats not found: %s", e)
+        raise HTTPException(status_code=404, detail="Cluster not found")
     except Exception as e:
-        logger.error(f"Error getting cluster stats: {str(e)}")
+        logger.exception("gap6_clustering: get_cluster_stats unexpected error")
         raise HTTPException(status_code=500, detail="Failed to get cluster statistics")

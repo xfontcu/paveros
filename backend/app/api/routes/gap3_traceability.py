@@ -3,9 +3,12 @@ GAP 3 API Routes - Integrated Traceability (Piece + Batch + Machine)
 6 endpoints: log events, get chains, map items, log usage, log actions, impact analysis
 """
 
+import logging
 from fastapi import APIRouter, HTTPException, Depends, status, Request
 from typing import Optional
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from app.api.dependencies import get_current_user
 from app.middleware.rate_limit import limiter
@@ -77,7 +80,8 @@ async def log_traceability_event(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error logging event: {str(e)}")
+        logger.exception("gap3_traceability: error logging event")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -131,7 +135,8 @@ async def get_traceability_chain(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching chain: {str(e)}")
+        logger.exception("gap3_traceability: error fetching chain")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -181,7 +186,8 @@ async def map_item_to_batch(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error mapping item: {str(e)}")
+        logger.exception("gap3_traceability: error mapping item")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -237,7 +243,8 @@ async def log_machine_usage(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error logging machine usage: {str(e)}")
+        logger.exception("gap3_traceability: error logging machine usage")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -295,7 +302,8 @@ async def log_operator_action(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error logging operator action: {str(e)}")
+        logger.exception("gap3_traceability: error logging operator action")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -351,4 +359,5 @@ async def analyze_impact(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error analyzing impact: {str(e)}")
+        logger.exception("gap3_traceability: error analyzing impact")
+        raise HTTPException(status_code=500, detail="Internal error")

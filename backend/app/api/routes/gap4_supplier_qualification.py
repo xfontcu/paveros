@@ -3,9 +3,12 @@ GAP 4 API Routes - Supplier Qualification + Dynamic Scoring
 5 endpoints: scoring rules, calculate scores, ranking, trends, alert thresholds
 """
 
+import logging
 from fastapi import APIRouter, HTTPException, Depends, status, Request
 from typing import Optional
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from app.api.dependencies import get_current_user
 from app.middleware.rate_limit import limiter
@@ -72,7 +75,8 @@ async def create_scoring_rule(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating scoring rule: {str(e)}")
+        logger.exception("gap4_supplier: error creating scoring rule")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -127,7 +131,8 @@ async def update_quality_indicator(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error updating quality indicator: {str(e)}")
+        logger.exception("gap4_supplier: error updating quality indicator")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -187,7 +192,8 @@ async def get_supplier_ranking(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching ranking: {str(e)}")
+        logger.exception("gap4_supplier: error fetching ranking")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -252,7 +258,8 @@ async def calculate_supplier_scores(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error calculating scores: {str(e)}")
+        logger.exception("gap4_supplier: error calculating scores")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -318,7 +325,8 @@ async def get_supplier_trends(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching trends: {str(e)}")
+        logger.exception("gap4_supplier: error fetching trends")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -373,4 +381,5 @@ async def create_alert_threshold(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating alert threshold: {str(e)}")
+        logger.exception("gap4_supplier: error creating alert threshold")
+        raise HTTPException(status_code=500, detail="Internal error")

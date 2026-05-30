@@ -1206,7 +1206,7 @@ async def assign_role_test_expert_1(
         return {"ok": False, "error": "Data error in staff assignment"}
     except Exception as e:
         logger.exception("assign_role_test_expert_1: unexpected error")
-        return {"ok": False, "error": str(e)[:200]}
+        return {"ok": False, "error": "Unexpected error — see server logs"}
 
 
 @router.post("/test-users/create-batch")
@@ -1274,8 +1274,8 @@ async def create_test_users(
             errors.append(f"User {i}: data error")
         except Exception as e:
             failed += 1
-            logger.exception(f"create_test_users: unexpected error for user {i}")
-            errors.append(f"User {i}: {str(e)[:100]}")
+            logger.exception("create_test_users: unexpected error for user %d", i)
+            errors.append(f"User {i}: unexpected error — see server logs")
 
     return {
         "created": created,

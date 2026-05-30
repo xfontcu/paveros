@@ -15,4 +15,5 @@ async def analyze_variance(request: Request, body: BudgetVarianceRequest, rls_co
         result = await Gap15Service.analyze_variance(rls_context.company_id, body.budget_period)
         return result
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": str(e)})
+        logger.exception("gap15_financial: error analyzing variance")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": "Internal error"})

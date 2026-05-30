@@ -193,8 +193,8 @@ def get_embedding_queue(
         """)
         return {"items": rows, "total": len(rows)}
     except Exception as e:
-        logger.warning("ai.embedding_queue query failed: %s", e)
-        return {"items": [], "total": 0, "error": str(e)}
+        logger.exception("ai.embedding_queue query failed")
+        return {"items": [], "total": 0, "error": "Query unavailable"}
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -244,8 +244,8 @@ def get_anomalies(
         """)
         return {"items": rows, "total": len(rows)}
     except Exception as e:
-        logger.warning("ai.audit_anomalies query failed: %s", e)
-        return {"items": [], "total": 0, "error": str(e)}
+        logger.exception("ai.audit_anomalies query failed")
+        return {"items": [], "total": 0, "error": "Query unavailable"}
 
 
 # ══════════════════════════════════════════════════════════════════════════

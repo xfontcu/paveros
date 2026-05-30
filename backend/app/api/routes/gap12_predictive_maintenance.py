@@ -68,7 +68,7 @@ async def record_equipment_failure(
         logger.error(f"Error recording failure: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -112,7 +112,7 @@ async def calculate_mtbf(
         logger.error(f"Error calculating MTBF: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -152,7 +152,7 @@ async def get_failure_forecasts(
         logger.error(f"Error retrieving forecasts: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -200,7 +200,7 @@ async def schedule_maintenance(
         logger.error(f"Error scheduling maintenance: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -243,5 +243,5 @@ async def get_equipment_health(
         logger.error(f"Error retrieving health scores: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )

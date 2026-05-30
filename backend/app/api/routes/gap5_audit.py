@@ -3,10 +3,13 @@ GAP 5 API Routes - Advanced Audit System
 5 endpoints para auditoría avanzada, alertas y cumplimiento GDPR
 """
 
+import logging
 from fastapi import APIRouter, HTTPException, Depends, status, Request
 from typing import Optional
 from datetime import datetime
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from app.api.dependencies import get_current_user
 from app.middleware.rate_limit import limiter
@@ -74,7 +77,8 @@ async def log_cell_change(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error logging cell change: {str(e)}")
+        logger.exception("gap5_audit: error logging cell change")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -126,7 +130,8 @@ async def create_snapshot(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating snapshot: {str(e)}")
+        logger.exception("gap5_audit: error creating snapshot")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -172,7 +177,8 @@ async def create_alert_rule(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error creating alert rule: {str(e)}")
+        logger.exception("gap5_audit: error creating alert rule")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -223,7 +229,8 @@ async def get_audit_trail(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching audit trail: {str(e)}")
+        logger.exception("gap5_audit: error fetching audit trail")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -270,7 +277,8 @@ async def get_dashboard_summary(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching dashboard summary: {str(e)}")
+        logger.exception("gap5_audit: error fetching dashboard summary")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -306,7 +314,8 @@ async def submit_gdpr_request(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error submitting GDPR request: {str(e)}")
+        logger.exception("gap5_audit: error submitting GDPR request")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -354,7 +363,8 @@ async def get_compliance_status(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error fetching compliance status: {str(e)}")
+        logger.exception("gap5_audit: error fetching compliance status")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -387,4 +397,5 @@ async def verify_integrity(
         return response
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error verifying integrity: {str(e)}")
+        logger.exception("gap5_audit: error verifying integrity")
+        raise HTTPException(status_code=500, detail="Internal error")

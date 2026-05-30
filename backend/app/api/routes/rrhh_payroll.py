@@ -295,8 +295,8 @@ def calculate_payroll(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error calculating payroll: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_payroll: error calculating payroll")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -534,8 +534,8 @@ def approve_payroll(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error approving payroll: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_payroll: error approving payroll")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -599,8 +599,8 @@ def export_payroll(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error exporting payroll: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_payroll: error exporting payroll")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════

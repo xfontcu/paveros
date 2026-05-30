@@ -15,4 +15,5 @@ async def log_event(request: Request, body: EventLogRequest, rls_context: RLSCon
         result = await Gap18Service.log_event(rls_context.company_id, body.event_type, body.event_data, body.source_system)
         return EventLogResponse(**result)
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": str(e)})
+        logger.exception("gap18_integration: error logging event")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": "Internal error"})

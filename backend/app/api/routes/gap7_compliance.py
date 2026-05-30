@@ -3,8 +3,11 @@ GAP 7 API Routes - Advanced Audit Log + Compliance System
 Audit trail retrieval, compliance reporting, hash chain verification, GDPR DSR
 """
 
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
@@ -61,7 +64,8 @@ async def get_audit_trail(
             request=request
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -98,7 +102,8 @@ async def verify_hash_chain(
             request=request
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -136,7 +141,8 @@ async def generate_compliance_report(
             request=request
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -172,7 +178,8 @@ async def get_compliance_reports(
             limit=limit
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -210,7 +217,8 @@ async def handle_gdpr_request(
             request=request
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -248,4 +256,5 @@ async def get_compliance_stats(
             company_id=current_user.company_id
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap7_compliance: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")

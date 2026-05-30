@@ -179,8 +179,8 @@ def check_in(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error checking in: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_chr: error checking in")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -261,8 +261,8 @@ def check_out(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error checking out: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_chr: error checking out")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -481,8 +481,8 @@ def correct_chr_entry(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error correcting CHR: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_chr: error correcting CHR entry")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ══════════════════════════════════════════════════════════════════════════

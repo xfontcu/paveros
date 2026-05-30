@@ -172,7 +172,8 @@ async def upload_attachment(
         try:
             user_title = sanitize_filename(user_title)
         except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
+            logger.debug("normalized_components: invalid user_title: %s", e)
+            raise HTTPException(status_code=400, detail="Nombre de archivo inválido")
 
         # Leer archivo
         file_content = await file.read()

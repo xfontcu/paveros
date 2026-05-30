@@ -73,7 +73,7 @@ async def create_material_batch(
         logger.error(f"Unexpected error in create_material_batch: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -144,7 +144,7 @@ async def upload_certificate(
         logger.error(f"Date parsing error: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": f"Invalid date format. Use YYYY-MM-DD. Details: {str(e)}"}
+            detail={"error": "Invalid date format. Use YYYY-MM-DD."}
         )
     except HTTPException:
         raise
@@ -152,7 +152,7 @@ async def upload_certificate(
         logger.error(f"Unexpected error in upload_certificate: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -207,7 +207,7 @@ async def allocate_material(
         logger.error(f"Unexpected error in allocate_material: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -262,7 +262,7 @@ async def get_batches_list(
         logger.error(f"Unexpected error in get_batches_list: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -318,5 +318,5 @@ async def get_batch_status(
         logger.error(f"Unexpected error in get_batch_status: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )

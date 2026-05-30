@@ -3,11 +3,14 @@ GAP 8 API Routes - User Management + RBAC System
 User lifecycle, role assignment, permission checking, RBAC operations
 """
 
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from datetime import datetime
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
+
+logger = logging.getLogger(__name__)
 from app.schemas.gap8_schemas import (
     UserResponse,
     UserListResponse,
@@ -69,7 +72,8 @@ async def get_users(
             active_only=active_only
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 @router.get(
@@ -102,7 +106,8 @@ async def get_user_detail(
             user_id=user_id
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -139,7 +144,8 @@ async def get_roles(
             limit=limit
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -176,7 +182,8 @@ async def get_permissions(
             limit=limit
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -217,7 +224,8 @@ async def assign_user_role(
             reason=request.reason
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 @router.delete(
@@ -255,7 +263,8 @@ async def revoke_user_role(
         )
         return {"success": True, "message": "Role revoked"}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 @router.get(
@@ -290,7 +299,8 @@ async def get_user_roles(
             include_inactive=include_inactive
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -328,7 +338,8 @@ async def check_permission(
             permission_code=request.permission_code
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 @router.get(
@@ -361,7 +372,8 @@ async def get_user_effective_permissions(
             user_id=user_id
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -398,4 +410,5 @@ async def get_rbac_statistics(
             company_id=current_user.company_id
         )
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap8_rbac: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")

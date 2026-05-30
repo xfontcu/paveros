@@ -34,7 +34,8 @@ async def _check_ollama() -> dict:
                 "latency_ms": int(r.elapsed.total_seconds() * 1000),
             }
     except Exception as e:
-        return {"status": "down", "error": str(e)[:200]}
+        # Endpoint público — no exponer detalles internos
+        return {"status": "down", "error": "Ollama unreachable"}
 
 
 async def _check_frontend() -> dict:
@@ -47,7 +48,8 @@ async def _check_frontend() -> dict:
                 "latency_ms": int(r.elapsed.total_seconds() * 1000),
             }
     except Exception as e:
-        return {"status": "down", "error": str(e)[:200]}
+        # Endpoint público — no exponer detalles internos
+        return {"status": "down", "error": "Frontend unreachable"}
 
 
 async def _check_sql() -> dict:
@@ -61,7 +63,8 @@ async def _check_sql() -> dict:
             "latency_ms": latency_ms,
         }
     except Exception as e:
-        return {"status": "down", "error": str(e)[:200]}
+        # Endpoint público — no exponer detalles internos
+        return {"status": "down", "error": "Database unreachable"}
 
 
 @router.get("/full-status")

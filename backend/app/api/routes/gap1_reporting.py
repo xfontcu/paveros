@@ -3,8 +3,11 @@ GAP 1 API Routes - Advanced Reporting + BI System
 Real-time business intelligence dashboards and analytics
 """
 
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime, date
+
+logger = logging.getLogger(__name__)
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
@@ -66,7 +69,8 @@ async def get_quality_report(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -104,7 +108,8 @@ async def get_production_analytics(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -142,7 +147,8 @@ async def get_supplier_performance(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -181,7 +187,8 @@ async def get_traceability_analytics(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -220,7 +227,8 @@ async def get_executive_summary(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -258,7 +266,8 @@ async def get_batch_metrics(
         )
         return report
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -296,7 +305,8 @@ async def export_report(
         )
         return export
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 # ============================================================================
@@ -363,4 +373,5 @@ async def get_dashboard_metrics(
         }
 
     except Exception as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("gap1_reporting: unhandled error")
+        raise HTTPException(status_code=500, detail="Internal error")

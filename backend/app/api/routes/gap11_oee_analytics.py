@@ -68,7 +68,7 @@ async def calculate_oee(
         logger.error(f"Error calculating OEE: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -112,7 +112,7 @@ async def get_oee_summary(
         logger.error(f"Error retrieving OEE summary: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -164,7 +164,7 @@ async def record_downtime_event(
         logger.error(f"Error recording downtime: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -210,7 +210,7 @@ async def get_downtime_events(
         logger.error(f"Error retrieving downtime events: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -262,7 +262,7 @@ async def record_quality_issue(
         logger.error(f"Error recording quality issue: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )
 
 
@@ -305,5 +305,5 @@ async def get_equipment_health(
         logger.error(f"Error retrieving equipment health: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail={"error": str(e)}
+            detail={"error": "Internal error"}
         )

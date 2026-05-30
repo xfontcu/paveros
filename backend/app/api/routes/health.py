@@ -422,7 +422,7 @@ async def vda_evidence(
         }
     except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
         logger.debug("VDA evidence: calculation — error: %s", e)
-        raise HTTPException(400, f"VDA evidence calculation error: {str(e)[:100]}")
+        raise HTTPException(400, "VDA evidence calculation error")
     except Exception as e:
         logger.exception("VDA evidence: unexpected error")
         raise HTTPException(500, "VDA evidence processing error")
@@ -488,10 +488,10 @@ async def health_readiness(db: Database = Depends(get_db)):
                 checks["memory"]["status"] = "critical"
         except (OSError, AttributeError, ValueError, TypeError) as e:
             logger.debug("Readiness check: memory query — %s", e)
-            checks["memory"]["error"] = str(e)[:100]
+            checks["memory"]["error"] = "Memory check failed"
         except Exception as e:
             logger.exception("Readiness check: memory query — unexpected error")
-            checks["memory"]["error"] = str(e)[:100]
+            checks["memory"]["error"] = "Memory check failed"
 
         # Si todos OK, readiness = ok
         all_ok = all(c.get("status") in ("ok", "warning") for c in checks.values())
@@ -572,10 +572,10 @@ async def health_metrics(
                 metrics["tempdb_pct_used"] = (used / total * 100) if total and total > 0 else 0
         except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
             logger.debug("Metrics collection: tempdb query — %s", e)
-            metrics["db_metrics_error"] = str(e)[:100]
+            metrics["db_metrics_error"] = "Metrics collection failed"
         except Exception as e:
             logger.exception("Metrics collection: tempdb query — unexpected error")
-            metrics["db_metrics_error"] = str(e)[:100]
+            metrics["db_metrics_error"] = "Metrics collection failed"
 
         return metrics
 

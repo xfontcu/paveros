@@ -347,8 +347,8 @@ async def sync_invoices(
             db, sync_id, "invoices", "error", started_at, completed_at,
             0, 0, 0, 0, str(e)[:2000], str(staff_id), company_id,
         )
-        logger.error("Sage invoice sync failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"Invoice sync failed: {str(e)[:500]}")
+        logger.exception("Sage invoice sync failed: sync_id=%s", sync_id)
+        raise HTTPException(status_code=500, detail="Invoice sync failed")
 
 
 # ---------------------------------------------------------------------------
@@ -466,8 +466,8 @@ async def sync_suppliers(
             db, sync_id, "suppliers", "error", started_at, completed_at,
             0, 0, 0, 0, str(e)[:2000], str(staff_id), company_id,
         )
-        logger.error("Sage supplier sync failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"Supplier sync failed: {str(e)[:500]}")
+        logger.exception("Sage supplier sync failed: sync_id=%s", sync_id)
+        raise HTTPException(status_code=500, detail="Supplier sync failed")
 
 
 # ---------------------------------------------------------------------------
@@ -590,8 +590,8 @@ async def sync_customers(
             db, sync_id, "customers", "error", started_at, completed_at,
             0, 0, 0, 0, str(e)[:2000], str(staff_id), company_id,
         )
-        logger.error("Sage customer sync failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"Customer sync failed: {str(e)[:500]}")
+        logger.exception("Sage customer sync failed: sync_id=%s", sync_id)
+        raise HTTPException(status_code=500, detail="Customer sync failed")
 
 
 # ---------------------------------------------------------------------------

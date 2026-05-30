@@ -214,8 +214,8 @@ def create_puesto(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error creating puesto: {e}")
-        raise HTTPException(status_code=400, detail=str(e))
+        logger.exception("rrhh_puestos: error creating puesto")
+        raise HTTPException(status_code=500, detail="Internal error")
 
 
 from datetime import datetime

@@ -15,4 +15,5 @@ async def schedule_shift(request: Request, body: ShiftScheduleRequest, rls_conte
         result = await Gap16Service.schedule_shift(rls_context.company_id, body.employee_id, body.shift_date, body.shift_start, body.shift_end)
         return ShiftScheduleResponse(**result)
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": str(e)})
+        logger.exception("gap16_hr: error scheduling shift")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail={"error": "Internal error"})
