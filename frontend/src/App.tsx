@@ -300,6 +300,8 @@ const ConcilioV27Dashboard = lazy(() => import('./pages/ConcilioV27Dashboard'))
 const MySessions = lazy(() => import('./pages/MySessions'))
 // NM2-1: Credenciales biométricas GDPR Art. 7.3 derecho revocación
 const BiometricCredentials = lazy(() => import('./pages/BiometricCredentials'))
+// ADR-025 enjambre folder structure introspection
+const EnjambreDashboard = lazy(() => import('./pages/EnjambreDashboard'))
 
 // M147: 45 Experts
 const TVDisplay = lazy(() => import('./pages/TVDisplay'))
@@ -819,6 +821,7 @@ function AppContent() {
         {/* NM2-2: historial sesiones GDPR Art.14 + TISAX L4 (minLevel=1: todos los usuarios) */}
         <Route path="/my-sessions" element={<RequireAuth minLevel={1}><MySessions /></RequireAuth>} />
         <Route path="/my/biometric-credentials" element={<RequireAuth minLevel={1}><BiometricCredentials /></RequireAuth>} />
+        <Route path="/enjambre" element={<RequireAuth minLevel={5}><EnjambreDashboard /></RequireAuth>} />
         <Route path="/ai/hitl" element={<RequireAuth minLevel={3}><AIHITLPanelWrapper /></RequireAuth>} />
         <Route path="/ai-dashboard" element={<RequireAuth minLevel={3}><IADashboard /></RequireAuth>} />
         <Route path="/rrhh/iluo" element={<RequireAuth minLevel={3}><ILUODashboard /></RequireAuth>} />
