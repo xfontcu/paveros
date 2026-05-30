@@ -149,5 +149,58 @@ class TestMaterialRecommendationsEndpoint(unittest.TestCase):
         self.assertEqual(body["items"][0]["recommended_coating"], "DLC")
 
 
+class TestMaterialRecommendationsAIEnrich(unittest.TestCase):
+
+    def setUp(self):
+        self.client, self.mock_db = _make_client()
+
+    def tearDown(self):
+        from app.main import app
+        app.dependency_overrides.clear()
+
+    def _payload(self):
+        return {
+            "stamped_material_family": "ALUMINIUM",
+            "component_operation": "CUT",
+            "base_steel_grade": "1.2379",
+            "base_coating": "DLC",
+            "sheet_thickness_mm": 4.0,
+            "expected_cycles": 500_000,
+            "customer_segment": "automoción",
+        }
+
+    def test_ai_enrich_graceful_fallback_when_ollama_down(self):
+        # No mock httpx → connect refused → ollama_available=false
+        # (asumimos Ollama no corriendo en :11434 durante tests)
+        import os
+        os.environ["OLLAMA_BASE_URL"] = "http://localhost:65535"  # puerto cerrado
+        r = self.client.post(
+            "/api/v1/engineering/material-recommendations/ai-enrich",
+            json=self._payload(),
+        )
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertFalse(body["ollama_available"])
+        self.assertIsNone(body["ai_enrichment"])
+        self.assertEqual(body["base"]["stamped_material_family"], "ALUMINIUM")
+
+    def test_ai_enrich_validates_input(self):
+        # Missing required field → 422
+        r = self.client.post(
+            "/api/v1/engineering/material-recommendations/ai-enrich",
+            json={"stamped_material_family": "AL"},  # missing component_operation
+        )
+        self.assertEqual(r.status_code, 422)
+
+    def test_ai_enrich_rejects_excessive_thickness(self):
+        payload = self._payload()
+        payload["sheet_thickness_mm"] = 999.0  # >50 max
+        r = self.client.post(
+            "/api/v1/engineering/material-recommendations/ai-enrich",
+            json=payload,
+        )
+        self.assertEqual(r.status_code, 422)
+
+
 if __name__ == "__main__":
     unittest.main()
