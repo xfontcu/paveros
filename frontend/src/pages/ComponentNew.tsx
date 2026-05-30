@@ -54,6 +54,18 @@ export default function ComponentNew() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // V599+V600 Director 2026-05-30: material estampado condiciona steel+coating
+  interface MaterialRecommendation {
+    component_operation: string
+    recommended_steel_grade: string
+    recommended_coating: string | null
+    priority_rank: number
+    rationale: string
+  }
+  const [recommendations, setRecommendations] = useState<MaterialRecommendation[]>([])
+  const [stampedMaterialFamily, setStampedMaterialFamily] = useState<string | null>(null)
+  const [stampedMaterialName, setStampedMaterialName] = useState<string | null>(null)
+
   useEffect(() => {
     const norm = (d: any): any[] => Array.isArray(d) ? d : (d?.items ?? [])
     Promise.all([
@@ -68,6 +80,45 @@ export default function ComponentNew() {
       setSuppliers(norm(sl))
     }).catch(() => { /* silent */ })
   }, [])
+
+  // Cargar recomendaciones cuando cambia el troquel
+  useEffect(() => {
+    if (!form.die_id) {
+      setRecommendations([])
+      setStampedMaterialFamily(null)
+      setStampedMaterialName(null)
+      return
+    }
+    api.get(`/engineering/material-recommendations/for-die/${form.die_id}`)
+      .then(r => {
+        const data = r.data
+        setRecommendations(data.items || [])
+        setStampedMaterialFamily(data.material_family || null)
+        setStampedMaterialName(data.material_name || null)
+      })
+      .catch(() => {
+        setRecommendations([])
+        setStampedMaterialFamily(null)
+        setStampedMaterialName(null)
+      })
+  }, [form.die_id])
+
+  // Detecta si el material+coating seleccionado coincide con alguna recomendación
+  const matchesRecommendation = (): MaterialRecommendation | null => {
+    if (!form.material_id || recommendations.length === 0) return null
+    const selectedMat = materials.find(m => m.id === form.material_id)
+    const selectedCoat = coatings.find(c => c.id === form.coating_id)
+    if (!selectedMat) return null
+    return recommendations.find(r => {
+      const matMatch = r.recommended_steel_grade && selectedMat.name &&
+        (r.recommended_steel_grade.toUpperCase().includes(selectedMat.name.toUpperCase()) ||
+         selectedMat.name.toUpperCase().includes(r.recommended_steel_grade.toUpperCase()))
+      const coatMatch = !r.recommended_coating
+        ? !form.coating_id
+        : (selectedCoat && r.recommended_coating.toUpperCase() === selectedCoat.name.toUpperCase())
+      return matMatch && coatMatch
+    }) || null
+  }
 
   const isValid =
     form.die_id &&
@@ -165,6 +216,43 @@ export default function ComponentNew() {
         {/* Material */}
         <section>
           <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">Material y recubrimiento</h2>
+
+          {/* V599+V600 Director 2026-05-30: Recomendaciones según material estampado del troquel */}
+          {stampedMaterialFamily && (
+            <div className="mb-3 rounded-md border border-paver-gold/40 bg-paver-gold/5 dark:bg-paver-gold/10 p-3">
+              <div className="text-xs text-gray-700 dark:text-gray-200 mb-1">
+                Troquel diseñado para estampar: <strong>{stampedMaterialName || stampedMaterialFamily}</strong>
+                <span className="text-gray-500 dark:text-gray-400"> (familia {stampedMaterialFamily})</span>
+              </div>
+              {recommendations.length > 0 ? (
+                <div className="text-xs text-gray-600 dark:text-gray-300">
+                  <strong>Combinaciones recomendadas:</strong>
+                  <ul className="mt-1 space-y-0.5 ml-4 list-disc">
+                    {recommendations.slice(0, 5).map((r, i) => (
+                      <li key={i}>
+                        <span className="font-mono">{r.recommended_steel_grade}</span>
+                        {r.recommended_coating && (
+                          <> + <span className="font-mono">{r.recommended_coating}</span></>
+                        )}
+                        {!r.recommended_coating && <em className="text-gray-500 dark:text-gray-400"> (sin recubrimiento)</em>}
+                        <span className="text-gray-500 dark:text-gray-400"> · {r.component_operation} · prioridad {r.priority_rank}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="text-xs text-gray-500 dark:text-gray-400 italic">
+                  Sin recomendaciones registradas para esta familia. Director valida combinación manual.
+                </div>
+              )}
+            </div>
+          )}
+          {form.die_id && !stampedMaterialFamily && (
+            <div className="mb-3 rounded-md border border-amber-400/40 bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-800 dark:text-amber-200">
+              ⚠ Este troquel <strong>no tiene material a estampar declarado</strong>. Editar troquel para activar recomendaciones automáticas de material+coating compatibles.
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Material *</span>
@@ -183,6 +271,26 @@ export default function ComponentNew() {
               </select>
             </label>
           </div>
+
+          {/* Feedback compatibilidad si hay material + coating seleccionados */}
+          {form.material_id && stampedMaterialFamily && (() => {
+            const match = matchesRecommendation()
+            if (match) {
+              return (
+                <div className="mt-2 text-xs text-emerald-700 dark:text-emerald-300">
+                  ✓ Combinación coincide con recomendación experta (prioridad {match.priority_rank}). {match.rationale}
+                </div>
+              )
+            }
+            if (recommendations.length > 0) {
+              return (
+                <div className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                  ⚠ Combinación seleccionada no coincide con recomendaciones para <strong>{stampedMaterialFamily}</strong>. Verifica con Director antes de proceder.
+                </div>
+              )
+            }
+            return null
+          })()}
         </section>
 
         {/* Dimensiones */}
