@@ -78,15 +78,45 @@ def list_staff_directory(
     total = SafeQuery("SELECT COUNT(*) AS total FROM box00_adn.v_staff_directory WHERE {builder}",
                      builder=builder).fetch_scalar()
 
-    # Obtener página
-    rows = SafeQuery("""SELECT *
+    # Obtener página — columnas explícitas (no SELECT * por seguridad)
+    rows = SafeQuery("""SELECT id, employee_number, full_name, email, phone,
+                       department_name, position_name, company_id,
+                       is_active, is_anonymized, hire_date, anonymized_at
             FROM box00_adn.v_staff_directory
             WHERE {builder}
             ORDER BY full_name
             OFFSET ? ROWS FETCH NEXT ? ROWS ONLY""",
         builder=builder, params=[offset, page_size]).fetch()
 
-    return {"total": total or 0, "page": page, "page_size": page_size, "data": rows}
+    # NM2-3 Concilio 2026-05-29: DDM por security_level (need-to-know).
+    # L5+ ve todo. L4 ve email completo (financiero). L3 ve email enmascarado.
+    # L<3 NO accede (require_security_level(3) ya bloquea).
+    sec_level = current_user.get('security_level', 0)
+    if sec_level < 5:
+        def _mask_email(e):
+            if not e or '@' not in e:
+                return None
+            user, dom = e.split('@', 1)
+            if sec_level >= 4:
+                return e  # L4 ve completo (financiero)
+            return f"{user[0]}***@{dom}" if len(user) > 0 else f"***@{dom}"
+
+        def _mask_phone(p):
+            if not p:
+                return None
+            if sec_level >= 4:
+                return p
+            return f"***{str(p)[-3:]}" if len(str(p)) >= 3 else "***"
+
+        rows = [
+            {**r,
+             'email': _mask_email(r.get('email')),
+             'phone': _mask_phone(r.get('phone'))}
+            for r in rows
+        ]
+
+    return {"total": total or 0, "page": page, "page_size": page_size, "data": rows,
+            "masking_applied": sec_level < 5}
 
 
 @router.get("/{staff_id}/gdpr-status")
