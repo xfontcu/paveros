@@ -47,6 +47,8 @@ from app.workers.hash_chain_watchdog import hash_chain_watchdog_loop          # 
 from app.workers.federated_learning_aggregator import federated_learning_loop  # ADR-036 mesh federated H2 stub
 from app.workers.ioc_propagator import ioc_propagator_loop                     # ADR-036 IoC mesh ciberseguridad H2 stub
 from app.workers.pcf_carbon_batch import pcf_carbon_batch_loop                 # ISO 14067 §7.2.4 PCF semanal 2026-05-30
+from app.workers.cosign_rotation_monitor import cosign_rotation_loop           # ADR-031 cert rotation 2026-05-30
+from app.workers.drill_scheduler import drill_scheduler_loop                   # ADR-027 ISO 22301 §8.5 DR drill 2026-05-30
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -474,8 +476,24 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [pcf_carbon_batch] no pudo iniciarse: %s", e)
 
+        # Worker 23: Cosign Rotation Monitor (ADR-031, 2026-05-30) — diario
+        try:
+            t = asyncio.create_task(cosign_rotation_loop(), name="cosign_rotation")
+            _worker_tasks.append(t)
+            logger.info("Worker [cosign_rotation] iniciado.")
+        except Exception as e:
+            logger.error("Worker [cosign_rotation] no pudo iniciarse: %s", e)
+
+        # Worker 24: Drill Scheduler (ADR-027 ISO 22301 §8.5, 2026-05-30) — diario
+        try:
+            t = asyncio.create_task(drill_scheduler_loop(), name="drill_scheduler")
+            _worker_tasks.append(t)
+            logger.info("Worker [drill_scheduler] iniciado.")
+        except Exception as e:
+            logger.error("Worker [drill_scheduler] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 22", active)
+        logger.info("Workers/one-shots activos: %d / 24", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 
