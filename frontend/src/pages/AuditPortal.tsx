@@ -98,6 +98,7 @@ import {
   CheckCircle, Clock, XCircle, Search, Filter,
 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 
 type Tab = 'my-audits' | 'calendar' | 'findings' | 'auditors'
 
@@ -566,18 +567,26 @@ function FindingsTab() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <Search size={16} className="text-gray-500 dark:text-gray-400" />
-          <select
-            value={selectedAuditId}
-            onChange={e => setSelectedAuditId(e.target.value)}
-            className="text-sm border rounded-lg px-3 py-1.5 bg-white min-w-[200px]"
-          >
-            <option value="">{t('auditPortal.seleccionarAuditoria')}</option>
-            {auditsList.map(a => (
-              <option key={a.id} value={a.id}>
-                {a.audit_number} — {a.audit_scope}
-              </option>
-            ))}
-          </select>
+          {auditsList.length === 0 ? (
+            <EmptyDropdownNotice
+              entity="auditorías"
+              masterPath="/compliance"
+              hint="Programa la primera auditoría desde Compliance"
+            />
+          ) : (
+            <select
+              value={selectedAuditId}
+              onChange={e => setSelectedAuditId(e.target.value)}
+              className="text-sm border rounded-lg px-3 py-1.5 bg-white min-w-[200px]"
+            >
+              <option value="">{t('auditPortal.seleccionarAuditoria')}</option>
+              {auditsList.map(a => (
+                <option key={a.id} value={a.id}>
+                  {a.audit_number} — {a.audit_scope}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <select
           value={typeFilter}

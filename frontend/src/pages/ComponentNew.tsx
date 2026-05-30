@@ -16,6 +16,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Save, X, Plus } from 'lucide-react'
 import api, { components } from '../services/api'
 import { PageHeader } from '../components/ui/PageHeader'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 
 const CATEGORIES = [
   'punch', 'die', 'spring', 'guide', 'ejector', 'cutting_edge',
@@ -185,11 +186,21 @@ export default function ComponentNew() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Troquel *</span>
-              <select required value={form.die_id} onChange={e => setForm(f => ({ ...f, die_id: e.target.value }))}
-                className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300">
-                <option value="">— selecciona —</option>
-                {dies.map(d => <option key={d.id} value={d.id}>{d.die_number}</option>)}
-              </select>
+              {dies.length === 0 ? (
+                <div className="mt-1">
+                  <EmptyDropdownNotice
+                    entity="troqueles"
+                    masterPath="/dies/new"
+                    hint="Crea el primer troquel para vincular componentes"
+                  />
+                </div>
+              ) : (
+                <select required value={form.die_id} onChange={e => setForm(f => ({ ...f, die_id: e.target.value }))}
+                  className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300">
+                  <option value="">— selecciona —</option>
+                  {dies.map(d => <option key={d.id} value={d.id}>{d.die_number}</option>)}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">Posición * (formato A001)</span>
@@ -256,11 +267,21 @@ export default function ComponentNew() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Material *</span>
-              <select required value={form.material_id} onChange={e => setForm(f => ({ ...f, material_id: e.target.value }))}
-                className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300">
-                <option value="">— selecciona —</option>
-                {materials.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </select>
+              {materials.length === 0 ? (
+                <div className="mt-1">
+                  <EmptyDropdownNotice
+                    entity="materiales"
+                    masterPath="/master-data"
+                    hint="Añade materiales en Master Data > Materiales antes de crear componentes"
+                  />
+                </div>
+              ) : (
+                <select required value={form.material_id} onChange={e => setForm(f => ({ ...f, material_id: e.target.value }))}
+                  className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300">
+                  <option value="">— selecciona —</option>
+                  {materials.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">Recubrimiento (opcional)</span>
