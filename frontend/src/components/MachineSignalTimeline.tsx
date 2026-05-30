@@ -30,10 +30,10 @@ export default function MachineSignalTimeline({ signals, maxVisible = 50 }: Prop
   if (visible.length === 0) {
     return (
       <div className="bg-gray-800 border border-gray-700 rounded-2xl p-5">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">Señales MES</h3>
+        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Señales MES</h3>
         <div className="py-8 text-center">
           <Activity className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-          <p className="text-xs text-gray-500">Sin señales MES registradas</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">Sin señales MES registradas</p>
           <p className="text-[10px] text-gray-600 mt-1">
             Las señales aparecerán cuando el PLC/SCADA envíe datos
           </p>
@@ -53,8 +53,8 @@ export default function MachineSignalTimeline({ signals, maxVisible = 50 }: Prop
   return (
     <div className="bg-gray-800 border border-gray-700 rounded-2xl p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Señales MES</h3>
-        <span className="text-[10px] text-gray-500 font-mono">{signals.length} eventos</span>
+        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Señales MES</h3>
+        <span className="text-[10px] text-gray-600 dark:text-gray-300 font-mono">{signals.length} eventos</span>
       </div>
 
       {/* Timeline horizontal compacta */}
@@ -83,8 +83,8 @@ export default function MachineSignalTimeline({ signals, maxVisible = 50 }: Prop
             <div key={s.id} className="flex items-center gap-2 py-1.5 px-2 rounded hover:bg-gray-700/50">
               <Icon className={`w-3.5 h-3.5 ${cfg.color} flex-shrink-0`} />
               <span className={`text-xs font-bold ${cfg.color} w-20`}>{cfg.label}</span>
-              <span className="text-xs text-gray-400 font-mono">{s.signal_value}</span>
-              <span className="text-[10px] text-gray-500 ml-auto font-mono">
+              <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">{s.signal_value}</span>
+              <span className="text-[10px] text-gray-600 dark:text-gray-300 ml-auto font-mono">
                 {new Date(s.recorded_at).toLocaleTimeString('es-ES')}
               </span>
             </div>
@@ -99,7 +99,7 @@ export default function MachineSignalTimeline({ signals, maxVisible = 50 }: Prop
           return (
             <div key={key} className="flex items-center gap-1">
               <Icon className={`w-3 h-3 ${cfg.color}`} />
-              <span className="text-[10px] text-gray-500">{cfg.label}</span>
+              <span className="text-[10px] text-gray-600 dark:text-gray-300">{cfg.label}</span>
             </div>
           )
         })}

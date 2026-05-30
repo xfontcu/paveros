@@ -53,7 +53,7 @@ export default function RrhhOnboardingTab() {
                   <tr key={kit.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{kit.staff_name}</p>
-                      <p className="text-xs text-gray-400">{kit.employee_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{kit.employee_code}</p>
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span className={clsx('px-2.5 py-1 rounded-full text-xs font-medium', onboardingStatusColors[kit.status])}>
@@ -66,7 +66,7 @@ export default function RrhhOnboardingTab() {
                         <div className="w-16 bg-gray-200 rounded-full h-2">
                           <div className="bg-paver-blue h-2 rounded-full" style={{ width: `${(done / 5) * 100}%` }} />
                         </div>
-                        <span className="text-xs text-gray-500">{done}/5</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-300">{done}/5</span>
                       </div>
                     </td>
                     <td className="px-3 py-3 text-center text-xs text-gray-600">{kit.mentor_name || '-'}</td>

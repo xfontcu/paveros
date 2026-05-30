@@ -29,7 +29,7 @@ function HealthBadge({ value, label }: { value: unknown; label: string }) {
   return (
     <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-center">
       <div className="text-xl font-bold text-gray-800">{String(value ?? '-')}</div>
-      <div className="text-xs text-gray-500 mt-0.5">{label}</div>
+      <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{label}</div>
     </div>
   )
 }
@@ -97,7 +97,7 @@ export default function FractalQueuesPanel() {
       <div className="flex items-center gap-3">
         <Layers size={24} className="text-blue-600" />
         <h1 className="text-2xl font-bold text-gray-900">Colas Nexus Fractal</h1>
-        <span className="text-sm text-gray-400 ml-2">— actualización automática cada 10s</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400 ml-2">— actualización automática cada 10s</span>
       </div>
 
       {/* ── Cabecera v_queue_health ── */}
@@ -132,7 +132,7 @@ export default function FractalQueuesPanel() {
               ))}
             </div>
           ) : (deptQueue as NexusTask[]).length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">Cola vacía</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">Cola vacía</p>
           ) : (
             <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
               {(deptQueue as NexusTask[]).map(t => (
@@ -172,7 +172,7 @@ export default function FractalQueuesPanel() {
               ))}
             </div>
           ) : !Array.isArray(companyQueue) || companyQueue.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">Sin datos de empresa</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">Sin datos de empresa</p>
           ) : (
             <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
               {(companyQueue as Array<Record<string, unknown>>).map((dept, i) => (
@@ -181,7 +181,7 @@ export default function FractalQueuesPanel() {
                     <span className="font-medium text-gray-800 truncate">{dept.department_name as string}</span>
                     <span className="text-orange-600 font-bold">{dept.pending_tasks as number}</span>
                   </div>
-                  <div className="flex gap-3 text-xs text-gray-500 mt-0.5">
+                  <div className="flex gap-3 text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                     <span>Vencidas: {dept.overdue_count as number}</span>
                     <span>Prioridad media: {Number(dept.avg_priority ?? 0).toFixed(0)}</span>
                     <span>Edad max: {dept.max_age_minutes as number}m</span>
@@ -236,7 +236,7 @@ export default function FractalQueuesPanel() {
               ))}
             </div>
           ) : (holdingQueue as NexusTask[]).length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">Cola holding vacía</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">Cola holding vacía</p>
           ) : (
             <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
               {(holdingQueue as NexusTask[]).map(t => (
@@ -260,30 +260,30 @@ export default function FractalQueuesPanel() {
             <h3 className="font-bold text-gray-900 text-lg mb-3">{selectedTask.task_type}</h3>
             <dl className="text-sm space-y-1.5">
               <div className="flex gap-2">
-                <dt className="text-gray-500 w-28">ID</dt>
+                <dt className="text-gray-600 dark:text-gray-300 w-28">ID</dt>
                 <dd className="font-mono text-xs text-gray-700">{selectedTask.id}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-gray-500 w-28">Prioridad</dt>
+                <dt className="text-gray-600 dark:text-gray-300 w-28">Prioridad</dt>
                 <dd className="font-bold">{selectedTask.priority}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-gray-500 w-28">Estado</dt>
+                <dt className="text-gray-600 dark:text-gray-300 w-28">Estado</dt>
                 <dd className="capitalize">{selectedTask.status}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-gray-500 w-28">Edad</dt>
+                <dt className="text-gray-600 dark:text-gray-300 w-28">Edad</dt>
                 <dd>{selectedTask.age_minutes != null ? `${selectedTask.age_minutes} min` : '-'}</dd>
               </div>
               {selectedTask.assigned_to && (
                 <div className="flex gap-2">
-                  <dt className="text-gray-500 w-28">Asignado a</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 w-28">Asignado a</dt>
                   <dd>{selectedTask.assigned_to}</dd>
                 </div>
               )}
               {selectedTask.machine_id && (
                 <div className="flex gap-2">
-                  <dt className="text-gray-500 w-28">Máquina</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 w-28">Máquina</dt>
                   <dd>{selectedTask.machine_id}</dd>
                 </div>
               )}

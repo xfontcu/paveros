@@ -127,7 +127,7 @@ export default function CommercialDashboard() {
             {t('commercial.salesPipeline')}
           </h2>
           {loadingPipeline ? (
-            <div className="text-gray-400 text-sm">{t('common.loading')}</div>
+            <div className="text-gray-500 dark:text-gray-400 text-sm">{t('common.loading')}</div>
           ) : (
             <div className="space-y-3">
               {funnel.map((stage: Record<string, unknown>, i: number) => {
@@ -154,7 +154,7 @@ export default function CommercialDashboard() {
                 )
               })}
               {funnel.length === 0 && (
-                <div className="text-gray-400 text-sm text-center py-4">{t('commercial.noOpportunities')}</div>
+                <div className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('commercial.noOpportunities')}</div>
               )}
             </div>
           )}
@@ -179,19 +179,19 @@ export default function CommercialDashboard() {
                 >
                   <div>
                     <div className="font-medium text-sm">{String(opp.title || '')}</div>
-                    <div className="text-xs text-gray-500">{String(opp.customer_name || '')}</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">{String(opp.customer_name || '')}</div>
                   </div>
                   <div className="text-right">
                     <InlineBadge
                       label={pipelineLabels[opp.status as string] || String(opp.status || '')}
                       variant={opp.status === 'adjudicada' ? 'success' : opp.status === 'perdida' ? 'danger' : 'info'}
                     />
-                    <div className="text-xs text-gray-500 mt-1">{fmtEur(opp.estimated_value_eur)}</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">{fmtEur(opp.estimated_value_eur)}</div>
                   </div>
                 </div>
               ))}
               {recent.length === 0 && (
-                <div className="text-gray-400 text-sm text-center py-4">{t('commercial.noRecentOpportunities')}</div>
+                <div className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('commercial.noRecentOpportunities')}</div>
               )}
             </div>
           </div>
@@ -211,11 +211,11 @@ export default function CommercialDashboard() {
                 <div key={i} className="flex items-center justify-between p-2 rounded border border-gray-100">
                   <div>
                     <div className="font-medium text-sm">{String(cust.customer_name || '')}</div>
-                    <div className="text-xs text-gray-500">{String(cust.customer_code || '')} - {String(cust.order_count || 0)} {t('commercialDashboard.orders')}</div>
+                    <div className="text-xs text-gray-600 dark:text-gray-300">{String(cust.customer_code || '')} - {String(cust.order_count || 0)} {t('commercialDashboard.orders')}</div>
                   </div>
                   <div className="text-right">
                     <div className="text-sm font-semibold">{fmtEur(cust.total_revenue_eur)}</div>
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-gray-600 dark:text-gray-300">
                       {t('commercialDashboard.margin')}: {Number(cust.avg_margin_pct || 0).toFixed(1)}%
                       {Number(cust.claim_count || 0) > 0 && (
                         <span className="text-red-500 ml-1">({String(cust.claim_count)} {t('commercialDashboard.claims')})</span>
@@ -225,7 +225,7 @@ export default function CommercialDashboard() {
                 </div>
               ))}
               {topCustomers.length === 0 && (
-                <div className="text-gray-400 text-sm text-center py-4">{t('commercial.noProfitabilityData')}</div>
+                <div className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('commercial.noProfitabilityData')}</div>
               )}
             </div>
           </div>
@@ -243,23 +243,23 @@ export default function CommercialDashboard() {
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div className="text-center p-3 bg-blue-50 rounded-lg">
-              <div className="text-xs text-gray-500">{t('commercialDashboard.totalRevenue')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t('commercialDashboard.totalRevenue')}</div>
               <div className="text-lg font-bold text-blue-700">{fmtEur(profSummary.total_revenue)}</div>
             </div>
             <div className="text-center p-3 bg-red-50 rounded-lg">
-              <div className="text-xs text-gray-500">{t('commercialDashboard.totalCosts')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t('commercialDashboard.totalCosts')}</div>
               <div className="text-lg font-bold text-red-700">{fmtEur(profSummary.total_cost)}</div>
             </div>
             <div className="text-center p-3 bg-green-50 rounded-lg">
-              <div className="text-xs text-gray-500">{t('commercialDashboard.totalMargin')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t('commercialDashboard.totalMargin')}</div>
               <div className="text-lg font-bold text-green-700">{fmtEur(profSummary.total_margin)}</div>
             </div>
             <div className="text-center p-3 bg-indigo-50 rounded-lg">
-              <div className="text-xs text-gray-500">{t('commercialDashboard.avgMargin')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t('commercialDashboard.avgMargin')}</div>
               <div className="text-lg font-bold text-indigo-700">{Number(profSummary.avg_margin_pct || 0).toFixed(1)}%</div>
             </div>
             <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-xs text-gray-500">{t('commercialDashboard.analysis')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t('commercialDashboard.analysis')}</div>
               <div className="text-lg font-bold text-gray-700">{profSummary.total_analyses || 0}</div>
             </div>
           </div>

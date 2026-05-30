@@ -31,7 +31,7 @@ export default function ObjetosTab({ meetingId }: { meetingId: string }) {
   return (
     <Card title={`Objetos Vinculados (${linkedObjects.length})`} icon={<Link2 size={18} />}>
       {linkedObjects.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">Sin objetos vinculados</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">Sin objetos vinculados</p>
       ) : (
         <div className="divide-y divide-gray-100">
           {linkedObjects.map((obj, idx) => {
@@ -39,7 +39,7 @@ export default function ObjetosTab({ meetingId }: { meetingId: string }) {
             return (
               <div key={idx} className="flex items-center justify-between py-3">
                 <div>
-                  <span className="text-xs font-medium text-gray-500 uppercase">{typeLabels[type] || type}</span>
+                  <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{typeLabels[type] || type}</span>
                   <p className="text-sm font-medium text-gray-800">{String(obj.object_name || obj.entity_id || obj.object_id)}</p>
                 </div>
                 <button

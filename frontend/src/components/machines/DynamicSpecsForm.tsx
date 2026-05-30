@@ -275,7 +275,7 @@ export default function DynamicSpecsForm({ machineCategory, machineId, onSaved }
   // ── Loading states ──
   if (fieldsLoading || specsLoading) {
     return (
-      <div className="flex items-center gap-2 py-6 justify-center text-gray-400 text-sm">
+      <div className="flex items-center gap-2 py-6 justify-center text-gray-500 dark:text-gray-400 text-sm">
         <Loader2 size={16} className="animate-spin" />
         Cargando Especificaciones de categoría...
       </div>
@@ -284,7 +284,7 @@ export default function DynamicSpecsForm({ machineCategory, machineId, onSaved }
 
   if (fieldsError || fields.length === 0) {
     return (
-      <div className="flex items-center gap-2 py-4 justify-center text-gray-400 text-sm">
+      <div className="flex items-center gap-2 py-4 justify-center text-gray-500 dark:text-gray-400 text-sm">
         <AlertCircle size={14} />
         Sin campos de Especificación definidos para esta categoría.
       </div>
@@ -322,7 +322,7 @@ export default function DynamicSpecsForm({ machineCategory, machineId, onSaved }
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
             dirty
               ? 'bg-paver-gold text-gray-900 hover:bg-yellow-400 shadow-sm'
-              : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              : 'bg-gray-100 text-gray-500 dark:text-gray-400 cursor-not-allowed'
           }`}
         >
           {updateMut.isPending ? (
@@ -353,14 +353,14 @@ export default function DynamicSpecsForm({ machineCategory, machineId, onSaved }
               onClick={() => groupedFields.size > 1 && toggleGroup(group)}
               className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide ${
                 groupedFields.size > 1 ? 'hover:bg-gray-100 cursor-pointer' : 'cursor-default'
-              } bg-gray-50 text-gray-500 border-b border-gray-200`}
+              } bg-gray-50 text-gray-600 dark:text-gray-300 border-b border-gray-200`}
             >
               <span className="flex items-center gap-2">
                 {groupedFields.size > 1 && (
                   isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />
                 )}
                 {group}
-                <span className="text-[10px] font-normal text-gray-400">
+                <span className="text-[10px] font-normal text-gray-500 dark:text-gray-400">
                   ({groupFilled}/{groupFields.length})
                 </span>
               </span>
@@ -416,13 +416,13 @@ function SpecFieldInput({ field, value, onChange }: FieldInputProps) {
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <label className="flex items-center gap-1 text-xs text-gray-500 flex-1">
+        <label className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 flex-1">
           <span className="truncate" title={field.field_label}>
             {label}
             {isRequired && <span className="text-red-400 ml-0.5">*</span>}
           </span>
           {unit && (
-            <span className="text-[10px] text-gray-400 font-mono shrink-0">
+            <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono shrink-0">
               [{unit}]
             </span>
           )}
@@ -433,7 +433,7 @@ function SpecFieldInput({ field, value, onChange }: FieldInputProps) {
 
         {/* Show range hint if defined */}
         {isNumericField && (field.min_value !== null || field.max_value !== null) && (
-          <span className="text-[9px] text-gray-400 font-mono shrink-0 whitespace-nowrap">
+          <span className="text-[9px] text-gray-500 dark:text-gray-400 font-mono shrink-0 whitespace-nowrap">
             {field.min_value !== null && field.max_value !== null && `${field.min_value}–${field.max_value}`}
             {field.min_value !== null && field.max_value === null && `≥${field.min_value}`}
             {field.min_value === null && field.max_value !== null && `≤${field.max_value}`}

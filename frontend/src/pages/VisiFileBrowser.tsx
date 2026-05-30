@@ -127,7 +127,7 @@ export default function VisiFileBrowser() {
       {/* Path input + navigate */}
       <div className="bg-white rounded-lg shadow border border-gray-100 p-4 mb-4">
         <div className="flex items-center gap-2">
-          <HardDrive size={16} className="text-gray-500" />
+          <HardDrive size={16} className="text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             value={pathInput}
@@ -154,7 +154,7 @@ export default function VisiFileBrowser() {
           </button>
         </div>
         {browse?.drives.length ? (
-          <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
+          <div className="mt-2 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
             <span>Drives:</span>
             {browse.drives.map((d) => (
               <button
@@ -178,7 +178,7 @@ export default function VisiFileBrowser() {
 
       {/* File listing */}
       <div className="bg-white rounded-lg shadow border border-gray-100 mb-6">
-        <div className="border-b border-gray-100 px-4 py-2 text-xs text-gray-500 flex items-center gap-2 font-mono">
+        <div className="border-b border-gray-100 px-4 py-2 text-xs text-gray-600 dark:text-gray-300 flex items-center gap-2 font-mono">
           <Folder size={14} />
           {browse?.cwd ?? '...'}
         </div>
@@ -213,10 +213,10 @@ export default function VisiFileBrowser() {
                     {entry.name}
                   </button>
                 </td>
-                <td className="px-4 py-2 text-right text-xs text-gray-500">
+                <td className="px-4 py-2 text-right text-xs text-gray-600 dark:text-gray-300">
                   {fmtSize(entry.size_mb)}
                 </td>
-                <td className="px-4 py-2 text-xs text-gray-500">
+                <td className="px-4 py-2 text-xs text-gray-600 dark:text-gray-300">
                   {entry.modified_at ? new Date(entry.modified_at).toLocaleString('es-ES') : ''}
                 </td>
                 <td className="px-4 py-2 text-right">
@@ -228,7 +228,7 @@ export default function VisiFileBrowser() {
                       className={clsx(
                         'inline-flex items-center gap-1 px-3 py-1 rounded text-xs font-medium',
                         triggering === entry.name
-                          ? 'bg-gray-200 text-gray-500 cursor-wait'
+                          ? 'bg-gray-200 text-gray-600 dark:text-gray-300 cursor-wait'
                           : 'bg-paver-gold text-white hover:bg-paver-gold/90'
                       )}
                     >
@@ -250,7 +250,7 @@ export default function VisiFileBrowser() {
             ))}
             {!loading && browse && browse.entries.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-400">
+                <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
                   Folder vacío (sin subcarpetas ni archivos .wkf)
                 </td>
               </tr>

@@ -74,7 +74,7 @@ export default function M365ConnectButton() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-1 text-xs text-gray-500">
+      <div className="flex items-center gap-1.5 px-2 py-1 text-xs text-gray-600 dark:text-gray-300">
         <Loader2 size={12} className="animate-spin" />
       </div>
     )
@@ -88,7 +88,7 @@ export default function M365ConnectButton() {
           <CheckCircle2 size={12} className="text-green-400" />
           <span className="text-[11px] text-green-300 font-medium">M365</span>
           {status.m365_email && (
-            <span className="text-[10px] text-gray-400 max-w-[120px] truncate">
+            <span className="text-[10px] text-gray-500 dark:text-gray-400 max-w-[120px] truncate">
               {status.m365_email}
             </span>
           )}
@@ -96,7 +96,7 @@ export default function M365ConnectButton() {
         <button
           onClick={handleDisconnect}
           disabled={disconnectMutation.isPending}
-          className="p-1 text-gray-500 hover:text-red-400 transition-colors rounded"
+          className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-400 transition-colors rounded"
           title="Desconectar M365"
         >
           {disconnectMutation.isPending ? (

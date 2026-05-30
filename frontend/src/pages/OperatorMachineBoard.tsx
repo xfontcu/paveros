@@ -249,7 +249,7 @@ export default function OperatorMachineBoard() {
             <Users className="w-7 h-7 text-paver-blue" />
             {t('operatorMachines.title', 'Control Operario Multi-Maquina')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             {t('operatorMachines.subtitle', 'Asignación en tiempo real de operarios a maquinas')}
           </p>
         </div>
@@ -266,7 +266,7 @@ export default function OperatorMachineBoard() {
           >
             <Settings className="w-4 h-4" /> {t('operatorMachineBoard.rules')}
           </button>
-          {isLoading && <RefreshCw className="w-4 h-4 text-gray-400 animate-spin" />}
+          {isLoading && <RefreshCw className="w-4 h-4 text-gray-500 dark:text-gray-400 animate-spin" />}
         </div>
       </div>
 
@@ -274,7 +274,7 @@ export default function OperatorMachineBoard() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <StatCard label={t('operatorMachineBoard.operatorsOnShift')} value={stats.totalOperators} icon={<Users className="w-5 h-5 text-blue-500" />} />
         <StatCard label={t('operatorMachineBoard.operatorsWithMachine')} value={stats.activeOperators} icon={<User className="w-5 h-5 text-green-500" />} />
-        <StatCard label={t('operatorMachineBoard.totalMachines')} value={stats.totalMachines} icon={<Cog className="w-5 h-5 text-gray-500" />} />
+        <StatCard label={t('operatorMachineBoard.totalMachines')} value={stats.totalMachines} icon={<Cog className="w-5 h-5 text-gray-600 dark:text-gray-300" />} />
         <StatCard label={t('operatorMachineBoard.assignedMachines')} value={stats.assignedMachines} icon={<Monitor className="w-5 h-5 text-purple-500" />} />
         <StatCard label={t('operatorMachineBoard.multiMachine')} value={stats.multiMachineOps} icon={<Percent className="w-5 h-5 text-orange-500" />} />
       </div>
@@ -288,7 +288,7 @@ export default function OperatorMachineBoard() {
             </h2>
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
               {operatorList.length === 0 && !isLoading && (
-                <p className="text-sm text-gray-400 italic py-4 text-center">{t('operatorMachineBoard.noOperatorsOnShift')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 italic py-4 text-center">{t('operatorMachineBoard.noOperatorsOnShift')}</p>
               )}
               {operatorList.map((op) => (
                 <OperatorCard
@@ -383,7 +383,7 @@ function StatCard({ label, value, icon }: { label: string; value: number; icon: 
       {icon}
       <div>
         <p className="text-xl font-bold text-gray-800">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )
@@ -417,7 +417,7 @@ function OperatorCard({
           </div>
           <div>
             <p className="font-semibold text-gray-800 text-sm">{operator.name}</p>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               {operator.badge_number && `#${operator.badge_number}`}
               {operator.department && ` - ${operator.department}`}
             </p>
@@ -447,7 +447,7 @@ function OperatorCard({
                   <span className={clsx('px-1.5 py-0.5 rounded text-[10px] font-medium', rb.cls)}>{rb.label}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-400 flex items-center gap-0.5">
+                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-0.5">
                     <Clock className="w-3 h-3" /> {formatDuration(m.duration_minutes)}
                   </span>
                   <button
@@ -465,7 +465,7 @@ function OperatorCard({
       )}
 
       {operator.total_allocation_pct != null && operator.total_allocation_pct > 0 && (
-        <div className="mt-1.5 flex items-center gap-1 text-xs text-gray-400">
+        <div className="mt-1.5 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <Percent className="w-3 h-3" />
           {t('operatorMachineBoard.totalAllocation')}: {operator.total_allocation_pct}%
         </div>
@@ -518,21 +518,21 @@ function MachineCard({
       {hasOp ? (
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-gray-400" />
+            <User className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400" />
             <span className="text-xs text-gray-700 truncate">{machine.operator_name}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className={clsx('px-1.5 py-0.5 rounded text-[10px] font-medium', rb.cls)}>{rb.label}</span>
             {machine.cost_allocation_pct != null && (
-              <span className="text-[10px] text-gray-400">{machine.cost_allocation_pct}%</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400">{machine.cost_allocation_pct}%</span>
             )}
-            <span className="text-[10px] text-gray-400 ml-auto flex items-center gap-0.5">
+            <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-auto flex items-center gap-0.5">
               <Clock className="w-3 h-3" /> {formatDuration(machine.duration_minutes)}
             </span>
           </div>
         </div>
       ) : (
-        <p className="text-xs text-gray-400 italic">{t('operatorMachineBoard.noOperator')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 italic">{t('operatorMachineBoard.noOperator')}</p>
       )}
     </div>
   )
@@ -564,7 +564,7 @@ function AssignModal({
                 key={r}
                 onClick={() => setRoleAssign(r)}
                 className={clsx('px-2 py-1 rounded text-xs font-medium transition-colors',
-                  roleAssign === r ? roleBadge(r, t).cls + ' ring-2 ring-offset-1 ring-paver-blue' : 'bg-gray-100 text-gray-500'
+                  roleAssign === r ? roleBadge(r, t).cls + ' ring-2 ring-offset-1 ring-paver-blue' : 'bg-gray-100 text-gray-600 dark:text-gray-300'
                 )}
               >
                 {roleBadge(r, t).label}
@@ -574,7 +574,7 @@ function AssignModal({
         </div>
         <div className="p-4 overflow-y-auto flex-1 space-y-2">
           {machines.length === 0 ? (
-            <p className="text-sm text-gray-400 italic text-center py-4">{t('operatorMachineBoard.allMachinesAssigned')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 italic text-center py-4">{t('operatorMachineBoard.allMachinesAssigned')}</p>
           ) : (
             machines.map(m => (
               <button
@@ -588,7 +588,7 @@ function AssignModal({
                 </span>
                 <div>
                   <p className="font-medium text-gray-800 text-sm">{m.machine_name}</p>
-                  <p className="text-xs text-gray-500">{m.machine_category.replace(/_/g, ' ')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{m.machine_category.replace(/_/g, ' ')}</p>
                 </div>
               </button>
             ))
@@ -612,7 +612,7 @@ function CapacityRulesTab({ rules }: { rules: CapacityRule[] }) {
         <h3 className="font-semibold text-gray-700 flex items-center gap-2">
           <Settings className="w-5 h-5" /> {t('operatorMachineBoard.capacityRulesByCategory')}
         </h3>
-        <p className="text-xs text-gray-500 mt-1">{t('operatorMachineBoard.defineCapacityRulesDescription')}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('operatorMachineBoard.defineCapacityRulesDescription')}</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -653,7 +653,7 @@ function CapacityRulesTab({ rules }: { rules: CapacityRule[] }) {
                 <td className="px-4 py-2.5 text-center text-gray-600">
                   {r.default_monitoring_allocation_pct != null ? `${r.default_monitoring_allocation_pct}%` : '-'}
                 </td>
-                <td className="px-4 py-2.5 text-gray-500 text-xs max-w-xs truncate">{r.notes || '-'}</td>
+                <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300 text-xs max-w-xs truncate">{r.notes || '-'}</td>
               </tr>
             ))}
           </tbody>

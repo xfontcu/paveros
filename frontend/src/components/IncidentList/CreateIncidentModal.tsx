@@ -48,7 +48,7 @@ export default function CreateIncidentModal({ onClose }: { onClose: () => void }
             <h2 className="text-lg font-bold text-gray-800">Nueva Incidencia</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Cerrar">
-            <X size={18} className="text-gray-500" />
+            <X size={18} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
 

@@ -279,7 +279,7 @@ export default function NotificationBell() {
         title={`${totalBadge} notificaciones`}
         aria-label="Notificaciones"
       >
-        <Bell size={20} className={totalBadge > 0 ? 'text-gray-700' : 'text-gray-400'} />
+        <Bell size={20} className={totalBadge > 0 ? 'text-gray-700' : 'text-gray-500 dark:text-gray-400'} />
         {totalBadge > 0 && (
           <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold text-white ${
             hasCritical ? 'bg-red-500 animate-pulse' : 'bg-orange-500'
@@ -295,7 +295,7 @@ export default function NotificationBell() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <h3 className="font-semibold text-sm text-gray-900">
-              Notificaciones {totalBadge > 0 && <span className="text-gray-400">({totalBadge})</span>}
+              Notificaciones {totalBadge > 0 && <span className="text-gray-500 dark:text-gray-400">({totalBadge})</span>}
             </h3>
             {totalBadge > 0 && (
               <button
@@ -310,7 +310,7 @@ export default function NotificationBell() {
           {/* List */}
           <div className="overflow-y-auto flex-1">
             {notifications.length === 0 ? (
-              <div className="text-center py-8 text-gray-400">
+              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                 <Bell size={24} className="mx-auto mb-2 opacity-50" />
                 <p className="text-sm">Sin alertas activas</p>
               </div>
@@ -327,9 +327,9 @@ export default function NotificationBell() {
                       <IconComp size={16} className="mt-0.5 flex-shrink-0 text-gray-600" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{n.title}</p>
-                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{n.detail}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{n.detail}</p>
                         {n.createdAt && (
-                          <p className="text-[10px] text-gray-400 mt-1">{timeAgo(n.createdAt)}</p>
+                          <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">{timeAgo(n.createdAt)}</p>
                         )}
                       </div>
                       <button
@@ -338,7 +338,7 @@ export default function NotificationBell() {
                         title="Descartar"
                         aria-label="Descartar"
                       >
-                        <X size={14} className="text-gray-400" />
+                        <X size={14} className="text-gray-500 dark:text-gray-400" />
                       </button>
                     </div>
                   )

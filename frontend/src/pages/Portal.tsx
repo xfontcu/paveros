@@ -111,7 +111,7 @@ function IAQuickAnalyzer() {
           </div>
           <div>
             <h3 className="font-bold text-gray-100">{t('portal.aiAnalyzer')}</h3>
-            <p className="text-xs text-gray-400">{t('portal.uploadFilesHint')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('portal.uploadFilesHint')}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -483,7 +483,7 @@ export default function Portal() {
       <div className="flex items-center justify-center h-[60vh]">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-[#c8a96e] animate-spin mx-auto mb-3" />
-          <p className="text-sm text-gray-400">{t('portal.queryingCupula')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('portal.queryingCupula')}</p>
         </div>
       </div>
     )
@@ -509,7 +509,7 @@ export default function Portal() {
                     <span className="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full font-bold">{t('portal.simLocal')}</span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                   {t('portal.scope')}: <strong>{cupula.scope_name}</strong> ({cupula.scope_type})
                   {' '}&middot; {t('portal.nivel')} {cupula.security_level} &middot; {cupula.permissions_count} {t('portal.permisos')}
                 </p>
@@ -518,13 +518,13 @@ export default function Portal() {
             <div className="flex items-center gap-4 text-xs">
               {org && (
                 <>
-                  <div className="flex items-center gap-1.5 text-gray-500">
+                  <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-300">
                     <Building2 size={14} /><span>{org.companies?.length || 0} {t('portal.empresas')}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-gray-500">
+                  <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-300">
                     <Network size={14} /><span>{org.total_departments} {t('portal.dptos')}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-gray-500">
+                  <div className="flex items-center gap-1.5 text-gray-600 dark:text-gray-300">
                     <Users size={14} /><span>{org.total_staff} {t('portal.personas')}</span>
                   </div>
                 </>
@@ -535,7 +535,7 @@ export default function Portal() {
           {/* Nexus + Alertas */}
           {nexus && (nexus.pending_events > 0 || nexus.active_workflows > 0 || nexus.inbox_pending > 0) && (
             <div className="flex items-center gap-4 mt-3 pt-3 border-t border-black/5 text-xs">
-              <span className="text-gray-400 font-semibold uppercase tracking-wider">{t('portal.nexusLabel')}</span>
+              <span className="text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">{t('portal.nexusLabel')}</span>
               {nexus.pending_events > 0 && <span className="flex items-center gap-1 text-blue-600"><Zap size={12} /> {nexus.pending_events} {t('portal.eventos')}</span>}
               {nexus.active_workflows > 0 && <span className="flex items-center gap-1 text-purple-600"><FileCheck size={12} /> {nexus.active_workflows} {t('portal.workflows')}</span>}
               {nexus.inbox_pending > 0 && <span className="flex items-center gap-1 text-amber-600"><Inbox size={12} /> {nexus.inbox_pending} {t('portal.pendientes')}</span>}
@@ -574,7 +574,7 @@ export default function Portal() {
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Zap size={14} className="text-[#c8a96e]" />
-            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               {t('portal.quickAccess')} &middot; {t('portal.level')} {dashboardData.security_level}
             </h2>
             {dashboardData.pending_approvals > 0 && (
@@ -615,7 +615,7 @@ export default function Portal() {
             <h1 className="text-3xl font-bold text-gray-800">
               {greeting}, <span className="text-[#c8a96e]">{user?.nickname || user?.full_name?.split(' ')[0]}</span>
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
               {t('portal.today')}: {now.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
             {/* Mostrar secciones prioritarias */}
@@ -658,16 +658,16 @@ export default function Portal() {
               <h3 className={`font-bold text-sm text-center ${isExpanded ? 'text-[#c8a96e]' : 'text-gray-700'}`}>
                 {section.title}
               </h3>
-              <p className="text-[10px] text-gray-400 mt-1 text-center leading-tight">
+              <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 text-center leading-tight">
                 {section.desc}
               </p>
               {/* Badge count */}
-              <span className="absolute top-2 right-2 text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full font-mono">
+              <span className="absolute top-2 right-2 text-[10px] bg-gray-100 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded-full font-mono">
                 {section.items.length} {t('portal.modules')}
               </span>
               {/* Expand indicator */}
               <div className={`mt-2 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}>
-                <ChevronDown size={14} className="text-gray-400" />
+                <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" />
               </div>
             </button>
           )
@@ -710,7 +710,7 @@ export default function Portal() {
                     <h3 className="font-semibold text-gray-800 text-sm mb-0.5 group-hover:text-[#c8a96e] transition-colors">
                       {item.label}
                     </h3>
-                    <p className="text-[10px] text-gray-400 leading-relaxed">{item.desc}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 leading-relaxed">{item.desc}</p>
                   </button>
                 ))}
               </div>

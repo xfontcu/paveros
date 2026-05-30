@@ -137,7 +137,7 @@ export default function ControlPlanDetail() {
       <div className="space-y-4">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-sm text-gray-400 hover:text-gray-200"
+          className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-200"
         >
           <ArrowLeft size={16} /> {t('controlPlanDetail.back')}
         </button>
@@ -166,7 +166,7 @@ export default function ControlPlanDetail() {
           <>
             <span className={clsx('px-2.5 py-0.5 rounded-full text-xs font-semibold', sc.bg, sc.text)}>{sc.label}</span>
             {tc && <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', tc.bg, tc.text)}>{tc.label}</span>}
-            <span className="text-sm text-gray-500">Rev {plan.revision ?? plan.revisión ?? 1}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-300">Rev {plan.revision ?? plan.revisión ?? 1}</span>
           </>
         }
         actions={
@@ -182,19 +182,19 @@ export default function ControlPlanDetail() {
       {/* Info cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanDetail.controlPoints')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanDetail.controlPoints')}</p>
           <p className="text-2xl font-bold text-gray-100">{allItems.length}</p>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanDetail.criticalFmea')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanDetail.criticalFmea')}</p>
           <p className="text-2xl font-bold text-red-400">{criticalCount}</p>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanDetail.significant')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanDetail.significant')}</p>
           <p className="text-2xl font-bold text-yellow-400">{significantCount}</p>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanDetail.initialSeries')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanDetail.initialSeries')}</p>
           <p className="text-2xl font-bold text-gray-100">{plan.initial_series_count ?? '-'}</p>
         </div>
       </div>
@@ -203,8 +203,8 @@ export default function ControlPlanDetail() {
       <div className="flex flex-wrap gap-4 bg-gray-800/30 rounded-xl border border-gray-700/40 px-5 py-4">
         {/* Product */}
         <div className="flex items-center gap-2">
-          <Package size={14} className="text-gray-500" />
-          <span className="text-xs text-gray-500">{t('controlPlanDetail.product')}:</span>
+          <Package size={14} className="text-gray-600 dark:text-gray-300" />
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('controlPlanDetail.product')}:</span>
           {plan.product_id ? (
             <EntityLink
               type="product"
@@ -219,8 +219,8 @@ export default function ControlPlanDetail() {
 
         {/* Die */}
         <div className="flex items-center gap-2">
-          <Wrench size={14} className="text-gray-500" />
-          <span className="text-xs text-gray-500">{t('controlPlanDetail.die')}:</span>
+          <Wrench size={14} className="text-gray-600 dark:text-gray-300" />
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('controlPlanDetail.die')}:</span>
           {plan.die_id ? (
             <EntityLink
               type="die"
@@ -235,8 +235,8 @@ export default function ControlPlanDetail() {
 
         {/* AMFE */}
         <div className="flex items-center gap-2">
-          <Shield size={14} className="text-gray-500" />
-          <span className="text-xs text-gray-500">{t('controlPlanDetail.amfe')}:</span>
+          <Shield size={14} className="text-gray-600 dark:text-gray-300" />
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('controlPlanDetail.amfe')}:</span>
           {plan.amfe_id ? (
             <EntityLink
               type="amfe"
@@ -251,7 +251,7 @@ export default function ControlPlanDetail() {
 
         {/* Customer approved */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500">{t('controlPlanDetail.customerApproved')}:</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('controlPlanDetail.customerApproved')}:</span>
           {plan.customer_approved
             ? <span className="text-green-400 text-xs font-medium">{t('common.yes')}</span>
             : <span className="text-gray-600 text-xs">{t('common.no')}</span>
@@ -260,7 +260,7 @@ export default function ControlPlanDetail() {
 
         {/* Supervisor required */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500">{t('controlPlanDetail.supervisorRequired')}:</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('controlPlanDetail.supervisorRequired')}:</span>
           <span className="text-gray-300 text-xs">
             {plan.requires_supervisor_approval ? t('common.yes') : t('common.no')}
           </span>
@@ -273,10 +273,10 @@ export default function ControlPlanDetail() {
           <h2 className="text-sm font-semibold text-gray-300">
             {t('controlPlanEditor.controlPoints', 'Punts de Control')}
           </h2>
-          <span className="text-xs text-gray-500">{allItems.length} elements</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{allItems.length} elements</span>
         </div>
         {allItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-12 text-gray-600 dark:text-gray-300">
             <ClipboardList size={32} className="mb-2 opacity-40" />
             <p className="text-sm">{t('controlPlanEditor.noPoints', 'Sense punts de control')}</p>
           </div>
@@ -284,7 +284,7 @@ export default function ControlPlanDetail() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-900/30 text-gray-400 text-xs border-b border-gray-700/40">
+                <tr className="bg-gray-900/30 text-gray-500 dark:text-gray-400 text-xs border-b border-gray-700/40">
                   <th className="py-2.5 px-3 text-left w-10">#</th>
                   <th className="py-2.5 px-3 text-left w-24">{t('controlPlanDetail.type')}</th>
                   <th className="py-2.5 px-3 text-left">{t('controlPlanDetail.characteristic')}</th>
@@ -307,7 +307,7 @@ export default function ControlPlanDetail() {
                   const hasMeasures = !!item.measurement_summary
                   return (
                     <tr key={item.cpi_id} className="border-t border-gray-700/30 hover:bg-gray-700/10">
-                      <td className="py-2 px-3 text-gray-500 text-xs">{item.item_number}</td>
+                      <td className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs">{item.item_number}</td>
                       <td className="py-2 px-3">
                         <span className={clsx('px-1.5 py-0.5 rounded text-xs font-medium', charBadge)}>
                           {item.char_type}
@@ -316,15 +316,15 @@ export default function ControlPlanDetail() {
                       <td className="py-2 px-3 text-gray-200 font-medium max-w-[180px]">
                         <span title={item.characteristic} className="block truncate">{item.characteristic}</span>
                         {item.operation_name && (
-                          <span className="text-xs text-gray-500 block truncate">{item.operation_name}</span>
+                          <span className="text-xs text-gray-600 dark:text-gray-300 block truncate">{item.operation_name}</span>
                         )}
                       </td>
-                      <td className="py-2 px-3 text-gray-400 font-mono text-xs">{item.specification || '-'}</td>
-                      <td className="py-2 px-3 text-gray-400 font-mono text-xs">{item.tolerance || '-'}</td>
-                      <td className="py-2 px-3 text-gray-400 text-xs">{item.measurement_method || '-'}</td>
-                      <td className="py-2 px-3 text-gray-400 text-xs">{item.sample_frequency || '-'}</td>
-                      <td className="py-2 px-3 text-gray-400 text-xs">{item.control_method || '-'}</td>
-                      <td className="py-2 px-3 text-gray-400 text-xs max-w-[160px]">
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 font-mono text-xs">{item.specification || '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 font-mono text-xs">{item.tolerance || '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs">{item.measurement_method || '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs">{item.sample_frequency || '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs">{item.control_method || '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs max-w-[160px]">
                         <span className="block truncate" title={item.reaction_plan ?? undefined}>
                           {item.reaction_plan || '-'}
                         </span>

@@ -110,7 +110,7 @@ export default function FeasibilityEditor() {
 
   const field = (label: string, key: keyof FeasibilityStudy, type = 'text', opts?: { options?: string[]; wide?: boolean }) => (
     <div className={opts?.wide ? 'sm:col-span-2' : ''}>
-      <label className="block text-xs font-medium text-gray-500 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{label}</label>
       {opts?.options ? (
         <select
           value={(study[key] as string) || ''}
@@ -158,7 +158,7 @@ export default function FeasibilityEditor() {
         {listLoading ? (
           <div className="flex justify-center py-12"><RefreshCw className="w-6 h-6 animate-spin text-paver-blue" /></div>
         ) : studies.length === 0 ? (
-          <div className="bg-white rounded-xl border p-8 text-center text-gray-400">
+          <div className="bg-white rounded-xl border p-8 text-center text-gray-500 dark:text-gray-400">
             <FileSearch className="w-10 h-10 mx-auto mb-2 opacity-40" />
             <p>{t('engWorkflow.noStudies', 'No feasibility studies yet')}</p>
           </div>
@@ -167,12 +167,12 @@ export default function FeasibilityEditor() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.code')}</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.customer')}</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.partRef')}</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.result')}</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.status')}</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">{t('feasibilityEditor.date')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.code')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.customer')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.partRef')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.result')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.status')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t('feasibilityEditor.date')}</th>
                   <th className="w-10"></th>
                 </tr>
               </thead>
@@ -202,7 +202,7 @@ export default function FeasibilityEditor() {
                         {s.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                       {s.created_at ? new Date(s.created_at).toLocaleDateString('es-ES') : '-'}
                     </td>
                     <td className="px-4 py-3"><ChevronRight className="w-4 h-4 text-gray-300" /></td>
@@ -236,7 +236,7 @@ export default function FeasibilityEditor() {
           <h1 className="text-xl font-bold text-gray-900">
             {isNew ? t('engWorkflow.newFeasibility', 'New Feasibility Study') : study.study_code}
           </h1>
-          {!isNew && <p className="text-xs text-gray-400">Status: {study.status}</p>}
+          {!isNew && <p className="text-xs text-gray-500 dark:text-gray-400">Status: {study.status}</p>}
         </div>
         <div className="flex gap-2">
           {!isNew && study.status !== 'aprobado' && (
@@ -302,7 +302,7 @@ export default function FeasibilityEditor() {
           {field(t('feasibilityEditor.status'), 'status', 'text', { options: ['borrador', 'en_estudio', 'completado', 'aprobado'] })}
         </div>
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">{t('feasibilityEditor.notes')}</label>
+          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">{t('feasibilityEditor.notes')}</label>
           <textarea
             value={study.notes || ''}
             onChange={e => setStudy(prev => ({ ...prev, notes: e.target.value }))}

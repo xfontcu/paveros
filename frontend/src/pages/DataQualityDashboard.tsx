@@ -138,11 +138,11 @@ export default function DataQualityDashboard() {
           <Database className="w-7 h-7 text-paver-blue" />
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('dataQualityDashboard.title')}</h1>
-            <p className="text-sm text-gray-500">{t('dataQualityDashboard.subtitle')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('dataQualityDashboard.subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-400 flex items-center gap-1">
+          <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
             {lastRefresh.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
           </span>
@@ -182,11 +182,11 @@ export default function DataQualityDashboard() {
                   <span className={`text-3xl font-bold ${scoreColor(score?.score ?? 0)}`}>
                     {score?.score ?? 0}
                   </span>
-                  <span className="text-xs text-gray-400">/ 100</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">/ 100</span>
                 </div>
               </div>
               <p className="mt-3 text-sm font-medium text-gray-700">{t('dataQualityDashboard.globalScore')}</p>
-              <p className="text-xs text-gray-400">{score?.total_checks ?? 0} {t('dataQualityDashboard.verifications')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{score?.total_checks ?? 0} {t('dataQualityDashboard.verifications')}</p>
             </div>
 
             {/* Severity cards */}
@@ -234,7 +234,7 @@ export default function DataQualityDashboard() {
                       <span className={`font-semibold ${cfg.color}`}>
                         {t(CHECK_TYPE_LABELS[s.check_type] || `dataQualityDashboard.${s.check_type}`)}
                       </span>
-                      <span className="ml-2 text-sm text-gray-500">
+                      <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">
                         ({s.total} {s.total === 1 ? t('dataQualityDashboard.finding') : t('dataQualityDashboard.findings')})
                       </span>
                     </div>
@@ -249,7 +249,7 @@ export default function DataQualityDashboard() {
                           {s.warning} {t('dataQualityDashboard.warnings')}
                         </span>
                       )}
-                      {isExpanded ? <ChevronDown className="w-4 h-4 text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-400" />}
+                      {isExpanded ? <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-500 dark:text-gray-400" />}
                     </div>
                   </button>
 
@@ -257,7 +257,7 @@ export default function DataQualityDashboard() {
                     <div className="border-t bg-white/60">
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="text-left text-xs text-gray-500 uppercase tracking-wider">
+                          <tr className="text-left text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                             <th className="px-4 py-2">{t('dataQualityDashboard.severity')}</th>
                             <th className="px-4 py-2">{t('dataQualityDashboard.entity')}</th>
                             <th className="px-4 py-2">{t('dataQualityDashboard.message')}</th>
@@ -301,7 +301,7 @@ export default function DataQualityDashboard() {
                   .sort((a, b) => b.value - a.value)
                   .map((r, idx) => (
                     <div key={idx} className="bg-white border rounded-lg p-3 text-center">
-                      <p className="text-xs text-gray-400 font-mono truncate" title={r.entity}>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate" title={r.entity}>
                         {r.entity.split('.').pop()}
                       </p>
                       <p className="text-xl font-bold text-gray-800 mt-1">

@@ -104,7 +104,7 @@ export default function AmfeList() {
       {/* Filters */}
       <div className="flex flex-col gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={16} /><span className="text-sm font-medium">{t('amfeList.filtersLabel')}</span>
           </div>
           {hasFilters && (
@@ -124,7 +124,7 @@ export default function AmfeList() {
             {Object.entries(typeLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder={t('amfeList.buscarAmfeTroquel')}
               className="w-full pl-9 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c8a96e]/30 focus:border-[#c8a96e]" />
@@ -142,7 +142,7 @@ export default function AmfeList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <FileWarning size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('amfeList.empty')}</p>
           </div>
@@ -152,13 +152,13 @@ export default function AmfeList() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('amfeList.codeCol')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('amfeList.titleCol')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('amfeList.typeCol')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('amfeList.statusCol')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('amfeList.dieCol')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('amfeList.linesCol')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">Max RPN</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.codeCol')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.titleCol')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.typeCol')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.statusCol')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.dieCol')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('amfeList.linesCol')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">Max RPN</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,12 +169,12 @@ export default function AmfeList() {
                         onClick={() => navigate(`/quality/amfe/${a.id}`)}>
                         <td className="px-4 py-3 font-mono font-semibold text-gray-200">{a.amfe_code}</td>
                         <td className="px-4 py-3 text-gray-300 truncate max-w-xs">{a.title}</td>
-                        <td className="px-4 py-3 text-gray-400">{typeLabels[a.amfe_type] || a.amfe_type}</td>
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{typeLabels[a.amfe_type] || a.amfe_type}</td>
                         <td className="px-4 py-3">
                           <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{stCfg.label}</span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-gray-400">{a.die_number || '-'}</td>
-                        <td className="px-4 py-3 text-right text-gray-400">{a.total_lines}</td>
+                        <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{a.die_number || '-'}</td>
+                        <td className="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{a.total_lines}</td>
                         <td className="px-4 py-3 text-right">
                           <RpnBadge rpn={a.max_rpn} />
                         </td>
@@ -195,8 +195,8 @@ export default function AmfeList() {
                       <span className="font-mono font-semibold text-gray-200">{a.amfe_code}</span>
                       <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{stCfg.label}</span>
                     </div>
-                    <p className="text-xs text-gray-400 truncate mb-2">{a.title}</p>
-                    <div className="flex items-center justify-between text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate mb-2">{a.title}</p>
+                    <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300">
                       <span>{typeLabels[a.amfe_type]}</span>
                       <RpnBadge rpn={a.max_rpn} />
                     </div>
@@ -211,12 +211,12 @@ export default function AmfeList() {
       {/* Paginación */}
       <div className="flex items-center justify-center gap-3">
         <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
           <ChevronLeft size={16} /> Anterior
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">Página {page}</span>
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">Página {page}</span>
         <button onClick={() => setPage(p => p + 1)} disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
           Siguiente <ChevronRight size={16} />
         </button>
       </div>
@@ -225,7 +225,7 @@ export default function AmfeList() {
 }
 
 function RpnBadge({ rpn }: { rpn: number }) {
-  if (!rpn && rpn !== 0) return <span className="text-xs text-gray-500">-</span>
+  if (!rpn && rpn !== 0) return <span className="text-xs text-gray-600 dark:text-gray-300">-</span>
   const cls = rpn >= 200 ? 'text-red-400 font-bold' : rpn >= 100 ? 'text-orange-400 font-semibold' : rpn >= 50 ? 'text-yellow-400' : 'text-green-400'
   return <span className={clsx('text-xs', cls)}>{rpn}</span>
 }

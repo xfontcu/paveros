@@ -136,7 +136,7 @@ export default function DepartmentRelationsDashboard() {
         <Users className="text-[#c8a96e]" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('departmentRelationsDashboard.relacionesDepartamentales')}</h1>
-          <p className="text-sm text-gray-400">{t('departmentRelationsDashboard.matrizClienteProveedor')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.matrizClienteProveedor')}</p>
         </div>
       </div>
 
@@ -147,7 +147,7 @@ export default function DepartmentRelationsDashboard() {
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
               tab === t.key
                 ? 'bg-gray-800/50 text-[#c8a96e] border-b-2 border-[#c8a96e]'
-                : 'text-gray-400 hover:text-gray-200'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-200'
             }`}>
             {t.icon} {t.label}
           </button>
@@ -158,7 +158,7 @@ export default function DepartmentRelationsDashboard() {
       {tab === 'relations' && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-gray-400">{relations.data?.total ?? 0} {t('departmentRelationsDashboard.relaciones')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{relations.data?.total ?? 0} {t('departmentRelationsDashboard.relaciones')}</span>
             <button
               onClick={() => setShowForm(!showForm)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-[#c8a96e] text-gray-900 rounded-lg hover:bg-[#d4b87e] text-sm font-medium"
@@ -174,7 +174,7 @@ export default function DepartmentRelationsDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center gap-1 mb-1">
-                    <label className="block text-xs text-gray-400">{t('departmentRelationsDashboard.dptoClienteUuid')}</label>
+                    <label className="block text-xs text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.dptoClienteUuid')}</label>
                     <GoToMaster path="/master-data" title="Departamentos" />
                     <AddNewButton path="/master-data" title="Departamento" />
                   </div>
@@ -197,7 +197,7 @@ export default function DepartmentRelationsDashboard() {
                 </div>
                 <div>
                   <div className="flex items-center gap-1 mb-1">
-                    <label className="block text-xs text-gray-400">{t('departmentRelationsDashboard.dptoProveedorUuid')}</label>
+                    <label className="block text-xs text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.dptoProveedorUuid')}</label>
                     <GoToMaster path="/master-data" title="Departamentos" />
                     <AddNewButton path="/master-data" title="Departamento" />
                   </div>
@@ -219,7 +219,7 @@ export default function DepartmentRelationsDashboard() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('departmentRelationsDashboard.tipoRelacion')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('departmentRelationsDashboard.tipoRelacion')}</label>
                   <select
                     value={formData.relation_type}
                     onChange={e => setFormData({ ...formData, relation_type: e.target.value })}
@@ -231,7 +231,7 @@ export default function DepartmentRelationsDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('departmentRelationsDashboard.descripcionServicio')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('departmentRelationsDashboard.descripcionServicio')}</label>
                   <input
                     value={formData.service_description}
                     onChange={e => setFormData({ ...formData, service_description: e.target.value })}
@@ -240,7 +240,7 @@ export default function DepartmentRelationsDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('departmentRelationsDashboard.slaDias')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('departmentRelationsDashboard.slaDias')}</label>
                   <input
                     type="number"
                     value={formData.sla_days}
@@ -250,7 +250,7 @@ export default function DepartmentRelationsDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('departmentRelationsDashboard.metodoImputacion')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('departmentRelationsDashboard.metodoImputacion')}</label>
                   <select
                     value={formData.cost_allocation_method}
                     onChange={e => setFormData({ ...formData, cost_allocation_method: e.target.value })}
@@ -273,7 +273,7 @@ export default function DepartmentRelationsDashboard() {
                 </button>
                 <button
                   onClick={() => setShowForm(false)}
-                  className="px-4 py-1.5 text-gray-400 hover:text-gray-200 text-sm"
+                  className="px-4 py-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-200 text-sm"
                 >
                   {t('departmentRelationsDashboard.cancelar')}
                 </button>
@@ -282,39 +282,39 @@ export default function DepartmentRelationsDashboard() {
           )}
 
           {/* Relations table */}
-          {relations.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {relations.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {relations.data && (
             <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr className="bg-gray-900/50">
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.dptoCliente')}</th>
-                    <th className="px-3 py-2 text-center font-medium text-gray-400"></th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.dptoProveedor')}</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.tipo')}</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.servicio')}</th>
-                    <th className="px-3 py-2 text-center font-medium text-gray-400">{t('departmentRelationsDashboard.sla')}</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.imputacion')}</th>
-                    <th className="px-3 py-2 text-center font-medium text-gray-400">{t('departmentRelationsDashboard.acciones')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.dptoCliente')}</th>
+                    <th className="px-3 py-2 text-center font-medium text-gray-500 dark:text-gray-400"></th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.dptoProveedor')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.tipo')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.servicio')}</th>
+                    <th className="px-3 py-2 text-center font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.sla')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.imputacion')}</th>
+                    <th className="px-3 py-2 text-center font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.acciones')}</th>
                   </tr></thead>
                   <tbody>
                     {(relations.data.relations ?? []).map((r: DepartmentRelation) => (
                       <tr key={r.id} className="border-b border-gray-700/30 hover:bg-gray-700/20">
                         <td className="px-3 py-2">
                           <span className="text-gray-200 font-medium">{r.client_name}</span>
-                          <span className="text-xs text-gray-500 ml-1">({r.client_code})</span>
+                          <span className="text-xs text-gray-600 dark:text-gray-300 ml-1">({r.client_code})</span>
                         </td>
                         <td className="px-3 py-2 text-center"><ArrowRight size={14} className="text-[#c8a96e] inline" /></td>
                         <td className="px-3 py-2">
                           <span className="text-gray-200 font-medium">{r.supplier_name}</span>
-                          <span className="text-xs text-gray-500 ml-1">({r.supplier_code})</span>
+                          <span className="text-xs text-gray-600 dark:text-gray-300 ml-1">({r.supplier_code})</span>
                         </td>
                         <td className="px-3 py-2">
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${relationTypeBadge(r.relation_type)}`}>
                             {r.relation_type}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-xs text-gray-400 max-w-[180px] truncate">{r.service_description ?? '-'}</td>
+                        <td className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400 max-w-[180px] truncate">{r.service_description ?? '-'}</td>
                         <td className="px-3 py-2 text-center text-gray-300">{r.sla_days ?? '-'}</td>
                         <td className="px-3 py-2 text-xs text-gray-300">{r.cost_allocation_method}</td>
                         <td className="px-3 py-2 text-center">
@@ -331,7 +331,7 @@ export default function DepartmentRelationsDashboard() {
                       </tr>
                     ))}
                     {(relations.data.relations ?? []).length === 0 && (
-                      <tr><td colSpan={8} className="px-3 py-8 text-center text-gray-500">{t('departmentRelationsDashboard.noHayRelaciones')}</td></tr>
+                      <tr><td colSpan={8} className="px-3 py-8 text-center text-gray-600 dark:text-gray-300">{t('departmentRelationsDashboard.noHayRelaciones')}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -344,7 +344,7 @@ export default function DepartmentRelationsDashboard() {
       {/* ── CHR Tab ── */}
       {tab === 'chr' && (
         <div className="space-y-4">
-          {chrList.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {chrList.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {chrList.data && (
             <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg overflow-hidden">
               <div className="px-4 py-3 border-b border-gray-700/50">
@@ -353,18 +353,18 @@ export default function DepartmentRelationsDashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr className="bg-gray-900/50">
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.codigo')}</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.departamento')}</th>
-                    <th className="px-3 py-2 text-center font-medium text-gray-400">{t('departmentRelationsDashboard.plantilla')}</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-400">{t('departmentRelationsDashboard.chrMedio')}</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-400">{t('departmentRelationsDashboard.costeMaquinaMedio')}</th>
-                    <th className="px-3 py-2 text-right font-medium text-gray-400">{t('departmentRelationsDashboard.tasaCombinada')}</th>
-                    <th className="px-3 py-2 text-center font-medium text-gray-400">{t('departmentRelationsDashboard.detalle')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.codigo')}</th>
+                    <th className="px-3 py-2 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.departamento')}</th>
+                    <th className="px-3 py-2 text-center font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.plantilla')}</th>
+                    <th className="px-3 py-2 text-right font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.chrMedio')}</th>
+                    <th className="px-3 py-2 text-right font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.costeMaquinaMedio')}</th>
+                    <th className="px-3 py-2 text-right font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.tasaCombinada')}</th>
+                    <th className="px-3 py-2 text-center font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.detalle')}</th>
                   </tr></thead>
                   <tbody>
                     {(chrList.data.departments ?? []).map((d: ChrDept) => (
                       <tr key={d.department_id} className="border-b border-gray-700/30 hover:bg-gray-700/20">
-                        <td className="px-3 py-2 font-mono text-xs text-gray-400">{d.department_code}</td>
+                        <td className="px-3 py-2 font-mono text-xs text-gray-500 dark:text-gray-400">{d.department_code}</td>
                         <td className="px-3 py-2 text-gray-200 font-medium">{d.department_name}</td>
                         <td className="px-3 py-2 text-center text-gray-300">{d.staff_count}</td>
                         <td className="px-3 py-2 text-right text-[#c8a96e] font-bold">{Number(d.avg_chr_eur_hour ?? 0).toFixed(2)}</td>
@@ -381,7 +381,7 @@ export default function DepartmentRelationsDashboard() {
                       </tr>
                     ))}
                     {(chrList.data.departments ?? []).length === 0 && (
-                      <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500">{t('departmentRelationsDashboard.noDatosChr')}</td></tr>
+                      <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-600 dark:text-gray-300">{t('departmentRelationsDashboard.noDatosChr')}</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -402,24 +402,24 @@ export default function DepartmentRelationsDashboard() {
               {/* Staff CHR */}
               {(chrDetail.data.staff_chr ?? []).length > 0 && (
                 <div>
-                  <h4 className="text-xs text-gray-400 uppercase mb-2">{t('departmentRelationsDashboard.personal')} ({(chrDetail.data.staff_chr ?? []).length})</h4>
+                  <h4 className="text-xs text-gray-500 dark:text-gray-400 uppercase mb-2">{t('departmentRelationsDashboard.personal')} ({(chrDetail.data.staff_chr ?? []).length})</h4>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead><tr className="bg-gray-900/50">
-                        <th className="px-3 py-1.5 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.codeCol')}</th>
-                        <th className="px-3 py-1.5 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.nameCol')}</th>
-                        <th className="px-3 py-1.5 text-right font-medium text-gray-400">CHR (EUR/h)</th>
-                        <th className="px-3 py-1.5 text-right font-medium text-gray-400">CET Anual (EUR)</th>
-                        <th className="px-3 py-1.5 text-left font-medium text-gray-400">Snapshot</th>
+                        <th className="px-3 py-1.5 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.codeCol')}</th>
+                        <th className="px-3 py-1.5 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.nameCol')}</th>
+                        <th className="px-3 py-1.5 text-right font-medium text-gray-500 dark:text-gray-400">CHR (EUR/h)</th>
+                        <th className="px-3 py-1.5 text-right font-medium text-gray-500 dark:text-gray-400">CET Anual (EUR)</th>
+                        <th className="px-3 py-1.5 text-left font-medium text-gray-500 dark:text-gray-400">Snapshot</th>
                       </tr></thead>
                       <tbody>
                         {(chrDetail.data.staff_chr as Record<string, unknown>[]).map((s, i: number) => (
                           <tr key={i} className="border-b border-gray-700/20">
-                            <td className="px-3 py-1.5 font-mono text-xs text-gray-400">{String(s.employee_code ?? '')}</td>
+                            <td className="px-3 py-1.5 font-mono text-xs text-gray-500 dark:text-gray-400">{String(s.employee_code ?? '')}</td>
                             <td className="px-3 py-1.5 text-gray-200">{String(s.nombre ?? '')}</td>
                             <td className="px-3 py-1.5 text-right text-[#c8a96e]">{Number(s.chr_eur_hour ?? 0).toFixed(2)}</td>
                             <td className="px-3 py-1.5 text-right text-gray-300">{Number(s.cet_annual_eur ?? 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })}</td>
-                            <td className="px-3 py-1.5 text-xs text-gray-400">{s.snapshot_date ? String(s.snapshot_date).slice(0, 10) : '-'}</td>
+                            <td className="px-3 py-1.5 text-xs text-gray-500 dark:text-gray-400">{s.snapshot_date ? String(s.snapshot_date).slice(0, 10) : '-'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -431,19 +431,19 @@ export default function DepartmentRelationsDashboard() {
               {/* Machines */}
               {(chrDetail.data.machines ?? []).length > 0 && (
                 <div>
-                  <h4 className="text-xs text-gray-400 uppercase mb-2">{t('departmentRelationsDashboard.maquinaria')} ({(chrDetail.data.machines ?? []).length})</h4>
+                  <h4 className="text-xs text-gray-500 dark:text-gray-400 uppercase mb-2">{t('departmentRelationsDashboard.maquinaria')} ({(chrDetail.data.machines ?? []).length})</h4>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead><tr className="bg-gray-900/50">
-                        <th className="px-3 py-1.5 text-left font-medium text-gray-400">Código</th>
-                        <th className="px-3 py-1.5 text-left font-medium text-gray-400">{t('departmentRelationsDashboard.machineCol')}</th>
-                        <th className="px-3 py-1.5 text-right font-medium text-gray-400">Coste Adquisicion (EUR)</th>
-                        <th className="px-3 py-1.5 text-right font-medium text-gray-400">Tasa Amortizada (EUR/h)</th>
+                        <th className="px-3 py-1.5 text-left font-medium text-gray-500 dark:text-gray-400">Código</th>
+                        <th className="px-3 py-1.5 text-left font-medium text-gray-500 dark:text-gray-400">{t('departmentRelationsDashboard.machineCol')}</th>
+                        <th className="px-3 py-1.5 text-right font-medium text-gray-500 dark:text-gray-400">Coste Adquisicion (EUR)</th>
+                        <th className="px-3 py-1.5 text-right font-medium text-gray-500 dark:text-gray-400">Tasa Amortizada (EUR/h)</th>
                       </tr></thead>
                       <tbody>
                         {(chrDetail.data.machines as Record<string, unknown>[]).map((m, i: number) => (
                           <tr key={i} className="border-b border-gray-700/20">
-                            <td className="px-3 py-1.5 font-mono text-xs text-gray-400">{String(m.machine_code ?? '')}</td>
+                            <td className="px-3 py-1.5 font-mono text-xs text-gray-500 dark:text-gray-400">{String(m.machine_code ?? '')}</td>
                             <td className="px-3 py-1.5 text-gray-200">{String(m.machine_name ?? '')}</td>
                             <td className="px-3 py-1.5 text-right text-gray-300">{Number(m.purchase_cost_eur ?? 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })}</td>
                             <td className="px-3 py-1.5 text-right text-green-400">{Number(m.amortized_rate_eur_hour ?? 0).toFixed(2)}</td>

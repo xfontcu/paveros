@@ -98,7 +98,7 @@ export default function TraceabilityView() {
 
       {/* Search bar */}
       <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           value={searchQuery}
@@ -125,7 +125,7 @@ export default function TraceabilityView() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
             <Fingerprint size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('traceability.noRecords')}</p>
           </div>
@@ -184,7 +184,7 @@ function SummaryCard({ label, value, color }: { label: string; value: number | s
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
       <p className={clsx('text-2xl font-bold', colorMap[color]?.split(' ')[1] || 'text-gray-800')}>{value}</p>
-      <p className="text-xs text-gray-500 mt-1">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{label}</p>
     </div>
   )
 }
@@ -214,7 +214,7 @@ function TraceRow({ record, expanded, onToggle, onValidate }: {
     <>
       <tr className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
         <td className="px-2 py-3">
-          <button onClick={onToggle} className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-400">
+          <button onClick={onToggle} className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-500 dark:text-gray-400">
             {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           </button>
         </td>
@@ -255,23 +255,23 @@ function TraceRow({ record, expanded, onToggle, onValidate }: {
           <td colSpan={9} className="px-8 py-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase mb-1">{t('traceability.spectrometryResult')}</p>
+                <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-1">{t('traceability.spectrometryResult')}</p>
                 {record.spectrometry_result ? (
                   <pre className="bg-white border border-gray-200 rounded-lg p-3 text-xs text-gray-700 overflow-x-auto">
                     {JSON.stringify(record.spectrometry_result, null, 2)}
                   </pre>
                 ) : (
-                  <p className="text-gray-400">{t('traceability.noSpectrometry')}</p>
+                  <p className="text-gray-500 dark:text-gray-400">{t('traceability.noSpectrometry')}</p>
                 )}
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase mb-1">{t('traceability.thermalTreatment')}</p>
+                <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-1">{t('traceability.thermalTreatment')}</p>
                 {record.thermal_overstock_mm != null ? (
                   <div className="bg-white border border-gray-200 rounded-lg p-3">
                     <p className="text-gray-700">{t('traceability.overstock')}: <span className="font-mono font-semibold">{record.thermal_overstock_mm} mm</span></p>
                   </div>
                 ) : (
-                  <p className="text-gray-400">{t('traceability.noThermal')}</p>
+                  <p className="text-gray-500 dark:text-gray-400">{t('traceability.noThermal')}</p>
                 )}
               </div>
             </div>
@@ -299,7 +299,7 @@ function ValidateModal({ instanceId, onClose }: { instanceId: string; onClose: (
             <h2 className="text-lg font-bold text-gray-800">{t('traceability.componentValidation')}</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-            <XIcon size={18} className="text-gray-500" />
+            <XIcon size={18} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
 
@@ -348,7 +348,7 @@ function ValidateModal({ instanceId, onClose }: { instanceId: string; onClose: (
                         {check.name}
                       </p>
                       {check.detail && (
-                        <p className="text-xs text-gray-500 mt-0.5">{check.detail}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{check.detail}</p>
                       )}
                     </div>
                   </div>
@@ -356,7 +356,7 @@ function ValidateModal({ instanceId, onClose }: { instanceId: string; onClose: (
               </div>
             </div>
           ) : (
-            <p className="text-gray-400 text-sm text-center py-4">{t('traceability.cannotObtainValidation')}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('traceability.cannotObtainValidation')}</p>
           )}
 
           <div className="flex justify-end pt-4">
@@ -415,7 +415,7 @@ function CreateTraceModal({ onClose }: { onClose: () => void }) {
             <h2 className="text-lg font-bold text-gray-800">{t('traceability.newTraceabilityRecord')}</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-            <XIcon size={18} className="text-gray-500" />
+            <XIcon size={18} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
 

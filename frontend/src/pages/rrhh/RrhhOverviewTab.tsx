@@ -57,14 +57,14 @@ export default function RrhhOverviewTab({
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100">
-                <th className="text-left py-3 px-3 text-gray-500 font-medium">{t('rrhhTabs.collaborator')}</th>
-                <th className="text-left py-3 px-2 text-gray-500 font-medium hidden sm:table-cell">{t('common.company')}</th>
-                <th className="text-center py-3 px-2 text-gray-500 font-medium">ILUO</th>
-                <th className="text-center py-3 px-2 text-gray-500 font-medium">PGO</th>
-                <th className="text-center py-3 px-2 text-gray-500 font-medium hidden md:table-cell">EPIs</th>
-                <th className="text-center py-3 px-2 text-gray-500 font-medium hidden md:table-cell">IFC</th>
-                <th className="text-right py-3 px-2 text-gray-500 font-medium hidden lg:table-cell">{t('rrhhTabs.hours')}</th>
-                <th className="text-right py-3 px-2 text-gray-500 font-medium hidden lg:table-cell">{t('rrhhTabs.chrEurH')}</th>
+                <th className="text-left py-3 px-3 text-gray-600 dark:text-gray-300 font-medium">{t('rrhhTabs.collaborator')}</th>
+                <th className="text-left py-3 px-2 text-gray-600 dark:text-gray-300 font-medium hidden sm:table-cell">{t('common.company')}</th>
+                <th className="text-center py-3 px-2 text-gray-600 dark:text-gray-300 font-medium">ILUO</th>
+                <th className="text-center py-3 px-2 text-gray-600 dark:text-gray-300 font-medium">PGO</th>
+                <th className="text-center py-3 px-2 text-gray-600 dark:text-gray-300 font-medium hidden md:table-cell">EPIs</th>
+                <th className="text-center py-3 px-2 text-gray-600 dark:text-gray-300 font-medium hidden md:table-cell">IFC</th>
+                <th className="text-right py-3 px-2 text-gray-600 dark:text-gray-300 font-medium hidden lg:table-cell">{t('rrhhTabs.hours')}</th>
+                <th className="text-right py-3 px-2 text-gray-600 dark:text-gray-300 font-medium hidden lg:table-cell">{t('rrhhTabs.chrEurH')}</th>
                 <th className="text-center py-3 px-2"></th>
               </tr>
             </thead>
@@ -90,7 +90,7 @@ export default function RrhhOverviewTab({
                         <div className="flex items-center gap-3">
                           <div className={clsx(
                             'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0',
-                            isFatigued ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-500'
+                            isFatigued ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-600 dark:text-gray-300'
                           )}>
                             {s.first_name?.[0]}{s.last_name?.[0]}
                           </div>
@@ -99,7 +99,7 @@ export default function RrhhOverviewTab({
                               {isFatigued && <Brain size={12} className="inline mr-1" />}
                               {s.first_name} {s.last_name}
                             </p>
-                            <p className="text-xs text-gray-400 truncate">{s.job_title || s.employee_code}</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{s.job_title || s.employee_code}</p>
                           </div>
                         </div>
                       </td>
@@ -121,7 +121,7 @@ export default function RrhhOverviewTab({
                           ))}
                         </div>
                         {s.skill_count > 0 && (
-                          <p className="text-[10px] text-gray-400 mt-0.5">{s.skill_count} {t('rrhhTabs.skills')}</p>
+                          <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{s.skill_count} {t('rrhhTabs.skills')}</p>
                         )}
                       </td>
                       <td className="py-3 px-2 text-center">
@@ -165,7 +165,7 @@ export default function RrhhOverviewTab({
                       <td className="py-3 px-2 text-center">
                         <button
                           onClick={(e) => { e.stopPropagation(); setSelectedStaff(s.id); }}
-                          className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-paver-blue"
+                          className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 dark:text-gray-400 hover:text-paver-blue"
                           title={t('rrhhTabs.viewProfile')}
                         >
                           <Eye size={16} />
@@ -200,7 +200,7 @@ export default function RrhhOverviewTab({
               </h3>
               <button
                 onClick={() => setSelectedStaff(null)}
-                className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+                className="p-2 hover:bg-gray-100 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-600 transition-colors"
                 title={t('rrhhTabs.closeEsc')}
               >
                 <X size={20} />
@@ -225,7 +225,7 @@ export default function RrhhOverviewTab({
                       <p className="font-semibold text-gray-800 text-lg">
                         {selectedPerson.first_name} {selectedPerson.last_name}
                       </p>
-                      <p className="text-sm text-gray-400">{selectedPerson.job_title}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{selectedPerson.job_title}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className={clsx(
                           'inline-flex items-center px-2 py-0.5 rounded text-xs font-medium',
@@ -237,7 +237,7 @@ export default function RrhhOverviewTab({
                           {selectedPerson.company_name}
                         </span>
                         {selectedPerson.department_name && (
-                          <span className="text-xs text-gray-400">{selectedPerson.department_name}</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">{selectedPerson.department_name}</span>
                         )}
                       </div>
                     </div>
@@ -251,17 +251,17 @@ export default function RrhhOverviewTab({
                           <IluoBadge key={l} level={l} active={iluoRank(l) <= iluoRank(selectedPerson.iluo_max)} />
                         ))}
                       </div>
-                      <p className="text-[10px] text-gray-400">ILUO Max</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400">ILUO Max</p>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-3 text-center">
                       <p className={clsx('text-lg font-bold', parseFloat(selectedPerson.pgo_score || '0') >= 4.5 ? 'text-paver-gold' : 'text-gray-700')}>
                         {selectedPerson.pgo_score ? parseFloat(selectedPerson.pgo_score).toFixed(1) : '-'}
                       </p>
-                      <p className="text-[10px] text-gray-400">PGO</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400">PGO</p>
                     </div>
                     <div className="bg-gray-50 rounded-lg p-3 text-center">
                       <p className="text-lg font-bold text-gray-700">{selectedPerson.skill_count}</p>
-                      <p className="text-[10px] text-gray-400">{t('rrhhTabs.skills')}</p>
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('rrhhTabs.skills')}</p>
                     </div>
                   </div>
 
@@ -273,7 +273,7 @@ export default function RrhhOverviewTab({
                         <p className="text-lg font-bold text-gray-800">
                           {selectedPerson.total_hours ? `${Number(selectedPerson.total_hours).toFixed(0)}h` : '0h'}
                         </p>
-                        <p className="text-[10px] text-gray-400">{t('rrhhTabs.clockedHours')}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('rrhhTabs.clockedHours')}</p>
                       </div>
                     </div>
                     <div className="bg-green-50 border border-green-100 rounded-lg p-3 flex items-center gap-3">
@@ -284,7 +284,7 @@ export default function RrhhOverviewTab({
                             ? `${Number(selectedPerson.chr_individual).toFixed(2)} €/h`
                             : 'N/D'}
                         </p>
-                        <p className="text-[10px] text-gray-400">{t('rrhhTabs.hourlyRate')}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('rrhhTabs.hourlyRate')}</p>
                       </div>
                     </div>
                   </div>
@@ -309,7 +309,7 @@ export default function RrhhOverviewTab({
                       {t('rrhhTabs.detailedIluoMatrix')}
                     </h4>
                     {staffIluo.length === 0 ? (
-                      <p className="text-sm text-gray-400 text-center py-4">{t('rrhhTabs.noSkillsAssigned')}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('rrhhTabs.noSkillsAssigned')}</p>
                     ) : (
                       <div className="space-y-3">
                         {staffIluo.map((skill) => {
@@ -343,10 +343,10 @@ export default function RrhhOverviewTab({
                                 ))}
                               </div>
                               <div className="flex items-center justify-between mt-1">
-                                <p className="text-[10px] text-gray-400">
+                                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                                   {t('rrhhTabs.certified')}: {skill.certified_date || '-'}
                                 </p>
-                                <p className={clsx('text-[10px]', isExpired ? 'text-red-500 font-medium' : 'text-gray-400')}>
+                                <p className={clsx('text-[10px]', isExpired ? 'text-red-500 font-medium' : 'text-gray-500 dark:text-gray-400')}>
                                   {t('rrhhTabs.expires')}: {skill.expiry_date || '-'}
                                 </p>
                               </div>
@@ -363,7 +363,7 @@ export default function RrhhOverviewTab({
                       <Shirt size={14} /> {t('rrhhTabs.clothingEpis')}
                     </h4>
                     {staffEpis.length === 0 ? (
-                      <p className="text-sm text-gray-400 text-center py-4">{t('rrhhTabs.noEpisAssigned')}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('rrhhTabs.noEpisAssigned')}</p>
                     ) : (
                       <div className="space-y-2">
                         {staffEpis.map((epi) => (
@@ -389,9 +389,9 @@ export default function RrhhOverviewTab({
                                     {epi.norm_iso}
                                   </span>
                                 )}
-                                <span className="text-[10px] text-gray-400">{t('rrhhTabs.size')}: {epi.size || '-'}</span>
+                                <span className="text-[10px] text-gray-500 dark:text-gray-400">{t('rrhhTabs.size')}: {epi.size || '-'}</span>
                               </div>
-                              <p className="text-[10px] text-gray-400">{epi.expiry_date || '-'}</p>
+                              <p className="text-[10px] text-gray-500 dark:text-gray-400">{epi.expiry_date || '-'}</p>
                             </div>
                           </div>
                         ))}

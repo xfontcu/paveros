@@ -153,7 +153,7 @@ export default function AiPanel() {
             <h4 className="font-semibold text-gray-600 text-sm mb-1">
               {ragMode ? 'IA + Datos Reales' : 'IA Local'}
             </h4>
-            <p className="text-[11px] text-gray-400 mb-4 max-w-[220px]">
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-4 max-w-[220px]">
               {ragMode
                 ? 'Pregunta sobre troqueles, OTs, OEE, costes... Consulta BD real.'
                 : 'Preguntame sobre cualquier dato del GMAO.'}
@@ -163,7 +163,7 @@ export default function AiPanel() {
                 <button
                   key={qa.label}
                   onClick={() => { setInput(qa.query); setTimeout(() => inputRef.current?.form?.requestSubmit(), 50) }}
-                  className="w-full text-left px-3 py-2 bg-white rounded-lg border border-gray-100 text-[11px] text-gray-500 hover:border-paver-gold/30 hover:bg-paver-gold/5 transition-colors"
+                  className="w-full text-left px-3 py-2 bg-white rounded-lg border border-gray-100 text-[11px] text-gray-600 dark:text-gray-300 hover:border-paver-gold/30 hover:bg-paver-gold/5 transition-colors"
                 >
                   {ragMode
                     ? <Database size={10} className="inline mr-1.5 text-slate-500" />
@@ -193,7 +193,7 @@ export default function AiPanel() {
             <div className="bg-white border border-gray-100 rounded-xl rounded-bl-sm px-3 py-2 shadow-sm">
               <div className="flex items-center gap-2">
                 <Loader2 size={12} className="animate-spin text-paver-gold" />
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[11px] text-gray-500 dark:text-gray-400">
                   {analysisStep || (ragMode ? 'Consultando BD...' : 'Pensando...')}
                 </span>
               </div>
@@ -231,10 +231,10 @@ export default function AiPanel() {
                   <p className="text-[10px] font-medium text-gray-700">
                     {attachedFiles.length} archivos selecciónados
                   </p>
-                  <p className="text-[9px] text-gray-400 truncate">
+                  <p className="text-[9px] text-gray-500 dark:text-gray-400 truncate">
                     {attachedFiles.map(f => f.name).join(', ')}
                   </p>
-                  <p className="text-[9px] text-gray-400">
+                  <p className="text-[9px] text-gray-500 dark:text-gray-400">
                     {formatFileSize(attachedFiles.reduce((s, f) => s + f.size, 0))} total
                   </p>
                 </>
@@ -243,7 +243,7 @@ export default function AiPanel() {
                   <p className="text-[10px] font-medium text-gray-700 truncate">
                     {attachedFile?.name || attachedFiles[0]?.name}
                   </p>
-                  <p className="text-[9px] text-gray-400">
+                  <p className="text-[9px] text-gray-500 dark:text-gray-400">
                     {formatFileSize(attachedFile?.size || attachedFiles[0]?.size || 0)}
                   </p>
                 </>
@@ -259,7 +259,7 @@ export default function AiPanel() {
               <option value="32b">32B</option>
               <option value="vision">Vision</option>
             </select>
-            <button type="button" onClick={removeAttachedFile} className="text-gray-400 hover:text-red-500" aria-label="Eliminar adjunto">
+            <button type="button" onClick={removeAttachedFile} className="text-gray-500 dark:text-gray-400 hover:text-red-500" aria-label="Eliminar adjunto">
               <XCircle size={12} />
             </button>
           </div>
@@ -269,7 +269,7 @@ export default function AiPanel() {
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading || aiStatus === 'offline'}
-            className="w-8 h-8 text-gray-400 hover:text-paver-gold hover:bg-paver-gold/5 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors flex-shrink-0"
+            className="w-8 h-8 text-gray-500 dark:text-gray-400 hover:text-paver-gold hover:bg-paver-gold/5 rounded-lg flex items-center justify-center disabled:opacity-40 transition-colors flex-shrink-0"
             title="Adjuntar archivo"
           >
             <Paperclip size={14} />

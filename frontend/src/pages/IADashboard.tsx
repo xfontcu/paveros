@@ -235,11 +235,11 @@ function WorkerCard({ worker }: { worker: WorkerDef }) {
       )} />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold text-gray-900 truncate">{worker.label}</p>
-        <p className="text-xs text-gray-500 truncate">{worker.description}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{worker.description}</p>
       </div>
       <span className={clsx(
         'text-xs px-2 py-0.5 rounded-full font-medium',
-        worker.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500',
+        worker.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600 dark:text-gray-300',
       )}>
         {worker.active ? 'activo' : 'inactivo'}
       </span>
@@ -380,7 +380,7 @@ export default function IADashboard() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-3" />
-          <p className="text-sm text-gray-500">{t('iaDashboard.loading', 'Cargando estado IA...')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('iaDashboard.loading', 'Cargando estado IA...')}</p>
         </div>
       </div>
     )
@@ -395,13 +395,13 @@ export default function IADashboard() {
             <Brain size={24} className="text-purple-600" />
             {t('iaDashboard.title', 'Dashboard IA')}
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
             {t('iaDashboard.subtitle', 'Estado unificado del layer de inteligencia artificial')}
           </p>
         </div>
         <div className="flex items-center gap-3">
           {lastRefresh && (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               {t('iaDashboard.lastRefresh', 'Actualizado')}: {fmtRelative(lastRefresh.toISOString())}
             </span>
           )}
@@ -484,13 +484,13 @@ export default function IADashboard() {
                     <p className="text-sm font-medium text-gray-900">
                       {p.table_schema}.{p.table_name} — <span className="font-mono text-xs">{p.column_names}</span>
                     </p>
-                    {p.rationale && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{p.rationale}</p>}
+                    {p.rationale && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{p.rationale}</p>}
                     <div className="flex items-center gap-2 mt-1">
                       <StatusBadge status={p.approval_status} />
                       {p.estimated_gain_pct != null && (
                         <span className="text-xs text-amber-700 font-medium">+{p.estimated_gain_pct}% rendimiento</span>
                       )}
-                      <span className="text-xs text-gray-400">{fmtDate(p.created_at)}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{fmtDate(p.created_at)}</span>
                     </div>
                   </div>
                   {canApprove && (
@@ -531,14 +531,14 @@ export default function IADashboard() {
                     <p className="text-sm font-medium text-gray-900">
                       {p.table_schema}.{p.table_name}.{p.column_name} — <span className="font-mono text-xs">{p.action}</span>
                     </p>
-                    {p.rationale && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{p.rationale}</p>}
+                    {p.rationale && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{p.rationale}</p>}
                     <div className="flex items-center gap-2 mt-1">
                       <StatusBadge status={p.approval_status} />
                       {p.rows_affected != null && (
                         <span className="text-xs text-red-700 font-medium">{p.rows_affected.toLocaleString('es-ES')} filas</span>
                       )}
-                      {p.legal_basis && <span className="text-xs text-gray-400">{p.legal_basis}</span>}
-                      <span className="text-xs text-gray-400">{fmtDate(p.created_at)}</span>
+                      {p.legal_basis && <span className="text-xs text-gray-500 dark:text-gray-400">{p.legal_basis}</span>}
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{fmtDate(p.created_at)}</span>
                     </div>
                   </div>
                   {canApprove && (
@@ -579,7 +579,7 @@ export default function IADashboard() {
                     <p className="text-sm font-medium text-gray-900">
                       [{r.request_type}] {r.entity_type}{r.entity_id ? ` #${r.entity_id}` : ''}
                     </p>
-                    {r.summary && <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{r.summary}</p>}
+                    {r.summary && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 line-clamp-2">{r.summary}</p>}
                     <div className="flex items-center gap-2 mt-1">
                       <StatusBadge status={r.aggregate_verdict ?? 'pending'} />
                       {r.score != null && (
@@ -590,7 +590,7 @@ export default function IADashboard() {
                           {r.quorum_reached ? 'Quórum OK' : 'Sin quórum'}
                         </span>
                       )}
-                      <span className="text-xs text-gray-400">{fmtDate(r.created_at)}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{fmtDate(r.created_at)}</span>
                     </div>
                   </div>
                   {canApprove && (
@@ -620,14 +620,14 @@ export default function IADashboard() {
         {(proposals?.index_proposals ?? []).length === 0 &&
          (proposals?.gdpr_proposals ?? []).length === 0 &&
          (proposals?.concilio_reviews ?? []).length === 0 && (
-          <div className="flex items-center gap-2 text-sm text-gray-500 py-4">
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 py-4">
             <CheckCircle size={16} className="text-green-500" />
             {t('iaDashboard.proposals.noPending', 'No hay proposals pendientes. Todo en orden.')}
           </div>
         )}
 
         {!canApprove && (
-          <p className="text-xs text-gray-400 mt-3 italic">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-3 italic">
             {t('iaDashboard.proposals.noPermission', 'Se requiere nivel de seguridad 5 para aprobar o rechazar proposals.')}
           </p>
         )}
@@ -642,7 +642,7 @@ export default function IADashboard() {
         defaultOpen={true}
       >
         {embQueue.length === 0 ? (
-          <p className="text-sm text-gray-500 py-2">{t('iaDashboard.queue.empty', 'Cola vacía.')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 py-2">{t('iaDashboard.queue.empty', 'Cola vacía.')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs">
@@ -660,13 +660,13 @@ export default function IADashboard() {
               <tbody className="divide-y divide-gray-100">
                 {embQueue.map((e) => (
                   <tr key={e.id} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 font-mono text-gray-500">{e.id}</td>
+                    <td className="px-3 py-2 font-mono text-gray-600 dark:text-gray-300">{e.id}</td>
                     <td className="px-3 py-2 text-gray-700">{e.entity_type}</td>
                     <td className="px-3 py-2 text-gray-700 max-w-[120px] truncate" title={e.entity_id}>{e.entity_id}</td>
                     <td className="px-3 py-2"><StatusBadge status={e.status} /></td>
-                    <td className="px-3 py-2 text-gray-500 text-center">{e.retry_count}</td>
-                    <td className="px-3 py-2 text-gray-400 whitespace-nowrap">{fmtRelative(e.created_at)}</td>
-                    <td className="px-3 py-2 text-gray-400 whitespace-nowrap">{e.processed_at ? fmtRelative(e.processed_at) : '-'}</td>
+                    <td className="px-3 py-2 text-gray-600 dark:text-gray-300 text-center">{e.retry_count}</td>
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400 whitespace-nowrap">{fmtRelative(e.created_at)}</td>
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400 whitespace-nowrap">{e.processed_at ? fmtRelative(e.processed_at) : '-'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -699,9 +699,9 @@ export default function IADashboard() {
                       <td className="px-3 py-2 text-gray-700">{a.anomaly_type}</td>
                       <td className="px-3 py-2"><SeverityBadge severity={a.severity} /></td>
                       <td className="px-3 py-2"><StatusBadge status={a.verdict} /></td>
-                      <td className="px-3 py-2 text-gray-500 font-mono text-xs">{a.table_name ?? '-'}</td>
-                      <td className="px-3 py-2 text-gray-500">{a.score != null ? a.score.toFixed(2) : '-'}</td>
-                      <td className="px-3 py-2 text-gray-400 whitespace-nowrap">{fmtRelative(a.detected_at)}</td>
+                      <td className="px-3 py-2 text-gray-600 dark:text-gray-300 font-mono text-xs">{a.table_name ?? '-'}</td>
+                      <td className="px-3 py-2 text-gray-600 dark:text-gray-300">{a.score != null ? a.score.toFixed(2) : '-'}</td>
+                      <td className="px-3 py-2 text-gray-500 dark:text-gray-400 whitespace-nowrap">{fmtRelative(a.detected_at)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -735,15 +735,15 @@ export default function IADashboard() {
                   <p className="text-xs font-semibold text-blue-800 truncate" title={model}>{model}</p>
                   <div className="mt-1.5 space-y-0.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">{t('iaDashboard.workers.pending', 'Pendiente')}</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('iaDashboard.workers.pending', 'Pendiente')}</span>
                       <span className="font-bold text-yellow-600">{stats.pending}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">{t('iaDashboard.workers.done', 'Hecho')}</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('iaDashboard.workers.done', 'Hecho')}</span>
                       <span className="font-bold text-green-600">{stats.done}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">{t('iaDashboard.workers.failed', 'Fallido')}</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('iaDashboard.workers.failed', 'Fallido')}</span>
                       <span className="font-bold text-red-600">{stats.failed}</span>
                     </div>
                   </div>
@@ -757,7 +757,7 @@ export default function IADashboard() {
         {summary && (
           <div className="mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg">
             <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-1.5">
-              <Database size={14} className="text-gray-500" />
+              <Database size={14} className="text-gray-600 dark:text-gray-300" />
               {t('iaDashboard.workers.embQueueBreakdown', 'Desglose cola embeddings')}
             </h3>
             <div className="flex flex-wrap gap-3">
@@ -779,7 +779,7 @@ export default function IADashboard() {
       </Section>
 
       {/* ── Auto-refresh note ────────────────────────────────────────────── */}
-      <p className="text-xs text-center text-gray-400 flex items-center justify-center gap-1">
+      <p className="text-xs text-center text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1">
         <Clock size={12} />
         {t('iaDashboard.autoRefresh', 'Auto-actualización cada 30 segundos')}
       </p>

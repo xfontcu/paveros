@@ -53,7 +53,7 @@ export default function TonnageGateDashboard() {
     refetchInterval: 30000,
   })
 
-  if (isLoading) return <div className="p-6 text-gray-500">{t('common.loading')}</div>
+  if (isLoading) return <div className="p-6 text-gray-600 dark:text-gray-300">{t('common.loading')}</div>
   if (error) return <div className="p-6 text-red-600">Error: {String(error)}</div>
   if (!data) return null
 
@@ -96,7 +96,7 @@ export default function TonnageGateDashboard() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b">
-              <tr className="text-left text-xs uppercase text-gray-500">
+              <tr className="text-left text-xs uppercase text-gray-600 dark:text-gray-300">
                 <th className="px-4 py-2">Troquel</th>
                 <th className="px-4 py-2">Prensa</th>
                 <th className="px-4 py-2 text-right">Capacidad (tn)</th>
@@ -109,13 +109,13 @@ export default function TonnageGateDashboard() {
             </thead>
             <tbody>
               {data.items.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">Sin troqueles a mostrar</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Sin troqueles a mostrar</td></tr>
               ) : data.items.map(row => {
                 const meta = verdictMeta[row.verdict]
                 return (
                   <tr key={row.die_id} className="border-b hover:bg-gray-50">
                     <td className="px-4 py-2 font-mono font-semibold">{row.die_number}</td>
-                    <td className="px-4 py-2">{row.press_code || <span className="text-gray-400">—</span>}</td>
+                    <td className="px-4 py-2">{row.press_code || <span className="text-gray-500 dark:text-gray-400">—</span>}</td>
                     <td className="px-4 py-2 text-right">{row.press_capacity_tn ?? '—'}</td>
                     <td className="px-4 py-2 text-right font-semibold">{row.required_tonnage_tn ?? '—'}</td>
                     <td className={`px-4 py-2 text-right font-bold ${row.margin_pct !== null && row.margin_pct < 0 ? 'text-red-700' : ''}`}>
@@ -140,7 +140,7 @@ export default function TonnageGateDashboard() {
         </div>
       </div>
 
-      <p className="text-xs text-gray-400 italic">
+      <p className="text-xs text-gray-500 dark:text-gray-400 italic">
         Cálculos: required_tonnage = total_force_kn / 9.80665 (strip_study_results VISI/CAD).
         Trigger BD <code>trg_block_die_press_overload</code> (V587) impide reasignar prensas con CRITICAL_OVERLOAD.
         Norma firmada Concilio Jefe Taller Prensas 2026-05-29.

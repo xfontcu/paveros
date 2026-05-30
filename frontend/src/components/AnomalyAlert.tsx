@@ -97,7 +97,7 @@ export function AnomalyAlert({
         {!isCritical && (
           <button
             onClick={() => setIsOpen(false)}
-            className="text-gray-400 hover:text-gray-600"
+            className="text-gray-500 dark:text-gray-400 hover:text-gray-600"
           >
             ×
           </button>

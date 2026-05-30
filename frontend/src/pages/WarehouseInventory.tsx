@@ -180,7 +180,7 @@ export default function WarehouseInventory() {
             <h1 className="text-2xl font-bold text-white">
               {t('warehouse.title', 'Inventario de Almacén')}
             </h1>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {t('warehouse.instancesRegistered', '{total} instancias fisicas registradas').replace('{total}', String(total))}
             </p>
           </div>
@@ -189,14 +189,14 @@ export default function WarehouseInventory() {
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`px-3 py-2 rounded-lg text-sm flex items-center gap-2 border transition-colors ${
-              showFilters ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'
+              showFilters ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-gray-800 border-gray-700 text-gray-500 dark:text-gray-400 hover:text-white'
             }`}
           >
             <Filter size={14} /> {t('warehouse.filters', 'Filtros')}
           </button>
           <button
             onClick={() => { setPage(1); loadData() }}
-            className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-400 hover:text-white flex items-center gap-2"
+            className="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:text-white flex items-center gap-2"
           >
             <RefreshCw size={14} /> {t('warehouse.refresh', 'Actualizar')}
           </button>
@@ -206,7 +206,7 @@ export default function WarehouseInventory() {
       {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-3">
-          <div className="flex items-center gap-2 text-gray-400 text-xs mb-1"><Package size={14} /> {t('warehouse.total', 'Total')}</div>
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-xs mb-1"><Package size={14} /> {t('warehouse.total', 'Total')}</div>
           <div className="text-xl font-bold text-white">{total}</div>
         </div>
         <div className="bg-gray-900/50 border border-green-500/20 rounded-xl p-3">
@@ -227,23 +227,23 @@ export default function WarehouseInventory() {
       {showFilters && (
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('warehouseInventory.estado')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('warehouseInventory.estado')}</label>
             <select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white">
               {STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.labelKey)}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('warehouseInventory.category')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('warehouseInventory.category')}</label>
             <select value={category} onChange={e => { setCategory(e.target.value); setPage(1) }}
               className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white">
               {CATEGORY_OPTIONS.map(o => <option key={o.value} value={o.value}>{t(o.labelKey)}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('warehouseInventory.searchLabel')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('warehouseInventory.searchLabel')}</label>
             <div className="relative">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
               <input
                 type="text" value={search}
                 onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -255,7 +255,7 @@ export default function WarehouseInventory() {
           <div className="flex items-end">
             <button
               onClick={() => { setStatus(''); setCategory(''); setDieFilter(''); setSearch(''); setPage(1) }}
-              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-400 hover:text-white"
+              className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:text-white"
             >
               {t('warehouseInventory.clearFilters')}
             </button>
@@ -276,7 +276,7 @@ export default function WarehouseInventory() {
             <RefreshCw size={24} className="animate-spin text-cyan-400" />
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center py-16 text-gray-500">
+          <div className="text-center py-16 text-gray-600 dark:text-gray-300">
             <Package size={32} className="mx-auto mb-3 opacity-30" />
             <p>{t('warehouse.noComponents', 'No se encontraron componentes con los filtros actuales')}</p>
           </div>
@@ -284,7 +284,7 @@ export default function WarehouseInventory() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-400">
+                <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
                   <th className="text-left px-3 py-3 font-medium w-6"></th>
                   <SortHeader label={t('warehouseInventory.codigo')} field="barcode_id" current={sortBy} dir={sortDir} onSort={toggleSort} />
                   <th className="text-left px-3 py-3 font-medium">{t('warehouseInventory.category')}</th>
@@ -316,13 +316,13 @@ export default function WarehouseInventory() {
                         } ${nearRegrindLimit || nearLengthLimit ? 'border-l-2 border-l-amber-500' : ''}`}
                         onClick={() => loadFabrication(item.id)}
                       >
-                        <td className="px-3 py-2.5 text-gray-500">
+                        <td className="px-3 py-2.5 text-gray-600 dark:text-gray-300">
                           <ChevronDown size={14} className={`transition-transform ${isExpanded ? 'rotate-0' : '-rotate-90'}`} />
                         </td>
                         <td className="px-3 py-2.5">
                           <div className="font-mono text-xs text-cyan-300">{item.barcode_id}</div>
                           {item.smart_code_instance && (
-                            <div className="font-mono text-[10px] text-gray-500">{item.smart_code_instance}</div>
+                            <div className="font-mono text-[10px] text-gray-600 dark:text-gray-300">{item.smart_code_instance}</div>
                           )}
                         </td>
                         <td className="px-3 py-2.5">
@@ -337,7 +337,7 @@ export default function WarehouseInventory() {
                         <td className="px-3 py-2.5">
                           <Badge
                             text={STATUS_LABELS[item.status] || item.status}
-                            className={STATUS_COLORS[item.status] || 'bg-gray-500/20 text-gray-400'}
+                            className={STATUS_COLORS[item.status] || 'bg-gray-500/20 text-gray-500 dark:text-gray-400'}
                             t={t}
                           />
                         </td>
@@ -345,7 +345,7 @@ export default function WarehouseInventory() {
                         <td className="px-3 py-2.5">
                           {item.current_length_mm != null ? (
                             <div className="flex items-center gap-1">
-                              <Ruler size={12} className={nearLengthLimit ? 'text-amber-400' : 'text-gray-500'} />
+                              <Ruler size={12} className={nearLengthLimit ? 'text-amber-400' : 'text-gray-600 dark:text-gray-300'} />
                               <span className={nearLengthLimit ? 'text-amber-300 font-medium' : 'text-gray-300'}>
                                 {Number(item.current_length_mm).toFixed(2)}
                               </span>
@@ -380,13 +380,13 @@ export default function WarehouseInventory() {
                               </span>
                             )}
                             {(item.total_machining_minutes || 0) > 0 && (
-                              <span className="text-xs text-gray-500 flex items-center gap-1" title={t('warehouseInventory.tiempoTotalMecanizado')}>
+                              <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1" title={t('warehouseInventory.tiempoTotalMecanizado')}>
                                 <Clock size={11} /> {formatMinutes(item.total_machining_minutes)}
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-xs text-gray-400">{item.location_name || '-'}</td>
+                        <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400">{item.location_name || '-'}</td>
                         <td className="px-3 py-2.5">
                           <ChevronRight size={14} className="text-gray-600" onClick={e => {
                             e.stopPropagation()
@@ -413,21 +413,21 @@ export default function WarehouseInventory() {
       {/* Págination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <span className="text-sm text-gray-400">
+          <span className="text-sm text-gray-500 dark:text-gray-400">
             {t('warehouseInventory.page')} {page} {t('warehouseInventory.of')} {totalPages} ({total} {t('warehouseInventory.results')})
           </span>
           <div className="flex gap-1">
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 bg-gray-800 border border-gray-700 rounded text-sm text-gray-400 hover:text-white disabled:opacity-30"
+              className="px-3 py-1.5 bg-gray-800 border border-gray-700 rounded text-sm text-gray-500 dark:text-gray-400 hover:text-white disabled:opacity-30"
             >
               {t('warehouseInventory.previous')}
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 bg-gray-800 border border-gray-700 rounded text-sm text-gray-400 hover:text-white disabled:opacity-30"
+              className="px-3 py-1.5 bg-gray-800 border border-gray-700 rounded text-sm text-gray-500 dark:text-gray-400 hover:text-white disabled:opacity-30"
             >
               {t('warehouseInventory.next')}
             </button>
@@ -466,7 +466,7 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-8 text-gray-500">
+      <div className="flex items-center justify-center py-8 text-gray-600 dark:text-gray-300">
         <RefreshCw size={16} className="animate-spin mr-2" /> {t('warehouse.loadingFabrication', 'Cargando historial de Fabricación...')}
       </div>
     )
@@ -474,7 +474,7 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
 
   if (!data) {
     return (
-      <div className="text-center py-6 text-gray-500">
+      <div className="text-center py-6 text-gray-600 dark:text-gray-300">
         {t('warehouse.noFabricationData', 'No hay datos de Fabricación disponibles para esta instancia')}
       </div>
     )
@@ -489,12 +489,12 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
     <div className="p-4 space-y-4">
       {/* Instance info */}
       <div className="flex items-center gap-4 text-sm">
-        <span className="text-gray-400">{t('warehouse.instance')}:</span>
+        <span className="text-gray-500 dark:text-gray-400">{t('warehouse.instance')}:</span>
         <span className="font-mono text-cyan-300">{data.instance?.barcode_id}</span>
         {data.instance?.manufacturing_batch && (
-          <span className="text-gray-400">{t('warehouse.batch')}: <span className="text-white">{data.instance.manufacturing_batch}</span></span>
+          <span className="text-gray-500 dark:text-gray-400">{t('warehouse.batch')}: <span className="text-white">{data.instance.manufacturing_batch}</span></span>
         )}
-        <span className="text-gray-400">{t('warehouse.created')}: <span className="text-gray-300">
+        <span className="text-gray-500 dark:text-gray-400">{t('warehouse.created')}: <span className="text-gray-300">
           {data.instance?.instance_created_at ? new Date(data.instance.instance_created_at).toLocaleDateString('es-ES') : '-'}
         </span></span>
       </div>
@@ -514,13 +514,13 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
                     text={of.of_status}
                     className={of.of_status === 'completed' ? 'bg-green-500/20 text-green-300' : 'bg-blue-500/20 text-blue-300'}
                   />
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
                     {t('warehouse.method')}: <span className={of.manufacturing_method === 'subcontract' ? 'text-purple-300' : 'text-green-300'}>
                       {of.manufacturing_method === 'subcontract' ? t('warehouse.subcontracted') : t('warehouse.internal')}
                     </span>
                   </span>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-gray-400">
+                <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
                   <span><Clock size={12} className="inline mr-1" />{formatMinutes(of.total_actual_minutes)} real / {formatMinutes(of.total_estimated_minutes)} est.</span>
                   {of.total_cost > 0 && <span className="text-cyan-300">{Number(of.total_cost).toFixed(2)} EUR</span>}
                   {of.subcontracted_count > 0 && (
@@ -534,7 +534,7 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
                 <div className="mt-2">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-gray-500 border-b border-gray-800">
+                      <tr className="text-gray-600 dark:text-gray-300 border-b border-gray-800">
                         <th className="text-left py-1 px-2">#</th>
                         <th className="text-left py-1 px-2">{t('warehouse.phase')}</th>
                         <th className="text-left py-1 px-2">{t('warehouse.status')}</th>
@@ -550,18 +550,18 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
                         <tr key={pi} className={`border-b border-gray-800/30 ${
                           ph.is_subcontracted ? 'bg-purple-500/5' : ''
                         }`}>
-                          <td className="py-1.5 px-2 text-gray-500">{ph.sequence_order}</td>
+                          <td className="py-1.5 px-2 text-gray-600 dark:text-gray-300">{ph.sequence_order}</td>
                           <td className="py-1.5 px-2 text-gray-200">{ph.phase_name || ph.phase_code}</td>
                           <td className="py-1.5 px-2">
                             <span className={`${
                               ph.phase_status === 'completed' ? 'text-green-400' :
                               ph.phase_status === 'in_progress' ? 'text-blue-400' :
-                              ph.phase_status === 'skipped' ? 'text-gray-500' : 'text-gray-400'
+                              ph.phase_status === 'skipped' ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400'
                             }`}>
                               {ph.phase_status}
                             </span>
                           </td>
-                          <td className="py-1.5 px-2 text-gray-400">{formatMinutes(ph.estimated_minutes)}</td>
+                          <td className="py-1.5 px-2 text-gray-500 dark:text-gray-400">{formatMinutes(ph.estimated_minutes)}</td>
                           <td className="py-1.5 px-2 text-white font-medium">{formatMinutes(ph.actual_minutes)}</td>
                           <td className="py-1.5 px-2 text-gray-300">{ph.operator_name || '-'}</td>
                           <td className="py-1.5 px-2">
@@ -569,7 +569,7 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
                               <div>
                                 <span className="text-purple-300">{ph.supplier_name || t('warehouse.yes')}</span>
                                 {ph.subcontract_po_number && (
-                                  <span className="text-gray-500 ml-1">({ph.subcontract_po_number})</span>
+                                  <span className="text-gray-600 dark:text-gray-300 ml-1">({ph.subcontract_po_number})</span>
                                 )}
                                 {ph.subcontract_cost != null && (
                                   <span className="text-purple-400 ml-1">{Number(ph.subcontract_cost).toFixed(2)}EUR</span>
@@ -592,7 +592,7 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
           ))}
         </div>
       ) : (
-        <div className="text-sm text-gray-500 flex items-center gap-2">
+        <div className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2">
           <Factory size={14} className="text-gray-600" />
           {t('warehouse.noMfgOrders')}
         </div>
@@ -612,14 +612,14 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
                   <Badge text={sc.subcontract_status} className="bg-purple-500/20 text-purple-300" />
                 </div>
                 <div className="text-gray-300">{sc.supplier_name}</div>
-                <div className="text-gray-400 mt-1">
+                <div className="text-gray-500 dark:text-gray-400 mt-1">
                   {sc.service_type} | {sc.specification || '-'}
                 </div>
-                <div className="text-gray-400 mt-1">
+                <div className="text-gray-500 dark:text-gray-400 mt-1">
                   {sc.quantity} uds x {Number(sc.unit_price_eur || 0).toFixed(2)} = <span className="text-purple-300">{Number(sc.total_eur || 0).toFixed(2)} EUR</span>
                 </div>
                 {sc.source_wo_number && (
-                  <div className="text-gray-500 mt-1">{t('warehouse.workOrder')}: {sc.source_wo_number}</div>
+                  <div className="text-gray-600 dark:text-gray-300 mt-1">{t('warehouse.workOrder')}: {sc.source_wo_number}</div>
                 )}
               </div>
             ))}
@@ -636,11 +636,11 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {traceability.map((mt: R, i: number) => (
               <div key={i} className="bg-gray-900/80 border border-gray-800 rounded-lg p-3 text-xs space-y-1">
-                {mt.material_code && <div><span className="text-gray-500">{t('warehouse.material')}:</span> <span className="text-white">{mt.material_code}</span></div>}
-                {mt.heat_lot && <div><span className="text-gray-500">{t('warehouse.heatLot')}:</span> <span className="text-white">{mt.heat_lot}</span></div>}
-                {mt.hardness_hrc != null && <div><span className="text-gray-500">{t('warehouse.hardness')}:</span> <span className="text-orange-300">{mt.hardness_hrc} HRC</span></div>}
+                {mt.material_code && <div><span className="text-gray-600 dark:text-gray-300">{t('warehouse.material')}:</span> <span className="text-white">{mt.material_code}</span></div>}
+                {mt.heat_lot && <div><span className="text-gray-600 dark:text-gray-300">{t('warehouse.heatLot')}:</span> <span className="text-white">{mt.heat_lot}</span></div>}
+                {mt.hardness_hrc != null && <div><span className="text-gray-600 dark:text-gray-300">{t('warehouse.hardness')}:</span> <span className="text-orange-300">{mt.hardness_hrc} HRC</span></div>}
                 {mt.thermal_treatment_type && mt.thermal_treatment_type !== 'none' && (
-                  <div><span className="text-gray-500">{t('warehouse.thermalTreatment')}:</span> <span className="text-red-300">{mt.thermal_treatment_type}</span>
+                  <div><span className="text-gray-600 dark:text-gray-300">{t('warehouse.thermalTreatment')}:</span> <span className="text-red-300">{mt.thermal_treatment_type}</span>
                     {mt.thermal_validated && <span className="text-green-400 ml-1">✓</span>}
                   </div>
                 )}
@@ -662,8 +662,8 @@ function FabricationPanel({ data, loading, instanceId, t }: { data: R | null; lo
               <div key={i} className="bg-gray-900/80 border border-gray-800 rounded-lg px-3 py-2 text-xs flex items-center gap-2">
                 <span className={cert.result_ok ? 'text-green-400' : 'text-red-400'}>{cert.result_ok ? '✓' : '✗'}</span>
                 <span className="text-gray-300">{cert.certificate_type}</span>
-                <span className="text-gray-500">|</span>
-                <span className="text-gray-400">{cert.supplier_name}</span>
+                <span className="text-gray-600 dark:text-gray-300">|</span>
+                <span className="text-gray-500 dark:text-gray-400">{cert.supplier_name}</span>
                 {cert.certificate_code && <span className="text-cyan-400 font-mono">{cert.certificate_code}</span>}
               </div>
             ))}

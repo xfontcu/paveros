@@ -44,7 +44,7 @@ function LiveClock() {
       <p className="text-3xl font-mono font-bold tabular-nums">
         {now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
       </p>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-600 dark:text-gray-300">
         {now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
       </p>
     </div>
@@ -105,7 +105,7 @@ export default function PlantKioskView() {
               PAVER <span className="text-paver-blue">PLANT</span>
               <span className="text-xs bg-gray-700 px-2 py-0.5 rounded ml-2">v27</span>
             </h1>
-            <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold">
+            <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase tracking-widest font-bold">
               {t('plantKiosk.subtitle')}
             </p>
           </div>
@@ -114,7 +114,7 @@ export default function PlantKioskView() {
         {/* Operario + Reloj */}
         <div className="flex items-center gap-8">
           <div className="text-right">
-            <p className="text-xs text-gray-500 uppercase font-bold">{t('plantKiosk.operator')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 uppercase font-bold">{t('plantKiosk.operator')}</p>
             <p className={clsx(
               'font-black text-lg',
               user ? 'text-green-400' : 'text-red-400 animate-pulse'
@@ -135,7 +135,7 @@ export default function PlantKioskView() {
 
           {/* Escáner OF */}
           <section>
-            <p className="text-xs text-gray-500 uppercase font-bold mb-3 flex items-center gap-2">
+            <p className="text-xs text-gray-600 dark:text-gray-300 uppercase font-bold mb-3 flex items-center gap-2">
               <Scan size={14} /> {t('plantKiosk.scanPlaceholder')}
             </p>
             <form onSubmit={handleScanOf} className="relative">
@@ -157,7 +157,7 @@ export default function PlantKioskView() {
           {submittedOf && ofLoading && (
             <div className="flex items-center justify-center py-8">
               <Loader2 size={32} className="animate-spin text-paver-blue" />
-              <span className="ml-3 text-gray-400 text-lg">{t('plantKiosk.searching')}</span>
+              <span className="ml-3 text-gray-500 dark:text-gray-400 text-lg">{t('plantKiosk.searching')}</span>
             </div>
           )}
 
@@ -177,7 +177,7 @@ export default function PlantKioskView() {
                 <span className={clsx(
                   'px-3 py-1 rounded-full text-xs font-bold uppercase',
                   activeOf.status === 'in_progress' ? 'bg-green-500/20 text-green-400' :
-                  activeOf.status === 'completed'   ? 'bg-gray-500/20 text-gray-400' :
+                  activeOf.status === 'completed'   ? 'bg-gray-500/20 text-gray-500 dark:text-gray-400' :
                                                       'bg-yellow-500/20 text-yellow-400'
                 )}>
                   {activeOf.status}
@@ -185,15 +185,15 @@ export default function PlantKioskView() {
               </div>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between border-b border-gray-700 pb-1.5">
-                  <span className="text-gray-400">{t('plantKiosk.die')}</span>
+                  <span className="text-gray-500 dark:text-gray-400">{t('plantKiosk.die')}</span>
                   <span className="font-mono font-bold text-paver-blue">{activeOf.die_number ?? '—'}</span>
                 </div>
                 <div className="flex justify-between border-b border-gray-700 pb-1.5">
-                  <span className="text-gray-400">{t('plantKiosk.partNumber')}</span>
+                  <span className="text-gray-500 dark:text-gray-400">{t('plantKiosk.partNumber')}</span>
                   <span className="font-bold">{activeOf.part_number ?? '—'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-400">{t('plantKiosk.batch')}</span>
+                  <span className="text-gray-500 dark:text-gray-400">{t('plantKiosk.batch')}</span>
                   <span className="font-bold">{activeOf.batch_size ?? '—'} uds</span>
                 </div>
               </div>
@@ -204,14 +204,14 @@ export default function PlantKioskView() {
           {activeOf && componentsLoading && (
             <div className="flex items-center justify-center py-6">
               <Loader2 size={24} className="animate-spin text-paver-blue" />
-              <span className="ml-2 text-gray-400">{t('plantKiosk.loadingComponents')}</span>
+              <span className="ml-2 text-gray-500 dark:text-gray-400">{t('plantKiosk.loadingComponents')}</span>
             </div>
           )}
 
           {/* Selector de componente */}
           {activeOf && !componentsLoading && components.length > 1 && (
             <section>
-              <p className="text-xs text-gray-500 uppercase font-bold mb-3">
+              <p className="text-xs text-gray-600 dark:text-gray-300 uppercase font-bold mb-3">
                 {t('plantKiosk.selectComponent')} - {components.length}
               </p>
               <div className="space-y-2">
@@ -228,7 +228,7 @@ export default function PlantKioskView() {
                   >
                     <div>
                       <p className="font-bold text-sm">{c.position_code ?? `Componente ${c.sequence}`}</p>
-                      <p className="text-xs text-gray-500">{c.revisión_code ?? c.component_category ?? ''}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">{c.revisión_code ?? c.component_category ?? ''}</p>
                     </div>
                     <ChevronRight size={16} className={selectedLineId === c.id ? 'text-paver-blue' : 'text-gray-600'} />
                   </button>

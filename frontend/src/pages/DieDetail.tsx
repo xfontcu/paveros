@@ -85,97 +85,97 @@ function InstanceCard({ inst, isInstalled }: { inst: Instance; isInstalled: bool
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs">
         {inst.total_strokes != null && (
           <div className="flex items-center gap-1.5">
-            <Hammer size={12} className="text-gray-400" />
+            <Hammer size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.strokes', 'Golpes')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.strokes', 'Golpes')}</span>
               <p className="font-semibold text-gray-800">{Number(inst.total_strokes).toLocaleString()}</p>
             </div>
           </div>
         )}
         <div className="flex items-center gap-1.5">
-          <BarChart3 size={12} className="text-gray-400" />
+          <BarChart3 size={12} className="text-gray-500 dark:text-gray-400" />
           <div>
-            <span className="text-gray-500">{t('dieDetail.grinds', 'Afilados')}</span>
+            <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.grinds', 'Afilados')}</span>
             <p className="font-semibold text-gray-800">{inst.regrind_count}</p>
           </div>
         </div>
         {inst.current_length_mm != null && (
           <div className="flex items-center gap-1.5">
-            <Hash size={12} className="text-gray-400" />
+            <Hash size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.currentLength', 'Longitud actual')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.currentLength', 'Longitud actual')}</span>
               <p className="font-semibold text-gray-800">{inst.current_length_mm} mm</p>
             </div>
           </div>
         )}
         {inst.tuning_tolerance_mm != null && (
           <div className="flex items-center gap-1.5">
-            <Hash size={12} className="text-gray-400" />
+            <Hash size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.tuningTolerance', 'Tolerancia ajuste')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.tuningTolerance', 'Tolerancia ajuste')}</span>
               <p className="font-semibold text-gray-800">{inst.tuning_tolerance_mm} mm</p>
             </div>
           </div>
         )}
         {inst.manufacturing_batch && (
           <div className="flex items-center gap-1.5">
-            <Tag size={12} className="text-gray-400" />
+            <Tag size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.batch', 'Lote')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.batch', 'Lote')}</span>
               <p className="font-semibold text-gray-800">{inst.manufacturing_batch}</p>
             </div>
           </div>
         )}
         {inst.supplier_batch_number && (
           <div className="flex items-center gap-1.5">
-            <Tag size={12} className="text-gray-400" />
+            <Tag size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.supplierBatch', 'Lote proveedor')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.supplierBatch', 'Lote proveedor')}</span>
               <p className="font-semibold text-gray-800">{inst.supplier_batch_number}</p>
             </div>
           </div>
         )}
         {inst.serial_number && (
           <div className="flex items-center gap-1.5">
-            <Hash size={12} className="text-gray-400" />
+            <Hash size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.serialNumber', 'Nº serie')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.serialNumber', 'Nº serie')}</span>
               <p className="font-semibold text-gray-800">{inst.serial_number}</p>
             </div>
           </div>
         )}
         {inst.certificate_number && (
           <div className="flex items-center gap-1.5">
-            <Shield size={12} className="text-gray-400" />
+            <Shield size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.certificate', 'Certificado')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.certificate', 'Certificado')}</span>
               <p className="font-semibold text-gray-800">{inst.certificate_number}</p>
             </div>
           </div>
         )}
         {inst.installed_at && (
           <div className="flex items-center gap-1.5">
-            <Calendar size={12} className="text-gray-400" />
+            <Calendar size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.installed', 'Montado')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.installed', 'Montado')}</span>
               <p className="font-semibold text-gray-800">{new Date(inst.installed_at).toLocaleDateString('es-ES')}</p>
             </div>
           </div>
         )}
         {inst.installed_by_name && (
           <div className="flex items-center gap-1.5">
-            <User size={12} className="text-gray-400" />
+            <User size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.installedBy', 'Montado por')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.installedBy', 'Montado por')}</span>
               <p className="font-semibold text-gray-800">{inst.installed_by_name}</p>
             </div>
           </div>
         )}
         {inst.smart_code_instance && (
           <div className="flex items-center gap-1.5">
-            <Tag size={12} className="text-gray-400" />
+            <Tag size={12} className="text-gray-500 dark:text-gray-400" />
             <div>
-              <span className="text-gray-500">{t('dieDetail.smartCode', 'Smart Code')}</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('dieDetail.smartCode', 'Smart Code')}</span>
               <p className="font-mono font-semibold text-gray-800">{inst.smart_code_instance}</p>
             </div>
           </div>
@@ -392,14 +392,14 @@ function DieCreateForm() {
                 maxLength={4}
                 className={`px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm font-mono w-32 ${numberStatus === 'taken' ? 'border-red-500' : numberStatus === 'available' ? 'border-green-600' : ''}`}
               />
-              <span className="text-gray-400 text-sm font-mono">{fullDieNumber || `${prefix}-????`}</span>
+              <span className="text-gray-500 dark:text-gray-400 text-sm font-mono">{fullDieNumber || `${prefix}-????`}</span>
               {numberStatus === 'checking' && <span className="text-yellow-400 text-xs animate-pulse">{t('dieDetail.verifying')}</span>}
               {numberStatus === 'available' && <Check size={18} className="text-green-400" />}
               {numberStatus === 'taken' && (
                 <span className="flex items-center gap-1 text-red-400 text-xs"><AlertTriangle size={14} /> {t('dieDetail.alreadyExists')}</span>
               )}
             </div>
-            <p className="text-xs text-gray-500 mt-1">{t('dieDetail.prefixInfo')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('dieDetail.prefixInfo')}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -447,7 +447,7 @@ function DieCreateForm() {
 
           {/* Subsección: campos maestros (tipo de proceso, etc.) */}
           <div className="space-y-3 border-l-2 border-gray-700 pl-4">
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide">
+            <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
               Campos maestros
             </h3>
 
@@ -538,8 +538,8 @@ function DieCreateForm() {
                 >
                   <div>
                     <span className="font-mono text-sm text-blue-400">{p.part_number}</span>
-                    <span className="text-gray-400 text-sm ml-2">{p.description}</span>
-                    {p.customer_name && <span className="text-gray-500 text-xs ml-2">· {p.customer_name}</span>}
+                    <span className="text-gray-500 dark:text-gray-400 text-sm ml-2">{p.description}</span>
+                    {p.customer_name && <span className="text-gray-600 dark:text-gray-300 text-xs ml-2">· {p.customer_name}</span>}
                   </div>
                   <Plus size={16} className="text-green-400" />
                 </div>
@@ -555,18 +555,18 @@ function DieCreateForm() {
                   <div className="flex-1">
                     <span className="font-mono text-sm text-blue-400">{lp.part_number}</span>
                     <span className="text-gray-300 text-sm ml-2">{lp.product_name}</span>
-                    {lp.customer_name && <span className="text-gray-500 text-xs ml-2">· {lp.customer_name}</span>}
+                    {lp.customer_name && <span className="text-gray-600 dark:text-gray-300 text-xs ml-2">· {lp.customer_name}</span>}
                     {lp.is_primary && <span className="ml-2 px-1.5 py-0.5 bg-green-900/50 text-green-400 text-xs rounded">{t('dieDetail.primary')}</span>}
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1">
-                      <label className="text-xs text-gray-400">{t('dieDetail.cavities')}</label>
+                      <label className="text-xs text-gray-500 dark:text-gray-400">{t('dieDetail.cavities')}</label>
                       <input type="number" value={lp.cavities} min={1} max={20}
                         onChange={e => setLinkedProducts(prev => prev.map(p => p.product_id === lp.product_id ? { ...p, cavities: Number(e.target.value) } : p))}
                         className="w-14 px-1 py-0.5 bg-gray-900 border border-gray-700 rounded text-white text-xs text-center" />
                     </div>
                     <div className="flex items-center gap-1">
-                      <label className="text-xs text-gray-400">{t('dieDetail.piecesPerStroke')}</label>
+                      <label className="text-xs text-gray-500 dark:text-gray-400">{t('dieDetail.piecesPerStroke')}</label>
                       <input type="number" value={lp.parts_per_stroke} min={1} max={20}
                         onChange={e => setLinkedProducts(prev => prev.map(p => p.product_id === lp.product_id ? { ...p, parts_per_stroke: Number(e.target.value) } : p))}
                         className="w-14 px-1 py-0.5 bg-gray-900 border border-gray-700 rounded text-white text-xs text-center" />
@@ -579,7 +579,7 @@ function DieCreateForm() {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500 text-center py-4">{t('dieDetail.noLinkedProducts')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-4">{t('dieDetail.noLinkedProducts')}</p>
           )}
         </div>
       </Card>
@@ -643,7 +643,7 @@ export default function DieDetail() {
   if (isLoading) return <div className="animate-pulse space-y-4"><div className="h-12 bg-gray-100 rounded" /><div className="h-64 bg-gray-100 rounded" /></div>
 
   const d = die as Row | undefined
-  if (!d) return <div className="text-center py-12 text-gray-400">{t('dieDetail.notFound')}</div>
+  if (!d) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('dieDetail.notFound')}</div>
 
   const compItems = extractItems(comps)
   const woItems = extractItems(wos)
@@ -698,7 +698,7 @@ export default function DieDetail() {
             key={tabItem.key}
             onClick={() => setTab(tabItem.key)}
             className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-              tab === tabItem.key ? 'bg-white text-paver-blue shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              tab === tabItem.key ? 'bg-white text-paver-blue shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}
           >
             <tabItem.icon size={16} />
@@ -722,7 +722,7 @@ export default function DieDetail() {
                 [t('dieDetail.totalLifetimeStrokes'), (d.total_strokes_lifetime as number || 0).toLocaleString()],
               ].map(([k, v]) => (
                 <div key={String(k)}>
-                  <dt className="text-gray-500">{String(k)}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{String(k)}</dt>
                   <dd className="font-medium text-gray-800">{String(v)}</dd>
                 </div>
               ))}
@@ -732,19 +732,19 @@ export default function DieDetail() {
             <Card title={t('dieDetail.maintenanceSection')}>
               <dl className="grid grid-cols-1 gap-3 text-sm">
                 <div>
-                  <dt className="text-gray-500">{t('dieDetail.lastMaintenanceLabel')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('dieDetail.lastMaintenanceLabel')}</dt>
                   <dd className="font-medium">{d.last_maintenance_date ? new Date(String(d.last_maintenance_date)).toLocaleDateString('es-ES') : t('dieDetail.never')}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">{t('dieDetail.nextMaintenanceLabel')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('dieDetail.nextMaintenanceLabel')}</dt>
                   <dd className="font-medium">{d.next_maintenance_due ? new Date(String(d.next_maintenance_due)).toLocaleDateString('es-ES') : t('dieDetail.notScheduled')}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">{t('dieDetail.componentsLabel')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('dieDetail.componentsLabel')}</dt>
                   <dd className="font-medium">{compItems.length || String(d.components_count ?? 0)}</dd>
                 </div>
                 <div>
-                  <dt className="text-gray-500">{t('dieDetail.activeWorkOrdersLabel')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('dieDetail.activeWorkOrdersLabel')}</dt>
                   <dd className="font-medium">{String(d.active_wos ?? 0)}</dd>
                 </div>
               </dl>
@@ -772,7 +772,7 @@ export default function DieDetail() {
         {/* Piezas que estampa */}
         <Card title={t('dieDetail.stampedPartsLabel', { count: dieProducts.length })}>
           {dieProducts.length === 0 ? (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
               <Image size={32} className="mx-auto mb-2 opacity-40" />
               <p className="text-sm">{t('dieDetail.noLinkedProducts')}</p>
               <Button variant="secondary" size="sm" className="mt-3" onClick={() => navigate(`/products/new?die_id=${id}`)}>
@@ -804,12 +804,12 @@ export default function DieDetail() {
                     </div>
                     <p className="text-xs text-gray-600 truncate mt-0.5">{String(prod.product_name || '')}</p>
                     {!!prod.customer_name && (
-                      <p className="text-xs text-gray-400 truncate mt-0.5">{String(prod.customer_name)}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">{String(prod.customer_name)}</p>
                     )}
                     {!!prod.customer_part_number && (
-                      <p className="text-xs text-gray-400 font-mono truncate">{t('dieDetail.customerReference')}: {String(prod.customer_part_number)}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 font-mono truncate">{t('dieDetail.customerReference')}: {String(prod.customer_part_number)}</p>
                     )}
-                    <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
+                    <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-600 dark:text-gray-300">
                       {!!prod.cavities && <span>{String(prod.cavities)} {t('dieDetail.cavities')}</span>}
                       {!!prod.parts_per_stroke && <span>{String(prod.parts_per_stroke)} {t('dieDetail.piecesPerStroke')}</span>}
                       {!!prod.change_level && <span className="font-mono">{t('dieDetail.changeLevel')}: {String(prod.change_level)}</span>}
@@ -840,7 +840,7 @@ export default function DieDetail() {
             </Button>
           </div>
           {/* Header de la tabla */}
-          <div className="grid grid-cols-12 gap-2 px-4 py-3 bg-gray-50 border-b text-xs font-medium text-gray-500 uppercase tracking-wider">
+          <div className="grid grid-cols-12 gap-2 px-4 py-3 bg-gray-50 border-b text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wider">
             <div className="col-span-1"></div>
             <div className="col-span-2">{t('dieDetail.columnPositionLabel')}</div>
             <div className="col-span-2">{t('dieDetail.columnCategoryLabel')}</div>
@@ -852,7 +852,7 @@ export default function DieDetail() {
           </div>
           {/* Filas */}
           {compItems.length === 0 && (
-            <div className="text-center py-12 text-gray-400">
+            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
               {t('dieDetail.noComponentsRegistered')}
               <div className="mt-3">
                 <Button size="sm" icon={<Plus size={14} />} onClick={() => navigate(`/components/new?die_id=${id}`)}>
@@ -879,7 +879,7 @@ export default function DieDetail() {
                 >
                   <div className="col-span-1 flex items-center">
                     {hasInstances ? (
-                      isExpanded ? <ChevronDown size={16} className="text-paver-blue" /> : <ChevronRight size={16} className="text-gray-400" />
+                      isExpanded ? <ChevronDown size={16} className="text-paver-blue" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />
                     ) : (
                       <span className="w-4" />
                     )}
@@ -901,7 +901,7 @@ export default function DieDetail() {
                         {t('dieDetail.statusInstalled')}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">{t('dieDetail.statusNotInstalled')}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{t('dieDetail.statusNotInstalled')}</span>
                     )}
                   </div>
                 </button>
@@ -913,7 +913,7 @@ export default function DieDetail() {
                       <Package size={14} className="text-paver-blue" />
                       <h4 className="text-sm font-semibold text-gray-700">
                         {t('dieDetail.instancesOfPositionLabel', { position: posCode })}
-                        <span className="ml-2 text-xs font-normal text-gray-500">
+                        <span className="ml-2 text-xs font-normal text-gray-600 dark:text-gray-300">
                           ({instances.length} {instances.length === 1 ? t('dieDetail.unit') : t('dieDetail.units')})
                         </span>
                       </h4>
@@ -928,7 +928,7 @@ export default function DieDetail() {
                       ))}
                     </div>
                     {comp.nominal_length_mm != null && comp.minimum_safe_length_mm != null ? (
-                      <div className="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-500 flex gap-4">
+                      <div className="mt-3 pt-3 border-t border-gray-200 text-xs text-gray-600 dark:text-gray-300 flex gap-4">
                         <span>{t('dieDetail.nominalLengthLabel')}: <strong>{String(comp.nominal_length_mm)} mm</strong></span>
                         <span>{t('dieDetail.minSafeLengthLabel')}: <strong>{String(comp.minimum_safe_length_mm)} mm</strong></span>
                         <span>{t('dieDetail.grindingMarginLabel')}: <strong>{(Number(comp.nominal_length_mm) - Number(comp.minimum_safe_length_mm)).toFixed(2)} mm</strong></span>
@@ -955,7 +955,7 @@ export default function DieDetail() {
         <SectionErrorBoundary fallbackTitle={t('dieDetail.errorLoadingBom')}>
         <Card title={t('dieDetail.bomTitle')}>
           <div className="p-4 space-y-4">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('dieDetail.bomDescription')}
             </p>
             <Button
@@ -999,13 +999,13 @@ export default function DieDetail() {
             {lifecycleItems.map((ev, i) => (
               <div key={i} className="flex items-start gap-3 text-sm border-l-2 border-paver-blue/20 pl-4 py-1">
                 <div>
-                  <p><Badge value={String(ev.event_type)} /> <span className="text-gray-500">{ev.barcode_id ? `${t('dieDetail.pieceLabelHistory')}: ${ev.barcode_id}` : ''}</span></p>
-                  {ev.event_notes ? <p className="text-xs text-gray-500 mt-1">{String(ev.event_notes)}</p> : null}
-                  <p className="text-xs text-gray-400">{String(ev.performed_by_name || '')} - {new Date(String(ev.created_at)).toLocaleString('es-ES')}</p>
+                  <p><Badge value={String(ev.event_type)} /> <span className="text-gray-600 dark:text-gray-300">{ev.barcode_id ? `${t('dieDetail.pieceLabelHistory')}: ${ev.barcode_id}` : ''}</span></p>
+                  {ev.event_notes ? <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{String(ev.event_notes)}</p> : null}
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{String(ev.performed_by_name || '')} - {new Date(String(ev.created_at)).toLocaleString('es-ES')}</p>
                 </div>
               </div>
             ))}
-            {lifecycleItems.length === 0 && <p className="text-gray-400 text-center py-6">{t('dieDetail.noEventsRegistered')}</p>}
+            {lifecycleItems.length === 0 && <p className="text-gray-500 dark:text-gray-400 text-center py-6">{t('dieDetail.noEventsRegistered')}</p>}
           </div>
         </Card>
         </SectionErrorBoundary>
@@ -1027,7 +1027,7 @@ export default function DieDetail() {
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h2 className="text-lg font-semibold text-gray-800">{t('dieDetail.modalEditDie')} {String(d.die_number)}</h2>
               <button onClick={() => setShowEditModal(false)} disabled={savingEdit} className="p-1 hover:bg-gray-100 rounded-lg transition-colors disabled:opacity-50">
-                <X size={20} className="text-gray-500" />
+                <X size={20} className="text-gray-600 dark:text-gray-300" />
               </button>
             </div>
             <div className="px-6 py-4 space-y-4">

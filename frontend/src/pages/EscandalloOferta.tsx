@@ -55,14 +55,14 @@ const varianceColor: Record<string, string> = {
   ok:       'text-green-600',
   warning:  'text-amber-600',
   critical: 'text-red-600',
-  pending:  'text-gray-400',
+  pending:  'text-gray-500 dark:text-gray-400',
 }
 
 function VarianceIcon({ status }: { status: string }) {
   if (status === 'ok') return <TrendingDown size={14} className="inline text-green-500" />
   if (status === 'warning') return <TrendingUp size={14} className="inline text-amber-500" />
   if (status === 'critical') return <AlertTriangle size={14} className="inline text-red-500" />
-  return <Minus size={14} className="inline text-gray-400" />
+  return <Minus size={14} className="inline text-gray-500 dark:text-gray-400" />
 }
 
 const emptyForm = {
@@ -152,7 +152,7 @@ export default function EscandalloOferta() {
           <Calculator size={24} className="text-yellow-600" />
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('escandallo.title')}</h1>
-            <p className="text-sm text-gray-500">{t('escandallo.subtitle')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('escandallo.subtitle')}</p>
           </div>
         </div>
         <button
@@ -166,15 +166,15 @@ export default function EscandalloOferta() {
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-white rounded-xl border p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('costEstimates')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('costEstimates')}</p>
           <p className="text-2xl font-bold">{items.length}</p>
         </div>
         <div className="bg-white rounded-xl border p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('totalEstimated')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('totalEstimated')}</p>
           <p className="text-2xl font-bold text-blue-700">{fmt(totals.estimated)}</p>
         </div>
         <div className="bg-white rounded-xl border p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('totalRealClosed')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('totalRealClosed')}</p>
           <p className="text-2xl font-bold text-green-700">{fmt(totals.real)}</p>
         </div>
       </div>
@@ -203,7 +203,7 @@ export default function EscandalloOferta() {
             <div className="animate-spin h-6 w-6 border-2 border-yellow-600 border-t-transparent rounded-full" />
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
+          <div className="text-center py-16 text-gray-500 dark:text-gray-400">
             <Calculator size={40} className="mx-auto mb-2 opacity-30" />
             <p>{t('noItems')}</p>
           </div>
@@ -228,7 +228,7 @@ export default function EscandalloOferta() {
                     className="hover:bg-gray-50 cursor-pointer"
                     onClick={() => setExpanded(expanded === ce.id ? null : ce.id)}
                   >
-                    <td className="px-4 py-3 text-gray-400">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                       {expanded === ce.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     </td>
                     <td className="px-4 py-3">
@@ -236,12 +236,12 @@ export default function EscandalloOferta() {
                         {ce.manufacturing_order_id && ce.of_number ? (
                           <EntityLink type="manufacturing-order" id={ce.manufacturing_order_id} label={`OF ${ce.of_number}`} showIcon />
                         ) : (
-                          <span className="text-gray-400 text-xs">{t('escandalloOferta.noOf')}</span>
+                          <span className="text-gray-500 dark:text-gray-400 text-xs">{t('escandalloOferta.noOf')}</span>
                         )}
                         {ce.die_id && ce.die_number ? (
                           <EntityLink type="die" id={ce.die_id} label={ce.die_number} showIcon />
                         ) : (
-                          <span className="text-gray-400 text-xs">{t('escandalloOferta.noDie')}</span>
+                          <span className="text-gray-500 dark:text-gray-400 text-xs">{t('escandalloOferta.noDie')}</span>
                         )}
                       </div>
                     </td>
@@ -249,7 +249,7 @@ export default function EscandalloOferta() {
                       {fmt(ce.total_estimated_eur)}
                     </td>
                     <td className="px-4 py-3 text-right font-medium">
-                      {ce.total_real_eur != null ? fmt(ce.total_real_eur) : <span className="text-gray-400">—</span>}
+                      {ce.total_real_eur != null ? fmt(ce.total_real_eur) : <span className="text-gray-500 dark:text-gray-400">—</span>}
                     </td>
                     <td className={`px-4 py-3 text-right font-medium ${varianceColor[ce.variance_status]}`}>
                       <VarianceIcon status={ce.variance_status} />
@@ -288,40 +288,40 @@ export default function EscandalloOferta() {
                       <td colSpan={7} className="px-6 py-4">
                         <div className="grid grid-cols-4 gap-4 text-sm">
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('material')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('material')}</p>
                             <p className="font-medium">{fmt(ce.material_cost_eur)}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('labor')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('labor')}</p>
                             <p className="font-medium">{fmt(ce.labor_cost_eur)}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('machining')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machining')}</p>
                             <p className="font-medium">{fmt(ce.machining_cost_eur)}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('subcontract')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('subcontract')}</p>
                             <p className="font-medium">{fmt(ce.subcontract_cost_eur)}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('overhead')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('overhead')}</p>
                             <p className="font-medium">{ce.overhead_pct}%</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('margin')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('margin')}</p>
                             <p className="font-medium">{ce.margin_pct}%</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('approved')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('approved')}</p>
                             <p className="font-medium">{ce.approved_at ? new Date(ce.approved_at).toLocaleDateString('es-ES') : '—'}</p>
                           </div>
                           <div>
-                            <p className="text-xs text-gray-500 mb-1">{t('closed')}</p>
+                            <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('closed')}</p>
                             <p className="font-medium">{ce.closed_at ? new Date(ce.closed_at).toLocaleDateString('es-ES') : '—'}</p>
                           </div>
                           {ce.notes && (
                             <div className="col-span-4">
-                              <p className="text-xs text-gray-500 mb-1">{t('notes')}</p>
+                              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('notes')}</p>
                               <p className="text-gray-700">{ce.notes}</p>
                             </div>
                           )}

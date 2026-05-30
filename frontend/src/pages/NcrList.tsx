@@ -121,7 +121,7 @@ export default function NcrList() {
       {/* Filters */}
       <div className="flex flex-col gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('common.filters')}</span>
           </div>
@@ -147,7 +147,7 @@ export default function NcrList() {
             {Object.entries(typeLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
               placeholder={t('ncrList.searchPlaceholder')}
               className="w-full pl-9 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c8a96e]/30 focus:border-[#c8a96e]" />
@@ -165,7 +165,7 @@ export default function NcrList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <AlertTriangle size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('ncrList.empty')}</p>
           </div>
@@ -175,13 +175,13 @@ export default function NcrList() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.number')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.severity')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.type')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.status')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.die')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.responsible')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('ncrList.days')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.number')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.severity')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.type')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.status')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.die')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.responsible')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('ncrList.days')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -199,9 +199,9 @@ export default function NcrList() {
                         <td className="px-4 py-3">
                           <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>{stCfg.label}</span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-gray-400">{n.die_number || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{n.die_number || '-'}</td>
                         <td className="px-4 py-3 text-gray-300">{n.responsable || '-'}</td>
-                        <td className="px-4 py-3 text-gray-400">{n.dias_abierta}d</td>
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{n.dias_abierta}d</td>
                       </tr>
                     )
                   })}
@@ -222,9 +222,9 @@ export default function NcrList() {
                     </div>
                     <div className="flex items-center gap-2 mb-2">
                       <span className={clsx('inline-flex px-2 py-0.5 rounded-full text-xs font-medium', svCfg.bg, svCfg.text)}>{svCfg.label}</span>
-                      <span className="text-xs text-gray-500">{n.dias_abierta}d abierta</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300">{n.dias_abierta}d abierta</span>
                     </div>
-                    <p className="text-xs text-gray-500 truncate">{n.description}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{n.description}</p>
                   </div>
                 )
               })}
@@ -236,12 +236,12 @@ export default function NcrList() {
       {/* Págination */}
       <div className="flex items-center justify-center gap-3">
         <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
           <ChevronLeft size={16} /> {t('common.previous')}
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">{t('common.page')} {page}</span>
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">{t('common.page')} {page}</span>
         <button onClick={() => setPage(p => p + 1)} disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
           {t('common.next')} <ChevronRight size={16} />
         </button>
       </div>

@@ -55,7 +55,7 @@ export default function ProductList() {
     { key: 'die_numbers', label: t('productList.die'), render: (p) => {
       const dieNumbers = String(p.die_numbers || '').split(', ').filter(Boolean)
       const dieIds = String(p.die_ids || '').split(',').filter(Boolean)
-      if (!dieNumbers.length || !dieNumbers[0]) return <span className="text-gray-400">—</span>
+      if (!dieNumbers.length || !dieNumbers[0]) return <span className="text-gray-500 dark:text-gray-400">—</span>
       return (
         <div className="flex flex-wrap gap-1">
           {dieNumbers.map((num, i) => (
@@ -64,7 +64,7 @@ export default function ProductList() {
         </div>
       )
     }},
-    { key: 'current_change_level', label: t('productList.changeLevel'), render: (p) => p.current_change_level ? <span className="font-mono text-xs font-semibold">{String(p.current_change_level)}</span> : <span className="text-gray-400">—</span> },
+    { key: 'current_change_level', label: t('productList.changeLevel'), render: (p) => p.current_change_level ? <span className="font-mono text-xs font-semibold">{String(p.current_change_level)}</span> : <span className="text-gray-500 dark:text-gray-400">—</span> },
     { key: 'status', label: t('common.status'), render: (p) => <Badge value={String(p.status || '')} /> },
     { key: 'customer_name', label: t('productList.customer'), render: (p) => String(p.customer_name || '-') },
     { key: 'company_name', label: t('productList.company'), render: (p) => String(p.company_name || '-') },
@@ -114,7 +114,7 @@ export default function ProductList() {
       {/* Páginación simple */}
       <div className="flex justify-center gap-2">
         <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t('common.previous')}</Button>
-        <span className="text-sm text-gray-500 self-center">{t('productList.page')} {page}</span>
+        <span className="text-sm text-gray-600 dark:text-gray-300 self-center">{t('productList.page')} {page}</span>
         <Button variant="ghost" size="sm" disabled={items.length < 20} onClick={() => setPage(p => p + 1)}>{t('common.next')}</Button>
       </div>
     </div>

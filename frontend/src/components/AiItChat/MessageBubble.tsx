@@ -41,7 +41,7 @@ function renderMarkdown(text: string): JSX.Element[] {
         className="my-2 p-3 bg-gray-950 border border-gray-700 rounded-lg overflow-x-auto text-xs font-mono text-green-300 whitespace-pre-wrap"
       >
         {lang && (
-          <div className="text-[10px] text-gray-500 uppercase mb-1 select-none">{lang}</div>
+          <div className="text-[10px] text-gray-600 dark:text-gray-300 uppercase mb-1 select-none">{lang}</div>
         )}
         {code}
       </pre>
@@ -111,7 +111,7 @@ export default function MessageBubble({ message, conversationId, onOpenSql, char
   if (isSystem) {
     return (
       <div className="flex justify-center my-2">
-        <div className="px-3 py-1 bg-gray-800/60 text-gray-400 text-xs rounded-full border border-gray-700">
+        <div className="px-3 py-1 bg-gray-800/60 text-gray-500 dark:text-gray-400 text-xs rounded-full border border-gray-700">
           {message.content}
         </div>
       </div>
@@ -144,7 +144,7 @@ export default function MessageBubble({ message, conversationId, onOpenSql, char
         {/* Dynamic Chart (si viene chart_config del backend) */}
         {chartConfig && !isUser && (
           <Suspense fallback={
-            <div className="flex items-center gap-2 text-xs text-gray-400 my-2">
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 my-2">
               <BarChart3 size={14} className="animate-pulse" /> Generando grafico...
             </div>
           }>
@@ -164,7 +164,7 @@ export default function MessageBubble({ message, conversationId, onOpenSql, char
         )}
 
         {/* Footer: timestamp */}
-        <div className={`flex items-center gap-2 mt-1.5 text-[10px] ${isUser ? 'text-amber-200/60' : 'text-gray-500'}`}>
+        <div className={`flex items-center gap-2 mt-1.5 text-[10px] ${isUser ? 'text-amber-200/60' : 'text-gray-600 dark:text-gray-300'}`}>
           <Clock size={10} />
           {time}
           {message.model_id && !isUser && (

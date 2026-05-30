@@ -115,7 +115,7 @@ export default function ChangePassword() {
             <button
               type="button"
               onClick={() => setShowCurrent(!showCurrent)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600"
             >
               {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -137,7 +137,7 @@ export default function ChangePassword() {
             <button
               type="button"
               onClick={() => setShowNew(!showNew)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600"
             >
               {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -191,7 +191,7 @@ export default function ChangePassword() {
           {mutation.isPending ? 'Cambiando...' : 'Cambiar Password'}
         </button>
 
-        <p className="text-xs text-gray-400 text-center">
+        <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
           La password debe tener al menos 8 caracteres. Se recomienda usar mayúsculas, Números y símbolos.
         </p>
       </form>

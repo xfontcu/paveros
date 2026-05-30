@@ -240,7 +240,7 @@ export default function EngineeringClientDocs() {
 
       {/* ── Search bar ── */}
       <div className="relative">
-        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           value={searchQuery}
@@ -272,7 +272,7 @@ export default function EngineeringClientDocs() {
         <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-4 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-2">
-              <Filter size={14} className="text-gray-400" />
+              <Filter size={14} className="text-gray-500 dark:text-gray-400" />
               {t('advancedFilters')}
             </span>
             {hasFilters && (
@@ -357,7 +357,7 @@ export default function EngineeringClientDocs() {
             </svg>
           </div>
         ) : items.items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-20 text-gray-500 dark:text-gray-400">
             <FileText size={44} className="mb-3 opacity-30" />
             <p className="text-sm font-medium">{t('noDocumentsFound')}</p>
             <p className="text-xs mt-1 opacity-70">{t('noDocumentsHint')}</p>
@@ -423,7 +423,7 @@ export default function EngineeringClientDocs() {
                             <p className="font-medium text-gray-800 dark:text-gray-100 truncate max-w-[200px] lg:max-w-xs">
                               {doc.title}
                             </p>
-                            <p className="text-xs text-gray-400 truncate">
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                               {doc.document_number}
                               {doc.current_version > 1 && (
                                 <span className="ml-1.5 text-gray-300">v{doc.current_version}</span>
@@ -469,7 +469,7 @@ export default function EngineeringClientDocs() {
                       <td className="px-4 py-3 hidden lg:table-cell">
                         {doc.customer_name ? (
                           <span className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                            <Users size={12} className="text-gray-400" />
+                            <Users size={12} className="text-gray-500 dark:text-gray-400" />
                             {doc.customer_name}
                           </span>
                         ) : (
@@ -494,7 +494,7 @@ export default function EngineeringClientDocs() {
                       </td>
 
                       {/* Data */}
-                      <td className="px-4 py-3 hidden xl:table-cell text-xs text-gray-400">
+                      <td className="px-4 py-3 hidden xl:table-cell text-xs text-gray-500 dark:text-gray-400">
                         {formatDate(doc.modified_at || doc.created_at)}
                       </td>
 
@@ -508,7 +508,7 @@ export default function EngineeringClientDocs() {
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg"
                           title={t('viewDocument')}
                         >
-                          <Download size={14} className="text-gray-400" />
+                          <Download size={14} className="text-gray-500 dark:text-gray-400" />
                         </button>
                       </td>
                     </tr>

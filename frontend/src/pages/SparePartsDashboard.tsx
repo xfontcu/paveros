@@ -282,8 +282,8 @@ function StatCard({ icon: Icon, label, value, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <div className="mt-2 text-2xl font-bold text-white">{value}</div>
     </div>
@@ -309,7 +309,7 @@ function AlertsPanel({ alerts }: { alerts: SparePartAlert[] }) {
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         {sorted.length} {t('spareParts.alertsTotal', 'alertas activas')}
       </p>
       {sorted.slice(0, 50).map((alert, i) => (
@@ -321,11 +321,11 @@ function AlertsPanel({ alerts }: { alerts: SparePartAlert[] }) {
             } />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-medium text-gray-400 uppercase">
+                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                   {alertTypeLabels[alert.alert_type ?? ''] || alert.alert_type}
                 </span>
-                {alert.die_name && <span className="text-xs text-gray-500">| {alert.die_name}</span>}
-                {alert.component_name && <span className="text-xs text-gray-500">| {alert.component_name}</span>}
+                {alert.die_name && <span className="text-xs text-gray-600 dark:text-gray-300">| {alert.die_name}</span>}
+                {alert.component_name && <span className="text-xs text-gray-600 dark:text-gray-300">| {alert.component_name}</span>}
               </div>
               <p className="text-sm text-white mt-1">{alert.message}</p>
             </div>
@@ -338,7 +338,7 @@ function AlertsPanel({ alerts }: { alerts: SparePartAlert[] }) {
         </div>
       ))}
       {sorted.length === 0 && (
-        <div className="text-center py-12 text-gray-500">{t('spareParts.noAlerts', 'No hay alertas activas')}</div>
+        <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('spareParts.noAlerts', 'No hay alertas activas')}</div>
       )}
     </div>
   )
@@ -383,13 +383,13 @@ function MovementsPanel() {
     ajuste_inventario: 'text-gray-400', devolución: 'text-orange-400',
   }
 
-  if (loading) return <div className="text-center py-8 text-gray-500">{t('spareParts.loadingMovements')}</div>
+  if (loading) return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareParts.loadingMovements')}</div>
 
   return (
     <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-800 text-gray-400">
+          <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
             <th className="text-left px-4 py-3 font-medium">{t('spareParts.date', 'Fecha')}</th>
             <th className="text-left px-4 py-3 font-medium">{t('spareParts.type', 'Tipo')}</th>
             <th className="text-left px-4 py-3 font-medium">V6.4</th>
@@ -401,18 +401,18 @@ function MovementsPanel() {
         <tbody>
           {movements.map((mv) => (
             <tr key={mv.id} className="border-b border-gray-800/50 hover:bg-gray-800/30">
-              <td className="px-4 py-3 text-gray-400 text-xs">
+              <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                 {mv.moved_at ? new Date(mv.moved_at).toLocaleString('es-ES') : '-'}
               </td>
               <td className="px-4 py-3">
-                <span className={`text-xs font-medium ${typeColors[mv.movement_type] || 'text-gray-400'}`}>
+                <span className={`text-xs font-medium ${typeColors[mv.movement_type] || 'text-gray-500 dark:text-gray-400'}`}>
                   {typeLabels[mv.movement_type] || mv.movement_type}
                 </span>
               </td>
               <td className="px-4 py-3 font-mono text-xs text-blue-300">{mv.v64_code || mv.spare_code}</td>
               <td className="px-4 py-3 text-white text-xs">{mv.component_name}</td>
               <td className="px-4 py-3 text-xs"><EntityLink type="die" id={mv.die_id} label={mv.die_number} showIcon={false} fallback="-" /></td>
-              <td className="px-4 py-3 text-xs text-gray-400">
+              <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
                 {mv.from_status && <span>{STATUS_LABELS[mv.from_status] || mv.from_status}</span>}
                 {mv.from_status && mv.to_status && <ArrowRightLeft size={10} className="inline mx-1" />}
                 <span>{STATUS_LABELS[mv.to_status ?? ''] || mv.to_status}</span>
@@ -420,7 +420,7 @@ function MovementsPanel() {
             </tr>
           ))}
           {movements.length === 0 && (
-            <tr><td colSpan={6} className="text-center py-8 text-gray-500">
+            <tr><td colSpan={6} className="text-center py-8 text-gray-600 dark:text-gray-300">
               {t('spareParts.noMovements', 'No hay movimientos recientes')}
             </td></tr>
           )}
@@ -483,7 +483,7 @@ function WarehouseView({ spares, showClassC }: { spares: SparePartItem[]; showCl
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-400">{t('spareParts.groupedView')}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{t('spareParts.groupedView')}</p>
       {dieKeys.map(dieKey => {
         const die = byDie[dieKey]
         const compKeys = Object.keys(die.components).sort()
@@ -497,13 +497,13 @@ function WarehouseView({ spares, showClassC }: { spares: SparePartItem[]; showCl
               onClick={() => setExpandedDie(isExpanded ? null : dieKey)}
               className="w-full flex items-center gap-3 px-4 py-3 bg-gray-900/50 hover:bg-gray-800/50 transition-colors text-left"
             >
-              <ChevronRight size={16} className={`text-gray-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+              <ChevronRight size={16} className={`text-gray-600 dark:text-gray-300 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
               <span className="font-bold text-blue-400 font-mono">{die.dieName}</span>
-              <span className="text-xs text-gray-500">{compKeys.length} {t('spareParts.components')}</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300">{compKeys.length} {t('spareParts.components')}</span>
               <div className="ml-auto flex items-center gap-3">
                 <span className="text-sm">
                   <span className="text-green-400 font-semibold">{disponibles}</span>
-                  <span className="text-gray-500"> / {totalUnits} {t('spareParts.units')}</span>
+                  <span className="text-gray-600 dark:text-gray-300"> / {totalUnits} {t('spareParts.units')}</span>
                 </span>
                 {disponibles === 0 && totalUnits > 0 && (
                   <span className="px-2 py-0.5 rounded-full text-xs bg-red-500/20 text-red-300 font-medium">{t('spareParts.noStock')}</span>
@@ -515,7 +515,7 @@ function WarehouseView({ spares, showClassC }: { spares: SparePartItem[]; showCl
               <div className="border-t border-gray-800">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-gray-900/30 text-gray-400 text-xs uppercase">
+                    <tr className="bg-gray-900/30 text-gray-500 dark:text-gray-400 text-xs uppercase">
                       <th className="text-left px-4 py-2 w-24">{t('spareParts.position')}</th>
                       <th className="text-center px-2 py-2 w-10">{t('spareParts.class')}</th>
                       <th className="text-left px-4 py-2">{t('spareParts.type')}</th>
@@ -573,7 +573,7 @@ function WarehouseView({ spares, showClassC }: { spares: SparePartItem[]; showCl
                           <td className="px-3 py-2 text-center text-orange-300">{reparacion || '-'}</td>
                           <td className="px-3 py-2 text-center text-purple-300">{subcontrata || '-'}</td>
                           <td className="px-3 py-2 text-center text-red-300">{cuarentena || '-'}</td>
-                          <td className="px-4 py-2 text-xs text-gray-400 font-mono">
+                          <td className="px-4 py-2 text-xs text-gray-500 dark:text-gray-400 font-mono">
                             {locations.length > 0 ? locations.join(', ') : '-'}
                           </td>
                           <td className="px-3 py-2 text-center">
@@ -592,7 +592,7 @@ function WarehouseView({ spares, showClassC }: { spares: SparePartItem[]; showCl
         )
       })}
       {dieKeys.length === 0 && (
-        <div className="text-center py-12 text-gray-500">{t('spareParts.noSpares')}</div>
+        <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('spareParts.noSpares')}</div>
       )}
     </div>
   )
@@ -673,7 +673,7 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
 
   const activeCount = items.filter(i => !i.resolved).length
 
-  if (loading) return <div className="text-center py-8 text-gray-500">{t('spareParts.loadingCannibalism')}</div>
+  if (loading) return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareParts.loadingCannibalism')}</div>
 
   return (
     <div className="space-y-4">
@@ -699,7 +699,7 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <ArrowRightLeft size={20} className="text-red-400" /> {t('spareParts.registerCannibalism')}
               </h2>
-              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-800 rounded-lg text-gray-400">&times;</button>
+              <button onClick={() => setShowForm(false)} className="p-1 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400">&times;</button>
             </div>
             <div className="p-6 space-y-4">
               {formError && <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300 text-sm">{formError}</div>}
@@ -752,7 +752,7 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
               </div>
 
               <div className="flex justify-end gap-3 pt-2">
-                <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 rounded-lg">{t('spareParts.cancel')}</button>
+                <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-800 rounded-lg">{t('spareParts.cancel')}</button>
                 <button onClick={handleCreate} disabled={saving}
                   className="flex items-center gap-2 px-5 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50">
                   {saving ? <RefreshCw size={14} className="animate-spin" /> : <ArrowRightLeft size={14} />}
@@ -767,7 +767,7 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
       {/* List */}
       <div className="space-y-3">
         {items.length === 0 && (
-          <div className="text-center py-12 text-gray-500">{t('spareParts.noCannibalism')}</div>
+          <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('spareParts.noCannibalism')}</div>
         )}
         {items.map(item => (
           <div key={item.id} className={`border rounded-xl p-4 ${
@@ -786,19 +786,19 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
 
                 <div className="flex items-center gap-2 text-sm">
                   <EntityLink type="die" id={item.source_die_id} label={item.source_die_number} showIcon={false} className="font-mono font-semibold" />
-                  <span className="text-gray-500">({item.source_position})</span>
+                  <span className="text-gray-600 dark:text-gray-300">({item.source_position})</span>
                   <ArrowRightLeft size={14} className="text-red-400" />
                   <EntityLink type="die" id={item.target_die_id} label={item.target_die_number} showIcon={false} className="font-mono font-semibold" />
-                  <span className="text-gray-500">({item.target_position})</span>
+                  <span className="text-gray-600 dark:text-gray-300">({item.target_position})</span>
                 </div>
 
-                <p className="text-sm text-gray-400 mt-1">{item.reason}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{item.reason}</p>
 
                 {item.source_die_impact && (
                   <p className="text-xs text-orange-400 mt-1">{t('spareParts.impact')}: {item.source_die_impact}</p>
                 )}
 
-                <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                <div className="flex items-center gap-4 mt-2 text-xs text-gray-600 dark:text-gray-300">
                   {item.performed_by_name && <span>{t('spareParts.by')}: {item.performed_by_name}</span>}
                   {item.performed_at && <span>{new Date(item.performed_at).toLocaleDateString('es-ES')}</span>}
                   {item.days_open != null && !item.resolved && (
@@ -1003,7 +1003,7 @@ export default function SparePartsDashboard() {
             <Package className="text-blue-400" />
             {t('spareParts.title', 'Gestión de Recambios')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">{t('spareParts.subtitle', 'V6.4 Smart-Coding + Live Cost per Physical Unit')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('spareParts.subtitle', 'V6.4 Smart-Coding + Live Cost per Physical Unit')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setShowImport(true)} className="px-3 py-2 text-sm rounded-lg bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 flex items-center gap-1">
@@ -1046,7 +1046,7 @@ export default function SparePartsDashboard() {
 
       <div className="flex gap-1 border-b border-gray-800">
         {(['warehouse', 'inventory', 'alerts', 'movements', 'cannibalism'] as const).map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-blue-400 text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-300'}`}>
+          <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab === tab ? 'border-blue-400 text-blue-400' : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-300'}`}>
             {tab === 'warehouse' && t('spareParts.tabWarehouse', 'Almacén')}
             {tab === 'inventory' && t('spareParts.tabInventory', 'Inventario')}
             {tab === 'alerts' && t('spareParts.tabAlerts', 'Alertas')}
@@ -1060,7 +1060,7 @@ export default function SparePartsDashboard() {
         <SectionErrorBoundary fallbackTitle={t('sparePartsDashboard.errorLoadingWarehouse')}>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={showClassC}
@@ -1070,9 +1070,9 @@ export default function SparePartsDashboard() {
               {t('spareParts.showClassC')}
             </label>
             <div className="flex items-center gap-2 ml-4">
-              <WearClassBadge wc="A" /> <span className="text-xs text-gray-500">{t('spareParts.highWear')}</span>
-              <WearClassBadge wc="B" /> <span className="text-xs text-gray-500">{t('spareParts.mediumWear')}</span>
-              <WearClassBadge wc="C" /> <span className="text-xs text-gray-500">{t('spareParts.noWear')}</span>
+              <WearClassBadge wc="A" /> <span className="text-xs text-gray-600 dark:text-gray-300">{t('spareParts.highWear')}</span>
+              <WearClassBadge wc="B" /> <span className="text-xs text-gray-600 dark:text-gray-300">{t('spareParts.mediumWear')}</span>
+              <WearClassBadge wc="C" /> <span className="text-xs text-gray-600 dark:text-gray-300">{t('spareParts.noWear')}</span>
             </div>
           </div>
           <WarehouseView spares={spares} showClassC={showClassC} />
@@ -1085,7 +1085,7 @@ export default function SparePartsDashboard() {
         <div className="space-y-4">
           <div data-tour="spare-filters" className="flex flex-wrap gap-3 items-center">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
               <input type="text" placeholder={t('spareParts.searchPlaceholder')} value={searchText} onChange={e => setSearchText(e.target.value)} className="w-full pl-9 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
             </div>
             <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white">
@@ -1100,7 +1100,7 @@ export default function SparePartsDashboard() {
           <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-400">
+                <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
                   <th data-tour="spare-code-column" className="text-left px-4 py-3 font-medium">V6.4</th>
                   <th className="text-center px-2 py-3 font-medium">{t('sparePartsDashboard.class')}</th>
                   <th className="text-left px-4 py-3 font-medium">{t('spareParts.component', 'Componente')}</th>
@@ -1121,13 +1121,13 @@ export default function SparePartsDashboard() {
                     <td className="px-2 py-3 text-center"><WearClassBadge wc={sp.wear_class || 'C'} /></td>
                     <td className="px-4 py-3">
                       <span className="text-white">{CATEGORY_LABELS[sp.comp_cat ?? sp.component_category ?? ''] || sp.component_name || sp.component_category}</span>
-                      <span className="text-gray-500 ml-2 text-xs">{sp.component_name}</span>
+                      <span className="text-gray-600 dark:text-gray-300 ml-2 text-xs">{sp.component_name}</span>
                     </td>
                     <td className="px-4 py-3 text-gray-300">{sp.die_name || sp.die_number}</td>
-                    <td className="px-3 py-3 text-center font-mono text-xs text-gray-400">{sp.revision_code || '00'}</td>
-                    <td className="px-3 py-3 text-center font-mono text-xs text-gray-400">{sp.lot_number || '00'}</td>
+                    <td className="px-3 py-3 text-center font-mono text-xs text-gray-500 dark:text-gray-400">{sp.revision_code || '00'}</td>
+                    <td className="px-3 py-3 text-center font-mono text-xs text-gray-500 dark:text-gray-400">{sp.lot_number || '00'}</td>
                     <td className="px-4 py-3"><StatusIcon status={sp.status} /></td>
-                    <td className="px-4 py-3 text-gray-400 text-xs font-mono">{sp.location_code || '-'}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs font-mono">{sp.location_code || '-'}</td>
                     <td className="px-4 py-3 text-right">
                       {sp.life_remaining_pct != null ? (
                         <span className={`font-medium ${Number(sp.life_remaining_pct) < 20 ? 'text-red-400' : Number(sp.life_remaining_pct) < 50 ? 'text-yellow-400' : 'text-green-400'}`}>
@@ -1146,7 +1146,7 @@ export default function SparePartsDashboard() {
                   </tr>
                 ))}
                 {spares.length === 0 && !loading && (
-                  <tr><td colSpan={11} className="text-center py-8 text-gray-500">{t('spareParts.noItems')}</td></tr>
+                  <tr><td colSpan={11} className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareParts.noItems')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -1173,12 +1173,12 @@ export default function SparePartsDashboard() {
                 <Download size={20} className="text-blue-400" />
                 <h2 className="text-lg font-bold text-white">{t('spareParts.importDieComponents')}</h2>
               </div>
-              <button onClick={() => { setShowImport(false); setImportResult(null) }} className="p-1 hover:bg-gray-800 rounded-lg text-gray-400">
+              <button onClick={() => { setShowImport(false); setImportResult(null) }} className="p-1 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400">
                 &times;
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 {t('spareParts.importDescription')}
               </p>
 
@@ -1228,7 +1228,7 @@ export default function SparePartsDashboard() {
                       className="px-2 text-red-400 hover:text-red-300" title={t('spareParts.removeFile')}>✕</button>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{t('spareParts.wkfHint')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('spareParts.wkfHint')}</p>
               </div>
 
               {importResult && !importResult.error && (
@@ -1237,7 +1237,7 @@ export default function SparePartsDashboard() {
                   <p className="text-sm text-green-400 mt-1">
                     <span className="font-semibold">{importResult.created || 0}</span> {t('spareParts.newCreated')} | <span className="font-semibold">{importResult.skipped || 0}</span> {t('spareParts.alreadyExist')}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">{t('spareParts.importNote')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('spareParts.importNote')}</p>
                 </div>
               )}
 
@@ -1249,7 +1249,7 @@ export default function SparePartsDashboard() {
 
               <div className="flex justify-end gap-3 pt-2">
                 <button onClick={() => { setShowImport(false); setImportResult(null) }}
-                  className="px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 rounded-lg">
+                  className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-800 rounded-lg">
                   {t('spareParts.cancel')}
                 </button>
                 <button onClick={handleImportComponents}

@@ -54,7 +54,7 @@ export default function RawMaterialDetail() {
   }
 
   const m = lot as Record<string, unknown> | undefined
-  if (!m) return <div className="text-center py-12 text-gray-500">{t('rawMaterialDetail.notFound')}</div>
+  if (!m) return <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('rawMaterialDetail.notFound')}</div>
 
   const insStatus = String(m.inspection_status || 'pendiente')
   const insCfg = inspectionConfig[insStatus] || inspectionConfig.pendiente
@@ -91,7 +91,7 @@ export default function RawMaterialDetail() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === t.key
                   ? 'bg-gray-700 text-[#c8a96e] shadow-sm'
-                  : 'text-gray-500 hover:text-gray-300'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-300'
               )}
             >
               <Icon size={14} />
@@ -132,7 +132,7 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
               [t('rawMaterialDetail.receptionDate'), m.reception_date ? new Date(String(m.reception_date)).toLocaleDateString('es-ES') : '-'],
             ] as [string, unknown][]).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-gray-500 text-xs">{k}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{k}</dt>
                 <dd className="font-medium text-gray-200">{String(v ?? '-')}</dd>
               </div>
             ))}
@@ -142,7 +142,7 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
         <Card title={t('rawMaterialDetail.certificado')} icon={<FileText size={18} />}>
           {m.certificate_url ? (
             <div className="space-y-3">
-              <p className="text-sm text-gray-400">{t('rawMaterialDetail.certificateAvailable')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('rawMaterialDetail.certificateAvailable')}</p>
               <a
                 href={String(m.certificate_url)}
                 target="_blank"
@@ -154,11 +154,11 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
               </a>
             </div>
           ) : (
-            <p className="text-sm text-gray-500">{t('rawMaterialDetail.noCertificateAttached')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('rawMaterialDetail.noCertificateAttached')}</p>
           )}
           {Boolean(m.certificate_number) && (
             <div className="mt-3">
-              <dt className="text-gray-500 text-xs">{t('rawMaterialDetail.certificateNumber')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('rawMaterialDetail.certificateNumber')}</dt>
               <dd className="font-mono text-sm text-gray-200">{String(m.certificate_number)}</dd>
             </div>
           )}
@@ -168,16 +168,16 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
       {/* Composición quimica */}
       <Card title={t('rawMaterialDetail.composicionQuimica')}>
         {chemComp.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-4">{t('rawMaterialDetail.noChemicalData')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-4">{t('rawMaterialDetail.noChemicalData')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.element')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.minPercent')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.actualPercent')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.maxPercent')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.element')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.minPercent')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.actualPercent')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.maxPercent')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -189,11 +189,11 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
                   return (
                     <tr key={idx} className="border-b border-gray-700/20">
                       <td className="px-3 py-2 text-gray-200 font-medium">{String(c.element || c.name || '-')}</td>
-                      <td className="px-3 py-2 text-right text-gray-500 font-mono">{min.toFixed(3)}</td>
+                      <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-300 font-mono">{min.toFixed(3)}</td>
                       <td className={clsx('px-3 py-2 text-right font-mono font-semibold', inRange ? 'text-green-400' : 'text-red-400')}>
                         {real.toFixed(3)}
                       </td>
-                      <td className="px-3 py-2 text-right text-gray-500 font-mono">{max.toFixed(3)}</td>
+                      <td className="px-3 py-2 text-right text-gray-600 dark:text-gray-300 font-mono">{max.toFixed(3)}</td>
                     </tr>
                   )
                 })}
@@ -206,16 +206,16 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
       {/* Propiedades Mecánicas */}
       <Card title={t('rawMaterialDetail.propiedadesMecanicas')}>
         {mechProps.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-4">{t('rawMaterialDetail.noMechanicalData')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-4">{t('rawMaterialDetail.noMechanicalData')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.property')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.value')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.unit')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('rawMaterialDetail.range')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.property')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.value')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.unit')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('rawMaterialDetail.range')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -223,8 +223,8 @@ function TabGeneral({ m }: { m: Record<string, unknown> }) {
                   <tr key={idx} className="border-b border-gray-700/20">
                     <td className="px-3 py-2 text-gray-200">{String(p.property || p.name || '-')}</td>
                     <td className="px-3 py-2 text-right font-mono text-gray-200">{String(p.value ?? '-')}</td>
-                    <td className="px-3 py-2 text-gray-400">{String(p.unit || '-')}</td>
-                    <td className="px-3 py-2 text-gray-500 text-xs">
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400">{String(p.unit || '-')}</td>
+                    <td className="px-3 py-2 text-gray-600 dark:text-gray-300 text-xs">
                       {p.min != null && p.max != null ? `${p.min} - ${p.max}` : '-'}
                     </td>
                   </tr>
@@ -260,7 +260,7 @@ function TabInspeccion({ lotId, m }: { lotId: string; m: Record<string, unknown>
     <Card title={t('rawMaterialDetail.inspeccionDeCalidad')} icon={<ShieldCheck size={18} />}>
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <span className="text-sm text-gray-400">{t('rawMaterialDetail.currentStatus')}</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">{t('rawMaterialDetail.currentStatus')}</span>
           <span className={clsx('inline-flex px-3 py-1.5 rounded-full text-sm font-medium', insCfg.bg, insCfg.text)}>
             {t(insCfg.labelKey)}
           </span>
@@ -268,14 +268,14 @@ function TabInspeccion({ lotId, m }: { lotId: string; m: Record<string, unknown>
 
         {Boolean(inspection?.inspector_name) && (
           <div>
-            <dt className="text-gray-500 text-xs">{t('rawMaterialDetail.inspector')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('rawMaterialDetail.inspector')}</dt>
             <dd className="text-sm text-gray-200">{String(inspection!.inspector_name)}</dd>
           </div>
         )}
 
         {Boolean(inspection?.inspection_date) && (
           <div>
-            <dt className="text-gray-500 text-xs">{t('rawMaterialDetail.inspectionDate')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('rawMaterialDetail.inspectionDate')}</dt>
             <dd className="text-sm text-gray-200">
               {new Date(String(inspection!.inspection_date)).toLocaleString('es-ES')}
             </dd>
@@ -284,7 +284,7 @@ function TabInspeccion({ lotId, m }: { lotId: string; m: Record<string, unknown>
 
         {Boolean(inspection?.notes) && (
           <div>
-            <dt className="text-gray-500 text-xs">{t('rawMaterialDetail.notes')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('rawMaterialDetail.notes')}</dt>
             <dd className="text-sm text-gray-300 whitespace-pre-wrap bg-gray-700/30 p-3 rounded-lg">
               {String(inspection!.notes)}
             </dd>
@@ -337,7 +337,7 @@ function TabTrazabilidad({ lotId }: { lotId: string }) {
   return (
     <Card title={t('rawMaterialDetail.manufacturingComponents', { count: traces.length })} icon={<Link2 size={18} />}>
       {traces.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <Link2 size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('rawMaterialDetail.noManufacturedComponents')}</p>
         </div>
@@ -347,15 +347,15 @@ function TabTrazabilidad({ lotId }: { lotId: string }) {
             <div key={idx} className="flex items-center justify-between py-3">
               <div>
                 <p className="text-sm font-medium text-gray-200">{String(tr.component_name || tr.component_code || '-')}</p>
-                <div className="flex gap-3 text-xs text-gray-500 mt-0.5">
+                <div className="flex gap-3 text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                   {Boolean(tr.die_number) && (
-                    <span>{t('rawMaterialDetail.die')}: <span className="font-mono text-gray-400">{String(tr.die_number)}</span></span>
+                    <span>{t('rawMaterialDetail.die')}: <span className="font-mono text-gray-500 dark:text-gray-400">{String(tr.die_number)}</span></span>
                   )}
                   {Boolean(tr.wo_number) && (
-                    <span>{t('rawMaterialDetail.wo')}: <span className="font-mono text-gray-400">{String(tr.wo_number)}</span></span>
+                    <span>{t('rawMaterialDetail.wo')}: <span className="font-mono text-gray-500 dark:text-gray-400">{String(tr.wo_number)}</span></span>
                   )}
                   {Boolean(tr.of_number) && (
-                    <span>{t('rawMaterialDetail.of')}: <span className="font-mono text-gray-400">{String(tr.of_number)}</span></span>
+                    <span>{t('rawMaterialDetail.of')}: <span className="font-mono text-gray-500 dark:text-gray-400">{String(tr.of_number)}</span></span>
                   )}
                 </div>
               </div>

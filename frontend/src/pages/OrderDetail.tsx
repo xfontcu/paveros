@@ -62,7 +62,7 @@ export default function OrderDetail() {
   }
 
   const o = order as Record<string, unknown> | undefined
-  if (!o) return <div className="text-center py-12 text-gray-500">{t('orderDetail.notFound')}</div>
+  if (!o) return <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('orderDetail.notFound')}</div>
 
   const status = String(o.status || 'confirmado')
   const stCfg = statusConfig[status] || statusConfig.confirmado
@@ -92,7 +92,7 @@ export default function OrderDetail() {
               onClick={() => setActiveTab(tb.key)}
               className={clsx(
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
-                activeTab === tb.key ? 'bg-gray-700 text-[#c8a96e] shadow-sm' : 'text-gray-500 hover:text-gray-300'
+                activeTab === tb.key ? 'bg-gray-700 text-[#c8a96e] shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-300'
               )}
             >
               <Icon size={14} />
@@ -130,7 +130,7 @@ function TabGeneral({ o }: { o: Record<string, unknown> }) {
             ['orderDetail.createdBy', o.creado_por || '-'],
           ] as [string, unknown][]).map(([k, v]) => (
             <div key={String(k)}>
-              <dt className="text-gray-500 text-xs">{t(String(k))}</dt>
+              <dt className="text-gray-600 dark:text-gray-300 text-xs">{t(String(k))}</dt>
               <dd className="font-medium text-gray-200">{String(v ?? '-')}</dd>
             </div>
           ))}
@@ -139,11 +139,11 @@ function TabGeneral({ o }: { o: Record<string, unknown> }) {
 
       <Card title={t('orderDetail.customerProduct')} icon={<Package size={18} />}>
         <dl className="space-y-3 text-sm">
-          <div><dt className="text-gray-500 text-xs">{t('orderDetail.customer')}</dt><dd className="font-medium text-gray-200">{`${o.customer_name || '-'} (${o.customer_code || '-'})`}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('orderDetail.country')}</dt><dd className="font-medium text-gray-200">{String(o.customer_country || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('orderDetail.product')}</dt><dd><EntityLink type="product" id={o.product_id as string} label={o.product_name ? `${o.product_name} (${o.product_code})` : null} fallback="-" className="text-green-400 hover:text-green-300" /></dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('orderDetail.die')}</dt><dd><EntityLink type="die" id={o.die_id as string} label={o.die_number as string} fallback="-" className="text-blue-400 hover:text-blue-300" /></dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('orderDetail.partDescription')}</dt><dd className="font-medium text-gray-200">{String(o.part_description || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.customer')}</dt><dd className="font-medium text-gray-200">{`${o.customer_name || '-'} (${o.customer_code || '-'})`}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.country')}</dt><dd className="font-medium text-gray-200">{String(o.customer_country || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.product')}</dt><dd><EntityLink type="product" id={o.product_id as string} label={o.product_name ? `${o.product_name} (${o.product_code})` : null} fallback="-" className="text-green-400 hover:text-green-300" /></dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.die')}</dt><dd><EntityLink type="die" id={o.die_id as string} label={o.die_number as string} fallback="-" className="text-blue-400 hover:text-blue-300" /></dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.partDescription')}</dt><dd className="font-medium text-gray-200">{String(o.part_description || '-')}</dd></div>
         </dl>
       </Card>
 
@@ -153,9 +153,9 @@ function TabGeneral({ o }: { o: Record<string, unknown> }) {
           <p className="text-3xl font-bold text-[#c8a96e]">
             {value.toLocaleString('es-ES', { minimumFractionDigits: 2 })} EUR
           </p>
-          <p className="text-xs text-gray-500 mt-1">{String(o.currency_code || 'EUR')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{String(o.currency_code || 'EUR')}</p>
           {Boolean(o.payment_terms) && (
-            <p className="text-sm text-gray-400 mt-2">{t('orderDetail.conditions')}: {String(o.payment_terms)}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('orderDetail.conditions')}: {String(o.payment_terms)}</p>
           )}
         </div>
       </Card>
@@ -164,25 +164,25 @@ function TabGeneral({ o }: { o: Record<string, unknown> }) {
       <Card title={t('orderDetail.deliveryDates')} icon={<Truck size={18} />}>
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="text-gray-500 text-xs">{t('orderDetail.deliveryRequested')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.deliveryRequested')}</dt>
             <dd className="font-medium text-gray-200">
               {o.requested_delivery ? new Date(String(o.requested_delivery)).toLocaleDateString('es-ES') : '-'}
             </dd>
           </div>
           <div>
-            <dt className="text-gray-500 text-xs">{t('orderDetail.deliveryConfirmed')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.deliveryConfirmed')}</dt>
             <dd className="font-medium text-gray-200">
               {o.confirmed_delivery ? new Date(String(o.confirmed_delivery)).toLocaleDateString('es-ES') : '-'}
             </dd>
           </div>
           <div>
-            <dt className="text-gray-500 text-xs">{t('orderDetail.deliveryActual')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.deliveryActual')}</dt>
             <dd className={clsx('font-medium', o.actual_delivery ? 'text-green-400' : 'text-gray-200')}>
               {o.actual_delivery ? new Date(String(o.actual_delivery)).toLocaleDateString('es-ES') : t('orderDetail.deliveryPending')}
             </dd>
           </div>
           <div>
-            <dt className="text-gray-500 text-xs">{t('orderDetail.elapsedDays')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('orderDetail.elapsedDays')}</dt>
             <dd className="font-medium text-gray-200">{String(o.dias_transcurridos ?? '-')} {t('orderDetail.days')}</dd>
           </div>
         </dl>
@@ -229,7 +229,7 @@ function TabActividad({ orderId }: { orderId: string }) {
   return (
     <Card title={t('orderDetail.activity')} icon={<Activity size={18} />}>
       {activities.length === 0 && !showAdd ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <Activity size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('orderDetail.noActivity')}</p>
         </div>
@@ -246,7 +246,7 @@ function TabActividad({ orderId }: { orderId: string }) {
                 </span>
               </div>
               <p className="text-sm text-gray-300">{String(a.description || '-')}</p>
-              <p className="text-xs text-gray-500 mt-1">{String(a.performed_by_name || '-')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{String(a.performed_by_name || '-')}</p>
             </div>
           ))}
         </div>

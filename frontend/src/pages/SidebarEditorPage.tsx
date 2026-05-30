@@ -153,7 +153,7 @@ export default function SidebarEditorPage() {
             onClick={() => void handleSave()}
             disabled={!dirty || saving}
             className={`px-4 py-2 rounded flex items-center gap-1 font-medium ${
-              dirty ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+              dirty ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-200 text-gray-600 dark:text-gray-300 cursor-not-allowed'
             }`}
           >
             <Save size={16} /> {saving ? t('sidebarEditor.saving') : t('sidebarEditor.saveOrder')}
@@ -161,7 +161,7 @@ export default function SidebarEditorPage() {
         </div>
       </div>
 
-      {loading && <div className="text-center py-10 text-gray-500">{t('sidebarEditor.loadingTree')}</div>}
+      {loading && <div className="text-center py-10 text-gray-600 dark:text-gray-300">{t('sidebarEditor.loadingTree')}</div>}
       {error && <div className="bg-red-50 border border-red-300 text-red-700 p-3 rounded">{error}</div>}
 
       <div className="bg-white border rounded-lg shadow-sm">
@@ -232,7 +232,7 @@ function TreeNode({ node, index, siblings, expanded, onToggle, onMove, onAddChil
         style={{ paddingLeft: `${12 + node.depth * 24}px` }}
       >
         {hasChildren ? (
-          <button onClick={() => onToggle(node.id)} className="text-gray-500">
+          <button onClick={() => onToggle(node.id)} className="text-gray-600 dark:text-gray-300">
             {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
         ) : (
@@ -246,7 +246,7 @@ function TreeNode({ node, index, siblings, expanded, onToggle, onMove, onAddChil
             fallback={node.default_label_es}
             className="font-medium"
           />
-          {node.route && <span className="ml-2 text-xs text-gray-400">{node.route}</span>}
+          {node.route && <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{node.route}</span>}
           <span className="ml-2 text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">L{node.min_security_level}</span>
         </div>
 
@@ -254,7 +254,7 @@ function TreeNode({ node, index, siblings, expanded, onToggle, onMove, onAddChil
           <button
             onClick={() => onMove(index, -1)}
             disabled={index === 0}
-            className="p-1 text-gray-500 hover:text-blue-600 disabled:opacity-30"
+            className="p-1 text-gray-600 dark:text-gray-300 hover:text-blue-600 disabled:opacity-30"
             title={t('sidebarEditor.moveUp')}
           >
             <ArrowUp size={14} />
@@ -262,28 +262,28 @@ function TreeNode({ node, index, siblings, expanded, onToggle, onMove, onAddChil
           <button
             onClick={() => onMove(index, 1)}
             disabled={index === siblings.length - 1}
-            className="p-1 text-gray-500 hover:text-blue-600 disabled:opacity-30"
+            className="p-1 text-gray-600 dark:text-gray-300 hover:text-blue-600 disabled:opacity-30"
             title={t('sidebarEditor.moveDown')}
           >
             <ArrowDown size={14} />
           </button>
           <button
             onClick={() => onEditMeta(node)}
-            className="p-1 text-gray-500 hover:text-green-600"
+            className="p-1 text-gray-600 dark:text-gray-300 hover:text-green-600"
             title={t('sidebarEditor.editProperties')}
           >
             <Pencil size={14} />
           </button>
           <button
             onClick={() => onAddChild(node.id)}
-            className="p-1 text-gray-500 hover:text-blue-600"
+            className="p-1 text-gray-600 dark:text-gray-300 hover:text-blue-600"
             title={t('sidebarEditor.addChild')}
           >
             <Plus size={14} />
           </button>
           <button
             onClick={() => onDelete(node)}
-            className="p-1 text-gray-500 hover:text-red-600"
+            className="p-1 text-gray-600 dark:text-gray-300 hover:text-red-600"
             title={t('sidebarEditor.deleteLabel')}
           >
             <Trash2 size={14} />
@@ -365,7 +365,7 @@ function MetaEditor({
               type="text"
               value={item.label_i18n_key}
               disabled
-              className="w-full px-2 py-1 border rounded bg-gray-100 text-gray-500 font-mono text-xs"
+              className="w-full px-2 py-1 border rounded bg-gray-100 text-gray-600 dark:text-gray-300 font-mono text-xs"
             />
           </div>
           <div>
@@ -374,9 +374,9 @@ function MetaEditor({
               type="text"
               value={item.default_label_es}
               disabled
-              className="w-full px-2 py-1 border rounded bg-gray-100 text-gray-500"
+              className="w-full px-2 py-1 border rounded bg-gray-100 text-gray-600 dark:text-gray-300"
             />
-            <p className="text-xs text-gray-500 mt-1">{t('sidebarEditor.editLabelHint')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('sidebarEditor.editLabelHint')}</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{t('sidebarEditor.iconLucide')}</label>

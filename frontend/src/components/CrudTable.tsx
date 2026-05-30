@@ -169,7 +169,7 @@ export default function CrudTable({
       />
 
       {loading && (
-        <div className="flex items-center justify-center py-10 text-gray-500">
+        <div className="flex items-center justify-center py-10 text-gray-600 dark:text-gray-300">
           <Loader2 size={24} className="animate-spin" />
         </div>
       )}
@@ -234,7 +234,7 @@ export default function CrudTable({
                   <tr>
                     <td
                       colSpan={columns.length + 1}
-                      className="px-3 py-8 text-center text-sm text-gray-400"
+                      className="px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
                     >
                       Sin datos
                     </td>

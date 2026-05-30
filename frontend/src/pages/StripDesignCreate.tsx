@@ -56,7 +56,7 @@ function FileTypeIcon({ ext }: { ext: string }) {
   if (['.csv'].includes(ext)) return <FileText size={14} className="text-green-400" />
   if (['.pdf'].includes(ext)) return <FileText size={14} className="text-red-400" />
   if (['.wkf'].includes(ext)) return <FileIcon size={14} className="text-purple-400" />
-  return <FileIcon size={14} className="text-gray-400" />
+  return <FileIcon size={14} className="text-gray-500 dark:text-gray-400" />
 }
 
 export default function StripDesignCreate() {
@@ -282,7 +282,7 @@ PREGUNTA: ${question}`
       {/* Header */}
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/strip-designs')} className="p-2 hover:bg-gray-700 rounded-lg">
-          <ArrowLeft size={20} className="text-gray-500" />
+          <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
         </button>
         <Layers size={24} className="text-blue-400" />
         <h1 className="text-2xl font-bold text-gray-100">{t('stripDesignCreate.title')}</h1>
@@ -305,10 +305,10 @@ PREGUNTA: ${question}`
           </div>
           <div className="flex-1 text-center md:text-left">
             <h2 className="text-lg font-bold text-gray-100">{t('stripDesignCreate.uploadTitle', 'Sube archivos para analisis IA')}</h2>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               {t('stripDesignCreate.uploadDescription', 'Arrastra aqui o seleccióna hasta 5 archivos: CSV (componentes VISI), TIF/PNG/JPG (planos), PDF, WKF')}
             </p>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
               {t('stripDesignCreate.uploadHint', 'La IA leera el cajetin del plano, parseara los componentes del CSV y rellenara los campos automaticamente')}
             </p>
           </div>
@@ -344,7 +344,7 @@ PREGUNTA: ${question}`
                   <div key={i} className="flex items-center gap-2 bg-gray-700/50 rounded-lg px-3 py-1.5 text-xs text-gray-300">
                     <FileTypeIcon ext={ext} />
                     <span className="font-mono truncate max-w-[200px]">{f.name}</span>
-                    <span className="text-gray-500 whitespace-nowrap">({(f.size / 1024).toFixed(0)} KB)</span>
+                    <span className="text-gray-600 dark:text-gray-300 whitespace-nowrap">({(f.size / 1024).toFixed(0)} KB)</span>
                   </div>
                 )
               })}
@@ -368,10 +368,10 @@ PREGUNTA: ${question}`
           <StatusIcon size={24} className={`${stCfg.color} ${iaStatus === 'analyzing' ? 'animate-spin' : ''}`} />
           <div className="flex-1">
             <p className={`font-semibold text-sm ${stCfg.color}`}>{stCfg.label}</p>
-            {iaProgress && <p className="text-xs text-gray-400 mt-0.5">{iaProgress}</p>}
+            {iaProgress && <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{iaProgress}</p>}
           </div>
           {analysisResult && (
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300">
               {((analysisResult.analysis_duration_ms || 0) / 1000).toFixed(1)}s
             </span>
           )}
@@ -396,7 +396,7 @@ PREGUNTA: ${question}`
             <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-2">
               <p className="text-xs font-semibold text-gray-300 uppercase tracking-wider">{t('stripDesignCreate.analyzedFiles', 'Archivos analizados')}</p>
               {analysisResult.file_details.map((fd, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs text-gray-400">
+                <div key={i} className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                   <FileTypeIcon ext={fd.type} />
                   <span className="font-mono truncate">{fd.name}</span>
                   <span className="text-gray-600">({(fd.size_bytes / 1024).toFixed(0)}KB)</span>
@@ -422,7 +422,7 @@ PREGUNTA: ${question}`
               {/* Resumen componentes */}
               {analysisResult.extracted_data.components_summary && (
                 <div className="mt-2 pt-2 border-t border-gray-700">
-                  <p className="text-[10px] text-gray-500 uppercase">{t('stripDesignCreate.detectedComponents', 'Componentes detectados')}</p>
+                  <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase">{t('stripDesignCreate.detectedComponents', 'Componentes detectados')}</p>
                   <p className="text-xs text-gray-300">{analysisResult.extracted_data.components_summary}</p>
                 </div>
               )}
@@ -443,7 +443,7 @@ PREGUNTA: ${question}`
                   </div>
                 ))}
                 {chatLoading && (
-                  <div className="text-xs p-2 rounded-lg bg-gray-700 text-gray-400 mr-4 flex items-center gap-2">
+                  <div className="text-xs p-2 rounded-lg bg-gray-700 text-gray-500 dark:text-gray-400 mr-4 flex items-center gap-2">
                     <Loader2 size={12} className="animate-spin" /> {t('stripDesignCreate.thinking', 'Pensando...')}
                   </div>
                 )}
@@ -467,7 +467,7 @@ PREGUNTA: ${question}`
 
         {/* COLUMNA DERECHA: Formulario (rellenado por IA) */}
         <div className="lg:col-span-2 bg-gray-800 rounded-xl border border-gray-700 p-6 space-y-5">
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {iaStatus === 'done'
               ? t('stripDesignCreate.fieldsFilledByAI', 'Campos rellenados por la IA. Revisa y modifica lo que necesites.')
               : t('stripDesignCreate.fieldsWillBeFilled', 'Los campos se rellenaran automaticamente cuando la IA analice los archivos')}
@@ -494,7 +494,7 @@ PREGUNTA: ${question}`
                     <button key={String(d.id)} className="w-full text-left px-3 py-2 text-sm hover:bg-gray-700 text-gray-200"
                       onClick={() => { handleChange('die_id', String(d.id)); setSelectedDieNumber(String(d.die_number)); setDieSearch(''); setShowDieDropdown(false) }}>
                       <span className="font-mono font-semibold">{String(d.die_number)}</span>
-                      <span className="text-xs text-gray-500 ml-2">{String(d.status || '')}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 ml-2">{String(d.status || '')}</span>
                     </button>
                   ))}
                 </div>
@@ -505,21 +505,21 @@ PREGUNTA: ${question}`
           {/* Pieza + Cliente (del cajetin) */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Descripción Pieza
                 <ConfidenceBadge level={confidence.Descripcion_pieza} />
               </label>
               <Input placeholder={t('stripDesignCreate.partDescPlaceholder')} value={form.part_description} onChange={(e) => handleChange('part_description', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Referencia / Código Pieza
                 <ConfidenceBadge level={confidence.referencia_pieza} />
               </label>
               <Input placeholder={t('stripDesignCreate.partRefPlaceholder')} value={form.part_reference} onChange={(e) => handleChange('part_reference', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Cliente
                 <ConfidenceBadge level={confidence.cliente} />
               </label>
@@ -530,21 +530,21 @@ PREGUNTA: ${question}`
           {/* Material + Espesor + Etapas */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Material
                 <ConfidenceBadge level={confidence.material_grade} />
               </label>
               <Input placeholder="DC01..." value={form.material_grade} onChange={(e) => handleChange('material_grade', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Espesor (mm)
                 <ConfidenceBadge level={confidence.material_thickness_mm} />
               </label>
               <Input type="number" step="0.001" placeholder="1.500" value={form.material_thickness_mm} onChange={(e) => handleChange('material_thickness_mm', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 N. Etapas
                 <ConfidenceBadge level={confidence.num_stages} />
               </label>
@@ -555,21 +555,21 @@ PREGUNTA: ${question}`
           {/* Banda */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Ancho Banda (mm)
                 <ConfidenceBadge level={confidence.strip_width_mm} />
               </label>
               <Input type="number" step="0.001" placeholder="250" value={form.strip_width_mm} onChange={(e) => handleChange('strip_width_mm', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Paso (mm)
                 <ConfidenceBadge level={confidence.progression_mm} />
               </label>
               <Input type="number" step="0.001" placeholder="45" value={form.progression_mm} onChange={(e) => handleChange('progression_mm', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Piezas/Golpe</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Piezas/Golpe</label>
               <Input type="number" min="1" value={form.parts_per_stroke} onChange={(e) => handleChange('parts_per_stroke', e.target.value)} />
             </div>
           </div>
@@ -577,11 +577,11 @@ PREGUNTA: ${question}`
           {/* Eficiencia */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Aprovechamiento (%)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Aprovechamiento (%)</label>
               <Input type="number" step="0.01" placeholder="78.5" value={form.material_utilization_pct} onChange={(e) => handleChange('material_utilization_pct', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Scrap (%)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Scrap (%)</label>
               <Input type="number" step="0.01" placeholder="21.5" value={form.scrap_pct} onChange={(e) => handleChange('scrap_pct', e.target.value)} />
             </div>
           </div>
@@ -589,11 +589,11 @@ PREGUNTA: ${question}`
           {/* Prensa */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Fuerza Prensa (kN)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Fuerza Prensa (kN)</label>
               <Input type="number" placeholder="2500" value={form.press_force_kn} onChange={(e) => handleChange('press_force_kn', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Velocidad (spm)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Velocidad (spm)</label>
               <Input type="number" placeholder="45" value={form.press_speed_spm} onChange={(e) => handleChange('press_speed_spm', e.target.value)} />
             </div>
           </div>
@@ -601,32 +601,32 @@ PREGUNTA: ${question}`
           {/* Perimetro de corte y punzones */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 Perimetro Corte Total (mm)
                 <ConfidenceBadge level={confidence.wire_edm_perimeter_mm} />
               </label>
               <Input type="number" step="0.1" placeholder="850.5" value={form.cutting_perimeter_mm} onChange={(e) => handleChange('cutting_perimeter_mm', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">
                 N. Componentes
                 <ConfidenceBadge level={confidence.components_count} />
               </label>
               <Input type="number" min="0" placeholder="44" value={form.num_cutting_punches} onChange={(e) => handleChange('num_cutting_punches', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Fuerza Corte (kN)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Fuerza Corte (kN)</label>
               <Input type="number" step="0.1" placeholder="1200" value={form.cutting_force_kn} onChange={(e) => handleChange('cutting_force_kn', e.target.value)} />
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">Long. Banda/Pieza (mm)</label>
+              <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Long. Banda/Pieza (mm)</label>
               <Input type="number" step="0.1" placeholder="45" value={form.strip_length_per_part_mm} onChange={(e) => handleChange('strip_length_per_part_mm', e.target.value)} />
             </div>
           </div>
 
           {/* Know-How */}
           <div>
-            <label className="block text-xs text-gray-400 mb-1">{t('stripDesignCreate.designNotesLabel')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('stripDesignCreate.designNotesLabel')}</label>
             <textarea
               className="w-full border rounded-lg px-3 py-2 text-sm bg-gray-900 border-gray-600 text-gray-200"
               rows={3}

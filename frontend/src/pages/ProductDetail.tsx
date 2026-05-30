@@ -25,7 +25,7 @@ function GoToMaster({ path, title }: { path: string; title: string }) {
       type="button"
       title={`Ir a ${title}`}
       onClick={() => window.open(path, '_blank')}
-      className="p-1 text-gray-400 hover:text-blue-400 transition-colors"
+      className="p-1 text-gray-500 dark:text-gray-400 hover:text-blue-400 transition-colors"
     >
       <ExternalLink size={14} />
     </button>
@@ -169,7 +169,7 @@ function ProductCreateForm() {
           <h2 className="text-lg font-semibold text-gray-200 flex items-center gap-2 mb-3">
             <Upload size={18} /> {t('productDetail.importFromDrawing')}
           </h2>
-          <p className="text-sm text-gray-400 mb-3">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
             {t('productDetail.importFromDrawingHelp')}
           </p>
           <div className="flex items-center gap-3">
@@ -191,7 +191,7 @@ function ProductCreateForm() {
               <>
                 <span className="text-sm text-green-400">{drawingFile.name}</span>
                 <button onClick={() => { setDrawingFile(null); setExtractedHints({}) }}
-                  className="text-gray-500 hover:text-red-400"><X size={14} /></button>
+                  className="text-gray-600 dark:text-gray-300 hover:text-red-400"><X size={14} /></button>
                 {/* 2. Analyze button */}
                 <button
                   onClick={handleAnalyze}
@@ -258,7 +258,7 @@ function ProductCreateForm() {
           {extractedHints.material_hint && (
             <div className="p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm text-amber-300">
               {t('productDetail.materialDetected')}: <strong>{extractedHints.material_hint}</strong>
-              <span className="text-xs text-gray-400 ml-2">{t('productDetail.materialAssignedInVersion')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">{t('productDetail.materialAssignedInVersion')}</span>
             </div>
           )}
 
@@ -266,7 +266,7 @@ function ProductCreateForm() {
           {extractedHints.die_number && (
             <div className="p-2 bg-blue-500/10 border border-blue-500/20 rounded-lg text-sm text-blue-300">
               {t('productDetail.dieDetected')}: <strong>{extractedHints.die_number}</strong>
-              {extractedHints.die_title && <span className="text-gray-400 ml-2">({extractedHints.die_title})</span>}
+              {extractedHints.die_title && <span className="text-gray-500 dark:text-gray-400 ml-2">({extractedHints.die_title})</span>}
             </div>
           )}
 
@@ -400,7 +400,7 @@ export default function ProductDetail() {
   if (isLoading) return <div className="animate-pulse space-y-4"><div className="h-12 bg-gray-100 rounded" /><div className="h-64 bg-gray-100 rounded" /></div>
 
   const p = product as Record<string, unknown> | undefined
-  if (!p) return <div className="text-center py-12 text-gray-400">{t('productDetail.notFound')}</div>
+  if (!p) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('productDetail.notFound')}</div>
 
   const tabs: { key: Tab; label: string; icon: typeof Box }[] = [
     { key: 'general', label: t('productDetail.tabGeneral'), icon: FileText },
@@ -443,7 +443,7 @@ export default function ProductDetail() {
         subtitle={<>{String(p.name || '')} {p.customer_part_number ? `| ${t('productDetail.customerRef')}: ${p.customer_part_number}` : ''}</>}
         badges={<>
           <Badge value={String(p.status || '')} />
-          {p.product_family ? <span className="text-sm text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{String(p.product_family)}</span> : null}
+          {p.product_family ? <span className="text-sm text-gray-600 dark:text-gray-300 bg-gray-100 px-2 py-0.5 rounded">{String(p.product_family)}</span> : null}
         </>}
         actions={<Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>}
       />
@@ -455,7 +455,7 @@ export default function ProductDetail() {
             key={tb.key}
             onClick={() => setTab(tb.key)}
             className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-              tab === tb.key ? 'bg-white text-paver-blue shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              tab === tb.key ? 'bg-white text-paver-blue shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}
           >
             <tb.icon size={16} />
@@ -470,19 +470,19 @@ export default function ProductDetail() {
           <Card>
             <h3 className="font-semibold text-gray-700 mb-3">{t('productDetail.productData')}</h3>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <dt className="text-gray-500">{t('productDetail.internalCode')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.internalCode')}</dt>
               <dd className="font-mono font-semibold">{String(p.internal_code || '-')}</dd>
-              <dt className="text-gray-500">{t('productDetail.name')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.name')}</dt>
               <dd>{String(p.name || '-')}</dd>
-              <dt className="text-gray-500">{t('productDetail.family')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.family')}</dt>
               <dd>{String(p.product_family || '-')}</dd>
-              <dt className="text-gray-500">{t('productDetail.status')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.status')}</dt>
               <dd><Badge value={String(p.status || '')} /></dd>
-              <dt className="text-gray-500">{t('productDetail.company')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.company')}</dt>
               <dd>{String(p.company_name || `C${p.company_id}`)}</dd>
-              <dt className="text-gray-500">{t('productDetail.customerRef')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.customerRef')}</dt>
               <dd className="font-mono">{String(p.customer_part_number || '-')}</dd>
-              <dt className="text-gray-500">{t('productDetail.project')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.project')}</dt>
               <dd>{String(p.project_reference || '-')}</dd>
             </dl>
           </Card>
@@ -491,17 +491,17 @@ export default function ProductDetail() {
             <Card>
               <h3 className="font-semibold text-gray-700 mb-3">{t('productDetail.lifeFile')}</h3>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                <dt className="text-gray-500">{t('productDetail.activeVersion')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.activeVersion')}</dt>
                 <dd className="font-mono">{String((fichaData as Record<string, unknown>).active_version || '-')}</dd>
-                <dt className="text-gray-500">{t('productDetail.changeLevel')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.changeLevel')}</dt>
                 <dd>{String((fichaData as Record<string, unknown>).change_level || '-')}</dd>
-                <dt className="text-gray-500">{t('productDetail.grossWeight')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.grossWeight')}</dt>
                 <dd>{(fichaData as Record<string, unknown>).weight_gross_kg ? `${(fichaData as Record<string, unknown>).weight_gross_kg} kg` : '-'}</dd>
-                <dt className="text-gray-500">{t('productDetail.netWeight')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.netWeight')}</dt>
                 <dd>{(fichaData as Record<string, unknown>).weight_net_kg ? `${(fichaData as Record<string, unknown>).weight_net_kg} kg` : '-'}</dd>
-                <dt className="text-gray-500">{t('productDetail.piecesPerStroke')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.piecesPerStroke')}</dt>
                 <dd>{String((fichaData as Record<string, unknown>).pieces_per_stroke || '-')}</dd>
-                <dt className="text-gray-500">{t('productDetail.primaryDie')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.primaryDie')}</dt>
                 <dd className="font-mono">{String((fichaData as Record<string, unknown>).primary_die || '-')}</dd>
               </dl>
             </Card>
@@ -523,7 +523,7 @@ export default function ProductDetail() {
             <Button size="sm" icon={<Plus size={14} />} onClick={() => setShowVersionModal(true)}>{t('productDetail.newLevel', 'Nuevo nivel')}</Button>
           </div>
           {levelsData.length === 0 && (
-            <Card><p className="text-sm text-gray-400 text-center py-8">{t('productDetail.noLevels', 'No hay niveles definidos. Crea el primer nivel para empezar.')}</p></Card>
+            <Card><p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">{t('productDetail.noLevels', 'No hay niveles definidos. Crea el primer nivel para empezar.')}</p></Card>
           )}
           {levelsData.map((lv) => {
             const vid = String(lv.version_id)
@@ -544,7 +544,7 @@ export default function ProductDetail() {
                   onClick={() => setExpandedLevel(isExpanded ? null : vid)}
                   className="w-full flex items-center gap-3 text-left"
                 >
-                  {isExpanded ? <ChevronDown size={16} className="text-gray-400 flex-shrink-0" /> : <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />}
+                  {isExpanded ? <ChevronDown size={16} className="text-gray-500 dark:text-gray-400 flex-shrink-0" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />}
                   <span className="font-mono font-bold text-lg">{String(lv.change_level || `v${lv.version_number}`)}</span>
                   {isCurrent && <span className="text-xs bg-blue-500 text-white px-2 py-0.5 rounded-full">{t('productDetail.current', 'Actual')}</span>}
                   <Badge value={String(lv.approval_status || '')} />
@@ -557,7 +557,7 @@ export default function ProductDetail() {
                   {!!(lv.die_cost_delta_eur || lv.piece_price_delta_eur) && (
                     <span className="text-xs text-orange-600 flex items-center gap-1"><AlertTriangle size={10} />{t('productDetail.priceImpact', 'Impacto precio')}</span>
                   )}
-                  <span className="ml-auto text-xs text-gray-400">{lv.version_created_at ? new Date(String(lv.version_created_at)).toLocaleDateString('es-ES') : ''}</span>
+                  <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{lv.version_created_at ? new Date(String(lv.version_created_at)).toLocaleDateString('es-ES') : ''}</span>
                 </button>
 
                 {/* Expanded detail */}
@@ -566,54 +566,54 @@ export default function ProductDetail() {
                     {/* Row 1: Cambio */}
                     {!!(lv.change_reason || lv.ecn_number) && (
                       <div className="bg-gray-50 rounded-lg p-3">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1">{t('productDetail.changeReason', 'Motivo del cambio')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-1">{t('productDetail.changeReason', 'Motivo del cambio')}</h4>
                         <p className="text-sm text-gray-700">{String(lv.change_reason || '-')}</p>
-                        {!!lv.ecn_number && <p className="text-xs text-gray-500 mt-1">ECN: <span className="font-mono">{String(lv.ecn_number)}</span></p>}
+                        {!!lv.ecn_number && <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">ECN: <span className="font-mono">{String(lv.ecn_number)}</span></p>}
                       </div>
                     )}
 
                     {/* Row 2: Datos técnicos + Material */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('productDetail.technicalData', 'Datos técnicos')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('productDetail.technicalData', 'Datos técnicos')}</h4>
                         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                          <dt className="text-gray-500">{t('productDetail.grossWeight', 'Peso bruto')}</dt>
+                          <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.grossWeight', 'Peso bruto')}</dt>
                           <dd>{lv.weight_gross_gr ? `${(Number(lv.weight_gross_gr) / 1000).toFixed(3)} kg` : '-'}</dd>
-                          <dt className="text-gray-500">{t('productDetail.netWeight', 'Peso neto')}</dt>
+                          <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.netWeight', 'Peso neto')}</dt>
                           <dd>{lv.weight_net_gr ? `${(Number(lv.weight_net_gr) / 1000).toFixed(3)} kg` : '-'}</dd>
-                          <dt className="text-gray-500">{t('productDetail.validFrom', 'Válido desde')}</dt>
+                          <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.validFrom', 'Válido desde')}</dt>
                           <dd>{lv.valid_from ? new Date(String(lv.valid_from)).toLocaleDateString('es-ES') : '-'}</dd>
                           {!!lv.drawing_url && <>
-                            <dt className="text-gray-500">{t('productDetail.drawing', 'Plano')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.drawing', 'Plano')}</dt>
                             <dd><a href={String(lv.drawing_url)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline text-xs">{t('productDetail.viewDrawing')}</a></dd>
                           </>}
                           {!!lv.cad_file_url && <>
-                            <dt className="text-gray-500">CAD</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">CAD</dt>
                             <dd><a href={String(lv.cad_file_url)} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline text-xs">Ver CAD</a></dd>
                           </>}
                         </dl>
                       </div>
                       <div>
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('productDetail.rawMaterial', 'Materia prima')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('productDetail.rawMaterial', 'Materia prima')}</h4>
                         {lv.material_norm ? (
                           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                            <dt className="text-gray-500">{t('productDetail.material', 'Material')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.material', 'Material')}</dt>
                             <dd>{String(lv.material_grade || lv.material_norm)}</dd>
-                            <dt className="text-gray-500">{t('productDetail.thickness', 'Espesor')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.thickness', 'Espesor')}</dt>
                             <dd>{lv.thickness_mm ? `${String(lv.thickness_mm)} mm` : '-'}</dd>
-                            <dt className="text-gray-500">{t('productDetail.width', 'Ancho')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.width', 'Ancho')}</dt>
                             <dd>{lv.width_mm ? `${String(lv.width_mm)} mm` : '-'}</dd>
                             {!!lv.coating && <>
-                              <dt className="text-gray-500">{t('productDetail.coating', 'Recubrimiento')}</dt>
+                              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.coating', 'Recubrimiento')}</dt>
                               <dd>{String(lv.coating)}</dd>
                             </>}
                             {!!lv.cost_eur_per_kg && <>
-                              <dt className="text-gray-500">{t('productDetail.costPerKg', 'Coste/kg')}</dt>
+                              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.costPerKg', 'Coste/kg')}</dt>
                               <dd>{Number(lv.cost_eur_per_kg).toFixed(4)} €</dd>
                             </>}
                           </dl>
                         ) : (
-                          <p className="text-sm text-gray-400 italic">{t('productDetail.noMaterialDefined', 'Sin material definido')}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400 italic">{t('productDetail.noMaterialDefined', 'Sin material definido')}</p>
                         )}
                       </div>
                     </div>
@@ -621,24 +621,24 @@ export default function ProductDetail() {
                     {/* Row 3: Cotización + Troquel */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('productDetail.quotation', 'Cotización')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('productDetail.quotation', 'Cotización')}</h4>
                         {hasQuotation ? (
                           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                            <dt className="text-gray-500">{t('productDetail.quotationNumber', 'Nº Oferta')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.quotationNumber', 'Nº Oferta')}</dt>
                             <dd>
                               <EntityLink type="quotation" id={String(lv.quotation_id)} label={String(lv.quotation_number || '-')} />
                             </dd>
-                            <dt className="text-gray-500">{t('common.status', 'Estado')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('common.status', 'Estado')}</dt>
                             <dd><Badge value={String(lv.quotation_status || '')} /></dd>
-                            <dt className="text-gray-500">{t('productDetail.diePrice', 'Precio troquel')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.diePrice', 'Precio troquel')}</dt>
                             <dd className="font-semibold">{lv.die_price_eur ? `${Number(lv.die_price_eur).toLocaleString('es-ES')} €` : '-'}</dd>
-                            <dt className="text-gray-500">{t('productDetail.unitPrice', 'Precio/pieza')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.unitPrice', 'Precio/pieza')}</dt>
                             <dd className="font-semibold">{lv.unit_price_eur ? `${Number(lv.unit_price_eur).toFixed(4)} €` : '-'}</dd>
-                            <dt className="text-gray-500">{t('productDetail.minimumLot', 'Lote mínimo')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.minimumLot', 'Lote mínimo')}</dt>
                             <dd>{lv.minimum_lot ? Number(lv.minimum_lot).toLocaleString('es-ES') : '-'}</dd>
                           </dl>
                         ) : (
-                          <div className="text-sm text-gray-400 italic">
+                          <div className="text-sm text-gray-500 dark:text-gray-400 italic">
                             <p>{t('productDetail.noQuotation', 'Sin oferta vinculada')}</p>
                             <button
                               onClick={() => window.open(`/commercial/quotation-editor?product_version_id=${vid}`, '_blank')}
@@ -650,26 +650,26 @@ export default function ProductDetail() {
                         )}
                       </div>
                       <div>
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('productDetail.die', 'Troquel')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('productDetail.die', 'Troquel')}</h4>
                         {lv.die_id ? (
                           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
-                            <dt className="text-gray-500">{t('productDetail.dieNumber', 'Nº Troquel')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.dieNumber', 'Nº Troquel')}</dt>
                             <dd>
                               <EntityLink type="die" id={String(lv.die_id)} label={String(lv.die_number || '-')} />
                             </dd>
                             {!!lv.die_title && <>
-                              <dt className="text-gray-500">{t('productDetail.dieTitle', 'Título')}</dt>
+                              <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.dieTitle', 'Título')}</dt>
                               <dd>{String(lv.die_title)}</dd>
                             </>}
-                            <dt className="text-gray-500">{t('productDetail.cavities', 'Cavidades')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.cavities', 'Cavidades')}</dt>
                             <dd>{String(lv.cavities || '-')}</dd>
-                            <dt className="text-gray-500">{t('productDetail.piecesPerStroke', 'Pz/golpe')}</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.piecesPerStroke', 'Pz/golpe')}</dt>
                             <dd>{String(lv.pieces_per_stroke || '-')}</dd>
-                            <dt className="text-gray-500">SPM</dt>
+                            <dt className="text-gray-600 dark:text-gray-300">SPM</dt>
                             <dd>{String(lv.target_spm || '-')}</dd>
                           </dl>
                         ) : (
-                          <p className="text-sm text-gray-400 italic">{t('productDetail.noDieAssigned', 'Sin troquel asignado')}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400 italic">{t('productDetail.noDieAssigned', 'Sin troquel asignado')}</p>
                         )}
                       </div>
                     </div>
@@ -681,7 +681,7 @@ export default function ProductDetail() {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                           {!!lv.die_cost_delta_eur && (
                             <div>
-                              <span className="text-gray-500 text-xs">{t('productDetail.dieCostDelta', 'Delta troquel')}</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-xs">{t('productDetail.dieCostDelta', 'Delta troquel')}</span>
                               <p className={`font-semibold ${Number(lv.die_cost_delta_eur) > 0 ? 'text-red-600' : 'text-green-600'}`}>
                                 {Number(lv.die_cost_delta_eur) > 0 ? '+' : ''}{Number(lv.die_cost_delta_eur).toLocaleString('es-ES')} €
                               </p>
@@ -689,7 +689,7 @@ export default function ProductDetail() {
                           )}
                           {!!lv.piece_price_delta_eur && (
                             <div>
-                              <span className="text-gray-500 text-xs">{t('productDetail.piecePriceDelta', 'Delta pieza')}</span>
+                              <span className="text-gray-600 dark:text-gray-300 text-xs">{t('productDetail.piecePriceDelta', 'Delta pieza')}</span>
                               <p className={`font-semibold ${Number(lv.piece_price_delta_eur) > 0 ? 'text-red-600' : 'text-green-600'}`}>
                                 {Number(lv.piece_price_delta_eur) > 0 ? '+' : ''}{Number(lv.piece_price_delta_eur).toFixed(4)} €/pz
                               </p>
@@ -718,20 +718,20 @@ export default function ProductDetail() {
               </h4>
               {v.raw_material ? (
                 <dl className="grid grid-cols-3 gap-x-4 gap-y-1 text-sm">
-                  <dt className="text-gray-500">{t('productDetail.material')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.material')}</dt>
                   <dd className="col-span-2">{String((v.raw_material as Record<string, unknown>).material_grade || '-')}</dd>
-                  <dt className="text-gray-500">{t('productDetail.format')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.format')}</dt>
                   <dd className="col-span-2">{String((v.raw_material as Record<string, unknown>).format_type || '-')} {(v.raw_material as Record<string, unknown>).diameter_mm ? `Ø${(v.raw_material as Record<string, unknown>).diameter_mm}mm` : ''}</dd>
-                  <dt className="text-gray-500">{t('productDetail.slugWeight')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{t('productDetail.slugWeight')}</dt>
                   <dd className="col-span-2">{(v.raw_material as Record<string, unknown>).slug_weight_kg ? `${(v.raw_material as Record<string, unknown>).slug_weight_kg} kg` : '-'}</dd>
                 </dl>
               ) : (
-                <p className="text-sm text-gray-400 italic">{t('productDetail.noRawMaterialDefined')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 italic">{t('productDetail.noRawMaterialDefined')}</p>
               )}
             </div>
           ))}
           {((versions as Record<string, unknown>[] | undefined) || []).length === 0 && (
-            <p className="text-sm text-gray-400 italic text-center py-4">{t('productDetail.createVersionFirst')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 italic text-center py-4">{t('productDetail.createVersionFirst')}</p>
           )}
         </Card>
       )}
@@ -766,7 +766,7 @@ export default function ProductDetail() {
       {tab === 'timeline' && (
         <Card>
           <h3 className="font-semibold text-gray-700 mb-3">{t('productDetail.timeline')}</h3>
-          <p className="text-sm text-gray-500 mb-4">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
             {t('productDetail.timelineHelp')}
           </p>
           <TimelineViewer productId={id!} />
@@ -817,7 +817,7 @@ function TimelineViewer({ productId }: { productId: string }) {
           className="border rounded px-3 py-1.5 text-sm"
           max={new Date().toISOString().split('T')[0]}
         />
-        {dateStr && <span className="text-xs text-gray-500">{t('productDetail.showingStatusAtDate', { date: new Date(dateStr).toLocaleDateString('es-ES') })}</span>}
+        {dateStr && <span className="text-xs text-gray-600 dark:text-gray-300">{t('productDetail.showingStatusAtDate', { date: new Date(dateStr).toLocaleDateString('es-ES') })}</span>}
       </div>
       {isLoading && <div className="animate-pulse h-32 bg-gray-100 rounded" />}
       {snapshot && (
@@ -850,7 +850,7 @@ function EditProductModal({ product, onClose, onSave, isLoading }: {
       <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-gray-800">{t('productDetail.editProduct')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600" aria-label={t('common.close')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-gray-600" aria-label={t('common.close')}><X size={20} /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2">
@@ -923,7 +923,7 @@ function NewVersionModal({ onClose, onSave, isLoading }: {
       <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-gray-800">{t('productDetail.newLevel', 'Nuevo nivel')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600" aria-label={t('common.close')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-gray-600" aria-label={t('common.close')}><X size={20} /></button>
         </div>
 
         {/* Identificación */}

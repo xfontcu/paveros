@@ -53,7 +53,7 @@ function ProgressBar({ pct }: { pct: number }) {
       <div className="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
         <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${Math.min(pct, 100)}%` }} />
       </div>
-      <span className="text-xs text-gray-400 w-10 text-right">{pct?.toFixed(0) ?? 0}%</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400 w-10 text-right">{pct?.toFixed(0) ?? 0}%</span>
     </div>
   )
 }
@@ -124,7 +124,7 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
   }
 
   if (!ppap) {
-    return <div className="text-gray-400 text-center py-12">{t('ppapManager.notFound')}</div>
+    return <div className="text-gray-500 dark:text-gray-400 text-center py-12">{t('ppapManager.notFound')}</div>
   }
 
   const pct = completeness?.complete_pct ?? 0
@@ -133,12 +133,12 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <button onClick={() => navigate('/quality/ppap')} className="p-2 rounded-lg hover:bg-gray-700/50 text-gray-400">
+        <button onClick={() => navigate('/quality/ppap')} className="p-2 rounded-lg hover:bg-gray-700/50 text-gray-500 dark:text-gray-400">
           <ArrowLeft size={20} />
         </button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-100">{ppap.ppap_code}</h1>
-          <p className="text-sm text-gray-400">{ppap.product_name} &mdash; {ppap.customer_name}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{ppap.product_name} &mdash; {ppap.customer_name}</p>
         </div>
         <Badge text={ppap.status || 'borrador'} className={STATUS_COLORS[ppap.status] || STATUS_COLORS.borrador} />
         {ppap.customer_response && (
@@ -150,7 +150,7 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
         <div className="flex items-center gap-4 mb-3">
           <div className="flex-1">
-            <p className="text-sm text-gray-400 mb-1">{t('ppapManager.progressLevel')} {ppap.ppap_level || ppap.submission_level}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('ppapManager.progressLevel')} {ppap.ppap_level || ppap.submission_level}</p>
             <ProgressBar pct={pct} />
           </div>
           <div className="flex gap-2">
@@ -171,10 +171,10 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
           </div>
         </div>
         <div className="grid grid-cols-4 gap-3 text-center">
-          <div><p className="text-lg font-bold text-gray-100">{completeness?.total_elements ?? 18}</p><p className="text-xs text-gray-500">{t('ppapManager.total')}</p></div>
-          <div><p className="text-lg font-bold text-green-400">{completeness?.auto_found ?? 0}</p><p className="text-xs text-gray-500">{t('ppapManager.auto')}</p></div>
-          <div><p className="text-lg font-bold text-yellow-400">{completeness?.manual_needed ?? 0}</p><p className="text-xs text-gray-500">{t('ppapManager.pending')}</p></div>
-          <div><p className="text-lg font-bold text-gray-400">{completeness?.na_elements ?? 0}</p><p className="text-xs text-gray-500">{t('ppapManager.na')}</p></div>
+          <div><p className="text-lg font-bold text-gray-100">{completeness?.total_elements ?? 18}</p><p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.total')}</p></div>
+          <div><p className="text-lg font-bold text-green-400">{completeness?.auto_found ?? 0}</p><p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.auto')}</p></div>
+          <div><p className="text-lg font-bold text-yellow-400">{completeness?.manual_needed ?? 0}</p><p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.pending')}</p></div>
+          <div><p className="text-lg font-bold text-gray-500 dark:text-gray-400">{completeness?.na_elements ?? 0}</p><p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.na')}</p></div>
         </div>
       </div>
 
@@ -192,11 +192,11 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-200 truncate">{elem.element_name}</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <Icon size={12} className={elem.status === 'disponible' || elem.status === 'aprobado' ? 'text-green-400' : elem.status === 'no_aplica' ? 'text-gray-500' : 'text-yellow-400'} />
-                    <span className="text-xs text-gray-400">{elem.status}</span>
+                    <Icon size={12} className={elem.status === 'disponible' || elem.status === 'aprobado' ? 'text-green-400' : elem.status === 'no_aplica' ? 'text-gray-600 dark:text-gray-300' : 'text-yellow-400'} />
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{elem.status}</span>
                     <span className="text-xs text-gray-600">({elem.source_type})</span>
                   </div>
-                  {elem.notes && <p className="text-xs text-gray-500 mt-1 truncate">{elem.notes}</p>}
+                  {elem.notes && <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 truncate">{elem.notes}</p>}
                 </div>
               </div>
               {elem.status === 'pendiente' && (
@@ -206,7 +206,7 @@ function PpapDetail({ ppapId }: { ppapId: string }) {
                     {t('ppapManager.approve')}
                   </button>
                   <button onClick={() => handleElementAction(elem.id, 'na')}
-                    className="text-xs px-2 py-0.5 bg-gray-600/30 hover:bg-gray-600/50 text-gray-400 rounded">
+                    className="text-xs px-2 py-0.5 bg-gray-600/30 hover:bg-gray-600/50 text-gray-500 dark:text-gray-400 rounded">
                     {t('ppapManager.notApplicable')}
                   </button>
                 </div>
@@ -257,7 +257,7 @@ function PpapList() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('ppapManager.ppapManager')}</h1>
-          <p className="text-sm text-gray-400">{t('ppapManager.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('ppapManager.subtitle')}</p>
         </div>
         <button onClick={() => setShowCreate(!showCreate)}
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm text-white font-medium">
@@ -292,7 +292,7 @@ function PpapList() {
       {loading ? (
         <div className="flex justify-center py-12"><div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full" /></div>
       ) : items.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">{t('ppapManager.noItems')}</div>
+        <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('ppapManager.noItems')}</div>
       ) : (
         <div className="space-y-2">
           {items.map(item => (
@@ -309,17 +309,17 @@ function PpapList() {
                       <Badge text={item.customer_response} className={RESPONSE_COLORS[item.customer_response] || RESPONSE_COLORS.pendiente} />
                     )}
                   </div>
-                  <p className="text-sm text-gray-400 truncate">{item.product_name} &mdash; {item.customer_name}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{item.product_name} &mdash; {item.customer_name}</p>
                 </div>
                 <div className="w-32">
                   <ProgressBar pct={item.complete_pct ?? 0} />
                 </div>
                 <div className="text-center w-16">
-                  <p className="text-xs text-gray-500">{t('ppapManager.auto')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.auto')}</p>
                   <p className="text-sm font-medium text-green-400">{item.auto_found ?? 0}</p>
                 </div>
                 <div className="text-center w-16">
-                  <p className="text-xs text-gray-500">{t('ppapManager.pending')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('ppapManager.pending')}</p>
                   <p className="text-sm font-medium text-yellow-400">{item.manual_needed ?? 0}</p>
                 </div>
                 <ChevronRight size={16} className="text-gray-600" />

@@ -49,11 +49,11 @@ export default function RrhhKTTab() {
                 <tr key={kt.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                   <td className="px-4 py-3">
                     <p className="font-medium text-gray-800">{kt.departing_name}</p>
-                    <p className="text-xs text-gray-400">{kt.departing_code}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{kt.departing_code}</p>
                   </td>
                   <td className="px-3 py-3">
                     <p className="text-gray-700">{kt.skill_name}</p>
-                    <p className="text-xs text-gray-400">{kt.skill_code}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{kt.skill_code}</p>
                   </td>
                   <td className="px-3 py-3 text-center">
                     <IluoBadge level={kt.iluo_level_to_transfer} active={true} />

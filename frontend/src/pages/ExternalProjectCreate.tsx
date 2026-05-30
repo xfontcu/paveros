@@ -188,7 +188,7 @@ export default function ExternalProjectCreate() {
                       className="w-full text-left px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 transition-colors"
                     >
                       <span className="font-mono">{String(d.die_number)}</span>
-                      {Boolean(d.description) && <span className="text-gray-500 ml-2">{String(d.description)}</span>}
+                      {Boolean(d.description) && <span className="text-gray-600 dark:text-gray-300 ml-2">{String(d.description)}</span>}
                     </button>
                   ))}
                 </div>
@@ -270,7 +270,7 @@ export default function ExternalProjectCreate() {
                   }`}
                 >
                   <p className="font-medium text-sm text-gray-200">{t('relationshipTypes.supplier')}</p>
-                  <p className="text-xs text-gray-500 mt-1">{t('relationshipTypes.supplierDesc')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('relationshipTypes.supplierDesc')}</p>
                 </button>
                 <button
                   type="button"
@@ -282,7 +282,7 @@ export default function ExternalProjectCreate() {
                   }`}
                 >
                   <p className="font-medium text-sm text-gray-200">{t('relationshipTypes.subcontractor')}</p>
-                  <p className="text-xs text-gray-500 mt-1">{t('relationshipTypes.subcontractorDesc')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('relationshipTypes.subcontractorDesc')}</p>
                 </button>
               </div>
             </div>

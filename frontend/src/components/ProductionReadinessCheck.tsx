@@ -88,7 +88,7 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
       case 'missing': return <XCircle size={18} className="text-red-500" />
       case 'expired': return <XCircle size={18} className="text-red-500" />
       case 'warning': return <AlertTriangle size={18} className="text-amber-500" />
-      default: return <AlertTriangle size={18} className="text-gray-400" />
+      default: return <AlertTriangle size={18} className="text-gray-500 dark:text-gray-400" />
     }
   }
 
@@ -112,7 +112,7 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
           </div>
           <div>
             <h3 className="text-sm font-bold text-gray-800">{t('production.readiness.title')}</h3>
-            <p className="text-xs text-gray-500">Order #{orderId}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">Order #{orderId}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
           )}
           {onClose && (
             <button onClick={onClose} className="p-1.5 hover:bg-gray-200 rounded-lg transition-colors" aria-label="Cerrar">
-              <X size={16} className="text-gray-500" />
+              <X size={16} className="text-gray-600 dark:text-gray-300" />
             </button>
           )}
         </div>
@@ -188,7 +188,7 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <Icon size={14} className="text-gray-400 flex-shrink-0" />
+                      <Icon size={14} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
                       <span className="text-sm font-medium text-gray-800">{check.label}</span>
                       <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                         check.status === 'ok' || isApproved ? 'bg-green-100 text-green-700'
@@ -199,11 +199,11 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
                       </span>
                     </div>
                     {check.detail && (
-                      <p className="text-xs text-gray-500 mt-1">{check.detail}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{check.detail}</p>
                     )}
                     {check.proposed_action && check.status !== 'ok' && !isApproved && (
                       <div className="mt-2 flex items-center gap-2">
-                        <span className="text-xs text-gray-500 italic">
+                        <span className="text-xs text-gray-600 dark:text-gray-300 italic">
                           {t('production.readiness.proposedAction')}: {check.proposed_action}
                         </span>
                         <button
@@ -242,7 +242,7 @@ export default function ProductionReadinessCheck({ orderId, onClose, onActionApp
 
       {/* Initial state (no result yet and no loading) */}
       {!result && !loading && !error && (
-        <div className="p-8 text-center text-gray-400">
+        <div className="p-8 text-center text-gray-500 dark:text-gray-400">
           <Shield size={32} className="mx-auto mb-3 opacity-40" />
           <p className="text-sm">{t('production.readiness.check')}</p>
         </div>

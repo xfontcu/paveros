@@ -130,7 +130,7 @@ function NuevoPrestamoModal({ onClose, onCrear, isCreating }: NuevoPrestamoModal
               {t('paveros.prestamos.nuevoPrestamoTitle', 'Nuevo préstamo cross-empresa')}
             </h3>
           </div>
-          <button onClick={onClose} className="p-1.5 hover:bg-gray-800 rounded-lg text-gray-400">
+          <button onClick={onClose} className="p-1.5 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400">
             <X size={16} />
           </button>
         </div>
@@ -255,7 +255,7 @@ function NuevoPrestamoModal({ onClose, onCrear, isCreating }: NuevoPrestamoModal
         <div className="flex justify-end gap-3 px-6 pb-6">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 rounded-lg"
+            className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-800 rounded-lg"
           >
             {t('common.cancelar', 'Cancelar')}
           </button>
@@ -399,7 +399,7 @@ export default function InterCompanyLoansPanel() {
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 {t('paveros.prestamos.subtitulo', 'Páver / Relem / Fontime — ADR-004 §17, §18')}
               </p>
             </div>
@@ -458,7 +458,7 @@ export default function InterCompanyLoansPanel() {
             {EMPRESAS.map(e => <option key={e} value={e}>{e}</option>)}
           </select>
 
-          <label className="flex items-center gap-1.5 text-xs text-gray-400 cursor-pointer">
+          <label className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 cursor-pointer">
             <input
               type="checkbox"
               checked={mostrarRetornados}
@@ -485,22 +485,22 @@ export default function InterCompanyLoansPanel() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-800 bg-gray-900/70">
-                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                     {t('paveros.prestamos.colFlujo', 'Flujo')}
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                     {t('paveros.prestamos.colItem', 'Ítem')}
                   </th>
-                  <th className="text-center px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                  <th className="text-center px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                     {t('paveros.prestamos.colCantidad', 'Cant.')}
                   </th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                  <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                     {t('paveros.prestamos.colEstado', 'Estado')}
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden lg:table-cell">
+                  <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden lg:table-cell">
                     {t('paveros.prestamos.colDiasRestantes', 'Días')}
                   </th>
-                  <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                  <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                     {t('paveros.prestamos.colAcciones', 'Acciones')}
                   </th>
                 </tr>
@@ -521,7 +521,7 @@ export default function InterCompanyLoansPanel() {
                     </td>
                     <td className="px-4 py-3 hidden md:table-cell">
                       <span className="font-mono text-xs text-gray-300">{p.item_codigo}</span>
-                      <div className="text-xs text-gray-500 mt-0.5 max-w-48 truncate">{p.item_descripcion}</div>
+                      <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 max-w-48 truncate">{p.item_descripcion}</div>
                     </td>
                     <td className="px-4 py-3 text-center text-gray-300 hidden md:table-cell">
                       {p.cantidad}
@@ -531,7 +531,7 @@ export default function InterCompanyLoansPanel() {
                     </td>
                     <td className="px-4 py-3 text-right hidden lg:table-cell">
                       {p.dias_restantes === 0 ? (
-                        <span className="text-xs text-gray-500">—</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-300">—</span>
                       ) : p.dias_restantes < 0 ? (
                         <span className="text-xs text-red-400 font-medium">
                           {Math.abs(p.dias_restantes)}d {t('paveros.prestamos.diasVencido', 'venció')}
@@ -539,7 +539,7 @@ export default function InterCompanyLoansPanel() {
                       ) : p.dias_restantes <= 3 ? (
                         <span className="text-xs text-orange-400 font-medium">{p.dias_restantes}d</span>
                       ) : (
-                        <span className="text-xs text-gray-400">{p.dias_restantes}d</span>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">{p.dias_restantes}d</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -553,7 +553,7 @@ export default function InterCompanyLoansPanel() {
                 ))}
                 {prestamos.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="text-center py-10 text-gray-500">
+                    <td colSpan={6} className="text-center py-10 text-gray-600 dark:text-gray-300">
                       {t('paveros.prestamos.sinResultados', 'No hay préstamos con estos filtros')}
                     </td>
                   </tr>

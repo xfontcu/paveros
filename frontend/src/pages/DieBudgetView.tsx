@@ -149,7 +149,7 @@ export default function DieBudgetView() {
       <div className="space-y-1">
         {items.map((item, i) => (
           <div key={i} className="flex justify-between text-sm">
-            <span className="text-gray-500">{item.label}</span>
+            <span className="text-gray-600 dark:text-gray-300">{item.label}</span>
             <span className="font-mono text-gray-700">{eur(item.value)} EUR</span>
           </div>
         ))}
@@ -173,7 +173,7 @@ export default function DieBudgetView() {
         {listLoading ? (
           <div className="flex justify-center py-12"><RefreshCw className="w-6 h-6 animate-spin text-paver-blue" /></div>
         ) : budgets.length === 0 ? (
-          <div className="bg-white rounded-xl border p-8 text-center text-gray-400">
+          <div className="bg-white rounded-xl border p-8 text-center text-gray-500 dark:text-gray-400">
             <Calculator className="w-10 h-10 mx-auto mb-2 opacity-40" />
             <p>{t('engWorkflow.noBudgets', 'No budgets yet. Calculate one from a die BOM.')}</p>
           </div>
@@ -182,12 +182,12 @@ export default function DieBudgetView() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b">
                 <tr>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Code</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Die</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500">Subtotal</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500">Margin %</th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500">Total</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500">Status</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Code</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Die</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Subtotal</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Margin %</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Total</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-300">Status</th>
                   <th className="w-10"></th>
                 </tr>
               </thead>
@@ -217,7 +217,7 @@ export default function DieBudgetView() {
 
   // ── Detail Mode ──
   if (loading) return <div className="flex items-center justify-center h-64"><RefreshCw className="w-6 h-6 animate-spin text-paver-blue" /></div>
-  if (!budget) return <div className="text-center py-12 text-gray-400">{t('engWorkflow.budgetNotFound')}</div>
+  if (!budget) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('engWorkflow.budgetNotFound')}</div>
 
   return (
     <div className="space-y-5 max-w-5xl">
@@ -228,7 +228,7 @@ export default function DieBudgetView() {
         </button>
         <div className="flex-1">
           <h1 className="text-xl font-bold text-gray-900">{budget.budget_code}</h1>
-          <p className="text-xs text-gray-400">Die: <EntityLink type="die" id={budget.die_id} label={budget.die_number} /> | Rev {budget.revisión} | {budget.status}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Die: <EntityLink type="die" id={budget.die_id} label={budget.die_number} /> | Rev {budget.revisión} | {budget.status}</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -308,11 +308,11 @@ export default function DieBudgetView() {
       <div className="bg-white rounded-xl shadow-sm border p-5">
         <div className="space-y-2 max-w-sm ml-auto">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-500">{t('common.subtotal')}</span>
+            <span className="text-gray-600 dark:text-gray-300">{t('common.subtotal')}</span>
             <span className="font-mono">{eur(budget.subtotal_eur)} EUR</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-gray-500">{t('common.margin')} ({budget.margin_pct}%)</span>
+            <span className="text-gray-600 dark:text-gray-300">{t('common.margin')} ({budget.margin_pct}%)</span>
             <span className="font-mono">{eur(budget.margin_eur)} EUR</span>
           </div>
           <div className="flex justify-between text-lg font-bold border-t pt-2">
@@ -331,15 +331,15 @@ export default function DieBudgetView() {
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
-              <p className="text-xs text-gray-400">{t('engWorkflow.budgetSubtotal')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engWorkflow.budgetSubtotal')}</p>
               <p className="text-lg font-mono font-bold">{eur(comparison.budget_subtotal)}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">{t('engWorkflow.actualCost')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engWorkflow.actualCost')}</p>
               <p className="text-lg font-mono font-bold">{eur(comparison.actual_total_cost)}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">{t('common.deviation')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.deviation')}</p>
               <p className={`text-lg font-mono font-bold ${
                 (comparison.cost_deviation_pct ?? 0) > 10 ? 'text-red-600' : (comparison.cost_deviation_pct ?? 0) < -5 ? 'text-green-600' : 'text-gray-800'
               }`}>
@@ -347,21 +347,21 @@ export default function DieBudgetView() {
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-400">{t('engWorkflow.wosCompleted')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engWorkflow.wosCompleted')}</p>
               <p className="text-lg font-bold">{comparison.wos_completed} / {comparison.wos_total}</p>
             </div>
           </div>
           {/* Simple bar comparison */}
           <div className="mt-4 space-y-2">
             <div className="flex items-center gap-2 text-xs">
-              <span className="w-20 text-gray-500">{t('engWorkflow.budget')}</span>
+              <span className="w-20 text-gray-600 dark:text-gray-300">{t('engWorkflow.budget')}</span>
               <div className="flex-1 h-4 bg-gray-100 rounded-full overflow-hidden">
                 <div className="h-full bg-paver-blue rounded-full" style={{ width: '100%' }} />
               </div>
               <span className="w-20 text-right font-mono">{eur(comparison.budget_subtotal)}</span>
             </div>
             <div className="flex items-center gap-2 text-xs">
-              <span className="w-20 text-gray-500">{t('engWorkflow.actual')}</span>
+              <span className="w-20 text-gray-600 dark:text-gray-300">{t('engWorkflow.actual')}</span>
               <div className="flex-1 h-4 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full ${(comparison.cost_deviation_pct ?? 0) > 10 ? 'bg-red-500' : 'bg-emerald-500'}`}

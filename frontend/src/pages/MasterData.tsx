@@ -330,14 +330,14 @@ export default function MasterData() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">{t('nav.masterData')}</h1>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-600 dark:text-gray-300">
               {t('masterData.subtitle')}
             </p>
           </div>
         </div>
         {selectedItem && (
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               {records.length} {t('masterData.records')}
             </span>
           </div>
@@ -349,7 +349,7 @@ export default function MasterData() {
         {/* Left sidebar - categories */}
         <div className="w-64 flex-shrink-0 bg-white rounded-xl border border-gray-200 overflow-y-auto">
           <div className="p-3 border-b border-gray-100">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('masterData.categories')}</h2>
+            <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('masterData.categories')}</h2>
           </div>
           <div className="p-1.5">
             {MASTER_DATA_SECTIONS.map(section => {
@@ -361,10 +361,10 @@ export default function MasterData() {
                     onClick={() => toggleSection(section.title)}
                     className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                   >
-                    <SectionIcon size={14} className="text-gray-400 flex-shrink-0" />
+                    <SectionIcon size={14} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
                     <span className="text-xs font-semibold text-gray-700 flex-1 text-left">{section.title}</span>
                     <ChevronRight size={12} className={clsx(
-                      'text-gray-400 transition-transform',
+                      'text-gray-500 dark:text-gray-400 transition-transform',
                       isExpanded && 'rotate-90'
                     )} />
                   </button>
@@ -398,7 +398,7 @@ export default function MasterData() {
         {/* Right panel - data table */}
         <div className="flex-1 bg-white rounded-xl border border-gray-200 flex flex-col min-w-0 overflow-hidden">
           {!selectedItem ? (
-            <div className="flex-1 flex items-center justify-center text-gray-400">
+            <div className="flex-1 flex items-center justify-center text-gray-500 dark:text-gray-400">
               <div className="text-center">
                 <Database size={48} className="mx-auto mb-3 opacity-30" />
                 <p className="text-sm">{t('masterData.selectTable')}</p>
@@ -410,14 +410,14 @@ export default function MasterData() {
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
                 <div className="flex items-center gap-3">
                   <h3 className="text-sm font-bold text-gray-800">{selectedItem.label}</h3>
-                  <span className="text-[10px] text-gray-400 font-mono bg-gray-50 px-1.5 py-0.5 rounded">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono bg-gray-50 px-1.5 py-0.5 rounded">
                     {selectedItem.endpoint}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   {/* Search */}
                   <div className="relative">
-                    <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
                     <input
                       type="text"
                       placeholder={t('masterData.buscar')}
@@ -428,7 +428,7 @@ export default function MasterData() {
                     />
                   </div>
                   {/* Show inactive toggle */}
-                  <label className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={showInactive}
@@ -453,7 +453,7 @@ export default function MasterData() {
                 {loading ? (
                   <div className="flex items-center justify-center py-20">
                     <Loader2 size={24} className="animate-spin text-indigo-400" />
-                    <span className="ml-2 text-sm text-gray-500">{t('common.loading')}</span>
+                    <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">{t('common.loading')}</span>
                   </div>
                 ) : error ? (
                   <div className="flex items-center justify-center py-20">
@@ -461,7 +461,7 @@ export default function MasterData() {
                     <span className="text-sm text-red-600">{error}</span>
                   </div>
                 ) : records.length === 0 ? (
-                  <div className="flex items-center justify-center py-20 text-gray-400">
+                  <div className="flex items-center justify-center py-20 text-gray-500 dark:text-gray-400">
                     <p className="text-sm">{t('masterData.noRecords')}</p>
                   </div>
                 ) : (
@@ -575,7 +575,7 @@ export default function MasterData() {
       >
         <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
           {editableColumns.length === 0 ? (
-            <p className="text-sm text-gray-500">{t('masterData.loadingFields')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('masterData.loadingFields')}</p>
           ) : (
             editableColumns.map(col => {
               const inputType = getInputType(col.type)
@@ -588,7 +588,7 @@ export default function MasterData() {
                   )}>
                     {col.name}
                     {col.nullable === 'NO' && <span className="text-red-500 ml-0.5">*</span>}
-                    <span className="text-[10px] text-gray-400 ml-1.5 font-normal">{col.type}</span>
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-1.5 font-normal">{col.type}</span>
                   </label>
                   {isCheckbox ? (
                     <input

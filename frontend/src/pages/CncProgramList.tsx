@@ -100,7 +100,7 @@ export default function CncProgramList() {
       render: (d) => d.die_id ? (
         <EntityLink type="die" id={d.die_id} label={d.die_number || '-'} />
       ) : (
-        <span className="font-mono text-sm text-gray-400">-</span>
+        <span className="font-mono text-sm text-gray-500 dark:text-gray-400">-</span>
       ),
     },
     {
@@ -117,7 +117,7 @@ export default function CncProgramList() {
       label: t('cncProgramList.machine'),
       render: (d) => (
         <div className="flex items-center gap-1.5">
-          <Cpu size={14} className="text-gray-400" />
+          <Cpu size={14} className="text-gray-500 dark:text-gray-400" />
           <span className="text-sm">{machineLabels[d.machine_type] || d.machine_type}</span>
         </div>
       ),
@@ -138,7 +138,7 @@ export default function CncProgramList() {
       key: 'file_hash_sha256' as string,
       label: t('cncProgramList.hash'),
       render: (d) => d.file_hash_sha256 ? (
-        <span className="font-mono text-xs text-gray-400" title={d.file_hash_sha256 as string}>
+        <span className="font-mono text-xs text-gray-500 dark:text-gray-400" title={d.file_hash_sha256 as string}>
           {(d.file_hash_sha256 as string).slice(0, 8)}...
         </span>
       ) : (
@@ -162,7 +162,7 @@ export default function CncProgramList() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
             placeholder={t('cncProgramList.searchPlaceholder')}
@@ -206,7 +206,7 @@ export default function CncProgramList() {
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative">
-            <button onClick={() => { setShowCreate(false); setCreateError('') }} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+            <button onClick={() => { setShowCreate(false); setCreateError('') }} className="absolute top-4 right-4 text-gray-500 dark:text-gray-400 hover:text-gray-600">
               <X size={20} />
             </button>
             <h2 className="text-xl font-bold text-gray-800 mb-4">{t('cncProgramList.newCncProgram')}</h2>

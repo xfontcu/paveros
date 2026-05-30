@@ -108,7 +108,7 @@ export default function MessageBubble({
         {/* Dynamic Chart (si viene chart_config del backend) */}
         {msg.chartConfig && msg.role === 'assistant' && (
           <Suspense fallback={
-            <div className="flex items-center gap-2 text-[10px] text-gray-400 my-2">
+            <div className="flex items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400 my-2">
               <BarChart3 size={12} className="animate-pulse" /> Generando gráfico...
             </div>
           }>
@@ -153,8 +153,8 @@ export default function MessageBubble({
             <div className="flex items-center gap-1 text-[9px] text-green-700 font-medium mb-1">
               <Table2 size={9} />
               <span>{msg.sqlResult.row_count} filas</span>
-              <Clock size={8} className="ml-1 text-gray-400" />
-              <span className="text-gray-400">{msg.sqlResult.execution_time_ms}ms</span>
+              <Clock size={8} className="ml-1 text-gray-500 dark:text-gray-400" />
+              <span className="text-gray-500 dark:text-gray-400">{msg.sqlResult.execution_time_ms}ms</span>
             </div>
             <div className="overflow-x-auto max-h-40">
               <table className="text-[9px] border-collapse w-full">
@@ -180,7 +180,7 @@ export default function MessageBubble({
                 </tbody>
               </table>
               {msg.sqlResult.data.length > 15 && (
-                <div className="text-[8px] text-gray-400 mt-0.5 text-center">
+                <div className="text-[8px] text-gray-500 dark:text-gray-400 mt-0.5 text-center">
                   Mostrando 15 de {msg.sqlResult.row_count} filas
                 </div>
               )}
@@ -201,7 +201,7 @@ export default function MessageBubble({
             {expandedSources[i] && (
               <div className="mt-1 space-y-0.5">
                 {msg.sources.map((src, si) => (
-                  <div key={si} className="text-[9px] text-gray-400 pl-3 flex items-center gap-1">
+                  <div key={si} className="text-[9px] text-gray-500 dark:text-gray-400 pl-3 flex items-center gap-1">
                     <span className="w-1 h-1 rounded-full bg-slate-400/40 flex-shrink-0" />
                     {src}
                   </div>
@@ -227,7 +227,7 @@ export default function MessageBubble({
         {/* Smart suggestions for accessible pages */}
         {msg.smartSuggestions && msg.smartSuggestions.length > 0 && (
           <div className="mt-2 pt-2 border-t border-gray-100">
-            <p className="text-[9px] text-gray-400 font-medium mb-1">Páginas relacionadas que puedes ver:</p>
+            <p className="text-[9px] text-gray-500 dark:text-gray-400 font-medium mb-1">Páginas relacionadas que puedes ver:</p>
             <div className="flex flex-wrap gap-1">
               {msg.smartSuggestions.map(s => (
                 <button

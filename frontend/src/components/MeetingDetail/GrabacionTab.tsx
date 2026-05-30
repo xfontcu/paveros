@@ -51,7 +51,7 @@ export default function GrabacionTab({ meetingId, m }: { meetingId: string; m: R
             </div>
             <div>
               <p className="text-sm font-medium text-gray-800">Grabación disponible</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 {String(m.recording_type || 'audio')} -- Guardada en servidor
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function GrabacionTab({ meetingId, m }: { meetingId: string; m: R
             {(Boolean(m.transcript_text) || transcribeMut.isSuccess) && (
               <div className="relative">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-medium text-gray-500">
+                  <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                     Transcripcion {m.transcript_model ? `(${String(m.transcript_model)})` : ''}
                   </span>
                   <button
@@ -131,7 +131,7 @@ export default function GrabacionTab({ meetingId, m }: { meetingId: string; m: R
                       setCopied(true)
                       setTimeout(() => setCopied(false), 2000)
                     }}
-                    className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100"
+                    className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100"
                   >
                     <Copy size={12} />
                     {copied ? 'Copiado!' : 'Copiar'}
@@ -166,7 +166,7 @@ export default function GrabacionTab({ meetingId, m }: { meetingId: string; m: R
           >
             <Upload size={16} /> {uploading ? 'Subiendo...' : 'Selecciónar archivo de audio/video'}
           </button>
-          <p className="text-xs text-gray-400">MP3, WAV, WebM, MP4, etc.</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">MP3, WAV, WebM, MP4, etc.</p>
         </div>
       </Card>
     </div>

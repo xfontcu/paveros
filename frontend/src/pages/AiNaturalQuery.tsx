@@ -84,7 +84,7 @@ export default function AiNaturalQuery() {
       {/* Results area */}
       <div className="flex-1 overflow-y-auto space-y-4 mb-4">
         {history.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400">
+          <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
             <Brain size={48} className="mb-4 opacity-30" />
             <p className="text-lg">{t('aiNaturalQuery.firstQuestion')}</p>
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 max-w-xl w-full">
@@ -125,7 +125,7 @@ export default function AiNaturalQuery() {
                     {/* SQL */}
                     {h.sql && (
                       <details className="group">
-                        <summary className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                        <summary className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 cursor-pointer hover:text-gray-700">
                           <Code size={14} />
                           SQL generado ({h.execution_ms}ms)
                         </summary>
@@ -136,7 +136,7 @@ export default function AiNaturalQuery() {
                     )}
 
                     {/* Metadata */}
-                    <div className="flex items-center gap-3 text-xs text-gray-400">
+                    <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
                       <span>{h.row_count} filas</span>
                       <span>{h.model}</span>
                       {h.schemas_used?.length > 0 && (
@@ -168,11 +168,11 @@ export default function AiNaturalQuery() {
                           </tbody>
                         </table>
                         {h.result.length > 50 && (
-                          <p className="text-xs text-gray-400 mt-2 px-3">Mostrando 50 de {h.result.length} filas</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 px-3">Mostrando 50 de {h.result.length} filas</p>
                         )}
                       </div>
                     ) : (
-                      <p className="text-sm text-gray-500">{t('aiNaturalQuery.noResults')}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{t('aiNaturalQuery.noResults')}</p>
                     )}
                   </>
                 )}

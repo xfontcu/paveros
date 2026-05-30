@@ -192,7 +192,7 @@ export default function VisiDashboard() {
                 disabled={wkfUploading}
               />
             </label>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300">
               {t('visiDashboard.selectWkfFileHint')}
             </span>
           </div>
@@ -210,14 +210,14 @@ export default function VisiDashboard() {
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-sm text-gray-200 font-medium">{wkfAnalysis.filename}</span>
-                      <span className="ml-3 text-xs text-gray-500">
+                      <span className="ml-3 text-xs text-gray-600 dark:text-gray-300">
                         {t('visiDashboard.die')}: <span className={clsx('font-mono', wkfAnalysis.die_exists ? 'text-green-400' : 'text-red-400')}>
                           {wkfAnalysis.die_number || t('visiDashboard.notDetected')}
                         </span>
                         {wkfAnalysis.die_exists ? ` (${t('visiDashboard.existsInDb')})` : ` (${t('visiDashboard.notExistsInDb')})`}
                       </span>
                     </div>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       {wkfAnalysis.components_found} componentes ({wkfAnalysis.valid_components} validos)
                     </span>
                   </div>
@@ -235,13 +235,13 @@ export default function VisiDashboard() {
                       <table className="w-full text-xs">
                         <thead className="sticky top-0 bg-gray-900">
                           <tr className="border-b border-gray-700/50">
-                            <th className="text-left px-2 py-1.5 text-gray-500">#</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.nameCol')}</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.positionCol')}</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.typeCol')}</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.materialCol')}</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.dimensionsCol')}</th>
-                            <th className="text-left px-2 py-1.5 text-gray-500">{t('visiDashboard.statusCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">#</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.nameCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.positionCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.typeCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.materialCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.dimensionsCol')}</th>
+                            <th className="text-left px-2 py-1.5 text-gray-600 dark:text-gray-300">{t('visiDashboard.statusCol')}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -253,12 +253,12 @@ export default function VisiDashboard() {
                                 'border-b border-gray-700/20',
                                 hasIssues ? 'opacity-50' : 'hover:bg-gray-700/20'
                               )}>
-                                <td className="px-2 py-1.5 text-gray-500">{comp.index + 1}</td>
+                                <td className="px-2 py-1.5 text-gray-600 dark:text-gray-300">{comp.index + 1}</td>
                                 <td className="px-2 py-1.5 text-gray-200 font-mono">{comp.body_name}</td>
                                 <td className="px-2 py-1.5 text-gray-300">{comp.position_code}</td>
                                 <td className="px-2 py-1.5 text-gray-300">{comp.component_type}</td>
                                 <td className="px-2 py-1.5 text-gray-300">{comp.material || '-'}</td>
-                                <td className="px-2 py-1.5 text-gray-400">
+                                <td className="px-2 py-1.5 text-gray-500 dark:text-gray-400">
                                   {Number(geom.bbox_l_mm) || 0}x{Number(geom.bbox_w_mm) || 0}x{Number(geom.bbox_h_mm) || 0}
                                 </td>
                                 <td className="px-2 py-1.5">
@@ -280,7 +280,7 @@ export default function VisiDashboard() {
 
                   {/* Strip study */}
                   {wkfAnalysis.strip_study && (
-                    <div className="text-xs text-gray-400 bg-gray-800/50 rounded p-2">
+                    <div className="text-xs text-gray-500 dark:text-gray-400 bg-gray-800/50 rounded p-2">
                       <span className="text-[#c8a96e] font-medium">Strip Study:</span>{' '}
                       {Object.entries(wkfAnalysis.strip_study).map(([k, v]) => `${k}=${v}`).join(' | ')}
                     </div>
@@ -332,12 +332,12 @@ export default function VisiDashboard() {
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-gray-700/50">
-                        <th className="text-left px-2 py-1 text-gray-500">{t('visiDashboard.partCol')}</th>
-                        <th className="text-left px-2 py-1 text-gray-500">Posicion</th>
-                        <th className="text-left px-2 py-1 text-gray-500">Tipo</th>
-                        <th className="text-left px-2 py-1 text-gray-500">Material</th>
-                        <th className="text-left px-2 py-1 text-gray-500">Dimensiones</th>
-                        <th className="text-left px-2 py-1 text-gray-500">Estado</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">{t('visiDashboard.partCol')}</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">Posicion</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">Tipo</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">Material</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">Dimensiones</th>
+                        <th className="text-left px-2 py-1 text-gray-600 dark:text-gray-300">Estado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -347,7 +347,7 @@ export default function VisiDashboard() {
                           <td className="px-2 py-1 text-gray-300">{item.position || '-'}</td>
                           <td className="px-2 py-1 text-gray-300">{item.type || '-'}</td>
                           <td className="px-2 py-1 text-gray-300">{item.material || '-'}</td>
-                          <td className="px-2 py-1 text-gray-400">{item.dimensions || '-'}</td>
+                          <td className="px-2 py-1 text-gray-500 dark:text-gray-400">{item.dimensions || '-'}</td>
                           <td className="px-2 py-1">
                             <span className={clsx(
                               'px-1.5 py-0.5 rounded text-xs',
@@ -357,7 +357,7 @@ export default function VisiDashboard() {
                             )}>
                               {item.status}
                             </span>
-                            {item.reason && <span className="ml-1 text-gray-500">({item.reason})</span>}
+                            {item.reason && <span className="ml-1 text-gray-600 dark:text-gray-300">({item.reason})</span>}
                           </td>
                         </tr>
                       ))}
@@ -388,16 +388,16 @@ export default function VisiDashboard() {
             </svg>
           </div>
         ) : syncs.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">{t('visiDashboard.noRecentSyncs')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('visiDashboard.noRecentSyncs')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.die')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.syncType')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.date')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.status')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.die')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.syncType')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.date')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -407,7 +407,7 @@ export default function VisiDashboard() {
                     <tr key={idx} className="border-b border-gray-700/20 hover:bg-gray-700/20 transition-colors">
                       <td className="px-3 py-2 font-mono text-gray-200">{s.die_number || '-'}</td>
                       <td className="px-3 py-2 text-gray-300">{s.sync_type || '-'}</td>
-                      <td className="px-3 py-2 text-gray-400 text-xs">
+                      <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs">
                         {s.sync_date ? new Date(s.sync_date).toLocaleString('es-ES') : '-'}
                       </td>
                       <td className="px-3 py-2">
@@ -439,7 +439,7 @@ export default function VisiDashboard() {
             </svg>
           </div>
         ) : templates.length === 0 ? (
-          <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 text-center text-gray-500">
+          <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 text-center text-gray-600 dark:text-gray-300">
             <FileCode size={32} className="mx-auto mb-2 opacity-50" />
             <p className="text-sm">{t('visiDashboard.noTemplates')}</p>
           </div>
@@ -459,7 +459,7 @@ export default function VisiDashboard() {
                   )}
                 </div>
 
-                <div className="space-y-1.5 text-xs text-gray-500 mb-4">
+                <div className="space-y-1.5 text-xs text-gray-600 dark:text-gray-300 mb-4">
                   <div className="flex items-center gap-1.5">
                     <Monitor size={10} />
                     <span>{t('visiDashboard.machine')}: <span className="text-gray-300">{tmpl.machine_name || '-'}</span></span>
@@ -480,7 +480,7 @@ export default function VisiDashboard() {
                 </div>
 
                 {tmpl.description && (
-                  <p className="text-xs text-gray-500 mb-3 line-clamp-2">{tmpl.description}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-2">{tmpl.description}</p>
                 )}
 
                 {canWrite('gmao') && (
@@ -510,7 +510,7 @@ export default function VisiDashboard() {
             </div>
             <div>
               <h3 className="font-semibold text-gray-200">{t('visiDashboard.colorStandards')}</h3>
-              <p className="text-xs text-gray-500">{t('visiDashboard.colorStandardsDesc')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('visiDashboard.colorStandardsDesc')}</p>
             </div>
           </div>
           <Link
@@ -521,7 +521,7 @@ export default function VisiDashboard() {
             <ArrowRight size={14} />
           </Link>
         </div>
-        <div className="mt-3 flex gap-4 text-xs text-gray-500">
+        <div className="mt-3 flex gap-4 text-xs text-gray-600 dark:text-gray-300">
           <span>Color 27 <span className="inline-block w-3 h-3 rounded" style={{backgroundColor: 'rgb(175,255,242)'}} /> = {t('visiDashboard.wireEdm')}</span>
           <span>Color 28 <span className="inline-block w-3 h-3 rounded" style={{backgroundColor: 'rgb(100,100,100)'}} /> = {t('visiDashboard.reference')}</span>
           <span>{t('visiDashboard.colors014VdwfCompatible')}</span>
@@ -538,17 +538,17 @@ export default function VisiDashboard() {
             </svg>
           </div>
         ) : execs.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">{t('visiDashboard.noRecentExecutions')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('visiDashboard.noRecentExecutions')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.component')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.template')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.machine')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiDashboard.status')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">CNC</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.component')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.template')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.machine')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiDashboard.status')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">CNC</th>
                 </tr>
               </thead>
               <tbody>
@@ -558,7 +558,7 @@ export default function VisiDashboard() {
                     <tr key={idx} className="border-b border-gray-700/20 hover:bg-gray-700/20 transition-colors">
                       <td className="px-3 py-2 text-gray-200">{e.component_name || '-'}</td>
                       <td className="px-3 py-2 font-mono text-gray-300 text-xs">{e.template_code || '-'}</td>
-                      <td className="px-3 py-2 text-gray-400">{e.machine_name || '-'}</td>
+                      <td className="px-3 py-2 text-gray-500 dark:text-gray-400">{e.machine_name || '-'}</td>
                       <td className="px-3 py-2">
                         <span className={clsx('inline-flex px-2 py-0.5 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
                           {stCfg.label}

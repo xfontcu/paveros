@@ -213,7 +213,7 @@ export default function ExecutiveDashboard() {
           <h1 className="text-2xl font-bold text-[#c8a96e]">
             {t('executiveDashboard.title')}
           </h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
             {t('executiveDashboard.subtitle')}
           </p>
         </div>
@@ -234,8 +234,8 @@ export default function ExecutiveDashboard() {
               <kpi.icon className="w-6 h-6" style={{ color: kpi.color }} />
             </div>
             <div className="text-2xl font-bold text-white mb-1">{kpi.value}</div>
-            <div className="text-xs text-gray-400 mb-2">{kpi.label}</div>
-            <div className="text-xs text-gray-500">{kpi.sub}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">{kpi.label}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-300">{kpi.sub}</div>
           </div>
         ))}
       </div>
@@ -276,15 +276,15 @@ export default function ExecutiveDashboard() {
           </h3>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.activeOrders')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.activeOrders')}</span>
               <span className="text-white font-bold text-lg">{data.production.active}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.pendingOrders')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.pendingOrders')}</span>
               <span className="text-yellow-400 font-bold text-lg">{data.production.pending}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.completed7d')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.completed7d')}</span>
               <span className="text-green-400 font-bold text-lg">{data.production.completed_7d}</span>
             </div>
           </div>
@@ -298,17 +298,17 @@ export default function ExecutiveDashboard() {
           </h3>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.openNCs')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.openNCs')}</span>
               <span className={`font-bold text-lg ${(data.quality.open_ncs ?? 0) > 5 ? 'text-red-400' : 'text-white'}`}>
                 {data.quality.open_ncs ?? 0}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.closedNCs30d')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.closedNCs30d')}</span>
               <span className="text-green-400 font-bold text-lg">{data.quality.closed_30d ?? 0}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.newNCs30d')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.newNCs30d')}</span>
               <span className="text-yellow-400 font-bold text-lg">{data.quality.new_30d ?? 0}</span>
             </div>
           </div>
@@ -322,21 +322,21 @@ export default function ExecutiveDashboard() {
           </h3>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.collected30d')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.collected30d')}</span>
               <span className="text-green-400 font-bold">{formatEur(Number(data.finance.collected_30d) || 0)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.pendingAmount')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.pendingAmount')}</span>
               <span className="text-yellow-400 font-bold">{formatEur(Number(data.finance.pending_amount) || 0)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.overdueAmount')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.overdueAmount')}</span>
               <span className={`font-bold ${Number(data.finance.overdue_amount) > 0 ? 'text-red-400' : 'text-green-400'}`}>
                 {formatEur(Number(data.finance.overdue_amount) || 0)}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-400">{t('executiveDashboard.pendingInvoices')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('executiveDashboard.pendingInvoices')}</span>
               <span className="text-white font-bold">{data.finance.pending_invoices ?? 0}</span>
             </div>
           </div>
@@ -357,10 +357,10 @@ export default function ExecutiveDashboard() {
                 <div className="flex-1 min-w-0">
                   <div className="text-sm text-white font-medium truncate">{alert.title}</div>
                   {alert.description && (
-                    <div className="text-xs text-gray-400 truncate">{alert.description}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate">{alert.description}</div>
                   )}
                 </div>
-                <div className="text-xs text-gray-500 shrink-0">
+                <div className="text-xs text-gray-600 dark:text-gray-300 shrink-0">
                   {new Date(alert.created_at).toLocaleDateString('es-ES')}
                 </div>
               </div>

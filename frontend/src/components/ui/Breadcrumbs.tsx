@@ -113,11 +113,11 @@ export default function Breadcrumbs() {
 
   return (
     <nav aria-label="Breadcrumbs" className="mb-4">
-      <ol className="flex items-center gap-1 text-sm text-gray-500 flex-wrap">
+      <ol className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-300 flex-wrap">
         {breadcrumbs.map((crumb, index) => (
           <li key={crumb.path} className="flex items-center gap-1">
             {index > 0 && (
-              <ChevronRight size={14} className="text-gray-400 flex-shrink-0" />
+              <ChevronRight size={14} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
             )}
             {crumb.isLast ? (
               <span className="font-medium text-gray-800 flex items-center gap-1.5">

@@ -174,7 +174,7 @@ export default function MaintenanceKanban() {
           onClick={() => setShowFilters(!showFilters)}
           className={clsx(
             'p-2 rounded-lg text-sm',
-            showFilters ? 'bg-paver-blue text-white' : 'text-gray-500 hover:bg-gray-100',
+            showFilters ? 'bg-paver-blue text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100',
           )}
           title={t('maintKanban.filters', 'Filtros')}
         >
@@ -184,7 +184,7 @@ export default function MaintenanceKanban() {
           onClick={() => setShowWorkload(!showWorkload)}
           className={clsx(
             'p-2 rounded-lg text-sm',
-            showWorkload ? 'bg-paver-blue text-white' : 'text-gray-500 hover:bg-gray-100',
+            showWorkload ? 'bg-paver-blue text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100',
           )}
           title={t('maintKanban.workload', 'Carga Tecnicos')}
         >
@@ -192,7 +192,7 @@ export default function MaintenanceKanban() {
         </button>
         <button
           onClick={() => refetchBoard()}
-          className="p-2 rounded-lg text-gray-500 hover:bg-gray-100"
+          className="p-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100"
           title={t('common.refresh', 'Refrescar')}
         >
           <RefreshCw className="w-4 h-4" />
@@ -242,7 +242,7 @@ export default function MaintenanceKanban() {
           {(techFilter || priorityFilter || dateFrom || dateTo) && (
             <button
               onClick={() => { setTechFilter(''); setPriorityFilter(''); setDateFrom(''); setDateTo('') }}
-              className="text-xs text-gray-500 underline hover:text-gray-700"
+              className="text-xs text-gray-600 dark:text-gray-300 underline hover:text-gray-700"
             >
               {t('maintKanban.clearFilters', 'Limpiar filtros')}
             </button>
@@ -272,7 +272,7 @@ export default function MaintenanceKanban() {
                     <span className="text-sm font-semibold text-gray-700">
                       {t(col.labelKey)}
                     </span>
-                    <span className="ml-auto text-xs font-medium text-gray-400 bg-white/80 rounded-full px-2 py-0.5">
+                    <span className="ml-auto text-xs font-medium text-gray-500 dark:text-gray-400 bg-white/80 rounded-full px-2 py-0.5">
                       {cards.length}
                     </span>
                   </div>
@@ -283,7 +283,7 @@ export default function MaintenanceKanban() {
                       <KanbanCard key={card.wo_id} card={card} onMove={handleMoveCard} currentCol={col.key} />
                     ))}
                     {cards.length === 0 && (
-                      <div className="text-center text-xs text-gray-400 py-8">
+                      <div className="text-center text-xs text-gray-500 dark:text-gray-400 py-8">
                         {t('maintKanban.empty', 'Sin tareas')}
                       </div>
                     )}
@@ -302,7 +302,7 @@ export default function MaintenanceKanban() {
               {t('maintKanban.technicianWorkload', 'Carga Tecnicos')}
             </h3>
             {technicians.length === 0 ? (
-              <p className="text-xs text-gray-400">{t('maintKanban.noTechnicians', 'Sin técnicos asignados')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('maintKanban.noTechnicians', 'Sin técnicos asignados')}</p>
             ) : (
               <div className="space-y-3">
                 {technicians.map(tech => {
@@ -315,7 +315,7 @@ export default function MaintenanceKanban() {
                         <span className="text-xs font-medium text-gray-700 truncate">
                           {tech.technician_name}
                         </span>
-                        <span className="text-xs text-gray-500">{tech.total_tasks} {t('maintKanban.tasks')}</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-300">{tech.total_tasks} {t('maintKanban.tasks')}</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-1.5 mb-1">
                         <div
@@ -326,7 +326,7 @@ export default function MaintenanceKanban() {
                           style={{ width: `${loadPct}%` }}
                         />
                       </div>
-                      <div className="flex justify-between text-[10px] text-gray-400">
+                      <div className="flex justify-between text-[10px] text-gray-500 dark:text-gray-400">
                         <span>{Math.round(tech.total_estimated_minutes / 60)}h {t('maintKanban.total')}</span>
                         <span>{tech.tasks_today} {t('maintKanban.today')} ({Math.round(tech.minutes_today / 60)}h)</span>
                       </div>
@@ -355,8 +355,8 @@ export default function MaintenanceKanban() {
                       )}
                     >
                       <div className="font-medium text-gray-700 truncate">{alert.target_name}</div>
-                      <div className="text-gray-500 truncate">{alert.description}</div>
-                      <div className="text-gray-400">{Math.round(alert.pct_used)}%</div>
+                      <div className="text-gray-600 dark:text-gray-300 truncate">{alert.description}</div>
+                      <div className="text-gray-500 dark:text-gray-400">{Math.round(alert.pct_used)}%</div>
                     </div>
                   ))}
                 </div>
@@ -423,14 +423,14 @@ function KanbanCard({
 
       {/* Machine / Die */}
       {(card.machine_name || card.die_name) && (
-        <div className="flex items-center gap-1 text-[10px] text-gray-500 mb-1">
+        <div className="flex items-center gap-1 text-[10px] text-gray-600 dark:text-gray-300 mb-1">
           {card.machine_name && <span className="bg-gray-100 px-1.5 py-0.5 rounded">{card.machine_name}</span>}
           {card.die_name && <span className="bg-gray-100 px-1.5 py-0.5 rounded">{card.die_name}</span>}
         </div>
       )}
 
       {/* Footer */}
-      <div className="flex items-center justify-between text-[10px] text-gray-400">
+      <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400">
         <span>{card.technician_name || t('maintKanban.unassigned', 'Sin asignar')}</span>
         {card.estimated_minutes && (
           <span className="flex items-center gap-0.5">

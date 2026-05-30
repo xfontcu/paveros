@@ -163,7 +163,7 @@ export default function BackupRestore() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         {/* Last Full Backup */}
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-400 mb-2">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-2">
             <Archive size={14} /> {t('backupRestore.lastFullBackup')}
           </div>
           {status?.last_full_backup ? (
@@ -171,8 +171,8 @@ export default function BackupRestore() {
               <p className="text-lg font-bold text-green-400">
                 {timeAgo(status.last_full_backup.date, t)}
               </p>
-              <p className="text-xs text-gray-500">{formatDate(status.last_full_backup.date, getLocaleFromI18n())}</p>
-              <p className="text-xs text-gray-500">{status.last_full_backup.size_mb} MB</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{formatDate(status.last_full_backup.date, getLocaleFromI18n())}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{status.last_full_backup.size_mb} MB</p>
             </>
           ) : (
             <p className="text-lg font-bold text-red-400">{t('backupRestore.noData')}</p>
@@ -181,7 +181,7 @@ export default function BackupRestore() {
 
         {/* Last Log Backup */}
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-400 mb-2">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-2">
             <FileText size={14} /> {t('backupRestore.lastLogBackup')}
           </div>
           {status?.last_log_backup ? (
@@ -189,31 +189,31 @@ export default function BackupRestore() {
               <p className="text-lg font-bold text-blue-400">
                 {timeAgo(status.last_log_backup.date, t)}
               </p>
-              <p className="text-xs text-gray-500">{formatDate(status.last_log_backup.date, getLocaleFromI18n())}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{formatDate(status.last_log_backup.date, getLocaleFromI18n())}</p>
             </>
           ) : (
-            <p className="text-lg font-bold text-gray-500">{t('backupRestore.noLogs')}</p>
+            <p className="text-lg font-bold text-gray-600 dark:text-gray-300">{t('backupRestore.noLogs')}</p>
           )}
         </div>
 
         {/* File Counts */}
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-400 mb-2">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-2">
             <Database size={14} /> {t('backupRestore.backupFiles')}
           </div>
           <p className="text-lg font-bold">
             {(status?.file_counts?.full ?? 0) + (status?.file_counts?.zip ?? 0)} {t('backupRestore.full')}
-            <span className="text-gray-500 font-normal"> + </span>
+            <span className="text-gray-600 dark:text-gray-300 font-normal"> + </span>
             {status?.file_counts?.log ?? 0} {t('backupRestore.logs')}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-600 dark:text-gray-300">
             {t('backupRestore.total')}: {backupsData?.total_size_mb ?? 0} MB
           </p>
         </div>
 
         {/* Disk Space */}
         <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <div className="flex items-center gap-2 text-sm text-gray-400 mb-2">
+          <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-2">
             <HardDrive size={14} /> {t('backupRestore.diskSpaceTitle')}
           </div>
           {status?.disk?.total_gb ? (
@@ -226,7 +226,7 @@ export default function BackupRestore() {
                   {status.disk.free_gb} GB {t('backupRestore.free')}
                 </span>
               </p>
-              <p className="text-xs text-gray-500">{t('backupRestore.of')} {status.disk.total_gb} GB {t('backupRestore.total')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('backupRestore.of')} {status.disk.total_gb} GB {t('backupRestore.total')}</p>
               <div className="mt-1 w-full bg-gray-700 rounded-full h-1.5">
                 <div
                   className={clsx('h-1.5 rounded-full', (status.disk.free_gb ?? 0) < 10 ? 'bg-red-500' : 'bg-blue-500')}
@@ -235,7 +235,7 @@ export default function BackupRestore() {
               </div>
             </>
           ) : (
-            <p className="text-gray-500">{t('backupRestore.notAvailable')}</p>
+            <p className="text-gray-600 dark:text-gray-300">{t('backupRestore.notAvailable')}</p>
           )}
         </div>
       </div>
@@ -281,9 +281,9 @@ export default function BackupRestore() {
         <div className="mb-6 bg-gray-900 border border-gray-700 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-gray-300">{t('backupRestore.operationResult')}</span>
-            <button onClick={() => setOperationLog(null)} className="text-gray-500 hover:text-gray-300 text-xs">{t('common.close')}</button>
+            <button onClick={() => setOperationLog(null)} className="text-gray-600 dark:text-gray-300 hover:text-gray-300 text-xs">{t('common.close')}</button>
           </div>
-          <pre className="text-xs text-gray-400 whitespace-pre-wrap max-h-60 overflow-y-auto font-mono">
+          <pre className="text-xs text-gray-500 dark:text-gray-400 whitespace-pre-wrap max-h-60 overflow-y-auto font-mono">
             {operationLog}
           </pre>
         </div>
@@ -296,7 +296,7 @@ export default function BackupRestore() {
           <h2 className="font-semibold">{t('backupRestore.fullBackupsTitle')} ({fullBackups.length})</h2>
         </div>
         {fullBackups.length === 0 ? (
-          <p className="p-4 text-gray-500 text-sm">{t('backupRestore.noFullBackups')}</p>
+          <p className="p-4 text-gray-600 dark:text-gray-300 text-sm">{t('backupRestore.noFullBackups')}</p>
         ) : (
           <div className="divide-y divide-gray-800">
             {fullBackups.map(b => {
@@ -307,10 +307,10 @@ export default function BackupRestore() {
                   <Icon size={18} className={cfg.color} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{b.filename}</p>
-                    <p className="text-xs text-gray-500">{formatDate(b.created_at, getLocaleFromI18n())} &middot; {cfg.label}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{formatDate(b.created_at, getLocaleFromI18n())} &middot; {cfg.label}</p>
                   </div>
-                  <span className="text-sm text-gray-400 tabular-nums">{b.size_mb} MB</span>
-                  <span className="text-xs text-gray-500">{timeAgo(b.created_at, t)}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400 tabular-nums">{b.size_mb} MB</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">{timeAgo(b.created_at, t)}</span>
                   {confirmRestore === b.filename ? (
                     <div className="flex items-center gap-1">
                       <span className="text-xs text-red-400 mr-1">{t('backupRestore.willOverwriteDb')}</span>
@@ -348,7 +348,7 @@ export default function BackupRestore() {
                       {b.filename.endsWith('.bak') && (
                         <button
                           onClick={() => setConfirmRestore(b.filename)}
-                          className="p-1.5 text-gray-500 hover:text-amber-400 hover:bg-gray-700 rounded"
+                          className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-amber-400 hover:bg-gray-700 rounded"
                           title={t('backupRestore.restoreFromBackup')}
                         >
                           <UploadCloud size={14} />
@@ -356,7 +356,7 @@ export default function BackupRestore() {
                       )}
                       <button
                         onClick={() => setConfirmDelete(b.filename)}
-                        className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-gray-700 rounded"
+                        className="p-1.5 text-gray-600 dark:text-gray-300 hover:text-red-400 hover:bg-gray-700 rounded"
                         title={t('common.delete')}
                       >
                         <Trash2 size={14} />
@@ -377,21 +377,21 @@ export default function BackupRestore() {
           className="w-full px-4 py-3 border-b border-gray-800 flex items-center justify-between hover:bg-gray-800/50"
         >
           <div className="flex items-center gap-2">
-            <FileText size={16} className="text-gray-400" />
+            <FileText size={16} className="text-gray-500 dark:text-gray-400" />
             <h2 className="font-semibold">{t('backupRestore.transactionLogsTitle')} ({logBackups.length})</h2>
           </div>
-          <span className="text-xs text-gray-500">{showLogs ? t('common.hide') : t('common.show')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{showLogs ? t('common.hide') : t('common.show')}</span>
         </button>
         {showLogs && (
           logBackups.length === 0 ? (
-            <p className="p-4 text-gray-500 text-sm">{t('backupRestore.noTransactionLogs')}</p>
+            <p className="p-4 text-gray-600 dark:text-gray-300 text-sm">{t('backupRestore.noTransactionLogs')}</p>
           ) : (
             <div className="divide-y divide-gray-800 max-h-60 overflow-y-auto">
               {logBackups.map(b => (
                 <div key={b.filename} className="px-4 py-2 flex items-center gap-4 text-sm">
-                  <FileText size={14} className="text-gray-500" />
+                  <FileText size={14} className="text-gray-600 dark:text-gray-300" />
                   <span className="flex-1 truncate text-gray-300">{b.filename}</span>
-                  <span className="text-gray-500 tabular-nums">{b.size_mb} MB</span>
+                  <span className="text-gray-600 dark:text-gray-300 tabular-nums">{b.size_mb} MB</span>
                   <span className="text-xs text-gray-600">{formatDate(b.created_at, getLocaleFromI18n())}</span>
                 </div>
               ))}
@@ -409,7 +409,7 @@ export default function BackupRestore() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-800/50 text-gray-400">
+              <thead className="bg-gray-800/50 text-gray-500 dark:text-gray-400">
                 <tr>
                   <th className="px-4 py-2 text-left">{t('backupRestore.date')}</th>
                   <th className="px-4 py-2 text-left">{t('backupRestore.type')}</th>
@@ -424,7 +424,7 @@ export default function BackupRestore() {
                 {status!.test_history.map((testRecord, i) => (
                   <tr key={i} className="hover:bg-gray-800/30">
                     <td className="px-4 py-2">{formatDate(String(testRecord.test_date ?? ''), getLocaleFromI18n())}</td>
-                    <td className="px-4 py-2 text-gray-400">{String(testRecord.test_type ?? '')}</td>
+                    <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{String(testRecord.test_type ?? '')}</td>
                     <td className="px-4 py-2 text-center">
                       {testRecord.result === 'success' ? (
                         <CheckCircle size={14} className="inline text-green-400" />
@@ -434,8 +434,8 @@ export default function BackupRestore() {
                         <XCircle size={14} className="inline text-red-400" />
                       )}
                     </td>
-                    <td className="px-4 py-2 text-right text-gray-400">{testRecord.backup_size_mb ? `${testRecord.backup_size_mb} MB` : '-'}</td>
-                    <td className="px-4 py-2 text-right text-gray-400">
+                    <td className="px-4 py-2 text-right text-gray-500 dark:text-gray-400">{testRecord.backup_size_mb ? `${testRecord.backup_size_mb} MB` : '-'}</td>
+                    <td className="px-4 py-2 text-right text-gray-500 dark:text-gray-400">
                       {testRecord.restore_duration_sec ? `${testRecord.restore_duration_sec}s` : '-'}
                     </td>
                     <td className="px-4 py-2 text-center">
@@ -457,7 +457,7 @@ export default function BackupRestore() {
         <h3 className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
           <Clock size={14} /> {t('backupRestore.autoScheduling')}
         </h3>
-        <div className="text-xs text-gray-500 space-y-1">
+        <div className="text-xs text-gray-600 dark:text-gray-300 space-y-1">
           <p><strong>{t('backupRestore.fullBackupLabel')}:</strong> {t('backupRestore.fullBackupSchedule')}</p>
           <p><strong>{t('backupRestore.transactionLogLabel')}:</strong> {t('backupRestore.transactionLogSchedule')}</p>
           <p><strong>{t('backupRestore.cleanupLabel')}:</strong> {t('backupRestore.cleanupSchedule')}</p>

@@ -73,7 +73,7 @@ export default function RCADetail({
   return (
     <div className="border-t border-gray-200 px-3 py-3 space-y-3 bg-white">
       {/* Meta info */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-600 dark:text-gray-300">
         {rca.lead_analyst_name && <span>Analista: {rca.lead_analyst_name}</span>}
         <span>Creado: {new Date(rca.created_at).toLocaleDateString('es-ES')}</span>
         {rca.validated_by_name && (
@@ -115,7 +115,7 @@ export default function RCADetail({
           </div>
         ) : (
           <p className="text-xs text-gray-600 bg-gray-50 rounded px-2 py-1.5 min-h-[24px]">
-            {rca.conclusion || <span className="text-gray-400 italic">Sin conclusion</span>}
+            {rca.conclusion || <span className="text-gray-500 dark:text-gray-400 italic">Sin conclusion</span>}
           </p>
         )}
       </div>
@@ -142,7 +142,7 @@ export default function RCADetail({
             </svg>
           </div>
         ) : rootNodes.length === 0 ? (
-          <p className="text-[11px] text-gray-400 text-center py-3">Sin nodos. Agregue el primer nodo del arbol.</p>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 text-center py-3">Sin nodos. Agregue el primer nodo del arbol.</p>
         ) : (
           <div className="space-y-1">
             {rootNodes.map(node => (
@@ -188,7 +188,7 @@ export default function RCADetail({
           <div className="flex justify-end gap-2">
             <button
               onClick={() => { setShowAddNode(false); setAddNodeParent(null); setNewNodeDesc('') }}
-              className="px-2 py-1 text-[10px] text-gray-500 hover:bg-gray-200 rounded transition-colors"
+              className="px-2 py-1 text-[10px] text-gray-600 dark:text-gray-300 hover:bg-gray-200 rounded transition-colors"
             >
               {t('common.cancel')}
             </button>

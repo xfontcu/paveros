@@ -29,7 +29,7 @@ export default function SustainabilityDashboard() {
         <Leaf className="text-green-600" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('sustainability.title')}</h1>
-          <p className="text-sm text-gray-500">{t('sustainability.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('sustainability.subtitle')}</p>
         </div>
       </div>
 
@@ -39,7 +39,7 @@ export default function SustainabilityDashboard() {
           {tabs.map(tb => (
             <button key={tb.key} onClick={() => setTab(tb.key)}
               className={`flex items-center gap-2 pb-3 border-b-2 text-sm font-medium transition-colors ${
-                tab === tb.key ? 'border-green-600 text-green-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+                tab === tb.key ? 'border-green-600 text-green-700' : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700'
               }`}>
               <tb.icon size={16} />
               {tb.label}
@@ -109,7 +109,7 @@ function CarbonDashboard() {
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">{t('sustainabilityDashboard.noData')}</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('sustainabilityDashboard.noData')}</td></tr>
               )}
             </tbody>
           </table>
@@ -150,7 +150,7 @@ function CarbonShifts() {
               <tr key={s.shift_id} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <div className="font-medium">{s.machine_name}</div>
-                  <div className="text-xs text-gray-400">{s.machine_code}</div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">{s.machine_code}</div>
                 </td>
                 <td className="px-4 py-3">{s.shift_date}</td>
                 <td className="px-4 py-3 text-center">
@@ -168,7 +168,7 @@ function CarbonShifts() {
               </tr>
             ))}
             {shifts.length === 0 && (
-              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-400">{t('sustainabilityDashboard.noShifts')}</td></tr>
+              <tr><td colSpan={8} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('sustainabilityDashboard.noShifts')}</td></tr>
             )}
           </tbody>
         </table>
@@ -193,7 +193,7 @@ function CarbonTargets() {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <h3 className="font-semibold text-lg">{tgt.target_year}{tgt.target_quarter ? ` Q${tgt.target_quarter}` : ''}</h3>
-                <p className="text-xs text-gray-500">{t('sustainabilityDashboard.baseline')}: {tgt.baseline_year}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('sustainabilityDashboard.baseline')}: {tgt.baseline_year}</p>
               </div>
               <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                 tgt.status === 'achieved' ? 'bg-green-50 text-green-700' :
@@ -218,7 +218,7 @@ function CarbonTargets() {
           </div>
         ))}
         {targets.length === 0 && (
-          <div className="col-span-2 bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
+          <div className="col-span-2 bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500 dark:text-gray-400">
             {t('sustainabilityDashboard.noTargets')}
           </div>
         )}
@@ -261,13 +261,13 @@ function Consumption() {
                   <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700">{r.category}</span>
                 </td>
                 <td className="px-4 py-3 text-right font-mono">{r.quantity_consumed?.toLocaleString()}</td>
-                <td className="px-4 py-3 text-gray-500">{r.unit}</td>
+                <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{r.unit}</td>
                 <td className="px-4 py-3 text-right font-mono text-green-700">{r.co2_kg_calculated?.toFixed(1)}</td>
                 <td className="px-4 py-3 text-right font-mono">{r.cost_eur != null ? `${r.cost_eur.toFixed(2)}` : '-'}</td>
               </tr>
             ))}
             {records.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">{t('sustainabilityDashboard.noConsumption')}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('sustainabilityDashboard.noConsumption')}</td></tr>
             )}
           </tbody>
         </table>
@@ -320,7 +320,7 @@ function Waste() {
               </tr>
             ))}
             {records.length === 0 && (
-              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">{t('sustainabilityDashboard.noWaste')}</td></tr>
+              <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('sustainabilityDashboard.noWaste')}</td></tr>
             )}
           </tbody>
         </table>
@@ -334,7 +334,7 @@ function KpiCard({ label, value, icon }: { label: string; value: string; icon: R
     <div className="bg-white rounded-xl border border-gray-200 p-5">
       <div className="flex items-center gap-3 mb-2">
         {icon}
-        <span className="text-xs text-gray-500 uppercase tracking-wide">{label}</span>
+        <span className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wide">{label}</span>
       </div>
       <div className="text-2xl font-bold text-gray-900">{value}</div>
     </div>

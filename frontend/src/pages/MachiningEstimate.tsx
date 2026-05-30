@@ -296,7 +296,7 @@ export default function MachiningEstimate() {
       {/* Die Selector + Price per hour */}
       <div className="flex items-end gap-4">
         <div className="flex-1">
-          <label className="block text-xs text-gray-500 mb-1">{t('machiningEstimate.dieWithAnalysis')}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.dieWithAnalysis')}</label>
           <div className="relative">
             <select
               value={selectedDieId}
@@ -310,12 +310,12 @@ export default function MachiningEstimate() {
                 </option>
               ))}
             </select>
-            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 pointer-events-none" />
           </div>
         </div>
 
         <div className="w-40">
-          <label className="block text-xs text-gray-500 mb-1">{t('machiningEstimate.hourlyRate')}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.hourlyRate')}</label>
           <input
             type="number"
             value={pricePerHour}
@@ -348,7 +348,7 @@ export default function MachiningEstimate() {
       {!selectedDieId && !loadingDies && (
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-12 text-center">
           <Layers size={40} className="mx-auto mb-3 text-gray-600" />
-          <p className="text-gray-500 text-sm">{t('machiningEstimate.noSelectedDie')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">{t('machiningEstimate.noSelectedDie')}</p>
         </div>
       )}
 
@@ -358,21 +358,21 @@ export default function MachiningEstimate() {
           {/* Summary cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-gray-800/70 rounded-xl border border-gray-700/50 p-4">
-              <p className="text-xs text-gray-500 mb-1">{t('machiningEstimate.componentsLabel')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.componentsLabel')}</p>
               <p className="text-xl font-bold text-gray-100">{estimate.items.length}</p>
             </div>
             <div className="bg-gray-800/70 rounded-xl border border-gray-700/50 p-4">
-              <p className="text-xs text-gray-500 mb-1">{t('machiningEstimate.totalTimeLabel')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.totalTimeLabel')}</p>
               <p className="text-xl font-bold text-[#c8a96e]">{estimate.total_hours.toFixed(1)}h</p>
               <p className="text-xs text-gray-600">{estimate.total_min.toFixed(0)} min</p>
             </div>
             <div className="bg-gray-800/70 rounded-xl border border-gray-700/50 p-4">
-              <p className="text-xs text-gray-500 mb-1">{t('machiningEstimate.estimatedCostLabel')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.estimatedCostLabel')}</p>
               <p className="text-xl font-bold text-green-400">{totalCost.toFixed(0)} EUR</p>
               <p className="text-xs text-gray-600">@ {pricePerHour} EUR/h</p>
             </div>
             <div className="bg-gray-800/70 rounded-xl border border-gray-700/50 p-4">
-              <p className="text-xs text-gray-500 mb-1">{t('machiningEstimate.sourceLabel')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('machiningEstimate.sourceLabel')}</p>
               <p className="text-lg font-semibold text-gray-200">
                 {estimate.items[0]?.source_type === 'combined' ? t('machiningEstimate.csvPlus3dSource') : t('machiningEstimate.csvSource')}
               </p>
@@ -385,16 +385,16 @@ export default function MachiningEstimate() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50">
-                    <th className="text-left px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderPosition')}</th>
-                    <th className="text-left px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderMaterial')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderDimensions')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderRawVolume')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderMachineVolume')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderRoughing')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderFinishing')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderWireEdm')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs">{t('machiningEstimate.tableHeaderGrinding')}</th>
-                    <th className="text-right px-2 py-2 text-gray-500 font-medium text-xs font-bold">{t('machiningEstimate.tableHeaderTotal')}</th>
+                    <th className="text-left px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderPosition')}</th>
+                    <th className="text-left px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderMaterial')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderDimensions')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderRawVolume')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderMachineVolume')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderRoughing')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderFinishing')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderWireEdm')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('machiningEstimate.tableHeaderGrinding')}</th>
+                    <th className="text-right px-2 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs font-bold">{t('machiningEstimate.tableHeaderTotal')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -405,7 +405,7 @@ export default function MachiningEstimate() {
                         <td className="px-2 py-2">
                           <span className="font-mono text-gray-200 text-xs">{item.position_code}</span>
                         </td>
-                        <td className="px-2 py-2 text-gray-400 text-xs">
+                        <td className="px-2 py-2 text-gray-500 dark:text-gray-400 text-xs">
                           {item.material_grade || '-'}
                           {item.hardness_spec && (
                             <span className="text-gray-600 ml-1">({item.hardness_spec})</span>
@@ -416,7 +416,7 @@ export default function MachiningEstimate() {
                             ? `${fmtNum(item.bbox_x_mm)}x${fmtNum(item.bbox_y_mm)}x${fmtNum(item.bbox_z_mm)}`
                             : '-'}
                         </td>
-                        <td className="px-2 py-2 text-right text-gray-400 text-xs">
+                        <td className="px-2 py-2 text-right text-gray-500 dark:text-gray-400 text-xs">
                           {fmtNum(item.raw_volume_cm3)} cm3
                         </td>
                         <td className="px-2 py-2 text-right text-gray-300 text-xs font-medium">
@@ -447,7 +447,7 @@ export default function MachiningEstimate() {
                 </tbody>
                 <tfoot>
                   <tr className="border-t-2 border-gray-600">
-                    <td colSpan={5} className="px-2 py-3 text-right text-gray-400 font-medium text-sm">
+                    <td colSpan={5} className="px-2 py-3 text-right text-gray-500 dark:text-gray-400 font-medium text-sm">
                       {t('machiningEstimate.tableFooterTotal')}
                     </td>
                     <td className="px-2 py-3 text-right text-blue-300 text-xs font-medium">
@@ -487,7 +487,7 @@ export default function MachiningEstimate() {
       {selectedDieId && !loadingEstimate && estimate.items.length === 0 && (
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-12 text-center">
           <Cpu size={40} className="mx-auto mb-3 text-gray-600" />
-          <p className="text-gray-500 text-sm">{t('machiningEstimate.noAnalysisData')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">{t('machiningEstimate.noAnalysisData')}</p>
           <p className="text-gray-600 text-xs mt-1">{t('machiningEstimate.importCsvMessage')}</p>
         </div>
       )}

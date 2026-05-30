@@ -85,7 +85,7 @@ export default function AiContextButton({
               <span className="text-xs font-semibold text-paver-blue">IA PaverBD</span>
             </div>
             <button onClick={() => { setResult(null); setError(null) }} className="p-0.5 hover:bg-gray-200 rounded">
-              <X size={12} className="text-gray-400" />
+              <X size={12} className="text-gray-500 dark:text-gray-400" />
             </button>
           </div>
           <div className="px-3 py-3 max-h-64 overflow-y-auto">

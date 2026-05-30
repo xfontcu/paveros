@@ -155,7 +155,7 @@ function MetricCard({ label, value, sub, icon: Icon }: {
     <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 space-y-1">
       <div className="flex items-center gap-2">
         {Icon && <Icon size={14} className="text-[#c8a96e]" />}
-        <p className="text-xs text-gray-400 uppercase tracking-wide">{label}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">{label}</p>
       </div>
       <p className="text-2xl font-bold text-gray-100">{value}</p>
       {sub && <p className="text-xs text-[#c8a96e]">{sub}</p>}
@@ -184,14 +184,14 @@ function LoadingSpinner() {
   return (
     <div className="flex items-center justify-center py-12">
       <Loader2 className="animate-spin text-[#c8a96e]" size={32} />
-      <span className="ml-3 text-gray-400">{t('esgDashboard.loading')}</span>
+      <span className="ml-3 text-gray-500 dark:text-gray-400">{t('esgDashboard.loading')}</span>
     </div>
   )
 }
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="text-center py-12 text-gray-500">
+    <div className="text-center py-12 text-gray-600 dark:text-gray-300">
       <AlertTriangle size={32} className="mx-auto mb-2 text-gray-600" />
       <p>{message}</p>
     </div>
@@ -210,7 +210,7 @@ function ProgressBar({ pct, color = 'bg-[#c8a96e]' }: { pct: number; color?: str
 }
 
 function ScoreBadge({ score }: { score: number | null }) {
-  if (score == null) return <span className="text-gray-500">-</span>
+  if (score == null) return <span className="text-gray-600 dark:text-gray-300">-</span>
   const color = score >= 80 ? 'text-green-400' : score >= 60 ? 'text-yellow-400' : 'text-red-400'
   return <span className={`font-bold ${color}`}>{fmt(score, 1)}</span>
 }
@@ -356,7 +356,7 @@ export default function EsgDashboard() {
         <Leaf className="text-green-500" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('esgDashboard.title')}</h1>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             ISO 14067 &middot; {t('esgDashboard.subtitle')} &middot; Rol 17
           </p>
         </div>
@@ -371,7 +371,7 @@ export default function EsgDashboard() {
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
               tab === tb.key
                 ? 'bg-[#c8a96e]/20 text-[#c8a96e] border-b-2 border-[#c8a96e]'
-                : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/50'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:bg-gray-800/50'
             }`}
           >
             <tb.icon size={16} /> {tb.label}
@@ -486,7 +486,7 @@ export default function EsgDashboard() {
                   <h3 className="text-sm font-semibold text-[#c8a96e]">
                     {t('esgDashboard.pcf', { count: pcfRows.length })}
                   </h3>
-                  <span className="text-xs text-gray-500">ISO 14067:2018 §7.2.4</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">ISO 14067:2018 §7.2.4</span>
                 </div>
                 {pcfRows.length === 0 ? <EmptyState message={t('esgDashboard.noPcf')} /> : (
                   <div className="overflow-auto max-h-[400px]">
@@ -546,7 +546,7 @@ export default function EsgDashboard() {
                           <tr key={i} className="hover:bg-gray-700/30">
                             <Td>{r.category}</Td><Td>{r.factor_name}</Td>
                             <Td>{fmt(r.factor_value, 4)}</Td><Td>{r.unit || '-'}</Td>
-                            <Td className="text-gray-500 text-xs">{r.source || '-'}</Td>
+                            <Td className="text-gray-600 dark:text-gray-300 text-xs">{r.source || '-'}</Td>
                           </tr>
                         ))}
                       </tbody>
@@ -700,7 +700,7 @@ export default function EsgDashboard() {
                             <Td><ScoreBadge score={r.governance_score} /></Td>
                             <Td><ScoreBadge score={r.overall_score} /></Td>
                             <Td className="text-xs">{r.certifications || '-'}</Td>
-                            <Td className="text-xs text-gray-500 max-w-[200px] truncate">{r.notes || '-'}</Td>
+                            <Td className="text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">{r.notes || '-'}</Td>
                           </tr>
                         ))}
                       </tbody>
@@ -738,14 +738,14 @@ export default function EsgDashboard() {
                           <div className="flex items-start justify-between">
                             <div>
                               <p className="font-semibold text-sm text-gray-200">{targetRow.kpi_name || targetRow.category || `Objetivo #${targetRow.id}`}</p>
-                              {targetRow.description && <p className="text-xs text-gray-500 mt-0.5">{targetRow.description}</p>}
+                              {targetRow.description && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{targetRow.description}</p>}
                             </div>
                             {achieved
                               ? <CheckCircle2 size={18} className="text-green-400 shrink-0" />
-                              : <span className="text-xs text-gray-500">{pct}%</span>}
+                              : <span className="text-xs text-gray-600 dark:text-gray-300">{pct}%</span>}
                           </div>
                           <ProgressBar pct={pct} color={achieved ? 'bg-green-500' : pct > 50 ? 'bg-[#c8a96e]' : 'bg-red-500'} />
-                          <div className="flex justify-between text-xs text-gray-500">
+                          <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300">
                             <span>{t('esgDashboard.baseline')}: {fmt(baseline)}{targetRow.unit ? ` ${targetRow.unit}` : ''}</span>
                             <span>{t('esgDashboard.actual')}: {fmt(current)}</span>
                             <span>{t('esgDashboard.target')}: {fmt(target)}</span>

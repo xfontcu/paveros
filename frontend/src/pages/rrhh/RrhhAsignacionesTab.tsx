@@ -49,7 +49,7 @@ export default function RrhhAsignacionesTab() {
         {showForm && (
           <div className="bg-gray-50 rounded-xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.staffIdLabel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.staffIdLabel')}</label>
               <input
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 placeholder={t('rrhhTabs.staffIdPlaceholder')}
@@ -58,7 +58,7 @@ export default function RrhhAsignacionesTab() {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.assignmentType')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.assignmentType')}</label>
               <select
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 value={formData.assignment_type}
@@ -71,7 +71,7 @@ export default function RrhhAsignacionesTab() {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.scopeIdLabel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.scopeIdLabel')}</label>
               <input
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 placeholder={t('rrhhTabs.scopeIdPlaceholder')}
@@ -80,7 +80,7 @@ export default function RrhhAsignacionesTab() {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('common.notes')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('common.notes')}</label>
               <input
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 placeholder={t('common.optional')}
@@ -129,7 +129,7 @@ export default function RrhhAsignacionesTab() {
                   <tr key={a.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{a.staff_name ?? a.staff_id}</p>
-                      <p className="text-xs text-gray-400">{a.employee_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{a.employee_code}</p>
                     </td>
                     <td className="px-3 py-3">
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700">
@@ -146,7 +146,7 @@ export default function RrhhAsignacionesTab() {
                         : <span className="text-green-600 font-medium">{t('common.active')}</span>
                       }
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500">{a.notes ?? '\u2014'}</td>
+                    <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">{a.notes ?? '\u2014'}</td>
                     <td className="px-3 py-3 text-right">
                       {!a.end_date && (
                         <button

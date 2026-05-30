@@ -64,7 +64,7 @@ function QuickLink({ to, label, icon: Icon }: { to: string; label: string; icon:
     >
       <Icon size={14} />
       <span>{label}</span>
-      <ArrowRight size={12} className="ml-auto text-gray-400" />
+      <ArrowRight size={12} className="ml-auto text-gray-500 dark:text-gray-400" />
     </button>
   )
 }
@@ -103,10 +103,10 @@ function ProduccionDashboard() {
             {ofs.length > 0 ? ofs.map((of, i) => (
               <div key={i} className="flex items-center justify-between p-2 bg-blue-50 rounded-lg text-sm">
                 <span className="font-medium text-gray-800">{(of.of_number || of.order_number || `OF-${i + 1}`) as string}</span>
-                <span className="text-xs text-gray-500">{(of.product_name || of.description || '') as string}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{(of.product_name || of.description || '') as string}</span>
                 <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">{t('dashboard.statusActive')}</span>
               </div>
-            )) : <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noOfsActive')}</p>}
+            )) : <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noOfsActive')}</p>}
           </div>
         </Card>
         <Card title={t('dashboard.machinesRunning', 'Máquinas en Marcha')} icon={<Zap size={16} className="text-orange-500" />}>
@@ -116,7 +116,7 @@ function ProduccionDashboard() {
                 <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 <span className="text-sm text-gray-700 truncate">{(m.machine_name || m.name || `M-${i + 1}`) as string}</span>
               </div>
-            )) : <p className="col-span-2 text-center py-3 text-gray-400 text-sm">{t('dashboard.noMachinesRunning')}</p>}
+            )) : <p className="col-span-2 text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noMachinesRunning')}</p>}
           </div>
         </Card>
       </div>
@@ -159,7 +159,7 @@ function MantenimientoDashboard() {
               <div key={i} className="flex items-center gap-3 p-2 bg-red-50 rounded-lg border border-red-200 text-sm">
                 <AlertTriangle size={14} className="text-red-500 flex-shrink-0" />
                 <span className="font-medium text-gray-800">{(wo.wo_number || '') as string}</span>
-                <span className="text-xs text-gray-500 flex-1 truncate">{(wo.description || '') as string}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 flex-1 truncate">{(wo.description || '') as string}</span>
                 <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded text-xs">{t('dashboard.statusOverdue')}</span>
               </div>
             ))}
@@ -208,7 +208,7 @@ function IngenieriaDashboard() {
                 <span className="font-medium text-gray-800">{(s.study_code || s.title || `EST-${i + 1}`) as string}</span>
                 <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-xs">{(s.status || t('dashboard.activeStudyStatus')) as string}</span>
               </div>
-            )) : <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noActiveStudies')}</p>}
+            )) : <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noActiveStudies')}</p>}
           </div>
         </Card>
         <Card title={t('dashboard.wosWorkshop', 'OTs en Taller')} icon={<Wrench size={16} className="text-orange-500" />}>
@@ -216,9 +216,9 @@ function IngenieriaDashboard() {
             {dieWOs.length > 0 ? dieWOs.map((wo, i) => (
               <div key={i} className="flex items-center justify-between p-2 bg-orange-50 rounded-lg text-sm">
                 <span className="font-medium text-gray-800">{(wo.wo_number || '') as string}</span>
-                <span className="text-xs text-gray-500 truncate">{(wo.description || '') as string}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 truncate">{(wo.description || '') as string}</span>
               </div>
-            )) : <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noWosDies')}</p>}
+            )) : <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noWosDies')}</p>}
           </div>
         </Card>
       </div>
@@ -465,14 +465,14 @@ function BuzonWidget() {
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusBadge[s.status] || 'bg-gray-100 text-gray-700'}`}>
                   {statusLabels[s.status] || s.status}
                 </span>
-                <span className="text-[10px] text-gray-400 flex-shrink-0">
+                <span className="text-[10px] text-gray-500 dark:text-gray-400 flex-shrink-0">
                   {new Date(s.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noRecentSuggestions')}</p>
+          <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noRecentSuggestions')}</p>
         )}
       </div>
       <div className="px-5 py-2 bg-gray-50 border-t border-gray-100 text-right">
@@ -524,10 +524,10 @@ function OperarioDashboard({ staffId }: { staffId: string }) {
             {myOfs.length > 0 ? myOfs.map((of, i) => (
               <div key={i} className="flex items-center justify-between p-2 bg-blue-50 rounded-lg text-sm">
                 <span className="font-medium text-gray-800">{(of.of_number || of.order_number || `OF-${i + 1}`) as string}</span>
-                <span className="text-xs text-gray-500 truncate max-w-[120px]">{(of.product_name || of.description || '') as string}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300 truncate max-w-[120px]">{(of.product_name || of.description || '') as string}</span>
                 <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs font-medium">{t('dashboard.statusActive')}</span>
               </div>
-            )) : <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noOfsActive')}</p>}
+            )) : <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noOfsActive')}</p>}
           </div>
         </Card>
         <Card title={t('dashboard.myRecentShifts', 'Mis Turnos Recientes')} icon={<Clock size={16} className="text-green-500" />}>
@@ -535,12 +535,12 @@ function OperarioDashboard({ staffId }: { staffId: string }) {
             {myShifts.length > 0 ? myShifts.map((s, i) => (
               <div key={i} className="flex items-center justify-between p-2 bg-green-50 rounded-lg text-sm">
                 <span className="font-medium text-gray-800">{(s.shift_name || s.shift_type || t('dashboard.shiftDefault', { index: i + 1 })) as string}</span>
-                <span className="text-xs text-gray-500">{s.start_time ? new Date(s.start_time as string).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : '-'}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{s.start_time ? new Date(s.start_time as string).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : '-'}</span>
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${s.status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                   {(s.status === 'completed' ? t('dashboard.statusCompleted') : s.status || t('dashboard.statusActive')) as string}
                 </span>
               </div>
-            )) : <p className="text-center py-3 text-gray-400 text-sm">{t('dashboard.noRecentShifts')}</p>}
+            )) : <p className="text-center py-3 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noRecentShifts')}</p>}
           </div>
         </Card>
       </div>
@@ -632,7 +632,7 @@ export default function Dashboard() {
             {user?.full_name ? t('dashboard.helloUser', { name: user.full_name.split(' ')[0] }) : 'Dashboard'}
           </h1>
           {user?.department_name && (
-            <p className="text-sm text-gray-500 mt-0.5">{user.department_name}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{user.department_name}</p>
           )}
         </div>
         <AiContextButton module="dashboard" action="summary" label={t('dashboard.aiSummary')} />
@@ -662,7 +662,7 @@ export default function Dashboard() {
       {level >= 2 && deptSection !== 'default' && (
         <div className="flex items-center gap-3">
           <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-400 font-medium uppercase">{t('dashboard.generalOverview')}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">{t('dashboard.generalOverview')}</span>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
       )}
@@ -686,7 +686,7 @@ export default function Dashboard() {
               <Activity size={20} className="text-blue-600" />
             </div>
             <div className="text-2xl font-bold text-gray-800">{fmt((mtbf as Record<string, unknown>)?.mtbf_days, 1)}</div>
-            <div className="text-xs text-gray-500 font-medium">{t('dashboard.mtbfDays')}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.mtbfDays')}</div>
           </div>
         </Card>
         <Card className="text-center p-4">
@@ -695,7 +695,7 @@ export default function Dashboard() {
               <Clock size={20} className="text-orange-600" />
             </div>
             <div className="text-2xl font-bold text-gray-800">{fmt((mtbf as Record<string, unknown>)?.mttr_hours, 1)}</div>
-            <div className="text-xs text-gray-500 font-medium">{t('dashboard.mttrHours')}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.mttrHours')}</div>
           </div>
         </Card>
         <Card className="text-center p-4">
@@ -704,7 +704,7 @@ export default function Dashboard() {
               <Gauge size={20} className="text-green-600" />
             </div>
             <div className="text-2xl font-bold text-gray-800">{fmt((mtbf as Record<string, unknown>)?.availability_pct, 1)}%</div>
-            <div className="text-xs text-gray-500 font-medium">{t('dashboard.availability')}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.availability')}</div>
           </div>
         </Card>
         {/* Coste mensual: solo nivel 3+ (supervisor y dirección) */}
@@ -715,7 +715,7 @@ export default function Dashboard() {
                 <DollarSign size={20} className="text-purple-600" />
               </div>
               <div className="text-2xl font-bold text-gray-800">{fmtEur(lastMonth?.total_cost)}</div>
-              <div className="text-xs text-gray-500 font-medium">{t('dashboard.monthlyCost')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.monthlyCost')}</div>
             </div>
           </Card>
         ) : (
@@ -725,7 +725,7 @@ export default function Dashboard() {
                 <CheckCircle size={20} className="text-teal-600" />
               </div>
               <div className="text-2xl font-bold text-gray-800">{fmt((mtbf as Record<string, unknown>)?.pm_compliance_pct, 1)}%</div>
-              <div className="text-xs text-gray-500 font-medium">{t('dashboard.prevCompliance')}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.prevCompliance')}</div>
             </div>
           </Card>
         )}
@@ -750,19 +750,19 @@ export default function Dashboard() {
                     </span>
                     <span className="px-2 py-0.5 rounded text-[10px] bg-orange-200 text-orange-800 font-medium">{t('dashboard.statusInMaintenance')}</span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                     {t('dashboard.accumulatedStrokes', { count: ((d.current_strokes as number) / 1000).toFixed(0) })}
                   </p>
                 </div>
                 <div className="text-right">
-                  <div className="text-xs text-gray-500">{t('dashboard.estEnd')}</div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300">{t('dashboard.estEnd')}</div>
                   <div className="text-sm font-medium text-orange-700">
                     {d.scheduled_date ? new Date(d.scheduled_date as string).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : t('dashboard.statusPending')}
                   </div>
                 </div>
               </div>
             )) : (
-              <p className="text-center py-4 text-gray-400 text-sm">{t('dashboard.allOperational')}</p>
+              <p className="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.allOperational')}</p>
             )}
           </div>
         </Card>
@@ -780,7 +780,7 @@ export default function Dashboard() {
                       ? <EntityLink type="work-order" id={String(wo.id)} label={wo.wo_number as string} />
                       : (wo.wo_number as string)}
                   </span>
-                  <p className="text-xs text-gray-500 truncate">{wo.description as string}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{wo.description as string}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-medium ${
@@ -788,13 +788,13 @@ export default function Dashboard() {
                     (wo.priority as number) >= 3 ? 'bg-amber-100 text-amber-700' :
                     'bg-blue-100 text-blue-700'
                   }`}>P{wo.priority as number}</span>
-                  <div className="text-[10px] text-gray-400 mt-0.5">
+                  <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
                     {wo.scheduled_date ? new Date(wo.scheduled_date as string).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' }) : '-'}
                   </div>
                 </div>
               </div>
             )) : (
-              <p className="text-center py-4 text-gray-400 text-sm">{t('dashboard.noQueue')}</p>
+              <p className="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noQueue')}</p>
             )}
           </div>
         </Card>
@@ -819,7 +819,7 @@ export default function Dashboard() {
                 </div>
               )
             }) : (
-              <p className="text-center py-4 text-gray-400 text-sm">{t('dashboard.noPredictiveAlerts')}</p>
+              <p className="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">{t('dashboard.noPredictiveAlerts')}</p>
             )}
           </div>
         </Card>
@@ -853,10 +853,10 @@ export default function Dashboard() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left py-2 text-gray-500 font-medium">{t('dashboard.month')}</th>
-                  <th className="text-right py-2 text-gray-500 font-medium">{t('dashboard.totalCost')}</th>
-                  <th className="text-right py-2 text-gray-500 font-medium">{t('dashboard.totalWos')}</th>
-                  <th className="text-right py-2 text-gray-500 font-medium">{t('dashboard.avgCost')}</th>
+                  <th className="text-left py-2 text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.month')}</th>
+                  <th className="text-right py-2 text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.totalCost')}</th>
+                  <th className="text-right py-2 text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.totalWos')}</th>
+                  <th className="text-right py-2 text-gray-600 dark:text-gray-300 font-medium">{t('dashboard.avgCost')}</th>
                   <th className="py-2 w-24"></th>
                 </tr>
               </thead>
@@ -878,7 +878,7 @@ export default function Dashboard() {
                     </tr>
                   )
                 }) : (
-                  <tr><td colSpan={5} className="text-center py-4 text-gray-400">{t('dashboard.noCostData')}</td></tr>
+                  <tr><td colSpan={5} className="text-center py-4 text-gray-500 dark:text-gray-400">{t('dashboard.noCostData')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -902,19 +902,19 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-blue-50 rounded-lg p-3 text-center">
                 <div className="text-xl font-bold text-blue-700">{String(flow.total ?? '-')}</div>
-                <div className="text-xs text-gray-500">{t('dashboard.totalWos')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('dashboard.totalWos')}</div>
               </div>
               <div className="bg-green-50 rounded-lg p-3 text-center">
                 <div className="text-xl font-bold text-green-700">{String(flow.completed ?? '-')}</div>
-                <div className="text-xs text-gray-500">{t('dashboard.completed')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('dashboard.completed')}</div>
               </div>
               <div className="bg-orange-50 rounded-lg p-3 text-center">
                 <div className="text-xl font-bold text-orange-700">{String(byType.preventive ?? '-')}</div>
-                <div className="text-xs text-gray-500">{t('dashboard.preventive')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('dashboard.preventive')}</div>
               </div>
               <div className="bg-red-50 rounded-lg p-3 text-center">
                 <div className="text-xl font-bold text-red-700">{String(byType.corrective ?? '-')}</div>
-                <div className="text-xs text-gray-500">{t('dashboard.corrective')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('dashboard.corrective')}</div>
               </div>
             </div>
 
@@ -938,12 +938,12 @@ export default function Dashboard() {
                   <p className="text-gray-800">
                     <Badge value={ev.event_type} /> en <span className="font-medium">{ev.die_number}</span>
                   </p>
-                  {ev.barcode_id && <p className="text-xs text-gray-500">Pieza: {ev.barcode_id}</p>}
-                  <p className="text-xs text-gray-400">{ev.performed_by_name} - {new Date(ev.created_at).toLocaleString('es-ES')}</p>
+                  {ev.barcode_id && <p className="text-xs text-gray-600 dark:text-gray-300">Pieza: {ev.barcode_id}</p>}
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{ev.performed_by_name} - {new Date(ev.created_at).toLocaleString('es-ES')}</p>
                 </div>
               </div>
             ))}
-            {(!activity || !Array.isArray(activity) || !activity.length) && <p className="text-gray-400 text-center py-6">{t('dashboard.noRecentActivity')}</p>}
+            {(!activity || !Array.isArray(activity) || !activity.length) && <p className="text-gray-500 dark:text-gray-400 text-center py-6">{t('dashboard.noRecentActivity')}</p>}
           </div>
         </Card>
       </div>}

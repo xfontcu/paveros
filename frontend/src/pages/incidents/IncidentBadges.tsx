@@ -45,7 +45,7 @@ export function RootCauseCell({ incident }: { incident: Incident }) {
       </span>
     )
   }
-  return <span className="text-gray-400">-</span>
+  return <span className="text-gray-500 dark:text-gray-400">-</span>
 }
 
 export function StatCard({ icon: Icon, label, value, color }: {
@@ -65,7 +65,7 @@ export function StatCard({ icon: Icon, label, value, color }: {
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-800">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

@@ -69,7 +69,7 @@ export default function SpareStockAlerts() {
             <AlertTriangle className="text-yellow-400" />
             {t('spareParts.alertsTitle')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {alerts.length} {t('spareParts.alertsTotal')} | {grouped.critical.length} {t('spareStockAlerts.criticals')}
           </p>
         </div>
@@ -115,10 +115,10 @@ export default function SpareStockAlerts() {
                     <TypeIcon size={18} className={`flex-shrink-0 mt-0.5 ${config.icon}`} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-medium text-gray-400 uppercase">{typeConfig ? t(typeConfig.labelKey) : alert.alert_type}</span>
-                        {alert.die_name && <span className="text-xs text-gray-500">| {t('spareStockAlerts.die')}: {alert.die_name}</span>}
-                        {alert.component_name && <span className="text-xs text-gray-500">| {alert.component_name}</span>}
-                        {alert.category && <span className="text-xs text-gray-500">| {alert.category}</span>}
+                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{typeConfig ? t(typeConfig.labelKey) : alert.alert_type}</span>
+                        {alert.die_name && <span className="text-xs text-gray-600 dark:text-gray-300">| {t('spareStockAlerts.die')}: {alert.die_name}</span>}
+                        {alert.component_name && <span className="text-xs text-gray-600 dark:text-gray-300">| {alert.component_name}</span>}
+                        {alert.category && <span className="text-xs text-gray-600 dark:text-gray-300">| {alert.category}</span>}
                       </div>
                       <p className="text-sm text-white mt-1">{alert.message}</p>
                       {alert.spare_code && (
@@ -167,7 +167,7 @@ export default function SpareStockAlerts() {
       {alerts.length === 0 && !loading && (
         <div className="text-center py-16">
           <Package size={48} className="mx-auto text-gray-700 mb-4" />
-          <p className="text-gray-500">{t('spareParts.noAlerts')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('spareParts.noAlerts')}</p>
           <p className="text-xs text-gray-600 mt-1">{t('spareStockAlerts.allLevelsOk')}</p>
         </div>
       )}

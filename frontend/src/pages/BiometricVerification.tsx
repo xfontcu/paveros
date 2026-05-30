@@ -53,7 +53,7 @@ export default function BiometricVerification() {
           <PageHeader
             onBack={() => navigate(-1)}
             title={<h1 className="text-2xl font-bold text-white">Verificación Biométrica</h1>}
-            subtitle={<span className="text-xs text-gray-400">WebAuthn FIDO2 — Verificación de identidad</span>}
+            subtitle={<span className="text-xs text-gray-500 dark:text-gray-400">WebAuthn FIDO2 — Verificación de identidad</span>}
             className="mb-6"
           />
 
@@ -127,7 +127,7 @@ export default function BiometricVerification() {
 
           <button
             onClick={() => navigate('/login')}
-            className="w-full text-xs text-gray-500 hover:text-gray-400"
+            className="w-full text-xs text-gray-600 dark:text-gray-300 hover:text-gray-400"
           >
             Volver a login
           </button>

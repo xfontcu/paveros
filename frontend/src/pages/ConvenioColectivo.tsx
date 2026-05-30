@@ -142,10 +142,10 @@ function SalaryGroupsTable({ groups }: { groups: SalaryGroup[] }) {
                 <td className="px-4 py-3 text-right text-gray-700">{g.extra_payments_count}</td>
                 <td className="px-4 py-3 text-right text-gray-700">{fmtEur(g.extra_payment_amount_eur)}</td>
                 <td className="px-4 py-3 text-right font-semibold text-green-700">{fmtEur(g.total_annual_eur)}</td>
-                <td className="px-4 py-3 text-center text-gray-500 text-xs">
+                <td className="px-4 py-3 text-center text-gray-600 dark:text-gray-300 text-xs">
                   {g.effective_date} — {g.expiry_date ?? t('convenioColectivo.active')}
                 </td>
-                <td className="px-4 py-3 text-gray-400">
+                <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                   {expanded === g.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                 </td>
               </tr>
@@ -217,7 +217,7 @@ function StaffBreakdownTable({
       {/* Search bar */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1 max-w-xs">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             placeholder={t('convenioColectivo.buscarEmpleado')}
@@ -228,14 +228,14 @@ function StaffBreakdownTable({
           {search && (
             <button
               onClick={() => onSearch('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600"
             >
               <X size={14} />
             </button>
           )}
         </div>
         {canEdit && (
-          <span className="text-xs text-gray-400">{t('convenioColectivo.clickRowToEdit')}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{t('convenioColectivo.clickRowToEdit')}</span>
         )}
       </div>
 
@@ -263,7 +263,7 @@ function StaffBreakdownTable({
                 >
                   <td className="px-4 py-3">
                     <div className="font-medium text-gray-900">{row.full_name}</div>
-                    <div className="text-xs text-gray-400">{row.employee_code}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">{row.employee_code}</div>
                   </td>
                   <td className="px-4 py-3 text-gray-600">{row.department_name ?? '—'}</td>
                   <td className="px-4 py-3">
@@ -287,7 +287,7 @@ function StaffBreakdownTable({
                     ) : row.group_code ? (
                       <span className="inline-block px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 rounded">{row.group_code}</span>
                     ) : (
-                      <span className="text-gray-400 text-xs">{t('convenioColectivo.unassigned')}</span>
+                      <span className="text-gray-500 dark:text-gray-400 text-xs">{t('convenioColectivo.unassigned')}</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right text-gray-700">
@@ -314,7 +314,7 @@ function StaffBreakdownTable({
                         className="w-28 border border-blue-300 rounded px-2 py-1 text-sm text-right focus:outline-none focus:ring-1 focus:ring-blue-400"
                       />
                     ) : (
-                      <span className={row.voluntary_monthly_eur > 0 ? 'text-green-600 font-medium' : 'text-gray-400'}>
+                      <span className={row.voluntary_monthly_eur > 0 ? 'text-green-600 font-medium' : 'text-gray-500 dark:text-gray-400'}>
                         {row.voluntary_monthly_eur > 0 ? fmtEur(row.voluntary_monthly_eur) : '—'}
                       </span>
                     )}
@@ -351,7 +351,7 @@ function StaffBreakdownTable({
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={canEdit ? 7 : 6} className="text-center py-12 text-gray-400">
+                <td colSpan={canEdit ? 7 : 6} className="text-center py-12 text-gray-500 dark:text-gray-400">
                   {t('convenioColectivo.noEmployeesFound')}
                 </td>
               </tr>
@@ -511,7 +511,7 @@ export default function ConvenioColectivo() {
               className={`px-5 py-2.5 text-sm font-medium capitalize transition-colors border-b-2 -mb-px ${
                 activeSection === sectionKey
                   ? 'border-blue-600 text-blue-700'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700'
               }`}
             >
               {sectionKey === 'grupos' ? t('convenio.salaryGroups') : sectionKey === 'empleados' ? t('convenio.employees') : t('convenio.summaryByDept')}
@@ -542,7 +542,7 @@ export default function ConvenioColectivo() {
         <Card>
           <div className="p-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="font-semibold text-gray-800">{t('convenio.salaryGroupAssignment')}</h2>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               {t('convenioColectivo.activeEmployeesCount', { count: breakdownData?.total ?? 0 })}
             </span>
           </div>
@@ -690,7 +690,7 @@ export default function ConvenioColectivo() {
 
       {!canView && (
         <Card>
-          <div className="p-12 text-center text-gray-400">
+          <div className="p-12 text-center text-gray-500 dark:text-gray-400">
             {t('convenio.accessRestricted')}
           </div>
         </Card>

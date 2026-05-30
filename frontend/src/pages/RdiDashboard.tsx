@@ -98,7 +98,7 @@ export default function RdiDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">{t('rdiDashboard.title')}</h1>
-          <p className="text-sm text-gray-500">{t('rdiDashboard.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('rdiDashboard.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <span className="px-3 py-1 text-xs bg-purple-100 text-purple-700 rounded-full font-medium">
@@ -123,7 +123,7 @@ export default function RdiDashboard() {
               className={`pb-2 px-1 text-sm font-medium border-b-2 transition ${
                 tab === tb.key
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700'
               }`}
             >
               {tb.label}
@@ -133,7 +133,7 @@ export default function RdiDashboard() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-400">{t('rdiDashboard.loading')}</div>
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('rdiDashboard.loading')}</div>
       ) : (
         <>
           {/* PIPELINE TRL */}
@@ -219,7 +219,7 @@ export default function RdiDashboard() {
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`text-xs ${p.confidentiality === 'secret' ? 'text-red-600 font-bold' : 'text-gray-500'}`}>
+                          <span className={`text-xs ${p.confidentiality === 'secret' ? 'text-red-600 font-bold' : 'text-gray-600 dark:text-gray-300'}`}>
                             {p.confidentiality === 'secret' ? t('rdiDashboard.secret') : p.confidentiality}
                           </span>
                         </td>
@@ -245,7 +245,7 @@ export default function RdiDashboard() {
                 </tbody>
               </table>
               {projects.length === 0 && (
-                <div className="text-center py-8 text-gray-400">{t('rdiDashboard.noProjects')}</div>
+                <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiDashboard.noProjects')}</div>
               )}
             </div>
           )}
@@ -292,7 +292,7 @@ export default function RdiDashboard() {
                 </tbody>
               </table>
               {innovations.length === 0 && (
-                <div className="text-center py-8 text-gray-400">{t('rdiDashboard.noInnovations')}</div>
+                <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiDashboard.noInnovations')}</div>
               )}
             </div>
           )}
@@ -317,7 +317,7 @@ export default function RdiDashboard() {
                       <td className="px-4 py-3 font-mono text-xs">{tw.watch_code}</td>
                       <td className="px-4 py-3">
                         <div className="font-medium">{tw.title}</div>
-                        {tw.summary && <div className="text-xs text-gray-400 mt-1 truncate max-w-md">{tw.summary}</div>}
+                        {tw.summary && <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate max-w-md">{tw.summary}</div>}
                       </td>
                       <td className="px-4 py-3 text-center">
                         <span className="px-2 py-0.5 rounded text-xs bg-blue-100 text-blue-700">{tw.domain}</span>
@@ -345,7 +345,7 @@ export default function RdiDashboard() {
                 </tbody>
               </table>
               {techWatch.length === 0 && (
-                <div className="text-center py-8 text-gray-400">{t('rdiDashboard.noTechWatch')}</div>
+                <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiDashboard.noTechWatch')}</div>
               )}
             </div>
           )}
@@ -387,7 +387,7 @@ export default function RdiDashboard() {
                         <span className={`text-xs font-medium ${
                           ip.confidentiality === 'secret' ? 'text-red-600' :
                           ip.confidentiality === 'confidential' ? 'text-orange-600' :
-                          'text-gray-500'
+                          'text-gray-600 dark:text-gray-300'
                         }`}>{ip.confidentiality}</span>
                       </td>
                     </tr>
@@ -395,7 +395,7 @@ export default function RdiDashboard() {
                 </tbody>
               </table>
               {ipAssets.length === 0 && (
-                <div className="text-center py-8 text-gray-400">{t('rdiDashboard.noIp')}</div>
+                <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiDashboard.noIp')}</div>
               )}
             </div>
           )}
@@ -432,9 +432,9 @@ export default function RdiDashboard() {
 function KpiCard({ label, value, suffix }: { label: string; value: string | number; suffix?: string }) {
   return (
     <div className="bg-white rounded-lg shadow p-4">
-      <div className="text-xs text-gray-500 mb-1">{label}</div>
+      <div className="text-xs text-gray-600 dark:text-gray-300 mb-1">{label}</div>
       <div className="text-xl font-bold text-gray-800">
-        {value} {suffix && <span className="text-xs font-normal text-gray-400">{suffix}</span>}
+        {value} {suffix && <span className="text-xs font-normal text-gray-500 dark:text-gray-400">{suffix}</span>}
       </div>
     </div>
   )
@@ -443,7 +443,7 @@ function KpiCard({ label, value, suffix }: { label: string; value: string | numb
 function BudgetCard({ label, value, color }: { label: string; value: number; color: string }) {
   return (
     <div className="bg-gray-50 rounded-lg p-4">
-      <div className="text-xs text-gray-500 mb-2">{label}</div>
+      <div className="text-xs text-gray-600 dark:text-gray-300 mb-2">{label}</div>
       <div className="text-lg font-bold">{(value || 0).toLocaleString()} EUR</div>
       <div className={`h-1 rounded-full mt-2 ${color}`} style={{ width: '100%' }} />
     </div>

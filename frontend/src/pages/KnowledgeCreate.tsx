@@ -196,7 +196,7 @@ export default function KnowledgeCreate() {
               placeholder={t('knowledgeCreate.tagsPlaceholder')}
               className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
             />
-            <p className="text-xs text-gray-400 mt-1">{t('knowledgeCreate.tagsHelp')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('knowledgeCreate.tagsHelp')}</p>
           </div>
 
           {/* Link to object */}
@@ -222,7 +222,7 @@ export default function KnowledgeCreate() {
                 className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue disabled:opacity-50"
               />
             </div>
-            <p className="text-xs text-gray-400 mt-1">{t('knowledgeCreate.linkObjectHelp')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('knowledgeCreate.linkObjectHelp')}</p>
           </div>
 
           {/* Error */}

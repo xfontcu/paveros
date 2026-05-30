@@ -48,7 +48,7 @@ export default function LoadingSpinner({
         />
       </svg>
       {text && (
-        <p className={`text-gray-500 ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>
+        <p className={`text-gray-600 dark:text-gray-300 ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>
           {text}
         </p>
       )}

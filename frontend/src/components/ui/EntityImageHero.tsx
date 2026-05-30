@@ -65,7 +65,7 @@ export function EntityImageHero({
 
   if (!primary) {
     return (
-      <div className={`w-full ${heightClass} bg-gray-50 border border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-400`}>
+      <div className={`w-full ${heightClass} bg-gray-50 border border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-500 dark:text-gray-400`}>
         <Camera className="w-10 h-10 mb-2 opacity-50" />
         <span className="text-sm">Sin imagen</span>
       </div>

@@ -31,7 +31,7 @@ export default function DecisionesTab({ meetingId }: { meetingId: string }) {
     <Card title={`Decisiones (${decisions.length})`} icon={<Lightbulb size={18} />}>
       <div className="space-y-3">
         {decisions.length === 0 && !showForm && (
-          <p className="text-sm text-gray-400 text-center py-4">Sin decisiones registradas</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">Sin decisiones registradas</p>
         )}
 
         {decisions.map((d, idx) => (
@@ -52,7 +52,7 @@ export default function DecisionesTab({ meetingId }: { meetingId: string }) {
               </button>
             )}
             {Boolean(d.created_at) && (
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {new Date(String(d.created_at)).toLocaleDateString('es-ES')}
                 {Boolean(d.creado_por) && ` - ${String(d.creado_por)}`}
               </p>

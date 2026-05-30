@@ -130,7 +130,7 @@ export default function ComponentNew() {
       <div className="bg-white rounded-lg shadow border border-gray-200 p-5 space-y-5">
         {/* Identidad */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Identidad</h2>
+          <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">Identidad</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Troquel *</span>
@@ -164,7 +164,7 @@ export default function ComponentNew() {
 
         {/* Material */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Material y recubrimiento</h2>
+          <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">Material y recubrimiento</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Material *</span>
@@ -187,7 +187,7 @@ export default function ComponentNew() {
 
         {/* Dimensiones */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Dimensiones (opcional)</h2>
+          <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">Dimensiones (opcional)</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Longitud nominal (mm)</span>
@@ -209,7 +209,7 @@ export default function ComponentNew() {
 
         {/* Comercial */}
         <section>
-          <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Comercial y stock</h2>
+          <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">Comercial y stock</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs text-gray-600">Proveedor</span>

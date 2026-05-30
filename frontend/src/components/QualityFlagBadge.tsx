@@ -92,7 +92,7 @@ export default function QualityFlagBadge({ flags, onAcknowledge, compact = false
         <div className="absolute right-0 top-full mt-2 z-50 w-96 bg-gray-800 border border-gray-600 rounded-xl shadow-2xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-gray-700">
             <span className="text-sm font-bold text-white">Quality Flags</span>
-            <button onClick={() => setExpanded(false)} className="text-gray-400 hover:text-white">
+            <button onClick={() => setExpanded(false)} className="text-gray-500 dark:text-gray-400 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -115,13 +115,13 @@ export default function QualityFlagBadge({ flags, onAcknowledge, compact = false
                       </div>
                       <p className="text-xs text-gray-300 mt-0.5">{flag.title}</p>
                       {flag.detail && (
-                        <p className="text-[11px] text-gray-500 mt-1">{flag.detail}</p>
+                        <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-1">{flag.detail}</p>
                       )}
                       {flag.metric_value !== null && flag.metric_value !== undefined && (
-                        <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-500">
-                          <span>Valor: <strong className="text-gray-400">{flag.metric_value}</strong></span>
+                        <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-600 dark:text-gray-300">
+                          <span>Valor: <strong className="text-gray-500 dark:text-gray-400">{flag.metric_value}</strong></span>
                           {flag.metric_threshold !== null && flag.metric_threshold !== undefined && (
-                            <span>Umbral: <strong className="text-gray-400">{flag.metric_threshold}</strong></span>
+                            <span>Umbral: <strong className="text-gray-500 dark:text-gray-400">{flag.metric_threshold}</strong></span>
                           )}
                         </div>
                       )}
@@ -129,7 +129,7 @@ export default function QualityFlagBadge({ flags, onAcknowledge, compact = false
                     {onAcknowledge && (
                       <button
                         onClick={() => onAcknowledge(flag.flag_id)}
-                        className="flex-shrink-0 p-1.5 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-400 hover:text-green-400 transition-colors"
+                        className="flex-shrink-0 p-1.5 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-500 dark:text-gray-400 hover:text-green-400 transition-colors"
                         title="Marcar como revisado"
                       >
                         <CheckCircle2 className="w-4 h-4" />

@@ -113,9 +113,9 @@ function TimelineEntry({ node, isLast }: { node: TimelineNode; isLast: boolean }
               <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${cfg.bg} ${cfg.color}`}>
                 {t(cfg.labelKey)}
               </span>
-              <span className="text-xs text-gray-500">L{node.chain_level}</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300">L{node.chain_level}</span>
             </div>
-            <div className="flex items-center gap-2 text-gray-500">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
               {node.created_at && (
                 <span className="text-[10px]">
                   {new Date(node.created_at).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
@@ -125,7 +125,7 @@ function TimelineEntry({ node, isLast }: { node: TimelineNode; isLast: boolean }
             </div>
           </div>
           <p className="text-sm text-gray-200 mt-1">{typeLabel}</p>
-          <p className="text-xs text-gray-400 truncate">{node.title}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{node.title}</p>
         </button>
 
         {/* Expanded details */}
@@ -133,7 +133,7 @@ function TimelineEntry({ node, isLast }: { node: TimelineNode; isLast: boolean }
           <div className="mt-2 bg-gray-900/60 border border-gray-800 rounded-xl p-3 space-y-2">
             {node.header_snapshot && Object.keys(node.header_snapshot).length > 0 && (
               <div>
-                <p className="text-[10px] text-gray-500 uppercase mb-1">{t('cascadeTimeline.header')}</p>
+                <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase mb-1">{t('cascadeTimeline.header')}</p>
                 <div className="flex flex-wrap gap-1">
                   {Object.entries(node.header_snapshot).map(([k, v]) => (
                     <span key={k} className="text-[10px] bg-gray-800 rounded px-1.5 py-0.5 text-gray-300">
@@ -236,7 +236,7 @@ export default function CascadeTimeline() {
           <Clock className="w-7 h-7 text-blue-400" />
           <div>
             <h1 className="text-2xl font-bold">{t('cascadeTimeline.title')}</h1>
-            <p className="text-sm text-gray-400">{t('cascadeTimeline.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('cascadeTimeline.subtitle')}</p>
           </div>
         </div>
         <button
@@ -250,7 +250,7 @@ export default function CascadeTimeline() {
       {/* Quick access: recent cascades */}
       {cascadeProgress.length > 0 && !rootId && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-400 mb-3">{t('cascadeTimeline.recentCascades')}</h3>
+          <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3">{t('cascadeTimeline.recentCascades')}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {cascadeProgress.slice(0, 6).map(cp => (
               <button
@@ -260,7 +260,7 @@ export default function CascadeTimeline() {
               >
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-mono text-blue-400">{cp.root_code}</span>
-                  <span className="text-[10px] text-gray-500">{cp.total_documents} {t('cascadeTimeline.docs')}</span>
+                  <span className="text-[10px] text-gray-600 dark:text-gray-300">{cp.total_documents} {t('cascadeTimeline.docs')}</span>
                 </div>
                 <p className="text-xs text-gray-300 truncate">{cp.root_title}</p>
                 <div className="w-full bg-gray-800 rounded-full h-1.5 mt-2">
@@ -281,7 +281,7 @@ export default function CascadeTimeline() {
       {/* Search */}
       <form onSubmit={handleSearch} className="flex items-center gap-3 mb-6 max-w-xl">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             placeholder={t('cascadeTimeline.idDelDocumentoRaiz')}
@@ -309,7 +309,7 @@ export default function CascadeTimeline() {
         <div className="max-w-2xl">
           {/* Stats bar */}
           <div className="flex items-center gap-4 mb-6 flex-wrap">
-            <span className="text-sm text-gray-400">{totalDocs} {t('cascadeTimeline.documents')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{totalDocs} {t('cascadeTimeline.documents')}</span>
             {Object.entries(byStatus).map(([status, count]) => {
               const cfg = statusConfig[status] || statusConfig.borrador
               return (
@@ -331,14 +331,14 @@ export default function CascadeTimeline() {
       )}
 
       {!loading && nodes.length === 0 && rootId && !error && (
-        <div className="text-center py-20 text-gray-500">
+        <div className="text-center py-20 text-gray-600 dark:text-gray-300">
           <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>{t('cascadeTimeline.noDocuments')}</p>
         </div>
       )}
 
       {!loading && !rootId && cascadeProgress.length === 0 && (
-        <div className="text-center py-20 text-gray-500">
+        <div className="text-center py-20 text-gray-600 dark:text-gray-300">
           <Clock className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>{t('cascadeTimeline.enterRootId')}</p>
         </div>

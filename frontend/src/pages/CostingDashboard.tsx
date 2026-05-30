@@ -66,7 +66,7 @@ function KpiCard({ label, value, icon: Icon, color, bg, border }: {
   return (
     <div className={clsx('rounded-2xl border p-5', bg, border)}>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-semibold text-gray-400">{label}</span>
+        <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">{label}</span>
         <Icon size={22} className={color} />
       </div>
       <p className={clsx('text-3xl font-bold', color)}>{value}</p>
@@ -122,15 +122,15 @@ export default function CostingDashboard() {
           <Calculator className="text-[#c8a96e]" size={28} />
           <div>
             <h1 className="text-2xl font-bold text-gray-100">{t('costingDashboard.title')}</h1>
-            <p className="text-xs text-gray-500">{t('costingDashboard.subtitle')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('costingDashboard.subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {lastRefresh.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
           </span>
           <button onClick={fetchAll} disabled={loading}
-            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('costingDashboard.refreshLabel')}>
+            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('costingDashboard.refreshLabel')}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
         </div>
@@ -139,9 +139,9 @@ export default function CostingDashboard() {
       {/* Tasa hora central */}
       {rate && (
         <div className="bg-gradient-to-br from-[#c8a96e]/20 to-[#c8a96e]/5 rounded-2xl border border-[#c8a96e]/30 p-8 text-center">
-          <p className="text-sm text-gray-400 mb-2">{t('costingDashboard.hourlyRateLabel')} {rate.fiscal_year}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{t('costingDashboard.hourlyRateLabel')} {rate.fiscal_year}</p>
           <p className="text-6xl font-black text-[#c8a96e]">{fmtEur(rate.tasa_hora_eur)}</p>
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
             {t('costingDashboard.withProfitMargin')}: <span className="text-[#c8a96e] font-semibold">{fmtEur(rate.tasa_hora_con_beneficio_eur)}</span>
           </p>
           <p className="text-xs text-gray-600 mt-1">{rate.empresa}</p>
@@ -165,7 +165,7 @@ export default function CostingDashboard() {
         <h2 className="text-base font-semibold text-gray-300 mb-3">{t('costingDashboard.searchDieLabel')}</h2>
         <div className="flex gap-3">
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input
               type="text"
               value={dieSearch}
@@ -190,12 +190,12 @@ export default function CostingDashboard() {
             <h2 className="text-base font-semibold text-gray-300">{t('costingDashboard.costCenters')}</h2>
           </div>
           {centers.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('costingDashboard.noCostCenters')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('costingDashboard.noCostCenters')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('costingDashboard.costCenterCode')}</th>
                     <th className="py-2 text-left">{t('costingDashboard.costCenterName')}</th>
                     <th className="py-2 text-right">{t('costingDashboard.costCenterBudget')}</th>
@@ -212,7 +212,7 @@ export default function CostingDashboard() {
                       <tr key={cc.code} className="border-b border-gray-800/50 hover:bg-gray-800/30">
                         <td className="py-2 text-[#c8a96e] font-mono text-xs">{cc.code}</td>
                         <td className="py-2 text-gray-300">{cc.name}</td>
-                        <td className="py-2 text-right text-gray-400">{fmtEur(cc.budget_annual_eur)}</td>
+                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(cc.budget_annual_eur)}</td>
                         <td className="py-2 text-right text-gray-300 font-medium">{fmtEur(cc.gasto_real)}</td>
                         <td className="py-2 text-right">
                           {pct != null ? (
@@ -239,12 +239,12 @@ export default function CostingDashboard() {
             <h2 className="text-base font-semibold text-gray-300">{t('costingDashboard.topProjects')}</h2>
           </div>
           {topProjects.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('costingDashboard.noProjectData')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('costingDashboard.noProjectData')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('costingDashboard.projectOrder')}</th>
                     <th className="py-2 text-left">{t('costingDashboard.projectCustomer')}</th>
                     <th className="py-2 text-right">{t('costingDashboard.projectSales')}</th>
@@ -257,8 +257,8 @@ export default function CostingDashboard() {
                     <tr key={p.order_number} className="border-b border-gray-800/50 hover:bg-gray-800/30">
                       <td className="py-2 text-[#c8a96e] font-medium">{p.order_number}</td>
                       <td className="py-2 text-gray-300 truncate max-w-[120px]">{p.customer_name}</td>
-                      <td className="py-2 text-right text-gray-400">{fmtEur(p.precio_venta)}</td>
-                      <td className="py-2 text-right text-gray-400">{fmtEur(p.coste_total)}</td>
+                      <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(p.precio_venta)}</td>
+                      <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(p.coste_total)}</td>
                       <td className="py-2 text-right">
                         <span className={clsx('font-semibold',
                           p.margen_pct >= 20 ? 'text-green-400' : p.margen_pct >= 10 ? 'text-yellow-400' : 'text-red-400'

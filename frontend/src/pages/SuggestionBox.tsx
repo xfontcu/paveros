@@ -145,7 +145,7 @@ const STATUS_CONFIG: Record<string, { color: string }> = {
 
 function CategoryBadge({ category, t }: { category: string; t: (key: string) => string }) {
   const cat = CATEGORIES.find(c => c.value === category)
-  if (!cat) return <span className="text-xs text-gray-500">{category}</span>
+  if (!cat) return <span className="text-xs text-gray-600 dark:text-gray-300">{category}</span>
   const Icon = cat.icon
   return (
     <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium', cat.color)}>
@@ -297,7 +297,7 @@ export default function SuggestionBox() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">{t('suggestionBox.title')}</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('suggestionBox.subtitle')}
             </p>
           </div>
@@ -328,7 +328,7 @@ export default function SuggestionBox() {
           <option value="">{t('suggestionBox.allStatuses')}</option>
           {Object.keys(STATUS_CONFIG).map(k => <option key={k} value={k}>{getStatusLabel(t, k)}</option>)}
         </select>
-        <span className="text-sm text-gray-400 ml-auto">
+        <span className="text-sm text-gray-500 dark:text-gray-400 ml-auto">
           {suggestions.length} {suggestions.length !== 1 ? t('suggestionBox.entries') : t('suggestionBox.entry')}
         </span>
       </div>
@@ -341,21 +341,21 @@ export default function SuggestionBox() {
       ) : suggestions.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
           <Lightbulb size={40} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-gray-500">{t('suggestionBox.emptyState')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('suggestionBox.emptyState')}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
           <table className="w-full">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-16">#</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">{t('suggestionBox.date')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">{t('suggestionBox.type')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-32">{t('suggestionBox.category')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('common.title')}</th>
-                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-16">{t('suggestionBox.priority')}</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-24">{t('suggestionBox.status')}</th>
-                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-16">{t('suggestionBox.response')}</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-16">#</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-24">{t('suggestionBox.date')}</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-24">{t('suggestionBox.type')}</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-32">{t('suggestionBox.category')}</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('common.title')}</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-16">{t('suggestionBox.priority')}</th>
+                <th className="text-left px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-24">{t('suggestionBox.status')}</th>
+                <th className="text-center px-4 py-3 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider w-16">{t('suggestionBox.response')}</th>
               </tr>
             </thead>
             <tbody>
@@ -391,7 +391,7 @@ export default function SuggestionBox() {
                 <h2 className="text-lg font-bold text-gray-800">{t('suggestionBox.yourVoiceInPaver')}</h2>
               </div>
               <button onClick={() => setShowCreate(false)} className="p-1 hover:bg-gray-100 rounded-lg">
-                <X size={18} className="text-gray-400" />
+                <X size={18} className="text-gray-500 dark:text-gray-400" />
               </button>
             </div>
             <form onSubmit={handleCreate} className="p-6 space-y-4">
@@ -441,7 +441,7 @@ export default function SuggestionBox() {
               {/* Title */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('common.title')} * <span className="text-xs text-gray-400 font-normal">{t('suggestionBox.minCharacters5')}</span>
+                  {t('common.title')} * <span className="text-xs text-gray-500 dark:text-gray-400 font-normal">{t('suggestionBox.minCharacters5')}</span>
                 </label>
                 <input type="text" value={formTitle} onChange={e => setFormTitle(e.target.value)}
                   placeholder={t('suggestionBox.resumenBreve')} required minLength={5} maxLength={200}
@@ -451,7 +451,7 @@ export default function SuggestionBox() {
               {/* Description */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  {t('suggestionBox.description')} * <span className="text-xs text-gray-400 font-normal">{t('suggestionBox.minCharacters10')}</span>
+                  {t('suggestionBox.description')} * <span className="text-xs text-gray-500 dark:text-gray-400 font-normal">{t('suggestionBox.minCharacters10')}</span>
                 </label>
                 <textarea value={formDescription} onChange={e => setFormDescription(e.target.value)}
                   placeholder={t('suggestionBox.descriptionPlaceholder')}
@@ -564,13 +564,13 @@ function SuggestionRow({
           expanded ? 'bg-amber-50/50' : 'hover:bg-gray-50/50',
           s.involves_department_head && 'border-l-2 border-l-red-400',
         )}>
-        <td className="px-4 py-3 text-xs text-gray-400 font-mono">{s.proposal_code || index + 1}</td>
-        <td className="px-4 py-3 text-xs text-gray-500">{formatDate(s.created_at)}</td>
+        <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 font-mono">{s.proposal_code || index + 1}</td>
+        <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">{formatDate(s.created_at)}</td>
         <td className="px-4 py-3"><EntryTypeBadge entryType={s.entry_type || 'mejora'} t={t} /></td>
         <td className="px-4 py-3"><CategoryBadge category={s.category} t={t} /></td>
         <td className="px-4 py-3">
           <div className="text-sm font-medium text-gray-800 truncate max-w-xs">{s.title}</div>
-          {s.is_anonymous && <span className="text-[10px] text-gray-400 italic">{t('suggestionBox.anonymous')}</span>}
+          {s.is_anonymous && <span className="text-[10px] text-gray-500 dark:text-gray-400 italic">{t('suggestionBox.anonymous')}</span>}
         </td>
         <td className="px-4 py-3 text-center"><PriorityBadge priority={s.priority || 'media'} t={t} /></td>
         <td className="px-4 py-3"><StatusBadge status={s.status} t={t} /></td>
@@ -605,13 +605,13 @@ function SuggestionRow({
 
               {/* Description */}
               <div>
-                <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{t('suggestionBox.description')}</h4>
+                <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1">{t('suggestionBox.description')}</h4>
                 <p className="text-sm text-gray-700 whitespace-pre-wrap">{s.description}</p>
               </div>
 
               {s.expected_benefit && (
                 <div>
-                  <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{t('suggestionBox.expectedBenefit')}</h4>
+                  <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1">{t('suggestionBox.expectedBenefit')}</h4>
                   <p className="text-sm text-gray-600">{s.expected_benefit}</p>
                 </div>
               )}
@@ -642,8 +642,8 @@ function SuggestionRow({
                   <div className="flex items-center gap-2 mb-1">
                     <MessageSquare size={14} className="text-green-600" />
                     <span className="text-xs font-semibold text-green-700">{t('suggestionBox.managementResponse')}</span>
-                    {s.responded_at && <span className="text-[10px] text-gray-400">({formatDate(s.responded_at)})</span>}
-                    {s.responder_name && <span className="text-[10px] text-gray-400">- {s.responder_name}</span>}
+                    {s.responded_at && <span className="text-[10px] text-gray-500 dark:text-gray-400">({formatDate(s.responded_at)})</span>}
+                    {s.responder_name && <span className="text-[10px] text-gray-500 dark:text-gray-400">- {s.responder_name}</span>}
                   </div>
                   <p className="text-sm text-gray-700">{s.response_text}</p>
                 </div>
@@ -676,7 +676,7 @@ function SuggestionRow({
                     rows={3} autoFocus />
                   <div className="flex justify-end gap-2">
                     <button onClick={onCancelRespond}
-                      className="px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-100 rounded-lg">{t('common.cancel')}</button>
+                      className="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-100 rounded-lg">{t('common.cancel')}</button>
                     <button onClick={onSubmitRespond} disabled={submitting || !responseText.trim()}
                       className="flex items-center gap-1 px-3 py-1.5 bg-green-500 text-white rounded-lg text-xs font-medium hover:bg-green-600 disabled:opacity-50 transition-colors">
                       <Send size={11} /> {t('suggestionBox.sendResponse')}

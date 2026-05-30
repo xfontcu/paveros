@@ -44,7 +44,7 @@ export default function BcpDashboard() {
     queryFn: () => api.get('/spare-parts/bcp/critical-components').then(r => r.data),
     refetchInterval: 60000,
   })
-  if (isLoading) return <div className="p-6 text-gray-400">Cargando…</div>
+  if (isLoading) return <div className="p-6 text-gray-500 dark:text-gray-400">Cargando…</div>
   if (!data) return null
   return (
     <div className="p-6 space-y-6 min-h-screen bg-gray-950 text-gray-100">
@@ -56,7 +56,7 @@ export default function BcpDashboard() {
             BCP — Componentes críticos de continuidad
           </span>
         }
-        subtitle={<span className="text-gray-400">ISO 22301 §8.3 · V590 · wear A/B × lead-time × supplier · refresca 60s</span>}
+        subtitle={<span className="text-gray-500 dark:text-gray-400">ISO 22301 §8.3 · V590 · wear A/B × lead-time × supplier · refresca 60s</span>}
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -96,7 +96,7 @@ export default function BcpDashboard() {
             </thead>
             <tbody>
               {data.items.length === 0 ? (
-                <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-500">Sin componentes en riesgo BCP — situación óptima</td></tr>
+                <tr><td colSpan={9} className="px-3 py-6 text-center text-gray-600 dark:text-gray-300">Sin componentes en riesgo BCP — situación óptima</td></tr>
               ) : data.items.map(r => {
                 const m = meta[r.bcp_risk_level]
                 return (

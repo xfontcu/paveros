@@ -185,11 +185,11 @@ export default function AiItChat() {
               }`}
             >
               <div className="flex items-center gap-2">
-                <MessageSquare size={14} className={activeConvoId === convo.id ? 'text-amber-400' : 'text-gray-500'} />
+                <MessageSquare size={14} className={activeConvoId === convo.id ? 'text-amber-400' : 'text-gray-600 dark:text-gray-300'} />
                 <span className="text-sm text-gray-200 truncate flex-1">{convo.title}</span>
               </div>
               <div className="flex items-center gap-2 mt-0.5 ml-5">
-                <span className="text-[10px] text-gray-500">
+                <span className="text-[10px] text-gray-600 dark:text-gray-300">
                   {new Date(convo.updated_at).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
                 </span>
                 <span className="text-[10px] text-gray-600">{convo.message_count} msg</span>
@@ -197,7 +197,7 @@ export default function AiItChat() {
             </button>
           ))}
           {(!conversations || conversations.length === 0) && (
-            <div className="p-4 text-center text-xs text-gray-500">
+            <div className="p-4 text-center text-xs text-gray-600 dark:text-gray-300">
               {t('aiItChat.noConversations')}
             </div>
           )}
@@ -228,7 +228,7 @@ export default function AiItChat() {
                   <option key="__loading__" value="">{t('aiItChat.loadingModels')}</option>
                 )}
               </select>
-              <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+              <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 pointer-events-none" />
             </div>
           </div>
 
@@ -242,7 +242,7 @@ export default function AiItChat() {
             <button
               onClick={() => togglePanel('sql')}
               className={`p-2 rounded-lg transition-colors ${
-                rightPanel === 'sql' ? 'bg-amber-700 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                rightPanel === 'sql' ? 'bg-amber-700 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-800'
               }`}
               title="SQL Sandbox"
             >
@@ -251,7 +251,7 @@ export default function AiItChat() {
             <button
               onClick={() => togglePanel('vision')}
               className={`p-2 rounded-lg transition-colors ${
-                rightPanel === 'vision' ? 'bg-amber-700 text-white' : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                rightPanel === 'vision' ? 'bg-amber-700 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-800'
               }`}
               title={t('aiItChat.visionInspectorTitle')}
             >
@@ -260,7 +260,7 @@ export default function AiItChat() {
             {rightPanel && (
               <button
                 onClick={() => setRightPanel(null)}
-                className="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
                 title={t('aiItChat.closePanel')}
               >
                 <PanelRightClose size={16} />
@@ -272,7 +272,7 @@ export default function AiItChat() {
         {/* Messages area */}
         <div className="flex-1 overflow-y-auto px-4 py-4">
           {!activeConvoId && (
-            <div className="h-full flex flex-col items-center justify-center text-gray-500">
+            <div className="h-full flex flex-col items-center justify-center text-gray-600 dark:text-gray-300">
               <Terminal size={48} className="mb-4 opacity-20" />
               <p className="text-sm">{t('aiItChat.selectOrCreate')}</p>
             </div>
@@ -285,7 +285,7 @@ export default function AiItChat() {
           )}
 
           {activeConvoId && messages && messages.length === 0 && !messagesLoading && (
-            <div className="h-full flex flex-col items-center justify-center text-gray-500">
+            <div className="h-full flex flex-col items-center justify-center text-gray-600 dark:text-gray-300">
               <Brain size={48} className="mb-4 opacity-20" />
               <p className="text-sm mb-1">{t('aiItChat.emptyConversation')}</p>
               <p className="text-xs text-gray-600">{t('aiItChat.writeMessage')}</p>
@@ -306,7 +306,7 @@ export default function AiItChat() {
           {sendMutation.isPending && (
             <div className="flex justify-start mb-3">
               <div className="bg-gray-800 border border-gray-700 rounded-2xl rounded-bl-md px-4 py-3">
-                <div className="flex items-center gap-2 text-gray-400 text-sm">
+                <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 text-sm">
                   <Loader2 size={14} className="animate-spin" />
                   <span>{t('aiItChat.thinking')}</span>
                 </div>
@@ -324,7 +324,7 @@ export default function AiItChat() {
               <img src={imagePreview} alt={t('aiItChat.attachment')} className="h-12 rounded object-contain" />
               <button
                 onClick={() => { setImageFile(null); setImagePreview(null) }}
-                className="p-1 text-gray-400 hover:text-red-400 transition-colors"
+                className="p-1 text-gray-500 dark:text-gray-400 hover:text-red-400 transition-colors"
               >
                 <X size={14} />
               </button>
@@ -343,7 +343,7 @@ export default function AiItChat() {
             {/* Image upload button */}
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 text-gray-400 hover:text-amber-400 hover:bg-gray-800 rounded-lg transition-colors flex-shrink-0"
+              className="p-2.5 text-gray-500 dark:text-gray-400 hover:text-amber-400 hover:bg-gray-800 rounded-lg transition-colors flex-shrink-0"
               title={t('aiItChat.attachImageTitle')}
             >
               <ImageIcon size={18} />

@@ -95,7 +95,7 @@ export default function QuotationCreate() {
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-6 space-y-5">
         {/* Customer selector */}
         <div>
-          <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.customer')} *</label>
+          <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.customer')} *</label>
           {selectedCustomer ? (
             <div className="flex items-center justify-between px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg">
               <span className="text-sm text-gray-200">
@@ -103,14 +103,14 @@ export default function QuotationCreate() {
               </span>
               <button
                 onClick={() => { setForm(p => ({ ...p, customer_id: '' })); setShowCustomerDropdown(false) }}
-                className="text-xs text-gray-500 hover:text-gray-300"
+                className="text-xs text-gray-600 dark:text-gray-300 hover:text-gray-300"
               >
                 {t('quotationCreate.change')}
               </button>
             </div>
           ) : (
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
               <input
                 type="text"
                 value={customerSearch}
@@ -132,7 +132,7 @@ export default function QuotationCreate() {
                       className="w-full text-left px-3 py-2 text-sm text-gray-200 hover:bg-gray-700/50 transition-colors"
                     >
                       <span className="font-medium">{String(c.customer_name)}</span>
-                      <span className="ml-2 text-xs text-gray-500">{String(c.customer_code)}</span>
+                      <span className="ml-2 text-xs text-gray-600 dark:text-gray-300">{String(c.customer_code)}</span>
                     </button>
                   ))}
                 </div>
@@ -143,7 +143,7 @@ export default function QuotationCreate() {
 
         {/* Type */}
         <div>
-          <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.quotationType')} *</label>
+          <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.quotationType')} *</label>
           <select
             value={form.quotation_type}
             onChange={e => setForm(p => ({ ...p, quotation_type: e.target.value }))}
@@ -157,7 +157,7 @@ export default function QuotationCreate() {
 
         {/* Part description */}
         <div>
-          <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.partDescription')} *</label>
+          <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.partDescription')} *</label>
           <textarea
             value={form.part_description}
             onChange={e => setForm(p => ({ ...p, part_description: e.target.value }))}
@@ -170,7 +170,7 @@ export default function QuotationCreate() {
         {/* Material + Volume */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.material')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.material')}</label>
             <input
               type="text"
               value={form.material_spec}
@@ -180,7 +180,7 @@ export default function QuotationCreate() {
             />
           </div>
           <div>
-            <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.annualVolume')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.annualVolume')}</label>
             <input
               type="number"
               value={form.annual_volume}
@@ -194,7 +194,7 @@ export default function QuotationCreate() {
         {/* Contact + Validity */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.customerContact')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.customerContact')}</label>
             <input
               type="text"
               value={form.customer_contact_name}
@@ -204,7 +204,7 @@ export default function QuotationCreate() {
             />
           </div>
           <div>
-            <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.validity')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.validity')}</label>
             <input
               type="number"
               value={form.validity_days}
@@ -216,7 +216,7 @@ export default function QuotationCreate() {
 
         {/* Notes */}
         <div>
-          <label className="text-sm text-gray-400 block mb-1">{t('quotationCreate.notes')}</label>
+          <label className="text-sm text-gray-500 dark:text-gray-400 block mb-1">{t('quotationCreate.notes')}</label>
           <textarea
             value={form.notes}
             onChange={e => setForm(p => ({ ...p, notes: e.target.value }))}

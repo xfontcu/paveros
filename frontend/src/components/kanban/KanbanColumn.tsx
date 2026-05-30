@@ -71,12 +71,12 @@ export default function KanbanColumn({ column, onDragStart, onDrop }: Props) {
           <div className="min-w-0">
             <h3 className="text-sm font-semibold text-white truncate">{column.name}</h3>
             {column.code && (
-              <p className="text-[10px] font-mono text-gray-500">{column.code}</p>
+              <p className="text-[10px] font-mono text-gray-600 dark:text-gray-300">{column.code}</p>
             )}
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <span className="text-[10px] text-gray-400">{loadPct}%</span>
-            <span className="text-xs font-medium text-gray-400 bg-white/5 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] text-gray-500 dark:text-gray-400">{loadPct}%</span>
+            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-white/5 px-1.5 py-0.5 rounded">
               {column.cards.length}
             </span>
           </div>

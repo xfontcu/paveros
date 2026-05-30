@@ -144,7 +144,7 @@ export default function DocumentManager() {
                 <span className="font-semibold text-sm text-gray-700 dark:text-gray-200">{t('documentManager.repositories')}</span>
               </div>
               <button onClick={() => setSidebarOpen(false)} className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
-                <X size={14} className="text-gray-400" />
+                <X size={14} className="text-gray-500 dark:text-gray-400" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto py-2 px-2">
@@ -159,7 +159,7 @@ export default function DocumentManager() {
               >
                 <FolderOpen size={16} />
                 <span className="truncate">{t('documentManager.allDocuments')}</span>
-                <span className="ml-auto text-xs text-gray-400">{items.total}</span>
+                <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{items.total}</span>
               </button>
               {repos.map(repo => (
                 <button
@@ -174,7 +174,7 @@ export default function DocumentManager() {
                 >
                   <FolderOpen size={16} />
                   <span className="truncate">{repo.repo_name}</span>
-                  <span className="ml-auto text-xs text-gray-400">{repo.document_count}</span>
+                  <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{repo.document_count}</span>
                 </button>
               ))}
             </div>
@@ -200,7 +200,7 @@ export default function DocumentManager() {
 
         {/* Search */}
         <div className="relative">
-          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             value={searchQuery}
@@ -213,7 +213,7 @@ export default function DocumentManager() {
         {/* Filters */}
         <div className="flex flex-col gap-3 bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-gray-500">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
               <Filter size={16} />
               <span className="text-sm font-medium">{t('documentManager.filters')}</span>
             </div>
@@ -257,7 +257,7 @@ export default function DocumentManager() {
               </svg>
             </div>
           ) : items.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
               <Archive size={40} className="mb-3 opacity-50" />
               <p className="text-sm">{t('documentManager.noDocumentsFound')}</p>
             </div>
@@ -291,7 +291,7 @@ export default function DocumentManager() {
                             <Icon size={18} className="text-paver-blue flex-shrink-0" />
                             <div className="min-w-0">
                               <p className="font-medium text-gray-800 dark:text-gray-100 truncate">{doc.title}</p>
-                              <p className="text-xs text-gray-400 truncate">{doc.document_number} - {doc.subido_por}</p>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{doc.document_number} - {doc.subido_por}</p>
                             </div>
                           </div>
                         </td>
@@ -312,7 +312,7 @@ export default function DocumentManager() {
                         <td className="px-4 py-3 hidden xl:table-cell text-gray-500 dark:text-gray-400">
                           {formatBytes(doc.file_size_bytes)}
                         </td>
-                        <td className="px-4 py-3 hidden xl:table-cell text-gray-400 text-xs">
+                        <td className="px-4 py-3 hidden xl:table-cell text-gray-500 dark:text-gray-400 text-xs">
                           {new Date(doc.modified_at).toLocaleDateString('es-ES')}
                         </td>
                       </tr>

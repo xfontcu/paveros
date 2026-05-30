@@ -47,7 +47,7 @@ export default function NcrDetail() {
     return (
       <div className="text-center py-16">
         <AlertTriangle size={48} className="mx-auto mb-4 text-gray-600" />
-        <p className="text-gray-500">{t('ncrDetail.notFound')}</p>
+        <p className="text-gray-600 dark:text-gray-300">{t('ncrDetail.notFound')}</p>
       </div>
     )
   }
@@ -85,24 +85,24 @@ export default function NcrDetail() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <InfoCard label={t('ncrDetail.typeOrigin')} value={`${ncr.ncr_type} / ${ncr.ncr_source}`} />
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <span className="text-xs text-gray-500">{t('ncrDetail.die')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('ncrDetail.die')}</span>
           <div className="mt-1"><EntityLink type="die" id={ncr.die_id as string} label={ncr.die_number as string} fallback="-" className="text-blue-400 hover:text-blue-300" /></div>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <span className="text-xs text-gray-500">{t('ncrDetail.product')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('ncrDetail.product')}</span>
           <div className="mt-1"><EntityLink type="product" id={ncr.product_id as string} label={ncr.product_code as string} fallback="-" className="text-green-400 hover:text-green-300" /></div>
         </div>
         <InfoCard label={t('ncrDetail.responsible')} value={ncr.responsable as string || '-'} />
         <InfoCard label={t('ncrDetail.detected')} value={ncr.detected_date ? new Date(ncr.detected_date as string).toLocaleDateString('es-ES') : '-'} />
-        <InfoCard label={t('ncrDetail.daysOpen')} value={`${ncr.dias_abierta} ${t('ncrDetail.days')}`} icon={<Clock size={14} className="text-gray-500" />} />
+        <InfoCard label={t('ncrDetail.daysOpen')} value={`${ncr.dias_abierta} ${t('ncrDetail.days')}`} icon={<Clock size={14} className="text-gray-600 dark:text-gray-300" />} />
       </div>
 
       {/* Descripción */}
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
-        <h2 className="text-sm font-semibold text-gray-400 mb-2">{t('ncrDetail.description')}</h2>
+        <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">{t('ncrDetail.description')}</h2>
         <p className="text-gray-200 text-sm whitespace-pre-wrap">{ncr.description as string}</p>
         {(ncr.affected_quantity != null || ncr.total_quantity != null) && (
-          <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
+          <div className="mt-3 flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300">
             {ncr.affected_quantity != null && <span>{t('ncrDetail.affected')}: <strong className="text-gray-300">{ncr.affected_quantity as number}</strong></span>}
             {ncr.total_quantity != null && <span>{t('ncrDetail.totalBatch')}: <strong className="text-gray-300">{ncr.total_quantity as number}</strong></span>}
           </div>
@@ -112,20 +112,20 @@ export default function NcrDetail() {
       {/* Costes */}
       {(ncr.scrap_cost_eur || ncr.rework_cost_eur || ncr.total_cost_eur) && (
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
-          <h2 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
             <DollarSign size={14} /> {t('ncrDetail.associatedCost')}
           </h2>
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-gray-500 text-xs">{t('ncrDetail.scrap')}</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs">{t('ncrDetail.scrap')}</p>
               <p className="text-gray-200 font-semibold">{ncr.scrap_cost_eur ? `${(ncr.scrap_cost_eur as number).toFixed(2)} EUR` : '-'}</p>
             </div>
             <div>
-              <p className="text-gray-500 text-xs">{t('ncrDetail.rework')}</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs">{t('ncrDetail.rework')}</p>
               <p className="text-gray-200 font-semibold">{ncr.rework_cost_eur ? `${(ncr.rework_cost_eur as number).toFixed(2)} EUR` : '-'}</p>
             </div>
             <div>
-              <p className="text-gray-500 text-xs">{t('common.total')}</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs">{t('common.total')}</p>
               <p className="text-[#c8a96e] font-bold">{ncr.total_cost_eur ? `${(ncr.total_cost_eur as number).toFixed(2)} EUR` : '-'}</p>
             </div>
           </div>
@@ -147,13 +147,13 @@ export default function NcrDetail() {
                 <div className="flex items-center gap-3 mb-1">
                   <div className={clsx(
                     'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0',
-                    filled ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-400'
+                    filled ? 'bg-green-600 text-white' : 'bg-gray-700 text-gray-500 dark:text-gray-400'
                   )}>
                     {idx + 1}
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold text-gray-200">{step.label}</h3>
-                    <p className="text-xs text-gray-500">{step.desc}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{step.desc}</p>
                   </div>
                 </div>
                 {filled && (
@@ -171,7 +171,7 @@ export default function NcrDetail() {
 function InfoCard({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{label}</p>
       <div className="flex items-center gap-1.5">
         {icon}
         <p className="text-sm font-semibold text-gray-200">{value}</p>

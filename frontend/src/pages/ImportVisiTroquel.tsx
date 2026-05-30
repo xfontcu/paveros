@@ -172,7 +172,7 @@ export default function ImportVisiTroquel() {
               step === s ? 'bg-blue-600 text-white' :
                 ['done'].includes(step) || (['review','confirming','done'].includes(step) && ['select','extracting'].includes(s)) ||
                 (['extracting','review','confirming','done'].includes(step) && s === 'select')
-                  ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-500'
+                  ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600 dark:text-gray-300'
             )}>
               {i + 1}
             </div>
@@ -203,11 +203,11 @@ export default function ImportVisiTroquel() {
                 {wkfFile && (
                   <div className="text-sm">
                     <p className="font-mono">{wkfFile.name}</p>
-                    <p className="text-xs text-gray-500">{(wkfFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{(wkfFile.size / 1024 / 1024).toFixed(2)} MB</p>
                   </div>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                 VISI debe tener el campo <b>Posición</b> Recanvis rellenado en cada body. Filtro estricto V479 — sin Posición no se importa.
               </p>
             </div>
@@ -247,7 +247,7 @@ export default function ImportVisiTroquel() {
                 {uploadPct}% · {wkfFile && (wkfFile.size / 1024 / 1024).toFixed(1)} MB total
               </p>
             </div>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
               Archivos .wkf grandes (~300MB) tardan 1-2 min. Timeout 10 min.
             </p>
           </div>
@@ -260,10 +260,10 @@ export default function ImportVisiTroquel() {
           <div className="flex flex-col items-center justify-center py-12 gap-3">
             <Loader2 className="w-12 h-12 animate-spin text-blue-600" />
             <p className="text-lg">Extrayendo bodies de VISI + adaptando…</p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               Job ID: <code className="bg-gray-100 px-1">{jobId}</code>
             </p>
-            <p className="text-xs text-gray-400">VISI tarda 1-4s/100 bodies. Espera mientras polling cada 2s.</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">VISI tarda 1-4s/100 bodies. Espera mientras polling cada 2s.</p>
           </div>
         </Card>
       )}
@@ -283,8 +283,8 @@ export default function ImportVisiTroquel() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-green-600">{acceptedCount}<span className="text-base text-gray-400">/{totalCount}</span></p>
-                  <p className="text-xs text-gray-500">aceptados</p>
+                  <p className="text-2xl font-bold text-green-600">{acceptedCount}<span className="text-base text-gray-500 dark:text-gray-400">/{totalCount}</span></p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">aceptados</p>
                 </div>
               </div>
             </div>
@@ -331,7 +331,7 @@ export default function ImportVisiTroquel() {
                           onChange={() => toggleAccept(c.id)} />
                       </td>
                       <td className="px-3 py-2 font-mono font-semibold">{c.position_code}</td>
-                      <td className="px-3 py-2 text-xs text-gray-500">{c.position_source}</td>
+                      <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-300">{c.position_source}</td>
                       <td className="px-3 py-2">{c.visi_body_name || c.descripcion || '—'}</td>
                       <td className="px-3 py-2">{c.tipo_componente || '—'}</td>
                       <td className="px-3 py-2">{c.material || '—'}</td>
@@ -343,7 +343,7 @@ export default function ImportVisiTroquel() {
                             'px-2 py-1 rounded text-xs font-medium',
                             c.is_spare_part_override === true ? 'bg-green-100 text-green-700' :
                             c.is_spare_part_override === false ? 'bg-red-100 text-red-700' :
-                            'bg-gray-100 text-gray-500'
+                            'bg-gray-100 text-gray-600 dark:text-gray-300'
                           )}
                           title="Click para alternar override (auto MDCT / Sí / No)"
                         >
@@ -357,7 +357,7 @@ export default function ImportVisiTroquel() {
                 </tbody>
               </table>
               {totalCount === 0 && (
-                <div className="p-8 text-center text-gray-500">
+                <div className="p-8 text-center text-gray-600 dark:text-gray-300">
                   <AlertTriangle className="w-10 h-10 mx-auto mb-2 text-yellow-500" />
                   Ningún body con campo Posición Recanvis rellenado. El operario VISI debe completar el campo antes de importar.
                 </div>
@@ -388,7 +388,7 @@ export default function ImportVisiTroquel() {
               {confirmResult.skipped > 0 && (
                 <p className="text-sm text-yellow-600">{confirmResult.skipped} saltados (duplicados de posición+revisión)</p>
               )}
-              <p className="text-xs text-gray-500">Job auditado en engineering.visi_import_jobs · audit_ledger</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Job auditado en engineering.visi_import_jobs · audit_ledger</p>
             </div>
             <Button onClick={resetWizard}>Importar otro troquel</Button>
           </div>

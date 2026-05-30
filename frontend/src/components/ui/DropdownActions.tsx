@@ -10,7 +10,7 @@ export function GoToMaster({ path, title }: { path: string; title: string }) {
       type="button"
       title={`Ir a ${title}`}
       onClick={() => window.open(path, '_blank')}
-      className="p-1 text-gray-400 hover:text-blue-400 transition-colors"
+      className="p-1 text-gray-500 dark:text-gray-400 hover:text-blue-400 transition-colors"
     >
       <ExternalLink size={14} />
     </button>

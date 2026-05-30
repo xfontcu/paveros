@@ -169,7 +169,7 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-16 text-gray-500">
+      <div className="flex items-center justify-center py-16 text-gray-600 dark:text-gray-300">
         <Loader2 className="w-8 h-8 animate-spin mr-3" />
         <span className="text-lg">Cargando fases...</span>
       </div>
@@ -199,7 +199,7 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
       {/* Header componente + progreso */}
       <div className="flex items-center justify-between mb-2">
         {componentName && (
-          <span className="text-xs text-gray-400 font-bold uppercase tracking-widest">
+          <span className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest">
             {componentName}
           </span>
         )}
@@ -210,7 +210,7 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
               style={{ width: `${total > 0 ? (completed / total) * 100 : 0}%` }}
             />
           </div>
-          <span className="text-sm font-mono text-gray-400">{completed}/{total}</span>
+          <span className="text-sm font-mono text-gray-500 dark:text-gray-400">{completed}/{total}</span>
         </div>
       </div>
 
@@ -271,19 +271,19 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
               {/* Número de secuencia */}
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black flex-shrink-0 ${
                 isInProgress ? 'bg-green-500 text-white' :
-                isDone       ? 'bg-gray-600 text-gray-400' :
-                               'bg-gray-700 text-gray-400'
+                isDone       ? 'bg-gray-600 text-gray-500 dark:text-gray-400' :
+                               'bg-gray-700 text-gray-500 dark:text-gray-400'
               }`}>
                 {isDone ? '✓' : phase.sequence_order}
               </div>
 
               {/* Info fase */}
               <div className="flex-1 min-w-0">
-                <h3 className={`text-xl font-bold ${isDone ? 'text-gray-500 line-through' : 'text-white'}`}>
+                <h3 className={`text-xl font-bold ${isDone ? 'text-gray-600 dark:text-gray-300 line-through' : 'text-white'}`}>
                   {phase.phase_name}
                 </h3>
                 <div className="flex items-center gap-4 mt-1">
-                  <span className="text-xs text-gray-500 flex items-center gap-1">
+                  <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {phase.estimated_minutes ? `~${phase.estimated_minutes} min estimados` : 'Sin estimación'}
                   </span>
@@ -336,7 +336,7 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
                     className={`mt-3 flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
                       isTraining
                         ? 'bg-purple-700/40 border-purple-500 text-purple-300'
-                        : 'bg-gray-700/40 border-gray-600 text-gray-500 hover:text-gray-400'
+                        : 'bg-gray-700/40 border-gray-600 text-gray-600 dark:text-gray-300 hover:text-gray-400'
                     }`}
                   >
                     <GraduationCap className="w-3.5 h-3.5" />
@@ -386,10 +386,10 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
                 {isInProgress && inPauseMode && (
                   <div className="bg-gray-800 border border-gray-600 rounded-xl p-3 space-y-2">
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Motivo de pausa</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 font-bold uppercase tracking-wider">Motivo de pausa</p>
                       <button
                         onClick={() => setPauseSelect(null)}
-                        className="text-gray-500 hover:text-white transition-colors"
+                        className="text-gray-600 dark:text-gray-300 hover:text-white transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -426,7 +426,7 @@ export default function KioskPhasePanel({ ofId, lineId, componentName }: Props) 
                     </button>
                     <button
                       onClick={() => setConfirmComplete(null)}
-                      className="text-gray-400 hover:text-white text-xs text-center py-1"
+                      className="text-gray-500 dark:text-gray-400 hover:text-white text-xs text-center py-1"
                     >
                       Cancelar
                     </button>

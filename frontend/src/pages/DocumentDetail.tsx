@@ -92,7 +92,7 @@ export default function DocumentDetail() {
 
   if (!doc) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
         <FileText size={40} className="mb-3 opacity-50" />
         <p className="text-sm">{t('documentDetail.notFound')}</p>
       </div>
@@ -128,7 +128,7 @@ export default function DocumentDetail() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/documents')} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-            <ArrowLeft size={20} className="text-gray-500" />
+            <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
           </button>
           <div>
             <div className="flex items-center gap-2">
@@ -294,7 +294,7 @@ export default function DocumentDetail() {
                     {v.change_description && (
                       <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{v.change_description}</p>
                     )}
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       {v.uploaded_by_name} - {new Date(v.uploaded_at).toLocaleString('es-ES')} - {formatBytes(v.file_size_bytes)}
                     </p>
                   </div>
@@ -311,7 +311,7 @@ export default function DocumentDetail() {
               id: string; entity_type: string; entity_id: string;
               link_type: string; created_at: string; created_by_name?: string;
             }> || []).length === 0 ? (
-              <p className="text-sm text-gray-400 py-4 text-center">{t('documentDetail.noLinks')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{t('documentDetail.noLinks')}</p>
             ) : (
               <div className="space-y-2">
                 {(doc.links as Array<{
@@ -324,7 +324,7 @@ export default function DocumentDetail() {
                       <p className="text-sm font-medium text-gray-800 dark:text-gray-100 capitalize">
                         {link.entity_type.replace('_', ' ')}
                       </p>
-                      <p className="text-xs text-gray-400">{link.entity_id} - {link.link_type}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{link.entity_id} - {link.link_type}</p>
                     </div>
                     <ChevronRight size={16} className="text-gray-300" />
                   </div>
@@ -342,7 +342,7 @@ export default function DocumentDetail() {
               decision_date?: string; comments?: string; role_required?: string;
               approver_name: string;
             }> || []).length === 0 ? (
-              <p className="text-sm text-gray-400 py-4 text-center">{t('documentDetail.noWorkflow')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{t('documentDetail.noWorkflow')}</p>
             ) : (
               <div className="space-y-3">
                 {(doc.workflow as Array<{
@@ -359,18 +359,18 @@ export default function DocumentDetail() {
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <User size={14} className="text-gray-400" />
+                          <User size={14} className="text-gray-500 dark:text-gray-400" />
                           <span className="text-sm font-medium text-gray-800 dark:text-gray-100">{step.approver_name}</span>
                           <span className={clsx('text-xs font-medium', wCfgColor)}>{wCfgLabel}</span>
                         </div>
                         {step.role_required && (
-                          <p className="text-xs text-gray-400 mt-0.5">{t('documentDetail.role')}: {step.role_required}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('documentDetail.role')}: {step.role_required}</p>
                         )}
                         {step.comments && (
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 italic">{step.comments}</p>
                         )}
                         {step.decision_date && (
-                          <p className="text-xs text-gray-400 mt-0.5">
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                             {new Date(step.decision_date).toLocaleString('es-ES')}
                           </p>
                         )}

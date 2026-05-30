@@ -266,7 +266,7 @@ export default function StripDesignDetail() {
               </div>
             ) : (
               <div className="flex items-center justify-center h-48 bg-gray-50 dark:bg-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-                <div className="text-center text-gray-400">
+                <div className="text-center text-gray-500 dark:text-gray-400">
                   <Image size={32} className="mx-auto mb-2" />
                   <p className="text-sm">{t('stripDesign.noImage', 'Sin imagen de diseño')}</p>
                 </div>
@@ -795,7 +795,7 @@ function StripAnalyzerTab({ designId, design, t }: { designId: string; design: S
                   </tbody>
                 </table>
                 {analysis.holes.details.length > 50 && (
-                  <p className="text-xs text-gray-400 mt-2">{t('stripDesignDetail.showingHoles', 'Mostrando {{count}} de {{total}} agujeros', { count: 50, total: analysis.holes.details.length })}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t('stripDesignDetail.showingHoles', 'Mostrando {{count}} de {{total}} agujeros', { count: 50, total: analysis.holes.details.length })}</p>
                 )}
               </div>
             </div>
@@ -989,7 +989,7 @@ function EficienciaTab({ design, studyId, t }: { design: StripDesignData; studyI
               </div>
               <div className="flex-shrink-0">
                 <UtilizationGauge pct={Number(vizData?.yield_pct || 0)} />
-                <p className="text-xs text-center text-gray-500 mt-1">{t('stripDesignDetail.yield', 'Rendimiento')}</p>
+                <p className="text-xs text-center text-gray-600 dark:text-gray-300 mt-1">{t('stripDesignDetail.yield', 'Rendimiento')}</p>
               </div>
             </div>
           </div>
@@ -1033,12 +1033,12 @@ function EficienciaTab({ design, studyId, t }: { design: StripDesignData; studyI
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-600 text-left">
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium">{t('stripDesignDetail.phaseColumnHeader', 'Fase')}</th>
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium text-right">{t('stripDesignDetail.minutesColumnHeader', 'Minutos')}</th>
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium text-right">{t('stripDesignDetail.hoursColumnHeader', 'Horas')}</th>
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium text-right">{t('stripDesignDetail.factorColumnHeader', 'Factor (min/kg)')}</th>
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium text-right">{t('stripDesignDetail.rateColumnHeader', 'Tarifa (EUR/h)')}</th>
-                  <th className="py-2 px-3 text-gray-500 text-xs font-medium text-right">{t('stripDesignDetail.costColumnHeader', 'Coste EUR')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium">{t('stripDesignDetail.phaseColumnHeader', 'Fase')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium text-right">{t('stripDesignDetail.minutesColumnHeader', 'Minutos')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium text-right">{t('stripDesignDetail.hoursColumnHeader', 'Horas')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium text-right">{t('stripDesignDetail.factorColumnHeader', 'Factor (min/kg)')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium text-right">{t('stripDesignDetail.rateColumnHeader', 'Tarifa (EUR/h)')}</th>
+                  <th className="py-2 px-3 text-gray-600 dark:text-gray-300 text-xs font-medium text-right">{t('stripDesignDetail.costColumnHeader', 'Coste EUR')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1052,8 +1052,8 @@ function EficienciaTab({ design, studyId, t }: { design: StripDesignData; studyI
                     </td>
                     <td className="py-2 px-3 text-right font-mono">{Number(p.estimated_minutes).toFixed(1)}</td>
                     <td className="py-2 px-3 text-right font-mono">{Number(p.estimated_hours).toFixed(2)}</td>
-                    <td className="py-2 px-3 text-right font-mono text-gray-500">{Number(p.rate_factor_min_per_kg).toFixed(1)}</td>
-                    <td className="py-2 px-3 text-right font-mono text-gray-500">{Number(p.cost_rate_eur_hour).toFixed(0)}</td>
+                    <td className="py-2 px-3 text-right font-mono text-gray-600 dark:text-gray-300">{Number(p.rate_factor_min_per_kg).toFixed(1)}</td>
+                    <td className="py-2 px-3 text-right font-mono text-gray-600 dark:text-gray-300">{Number(p.cost_rate_eur_hour).toFixed(0)}</td>
                     <td className="py-2 px-3 text-right font-mono font-medium">{Number(p.phase_cost_eur).toFixed(2)}</td>
                   </tr>
                 ))}
@@ -1063,7 +1063,7 @@ function EficienciaTab({ design, studyId, t }: { design: StripDesignData; studyI
                   <td className="py-2 px-3">{t('stripDesignDetail.total', 'Total')}</td>
                   <td className="py-2 px-3 text-right font-mono">{Number(timeEstimate?.total_minutes || 0).toFixed(1)}</td>
                   <td className="py-2 px-3 text-right font-mono">{Number(timeEstimate?.total_hours || 0).toFixed(2)}</td>
-                  <td colSpan={2} className="py-2 px-3 text-right text-gray-500 text-xs">
+                  <td colSpan={2} className="py-2 px-3 text-right text-gray-600 dark:text-gray-300 text-xs">
                     + {t('stripDesignDetail.materialLabel', 'Material')}: {Number(timeEstimate?.material_cost_eur || 0).toFixed(2)} EUR
                   </td>
                   <td className="py-2 px-3 text-right font-mono text-paver-blue dark:text-blue-400">

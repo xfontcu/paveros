@@ -100,7 +100,7 @@ export default function RrhhDashboard() {
             <Users size={28} className="text-paver-blue" />
             {t('rrhhDash.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-0.5">{t('rrhhDash.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{t('rrhhDash.subtitle')}</p>
         </div>
       </div>
 
@@ -140,11 +140,11 @@ export default function RrhhDashboard() {
                 <DollarSign size={28} className="text-paver-gold" />
               </div>
               <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wider">{t('rrhhDash.chrLabel')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('rrhhDash.chrLabel')}</p>
                 <p className="text-3xl font-bold text-paver-gold">{gct.precio_hora.toFixed(2)} EUR/h</p>
               </div>
             </div>
-            <div className="flex items-center gap-6 text-sm text-gray-400">
+            <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400">
               <div className="text-center hidden sm:block">
                 <p className="text-white font-semibold">{(gct.total_estructura / 1000).toFixed(0)}k EUR</p>
                 <p>{t('rrhhDash.totalCost')}</p>
@@ -162,12 +162,12 @@ export default function RrhhDashboard() {
           </div>
           {showGct && (
             <div className="mt-5 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-sm">
-              <div><p className="text-gray-400">{t('rrhhDash.directSalaries')}</p><p className="font-semibold">{(gct.sueldos_directos / 1000).toFixed(1)}k EUR</p></div>
-              <div><p className="text-gray-400">{t('rrhhDash.indirectSalaries')}</p><p className="font-semibold">{(gct.sueldos_indirectos / 1000).toFixed(1)}k EUR</p></div>
-              <div><p className="text-gray-400">{t('rrhhDash.depreciation')}</p><p className="font-semibold">{(gct.amortizacion_anual / 1000).toFixed(1)}k EUR</p></div>
-              <div><p className="text-gray-400">{t('rrhhDash.otherDirect')}</p><p className="font-semibold">{(gct.otros_directos / 1000).toFixed(1)}k EUR</p></div>
-              <div><p className="text-gray-400">{t('rrhhDash.indirectExpenses')}</p><p className="font-semibold">{(gct.gastos_indirectos / 1000).toFixed(1)}k EUR</p></div>
-              <div><p className="text-gray-400">{t('rrhhDash.targetProfit')}</p><p className="font-semibold">{(gct.beneficio_objetivo / 1000).toFixed(0)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.directSalaries')}</p><p className="font-semibold">{(gct.sueldos_directos / 1000).toFixed(1)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.indirectSalaries')}</p><p className="font-semibold">{(gct.sueldos_indirectos / 1000).toFixed(1)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.depreciation')}</p><p className="font-semibold">{(gct.amortizacion_anual / 1000).toFixed(1)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.otherDirect')}</p><p className="font-semibold">{(gct.otros_directos / 1000).toFixed(1)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.indirectExpenses')}</p><p className="font-semibold">{(gct.gastos_indirectos / 1000).toFixed(1)}k EUR</p></div>
+              <div><p className="text-gray-500 dark:text-gray-400">{t('rrhhDash.targetProfit')}</p><p className="font-semibold">{(gct.beneficio_objetivo / 1000).toFixed(0)}k EUR</p></div>
             </div>
           )}
         </div>
@@ -185,7 +185,7 @@ export default function RrhhDashboard() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === tab.id
                   ? 'bg-paver-blue text-white'
-                  : 'text-gray-500 hover:bg-gray-50'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50'
               )}
             >
               <Icon size={16} />
@@ -232,10 +232,10 @@ function KpiCard({ icon, bgIcon, border, label, value, suffix, suffixColor, valu
         {icon}
       </div>
       <div>
-        <p className="text-xs text-gray-400 font-medium">{label}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{label}</p>
         <p className={clsx('text-2xl font-bold', valueColor || 'text-gray-800')}>
           {value}
-          {suffix && <span className={clsx('text-sm font-normal ml-1', suffixColor || 'text-gray-400')}>{suffix}</span>}
+          {suffix && <span className={clsx('text-sm font-normal ml-1', suffixColor || 'text-gray-500 dark:text-gray-400')}>{suffix}</span>}
         </p>
       </div>
     </div>

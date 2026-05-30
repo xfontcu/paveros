@@ -35,11 +35,11 @@ function StatCard({ icon: Icon, label, value, color, subtext }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-xs text-gray-400 font-medium">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{label}</span>
       </div>
       <div className="mt-2 text-2xl font-bold text-white">{value}</div>
-      {subtext && <div className="text-xs text-gray-500 mt-1">{subtext}</div>}
+      {subtext && <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">{subtext}</div>}
     </div>
   )
 }
@@ -48,7 +48,7 @@ function SemaphoreTab({ data }: { data: R[] }) {
   const { t } = useTranslation()
 
   if (!data || data.length === 0) {
-    return <div className="text-center py-8 text-gray-500">{t('spareKpiDashboard.noSemaphoreData')}</div>
+    return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareKpiDashboard.noSemaphoreData')}</div>
   }
 
   // Sort RED first
@@ -75,7 +75,7 @@ function SemaphoreTab({ data }: { data: R[] }) {
     <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-800 text-gray-400">
+          <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
             <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.die')}</th>
             <th className="text-center px-4 py-3 font-medium w-20">{t('spareKpiDashboard.status')}</th>
             <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.message')}</th>
@@ -109,7 +109,7 @@ function FillRateTab({ data }: { data: R[] }) {
   const { t } = useTranslation()
 
   if (!data || data.length === 0) {
-    return <div className="text-center py-8 text-gray-500">{t('spareKpiDashboard.noFillRateData')}</div>
+    return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareKpiDashboard.noFillRateData')}</div>
   }
 
   const statusColor: Record<string, string> = {
@@ -123,7 +123,7 @@ function FillRateTab({ data }: { data: R[] }) {
     <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-800 text-gray-400">
+          <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
             <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.month')}</th>
             <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.category')}</th>
             <th className="text-center px-4 py-3 font-medium">{t('spareKpiDashboard.requests')}</th>
@@ -174,7 +174,7 @@ function ObsolescenceTab({ data, onDetect }: { data: R[]; onDetect: () => void }
 
   if (!data || data.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
+      <div className="text-center py-8 text-gray-600 dark:text-gray-300">
         {t('spareKpiDashboard.noObsolescenceData')}
         <div className="mt-4">
           <button
@@ -212,7 +212,7 @@ function ObsolescenceTab({ data, onDetect }: { data: R[]; onDetect: () => void }
       <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-800 text-gray-400">
+            <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
               <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.v64Code')}</th>
               <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.component')}</th>
               <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.die')}</th>
@@ -255,7 +255,7 @@ function PreventiveVsCorrativeTab({ data }: { data: R[] }) {
   const { t } = useTranslation()
 
   if (!data || data.length === 0) {
-    return <div className="text-center py-8 text-gray-500">{t('spareKpiDashboard.noPrevCorrData')}</div>
+    return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareKpiDashboard.noPrevCorrData')}</div>
   }
 
   const typeColor: Record<string, string> = {
@@ -267,7 +267,7 @@ function PreventiveVsCorrativeTab({ data }: { data: R[] }) {
     <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-gray-800 text-gray-400">
+          <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
             <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.month')}</th>
             <th className="text-center px-4 py-3 font-medium">{t('spareKpiDashboard.type')}</th>
             <th className="text-center px-4 py-3 font-medium">{t('spareKpiDashboard.movements')}</th>
@@ -338,7 +338,7 @@ function LifecycleTab({ data, summary }: { data: R[]; summary: R }) {
       {/* Summary Bar */}
       {summary && (
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
-          <div className="text-xs text-gray-400 mb-3 font-medium">{t('spareKpiDashboard.lifecycleStatus')}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400 mb-3 font-medium">{t('spareKpiDashboard.lifecycleStatus')}</div>
           <div className="flex flex-wrap gap-3">
             {Object.entries(summary).filter(([k]) => k !== 'total').map(([signal, count]) => (
               <div key={signal} className="flex items-center gap-2">
@@ -354,12 +354,12 @@ function LifecycleTab({ data, summary }: { data: R[]; summary: R }) {
 
       {/* Details Table */}
       {!data || data.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">{t('spareKpiDashboard.noLifecycleData')}</div>
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('spareKpiDashboard.noLifecycleData')}</div>
       ) : (
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-800 text-gray-400">
+              <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
                 <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.v64Code')}</th>
                 <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.component')}</th>
                 <th className="text-left px-4 py-3 font-medium">{t('spareKpiDashboard.die')}</th>
@@ -451,7 +451,7 @@ export default function SpareKpiDashboard() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 text-gray-100 p-8">
-        <div className="text-center py-12 text-gray-500">{t('spareKpiDashboard.loadingDashboard')}</div>
+        <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('spareKpiDashboard.loadingDashboard')}</div>
       </div>
     )
   }
@@ -468,7 +468,7 @@ export default function SpareKpiDashboard() {
             <BarChart3 size={32} className="text-cyan-400" />
             {t('spareKpiDashboard.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-2">{t('spareKpiDashboard.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('spareKpiDashboard.subtitle')}</p>
         </div>
         <button
           onClick={loadData}
@@ -546,7 +546,7 @@ export default function SpareKpiDashboard() {
             className={`flex-1 px-4 py-3 text-sm font-medium text-center transition-colors ${
               activeTab === 'semaphore'
                 ? 'bg-cyan-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:text-gray-300'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-300'
             }`}
           >
             {t('spareKpiDashboard.pressySemaphore')}
@@ -556,7 +556,7 @@ export default function SpareKpiDashboard() {
             className={`flex-1 px-4 py-3 text-sm font-medium text-center transition-colors ${
               activeTab === 'fillRate'
                 ? 'bg-cyan-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:text-gray-300'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-300'
             }`}
           >
             {t('spareKpiDashboard.monthlyFillRate')}
@@ -566,7 +566,7 @@ export default function SpareKpiDashboard() {
             className={`flex-1 px-4 py-3 text-sm font-medium text-center transition-colors ${
               activeTab === 'obsolescence'
                 ? 'bg-cyan-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:text-gray-300'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-300'
             }`}
           >
             {t('spareKpiDashboard.obsolescence')}
@@ -576,7 +576,7 @@ export default function SpareKpiDashboard() {
             className={`flex-1 px-4 py-3 text-sm font-medium text-center transition-colors ${
               activeTab === 'preventiveVsCorr'
                 ? 'bg-cyan-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:text-gray-300'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-300'
             }`}
           >
             {t('spareKpiDashboard.preventiveVsCorrective')}
@@ -586,7 +586,7 @@ export default function SpareKpiDashboard() {
             className={`flex-1 px-4 py-3 text-sm font-medium text-center transition-colors ${
               activeTab === 'lifecycle'
                 ? 'bg-cyan-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:text-gray-300'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:text-gray-300'
             }`}
           >
             <Activity className="inline w-4 h-4 mr-1" /> {t('spareKpiDashboard.lifecycle')}

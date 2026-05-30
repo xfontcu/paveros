@@ -41,7 +41,7 @@ export default function ProductionOrderDetail() {
     return (
       <div className="text-center py-16">
         <Factory size={48} className="mx-auto mb-4 text-gray-600" />
-        <p className="text-gray-500">{t('productionOrderDetail.notFound')}</p>
+        <p className="text-gray-600 dark:text-gray-300">{t('productionOrderDetail.notFound')}</p>
       </div>
     )
   }
@@ -62,19 +62,19 @@ export default function ProductionOrderDetail() {
       {/* Info grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-gray-800/50 rounded-lg border border-gray-700/50 p-3">
-          <span className="text-xs text-gray-500">{t('productionOrderDetail.die')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.die')}</span>
           <div className="mt-0.5"><EntityLink type="die" id={order.die_id as string} label={order.die_number as string} fallback="-" className="text-blue-400 hover:text-blue-300" /></div>
         </div>
         <div className="bg-gray-800/50 rounded-lg border border-gray-700/50 p-3">
-          <span className="text-xs text-gray-500">{t('productionOrderDetail.product')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.product')}</span>
           <div className="mt-0.5"><EntityLink type="product" id={order.product_id as string} label={order.product_code as string} fallback="-" className="text-green-400 hover:text-green-300" /></div>
         </div>
         <div className="bg-gray-800/50 rounded-lg border border-gray-700/50 p-3">
-          <span className="text-xs text-gray-500">{t('productionOrderDetail.workcenter')}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.workcenter')}</span>
           <div className="mt-0.5"><EntityLink type="machine" id={order.workcenter_id as string} label={order.workcenter_name as string} fallback="-" className="text-red-400 hover:text-red-300" /></div>
         </div>
         <InfoCard label={t('productionOrderDetail.turno')} value={order.shift_name as string || '-'} />
-        <InfoCard label={t('productionOrderDetail.ordered')} value={String(order.quantity_ordered)} icon={<Package size={14} className="text-gray-500" />} />
+        <InfoCard label={t('productionOrderDetail.ordered')} value={String(order.quantity_ordered)} icon={<Package size={14} className="text-gray-600 dark:text-gray-300" />} />
         <InfoCard label={t('productionOrderDetail.produced')} value={String(order.quantity_produced ?? 0)} />
         <InfoCard label={t('productionOrderDetail.good')} value={String(order.quantity_good ?? 0)} />
         <InfoCard label={t('productionOrderDetail.scrap')} value={String(order.quantity_scrap ?? 0)} />
@@ -83,7 +83,7 @@ export default function ProductionOrderDetail() {
       {/* OEE + Coste */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
-          <h2 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
             <Gauge size={14} /> {t('productionOrderDetail.oee')}
           </h2>
           <div className="grid grid-cols-4 gap-4 text-center">
@@ -94,24 +94,24 @@ export default function ProductionOrderDetail() {
           </div>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
-          <h2 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
             <Clock size={14} /> {t('productionOrderDetail.timeAndCost')}
           </h2>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="text-xs text-gray-500">{t('productionOrderDetail.estimatedCost')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.estimatedCost')}</p>
               <p className="text-gray-200 font-semibold">{order.estimated_cost_eur ? `${(order.estimated_cost_eur as number).toFixed(2)} EUR` : '-'}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">{t('productionOrderDetail.actualCost')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.actualCost')}</p>
               <p className="text-gray-200 font-semibold">{order.actual_cost_eur ? `${(order.actual_cost_eur as number).toFixed(2)} EUR` : '-'}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">{t('productionOrderDetail.costPerPiece')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.costPerPiece')}</p>
               <p className="text-[#c8a96e] font-bold">{order.cost_per_piece_eur ? `${(order.cost_per_piece_eur as number).toFixed(4)} EUR` : '-'}</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">{t('productionOrderDetail.completed')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('productionOrderDetail.completed')}</p>
               <p className="text-gray-200 font-semibold">{order.completion_pct != null ? `${order.completion_pct}%` : '-'}</p>
             </div>
           </div>
@@ -122,28 +122,28 @@ export default function ProductionOrderDetail() {
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
         <h2 className="text-lg font-semibold text-gray-200 mb-4">{t('productionOrderDetail.productionRuns')}</h2>
         {runs.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">{t('productionOrderDetail.noRuns')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('productionOrderDetail.noRuns')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.start')}</th>
-                  <th className="text-left px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.end')}</th>
-                  <th className="text-left px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.operator')}</th>
-                  <th className="text-right px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.strokes')}</th>
-                  <th className="text-right px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.pieces')}</th>
-                  <th className="text-right px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.scrap')}</th>
-                  <th className="text-right px-3 py-2 font-semibold text-gray-400">{t('productionOrderDetail.good')}</th>
+                  <th className="text-left px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.start')}</th>
+                  <th className="text-left px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.end')}</th>
+                  <th className="text-left px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.operator')}</th>
+                  <th className="text-right px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.strokes')}</th>
+                  <th className="text-right px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.pieces')}</th>
+                  <th className="text-right px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.scrap')}</th>
+                  <th className="text-right px-3 py-2 font-semibold text-gray-500 dark:text-gray-400">{t('productionOrderDetail.good')}</th>
                 </tr>
               </thead>
               <tbody>
                 {runs.map((r) => (
                   <tr key={r.id as string} className="border-b border-gray-700/30">
                     <td className="px-3 py-2 text-gray-300 text-xs">{r.run_start ? new Date(r.run_start as string).toLocaleString('es-ES') : '-'}</td>
-                    <td className="px-3 py-2 text-gray-400 text-xs">{r.run_end ? new Date(r.run_end as string).toLocaleString('es-ES') : t('productionOrderDetail.inProgress')}</td>
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs">{r.run_end ? new Date(r.run_end as string).toLocaleString('es-ES') : t('productionOrderDetail.inProgress')}</td>
                     <td className="px-3 py-2 text-gray-300">{r.operario as string}</td>
-                    <td className="px-3 py-2 text-right text-gray-400">{(r.strokes as number)?.toLocaleString()}</td>
+                    <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400">{(r.strokes as number)?.toLocaleString()}</td>
                     <td className="px-3 py-2 text-right text-gray-300">{(r.pieces_produced as number)?.toLocaleString()}</td>
                     <td className="px-3 py-2 text-right text-red-400">{r.pieces_scrap as number}</td>
                     <td className="px-3 py-2 text-right text-green-400">{(r.pieces_good as number)?.toLocaleString()}</td>
@@ -158,7 +158,7 @@ export default function ProductionOrderDetail() {
       {/* Notas */}
       {order.notes && (
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-5">
-          <h2 className="text-sm font-semibold text-gray-400 mb-2">{t('productionOrderDetail.notes')}</h2>
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">{t('productionOrderDetail.notes')}</h2>
           <p className="text-gray-200 text-sm whitespace-pre-wrap">{order.notes as string}</p>
         </div>
       )}
@@ -175,7 +175,7 @@ export default function ProductionOrderDetail() {
 function InfoCard({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
     <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{label}</p>
       <div className="flex items-center gap-1.5">
         {icon}
         <p className="text-sm font-semibold text-gray-200">{value}</p>
@@ -190,7 +190,7 @@ function OeeItem({ label, value, highlight }: { label: string; value?: number | 
     value >= 85 ? 'text-green-400' : value >= 60 ? 'text-yellow-400' : 'text-red-400'
   return (
     <div>
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{label}</p>
       <p className={clsx('font-bold', highlight ? 'text-lg' : 'text-sm', cls)}>{display}</p>
     </div>
   )

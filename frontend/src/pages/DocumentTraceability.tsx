@@ -108,7 +108,7 @@ function TreeNode({
       >
         <button
           onClick={(e) => { e.stopPropagation(); setExpanded(!expanded) }}
-          className="w-5 h-5 flex items-center justify-center text-gray-400"
+          className="w-5 h-5 flex items-center justify-center text-gray-500 dark:text-gray-400"
         >
           {hasChildren ? (expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />) : <span className="w-3.5" />}
         </button>
@@ -134,7 +134,7 @@ function TreeNode({
         {!hasChildren && node.status !== 'cerrado' && node.status !== 'anulado' && (
           <button
             onClick={(e) => { e.stopPropagation(); onGenerateChildren(node.id) }}
-            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-gray-700 text-gray-400 hover:text-blue-400 transition-all"
+            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-blue-400 transition-all"
             title={t('generateChildren')}
           >
             <Play size={12} />
@@ -252,7 +252,7 @@ export default function DocumentTraceability() {
           <GitBranch className="w-7 h-7 text-blue-400" />
           <div>
             <h1 className="text-2xl font-bold">{t('title')}</h1>
-            <p className="text-sm text-gray-400">{t('subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('subtitle')}</p>
           </div>
         </div>
         <button
@@ -275,7 +275,7 @@ export default function DocumentTraceability() {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-mono text-blue-400">{cp.root_code}</span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-600 dark:text-gray-300">
                   {cp.completed_documents}/{cp.total_documents}
                 </span>
               </div>
@@ -289,7 +289,7 @@ export default function DocumentTraceability() {
                   style={{ width: `${Math.min(cp.progress_pct, 100)}%` }}
                 />
               </div>
-              <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-500">
+              <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-600 dark:text-gray-300">
                 <span>{cp.progress_pct}%</span>
                 {cp.pending_gates > 0 && (
                   <span className="flex items-center gap-1 text-orange-400">
@@ -305,7 +305,7 @@ export default function DocumentTraceability() {
       {/* Search bar */}
       <form onSubmit={handleSearch} className="flex items-center gap-3 mb-6 max-w-xl">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             placeholder={t('searchPlaceholder')}
@@ -331,7 +331,7 @@ export default function DocumentTraceability() {
       {(loading || generating) && (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
-          {generating && <span className="ml-3 text-gray-400">{t('generatingCascade')}</span>}
+          {generating && <span className="ml-3 text-gray-500 dark:text-gray-400">{t('generatingCascade')}</span>}
         </div>
       )}
 
@@ -348,7 +348,7 @@ export default function DocumentTraceability() {
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <span className="text-sm text-gray-400 whitespace-nowrap">
+            <span className="text-sm text-gray-500 dark:text-gray-400 whitespace-nowrap">
               {t('progressBar', { completed: completedDocs, total: totalDocs, percent: progressPct })}
             </span>
           </div>
@@ -356,7 +356,7 @@ export default function DocumentTraceability() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Tree panel */}
             <div className="lg:col-span-2 bg-gray-900 rounded-xl border border-gray-800 p-4">
-              <h2 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
                 <GitBranch size={14} /> {t('treeTitle', { count: tree.length })}
               </h2>
               <div className="max-h-[70vh] overflow-y-auto">
@@ -376,25 +376,25 @@ export default function DocumentTraceability() {
 
             {/* Detail panel */}
             <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-              <h2 className="text-sm font-semibold text-gray-400 mb-3 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-3 flex items-center gap-2">
                 <Eye size={14} /> {t('detail')}
               </h2>
               {selectedNode ? (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t('code')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('code')}</p>
                     <p className="font-mono text-blue-400">{selectedNode.document_code}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t('type')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('type')}</p>
                     <p className="text-sm">{selectedNode.document_type.replace(/_/g, ' ')}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t('title')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('title')}</p>
                     <p className="text-sm">{selectedNode.title}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t('status')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('status')}</p>
                     <div className="flex items-center gap-2">
                       {(() => {
                         const sc = statusColors[selectedNode.status] || statusColors.borrador
@@ -432,18 +432,18 @@ export default function DocumentTraceability() {
                   </div>
 
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">{t('levelPosition')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('levelPosition')}</p>
                     <p className="text-sm">{t('levelPositionValue', { level: selectedNode.chain_level, pos: selectedNode.chain_position })}</p>
                   </div>
                   {selectedNode.revisión != null && (
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">{t('revision')}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('revision')}</p>
                       <p className="text-sm">{t('revisionValue', { rev: selectedNode.revisión })}</p>
                     </div>
                   )}
                   {selectedNode.created_at && (
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">{t('created')}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('created')}</p>
                       <p className="text-sm">{new Date(selectedNode.created_at).toLocaleString('es-ES')}</p>
                     </div>
                   )}
@@ -451,7 +451,7 @@ export default function DocumentTraceability() {
                   {/* Header Snapshot */}
                   {selectedNode.header_snapshot && Object.keys(selectedNode.header_snapshot).length > 0 && (
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">{t('headerSnapshot')}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('headerSnapshot')}</p>
                       <pre className="text-xs bg-gray-800 rounded p-2 overflow-x-auto max-h-40 text-gray-300">
                         {JSON.stringify(selectedNode.header_snapshot, null, 2)}
                       </pre>
@@ -461,7 +461,7 @@ export default function DocumentTraceability() {
                   {/* Body Data */}
                   {selectedNode.body_data && Object.keys(selectedNode.body_data).length > 0 && (
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">{t('bodyData')}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('bodyData')}</p>
                       <pre className="text-xs bg-gray-800 rounded p-2 overflow-x-auto max-h-40 text-gray-300">
                         {JSON.stringify(selectedNode.body_data, null, 2)}
                       </pre>
@@ -471,29 +471,29 @@ export default function DocumentTraceability() {
                   {/* Entity references */}
                   <div className="flex flex-wrap gap-2">
                     {selectedNode.wo_id && (
-                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-400 flex items-center gap-1">
+                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-500 dark:text-gray-400 flex items-center gap-1">
                         <ArrowUpRight size={10} /> {t('wo')}
                       </span>
                     )}
                     {selectedNode.of_id && (
-                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-400 flex items-center gap-1">
+                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-500 dark:text-gray-400 flex items-center gap-1">
                         <ArrowUpRight size={10} /> {t('of')}
                       </span>
                     )}
                     {selectedNode.die_id && (
-                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-400 flex items-center gap-1">
+                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-500 dark:text-gray-400 flex items-center gap-1">
                         <ArrowUpRight size={10} /> {t('die')}
                       </span>
                     )}
                     {selectedNode.product_id && (
-                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-400 flex items-center gap-1">
+                      <span className="text-xs bg-gray-800 rounded px-2 py-1 text-gray-500 dark:text-gray-400 flex items-center gap-1">
                         <ArrowUpRight size={10} /> {t('product')}
                       </span>
                     )}
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">{t('selectDocument')}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">{t('selectDocument')}</p>
               )}
             </div>
           </div>
@@ -501,14 +501,14 @@ export default function DocumentTraceability() {
       )}
 
       {!loading && !generating && tree.length === 0 && rootId && !error && (
-        <div className="text-center py-20 text-gray-500">
+        <div className="text-center py-20 text-gray-600 dark:text-gray-300">
           <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>{t('noDocuments')}</p>
         </div>
       )}
 
       {!loading && !generating && !rootId && cascadeProgress.length === 0 && (
-        <div className="text-center py-20 text-gray-500">
+        <div className="text-center py-20 text-gray-600 dark:text-gray-300">
           <GitBranch className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>{t('emptyState')}</p>
           <p className="text-xs mt-2">{t('emptyStateHint')}</p>

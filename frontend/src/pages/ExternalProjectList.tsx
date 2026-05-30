@@ -156,7 +156,7 @@ export default function ExternalProjectList() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('externalProjects.filters')}</span>
           </div>
@@ -207,7 +207,7 @@ export default function ExternalProjectList() {
           />
 
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input
               type="text"
               value={searchQuery}
@@ -229,7 +229,7 @@ export default function ExternalProjectList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <Globe size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('externalProjects.empty')}</p>
           </div>
@@ -240,14 +240,14 @@ export default function ExternalProjectList() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('common.code')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.die')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.supplier')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.country')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.relationship')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.status')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.deliveryDate')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('externalProjectList.costPercent')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('common.code')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.die')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.supplier')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.country')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.relationship')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.status')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.deliveryDate')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('externalProjectList.costPercent')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -265,7 +265,7 @@ export default function ExternalProjectList() {
                         className="border-b border-gray-700/30 hover:bg-gray-700/20 transition-colors cursor-pointer"
                       >
                         <td className="px-4 py-3 font-mono font-semibold text-gray-200">{p.project_code}</td>
-                        <td className="px-4 py-3 font-mono text-gray-400">{p.die_number || '-'}</td>
+                        <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{p.die_number || '-'}</td>
                         <td className="px-4 py-3 text-gray-300">{p.supplier_name || '-'}</td>
                         <td className="px-4 py-3 text-gray-300">
                           {flag && <span className="mr-1">{flag}</span>}
@@ -278,7 +278,7 @@ export default function ExternalProjectList() {
                               {t(relCfg.labelKey)}
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-500">{p.relationship_type || '-'}</span>
+                            <span className="text-xs text-gray-600 dark:text-gray-300">{p.relationship_type || '-'}</span>
                           )}
                         </td>
                         <td className="px-4 py-3">
@@ -286,7 +286,7 @@ export default function ExternalProjectList() {
                             {t(stCfg.labelKey)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-gray-400">
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                           {p.delivery_date ? new Date(p.delivery_date).toLocaleDateString('es-ES') : '-'}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -328,11 +328,11 @@ export default function ExternalProjectList() {
                       )}
                       <CostBadge pct={costPct} />
                     </div>
-                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-500">
-                      <span>{t('externalProjectList.die')}: <span className="font-mono text-gray-400">{p.die_number || '-'}</span></span>
-                      <span>{t('externalProjectList.supplier')}: <span className="text-gray-400">{p.supplier_name || '-'}</span></span>
-                      <span>{t('externalProjectList.country')}: <span className="text-gray-400">{flag} {p.country_code || '-'}</span></span>
-                      <span>{t('externalProjectList.deliveryDate')}: <span className="text-gray-400">{p.delivery_date ? new Date(p.delivery_date).toLocaleDateString('es-ES') : '-'}</span></span>
+                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-600 dark:text-gray-300">
+                      <span>{t('externalProjectList.die')}: <span className="font-mono text-gray-500 dark:text-gray-400">{p.die_number || '-'}</span></span>
+                      <span>{t('externalProjectList.supplier')}: <span className="text-gray-500 dark:text-gray-400">{p.supplier_name || '-'}</span></span>
+                      <span>{t('externalProjectList.country')}: <span className="text-gray-500 dark:text-gray-400">{flag} {p.country_code || '-'}</span></span>
+                      <span>{t('externalProjectList.deliveryDate')}: <span className="text-gray-500 dark:text-gray-400">{p.delivery_date ? new Date(p.delivery_date).toLocaleDateString('es-ES') : '-'}</span></span>
                     </div>
                   </div>
                 )
@@ -347,18 +347,18 @@ export default function ExternalProjectList() {
         <button
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} />
           {t('externalProjects.previous')}
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">
           {t('externalProjects.page')} {page}
         </span>
         <button
           onClick={() => setPage(p => p + 1)}
           disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t('externalProjects.next')}
           <ChevronRight size={16} />
@@ -383,7 +383,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: typeof Globe; lab
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-100">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

@@ -92,7 +92,7 @@ export default function Login() {
           <div className="text-center mb-8">
             <img src="/logo-paver.jpg" alt="Paver" className="w-20 h-20 mx-auto rounded-2xl object-contain bg-white/90 p-1.5 mb-4 shadow-lg" />
             <h1 className="text-2xl font-bold text-white">{t('login.title')}</h1>
-            <p className="text-sm text-gray-400 mt-1"></p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1"></p>
           </div>
 
           {/* Error */}
@@ -128,7 +128,7 @@ export default function Login() {
 
               <button
                 onClick={() => setDevMode(false)}
-                className="w-full text-xs text-gray-500 hover:text-gray-400 transition-colors"
+                className="w-full text-xs text-gray-600 dark:text-gray-300 hover:text-gray-400 transition-colors"
               >
                 Usar login con credenciales
               </button>
@@ -182,7 +182,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setDevMode(true)}
-                className="w-full text-xs text-gray-500 hover:text-gray-400 transition-colors"
+                className="w-full text-xs text-gray-600 dark:text-gray-300 hover:text-gray-400 transition-colors"
               >
                 Acceso rápido (modo implementación)
               </button>
@@ -190,7 +190,7 @@ export default function Login() {
               {/* Divider */}
               <div className="relative flex items-center my-6">
                 <div className="flex-grow border-t border-white/10" />
-                <span className="flex-shrink-0 px-2 text-xs text-gray-500">O autenticación biométrica</span>
+                <span className="flex-shrink-0 px-2 text-xs text-gray-600 dark:text-gray-300">O autenticación biométrica</span>
                 <div className="flex-grow border-t border-white/10" />
               </div>
 
@@ -227,7 +227,7 @@ export default function Login() {
           )}
 
           {/* Footer */}
-          <div className="mt-6 pt-6 border-t border-white/5 text-center text-xs text-gray-500">
+          <div className="mt-6 pt-6 border-t border-white/5 text-center text-xs text-gray-600 dark:text-gray-300">
             by Fontcu
           </div>
         </div>

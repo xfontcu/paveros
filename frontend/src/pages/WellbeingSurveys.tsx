@@ -45,11 +45,11 @@ function KpiCard({
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${gradients[color]}`}>
       <div className="flex items-center gap-2">
         <Icon size={18} className={iconColors[color]} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
         {value}
-        {suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -76,7 +76,7 @@ function ScoreSlider({
         <label className="text-sm font-medium text-gray-300">{label}</label>
         <span className="text-lg font-bold text-white w-8 text-right">{value}</span>
       </div>
-      {helpText && <p className="text-xs text-gray-500">{helpText}</p>}
+      {helpText && <p className="text-xs text-gray-600 dark:text-gray-300">{helpText}</p>}
       <input
         type="range"
         min={min}
@@ -88,7 +88,7 @@ function ScoreSlider({
           background: `linear-gradient(to right, ${color === 'bg-red-500' ? '#ef4444' : color === 'bg-amber-500' ? '#f59e0b' : '#22c55e'} ${pct}%, #374151 ${pct}%)`,
         }}
       />
-      <div className="flex justify-between text-xs text-gray-500">
+      <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300">
         <span>{min}</span>
         <span>{max}</span>
       </div>
@@ -163,7 +163,7 @@ function TabEncuesta() {
       <div className="flex flex-col items-center justify-center py-16 space-y-4">
         <CheckCircle size={56} className="text-green-400" />
         <h3 className="text-xl font-bold text-white">{t('wellbeingSurveys.surveySent')}</h3>
-        <p className="text-gray-400 text-center max-w-sm">
+        <p className="text-gray-500 dark:text-gray-400 text-center max-w-sm">
           {t('wellbeingSurveys.thankYouFeedback')}
         </p>
         <button
@@ -316,7 +316,7 @@ function TabResultados() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 space-y-3 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-16 space-y-3 text-gray-500 dark:text-gray-400">
         <AlertCircle size={32} className="text-red-400" />
         <p className="text-sm">{error}</p>
         <button onClick={load} className="text-blue-400 text-sm underline">{t('wellbeingSurveys.retryBtn')}</button>
@@ -342,7 +342,7 @@ function TabResultados() {
         <h3 className="text-lg font-semibold text-white">{t('wellbeingSurveys.teamAverages')}</h3>
         <button
           onClick={load}
-          className="flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
+          className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
         >
           <RefreshCw size={14} />
           {t('wellbeingSurveys.refresh')}
@@ -352,9 +352,9 @@ function TabResultados() {
       {/* Wellness score global */}
       {summary.wellness_score != null && (
         <div className="bg-gray-800/50 rounded-xl p-5 border border-gray-700 text-center">
-          <p className="text-sm text-gray-400 mb-1">{t('wellbeingSurveys.globalWellnessScore')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">{t('wellbeingSurveys.globalWellnessScore')}</p>
           <p className="text-5xl font-bold text-white">{Number(summary.wellness_score).toFixed(1)}</p>
-          <p className="text-xs text-gray-500 mt-1">{t('wellbeingSurveys.outOf5')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('wellbeingSurveys.outOf5')}</p>
         </div>
       )}
 
@@ -371,7 +371,7 @@ function TabResultados() {
       </div>
 
       {summary.total_responses != null && (
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-gray-600 dark:text-gray-300">
           {t('wellbeingSurveys.basedOnResponses', { count: summary.total_responses })}
         </p>
       )}
@@ -412,7 +412,7 @@ function TabEnpsTrend() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 space-y-3 text-gray-400">
+      <div className="flex flex-col items-center justify-center py-16 space-y-3 text-gray-500 dark:text-gray-400">
         <AlertCircle size={32} className="text-red-400" />
         <p className="text-sm">{error}</p>
         <button onClick={load} className="text-blue-400 text-sm underline">{t('wellbeingSurveys.retry')}</button>
@@ -422,7 +422,7 @@ function TabEnpsTrend() {
 
   if (trend.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+      <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
         <TrendingUp size={32} className="mb-3" />
         <p className="text-sm">{t('wellbeingSurveys.noTrendData')}</p>
       </div>
@@ -435,7 +435,7 @@ function TabEnpsTrend() {
         <h3 className="text-lg font-semibold text-white">{t('wellbeingSurveys.enpsMonthlyTrend')}</h3>
         <button
           onClick={load}
-          className="flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
+          className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
         >
           <RefreshCw size={14} />
           {t('wellbeingSurveys.refresh')}
@@ -445,12 +445,12 @@ function TabEnpsTrend() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-700 bg-gray-800/60">
-              <th className="px-4 py-3 text-left text-gray-400 font-medium">{t('wellbeingSurveys.period')}</th>
-              <th className="px-4 py-3 text-right text-gray-400 font-medium">{t('wellbeingSurveys.enpsHeader')}</th>
-              <th className="px-4 py-3 text-right text-gray-400 font-medium">{t('wellbeingSurveys.promoters')}</th>
-              <th className="px-4 py-3 text-right text-gray-400 font-medium">{t('wellbeingSurveys.passives')}</th>
-              <th className="px-4 py-3 text-right text-gray-400 font-medium">{t('wellbeingSurveys.detractors')}</th>
-              <th className="px-4 py-3 text-right text-gray-400 font-medium">{t('wellbeingSurveys.responses')}</th>
+              <th className="px-4 py-3 text-left text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.period')}</th>
+              <th className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.enpsHeader')}</th>
+              <th className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.promoters')}</th>
+              <th className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.passives')}</th>
+              <th className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.detractors')}</th>
+              <th className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-medium">{t('wellbeingSurveys.responses')}</th>
             </tr>
           </thead>
           <tbody>
@@ -471,7 +471,7 @@ function TabEnpsTrend() {
                   <td className="px-4 py-3 text-right text-green-400">
                     {row.promoters ?? row.promotores ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-400">
+                  <td className="px-4 py-3 text-right text-gray-500 dark:text-gray-400">
                     {row.passives ?? row.neutros ?? '—'}
                   </td>
                   <td className="px-4 py-3 text-right text-red-400">
@@ -486,7 +486,7 @@ function TabEnpsTrend() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-500 text-center">
+      <p className="text-xs text-gray-600 dark:text-gray-300 text-center">
         {t('wellbeingSurveys.enpsScale')}
       </p>
     </div>
@@ -595,7 +595,7 @@ export default function WellbeingSurveys() {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors flex-1 justify-center ${
                     activeTab === tab.id
                       ? 'bg-blue-600 text-white shadow-md'
-                      : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-700/50'
                   }`}
                 >
                   <Icon size={16} />
@@ -611,7 +611,7 @@ export default function WellbeingSurveys() {
           {activeTab === 'resultados' && canSeeResults && <TabResultados />}
           {activeTab === 'enps' && canSeeResults && <TabEnpsTrend />}
           {(activeTab === 'resultados' || activeTab === 'enps') && !canSeeResults && (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-500 space-y-3">
+            <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300 space-y-3">
               <Heart size={32} className="text-rose-400" />
               <p className="text-sm">{t('wellbeingSurveys.accessDenied')}</p>
             </div>

@@ -26,7 +26,7 @@ function KpiCard({
       </div>
       <div>
         <div className="text-2xl font-bold text-gray-900">{String(value ?? '-')}</div>
-        <div className="text-xs text-gray-500 mt-0.5">{label}</div>
+        <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{label}</div>
       </div>
     </div>
   )
@@ -69,7 +69,7 @@ export default function NotaryDashboard() {
       <div className="flex items-center gap-3">
         <Shield size={24} className="text-indigo-600" />
         <h1 className="text-2xl font-bold text-gray-900">Notario RFC 3161</h1>
-        <span className="text-sm text-gray-400 ml-1">— cadena de hash inmutable</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">— cadena de hash inmutable</span>
       </div>
 
       {/* ── KPIs ── */}
@@ -137,9 +137,9 @@ export default function NotaryDashboard() {
 
       {/* ── Filtros ── */}
       <div className="flex flex-wrap gap-3 items-end bg-gray-50 border border-gray-200 rounded-xl p-4">
-        <Filter size={16} className="text-gray-400 mt-1" />
+        <Filter size={16} className="text-gray-500 dark:text-gray-400 mt-1" />
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Tipo entidad</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">Tipo entidad</label>
           <input
             type="text"
             value={entityType}
@@ -149,7 +149,7 @@ export default function NotaryDashboard() {
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">ID entidad</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">ID entidad</label>
           <input
             type="text"
             value={entityId}
@@ -173,7 +173,7 @@ export default function NotaryDashboard() {
         <h2 className="text-lg font-semibold text-gray-800 mb-3">
           Últimas 50 validaciones
           {loadingValidations && (
-            <RefreshCw size={14} className="inline ml-2 animate-spin text-gray-400" />
+            <RefreshCw size={14} className="inline ml-2 animate-spin text-gray-500 dark:text-gray-400" />
           )}
         </h2>
         <NotaryChainVisualizer

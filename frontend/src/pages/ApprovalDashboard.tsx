@@ -157,8 +157,8 @@ function ProposalCard({
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <TypeIcon className="w-5 h-5 text-gray-500 flex-shrink-0" />
-            <span className="text-xs font-mono text-gray-500">{proposal.proposal_code}</span>
+            <TypeIcon className="w-5 h-5 text-gray-600 dark:text-gray-300 flex-shrink-0" />
+            <span className="text-xs font-mono text-gray-600 dark:text-gray-300">{proposal.proposal_code}</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-medium">
               {TYPE_LABELS[proposal.proposal_type] ?? proposal.proposal_type}
             </span>
@@ -179,7 +179,7 @@ function ProposalCard({
         <p className="mt-1 text-xs text-gray-600">{proposal.reason}</p>
 
         {/* Target info */}
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-500">
+        <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
           {proposal.target_die_number && (
             <span className="bg-white px-2 py-0.5 rounded border">{t('approvalDashboard.die')}: {proposal.target_die_number}</span>
           )}
@@ -239,7 +239,7 @@ function ProposalCard({
             {t('approvals.modify', 'Modificar')}
           </button>
           {proposal.comment_count > 0 && (
-            <span className="text-xs text-gray-500 flex items-center gap-1 ml-auto">
+            <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1 ml-auto">
               <MessageSquare className="w-3.5 h-3.5" />
               {proposal.comment_count}
             </span>
@@ -304,7 +304,7 @@ function ProposalCard({
                 <div key={c.id} className="text-xs bg-white p-2 rounded border mb-1">
                   <span className="font-medium">{c.author_name ?? t('approvalDashboard.system')}:</span>{' '}
                   {c.comment_text}
-                  <span className="text-gray-400 ml-2">{new Date(c.created_at).toLocaleString('es-ES')}</span>
+                  <span className="text-gray-500 dark:text-gray-400 ml-2">{new Date(c.created_at).toLocaleString('es-ES')}</span>
                 </div>
               ))}
               <div className="flex gap-2 mt-1">
@@ -378,7 +378,7 @@ export default function ApprovalDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">{t('approvals.title', 'Motor de Aprobaciones')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('approvals.subtitle', 'Propuestas automáticas de OTs y órdenes de compra')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{t('approvals.subtitle', 'Propuestas automáticas de OTs y órdenes de compra')}</p>
         </div>
         <button
           onClick={refetchAll}
@@ -405,26 +405,26 @@ export default function ApprovalDashboard() {
       {/* Stats cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white rounded-lg border p-4 shadow-sm">
-          <p className="text-xs text-gray-500 uppercase tracking-wider">{t('approvals.pending', 'Pendientes')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('approvals.pending', 'Pendientes')}</p>
           <p className="text-3xl font-bold text-amber-600 mt-1">{stats.pending}</p>
         </div>
         <div className="bg-white rounded-lg border p-4 shadow-sm">
-          <p className="text-xs text-gray-500 uppercase tracking-wider">{t('approvals.approvedToday', 'Aprobadas hoy')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('approvals.approvedToday', 'Aprobadas hoy')}</p>
           <p className="text-3xl font-bold text-green-600 mt-1">{stats.approved_today}</p>
         </div>
         <div className="bg-white rounded-lg border p-4 shadow-sm">
-          <p className="text-xs text-gray-500 uppercase tracking-wider">{t('approvals.rejectedTotal', 'Rechazadas')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('approvals.rejectedTotal', 'Rechazadas')}</p>
           <p className="text-3xl font-bold text-red-600 mt-1">{stats.rejected}</p>
         </div>
         <div className="bg-white rounded-lg border p-4 shadow-sm">
-          <p className="text-xs text-gray-500 uppercase tracking-wider">{t('approvals.total', 'Total')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wider">{t('approvals.total', 'Total')}</p>
           <p className="text-3xl font-bold text-gray-700 mt-1">{stats.total}</p>
         </div>
       </div>
 
       {/* Filter bar */}
       <div className="bg-white rounded-lg border p-3 flex flex-wrap items-center gap-3">
-        <Filter className="w-4 h-4 text-gray-400" />
+        <Filter className="w-4 h-4 text-gray-500 dark:text-gray-400" />
         <select
           value={filterType}
           onChange={e => setFilterType(e.target.value)}
@@ -473,7 +473,7 @@ export default function ApprovalDashboard() {
         <div className="bg-white rounded-lg border p-8 text-center">
           <CheckCircle className="w-12 h-12 text-green-400 mx-auto mb-3" />
           <p className="text-gray-600 font-medium">{t('approvals.noPending', 'No hay propuestas pendientes')}</p>
-          <p className="text-sm text-gray-400 mt-1">{t('approvals.noPendingDesc', 'Todas las propuestas han sido gestionadas.')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('approvals.noPendingDesc', 'Todas las propuestas han sido gestionadas.')}</p>
         </div>
       )}
 

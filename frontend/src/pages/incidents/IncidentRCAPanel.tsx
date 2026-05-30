@@ -52,11 +52,11 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
           <GitBranch size={18} className="text-paver-blue" />
           <div>
             <h3 className="text-sm font-bold text-gray-800">{t('incidents.rootCauseAnalysis')}</h3>
-            <p className="text-[11px] text-gray-500 font-mono">{incident.incident_number}</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-300 font-mono">{incident.incident_number}</p>
           </div>
         </div>
         <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded transition-colors" aria-label={t('common.close')}>
-          <X size={16} className="text-gray-500" />
+          <X size={16} className="text-gray-600 dark:text-gray-300" />
         </button>
       </div>
 
@@ -66,7 +66,7 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
           <StatusBadge status={incident.status} />
         </div>
         {incident.description && <p className="text-xs text-gray-600 line-clamp-2">{incident.description}</p>}
-        <div className="flex items-center gap-3 text-[11px] text-gray-500">
+        <div className="flex items-center gap-3 text-[11px] text-gray-600 dark:text-gray-300">
           <span>Tipo: {incidentTypeLabels[incident.incident_type] || incident.incident_type}</span>
           {incident.downtime_minutes != null && <span>Downtime: {incident.downtime_minutes} min</span>}
         </div>
@@ -81,7 +81,7 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
             </svg>
           </div>
         ) : rcaList.length === 0 ? (
-          <div className="text-center py-6 text-gray-400">
+          <div className="text-center py-6 text-gray-500 dark:text-gray-400">
             <GitBranch size={32} className="mx-auto mb-2 opacity-40" />
             <p className="text-sm">{t('incidents.noRcaAnalysis')}</p>
             <p className="text-[11px]">{t('incidents.createRcaHint')}</p>
@@ -100,7 +100,7 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
 
         {!showCreateRCA ? (
           <button onClick={() => setShowCreateRCA(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-dashed border-gray-200 rounded-lg text-sm text-gray-500 hover:border-paver-blue hover:text-paver-blue transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-dashed border-gray-200 rounded-lg text-sm text-gray-600 dark:text-gray-300 hover:border-paver-blue hover:text-paver-blue transition-colors"
           >
             <Plus size={16} /> {t('incidents.newRcaAnalysis')}
           </button>
@@ -108,7 +108,7 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
           <div className="border border-gray-200 rounded-lg p-3 space-y-3 bg-gray-50">
             <p className="text-sm font-medium text-gray-700">{t('incidents.newRcaInvestigation')}</p>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('incidents.methodologyLabel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('incidents.methodologyLabel')}</label>
               <select value={newMethodology} onChange={e => setNewMethodology(e.target.value)}
                 className="w-full px-2 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
               >
@@ -118,7 +118,7 @@ export default function IncidentRCAPanel({ incident, onClose }: RCAPanelProps) {
               </select>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setShowCreateRCA(false)} className="px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-200 rounded transition-colors">{t('common.cancel')}</button>
+              <button onClick={() => setShowCreateRCA(false)} className="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-200 rounded transition-colors">{t('common.cancel')}</button>
               <button onClick={handleCreateRCA} disabled={createRCA.isPending}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-paver-blue text-white rounded text-xs font-medium hover:bg-paver-blue/90 transition-colors disabled:opacity-50"
               >
@@ -153,11 +153,11 @@ function RCACard({ rca, incidentId, isExpanded, onToggle, onValidate, isValidati
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
       <button onClick={onToggle} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-gray-50 transition-colors text-left">
-        {isExpanded ? <ChevronDown size={14} className="text-gray-400" /> : <ChevronRight size={14} className="text-gray-400" />}
+        {isExpanded ? <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={14} className="text-gray-500 dark:text-gray-400" />}
         <span className={clsx('px-2 py-0.5 rounded text-[10px] font-medium', methodCfg.color)}>{methodCfg.label}</span>
         <span className={clsx('px-2 py-0.5 rounded text-[10px] font-medium', statusCfg.color)}>{statusCfg.label}</span>
         <span className="flex-1" />
-        <span className="text-[10px] text-gray-400 flex items-center gap-1"><GitBranch size={10} />{rca.node_count} {t('incidents.nodes')}</span>
+        <span className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1"><GitBranch size={10} />{rca.node_count} {t('incidents.nodes')}</span>
         {rca.root_cause_count > 0 && (
           <span className="text-[10px] text-red-600 flex items-center gap-0.5 font-medium"><Target size={10} />{rca.root_cause_count} {rca.root_cause_count > 1 ? t('incidents.roots') + 's' : t('incidents.roots')}</span>
         )}
@@ -209,7 +209,7 @@ function RCADetail({ rca, onValidate, isValidating }: {
 
   return (
     <div className="border-t border-gray-200 px-3 py-3 space-y-3 bg-white">
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-600 dark:text-gray-300">
         {rca.lead_analyst_name && <span>Analista: {rca.lead_analyst_name}</span>}
         <span>Creado: {new Date(rca.created_at).toLocaleDateString('es-ES')}</span>
         {rca.validated_by_name && (
@@ -239,7 +239,7 @@ function RCADetail({ rca, onValidate, isValidating }: {
           </div>
         ) : (
           <p className="text-xs text-gray-600 bg-gray-50 rounded px-2 py-1.5 min-h-[24px]">
-            {rca.conclusion || <span className="text-gray-400 italic">{t('incidents.noConclusion')}</span>}
+            {rca.conclusion || <span className="text-gray-500 dark:text-gray-400 italic">{t('incidents.noConclusion')}</span>}
           </p>
         )}
       </div>
@@ -262,7 +262,7 @@ function RCADetail({ rca, onValidate, isValidating }: {
             </svg>
           </div>
         ) : rootNodes.length === 0 ? (
-          <p className="text-[11px] text-gray-400 text-center py-3">{t('incidents.noNodes')}</p>
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 text-center py-3">{t('incidents.noNodes')}</p>
         ) : (
           <div className="space-y-1">
             {rootNodes.map(node => (
@@ -292,7 +292,7 @@ function RCADetail({ rca, onValidate, isValidating }: {
             </select>
           )}
           <div className="flex justify-end gap-2">
-            <button onClick={() => { setShowAddNode(false); setAddNodeParent(null); setNewNodeDesc('') }} className="px-2 py-1 text-[10px] text-gray-500 hover:bg-gray-200 rounded transition-colors">{t('common.cancel')}</button>
+            <button onClick={() => { setShowAddNode(false); setAddNodeParent(null); setNewNodeDesc('') }} className="px-2 py-1 text-[10px] text-gray-600 dark:text-gray-300 hover:bg-gray-200 rounded transition-colors">{t('common.cancel')}</button>
             <button onClick={handleAddNode} disabled={createNode.isPending || !newNodeDesc.trim()}
               className="px-2.5 py-1 bg-paver-blue text-white rounded text-[10px] font-medium hover:bg-paver-blue/90 disabled:opacity-50"
             >{createNode.isPending ? t('incidents.creating') : t('incidents.add')}</button>
@@ -344,7 +344,7 @@ function NodeTree({ node, getChildren, onToggleRoot, onAddChild, isEditable, isT
           </div>
           <div className="flex items-center gap-2 mt-0.5">
             {node.ishikawa_branch && <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-600 font-medium">{ishikawaBranchLabels[node.ishikawa_branch] || node.ishikawa_branch}</span>}
-            {node.evidence && <span className="text-[9px] text-gray-400" title={node.evidence}>[{node.evidence_type || 'evidencia'}]</span>}
+            {node.evidence && <span className="text-[9px] text-gray-500 dark:text-gray-400" title={node.evidence}>[{node.evidence_type || 'evidencia'}]</span>}
             {node.verified_by_name && <span className="text-[9px] text-green-600 flex items-center gap-0.5"><CheckCircle size={8} /> {node.verified_by_name}</span>}
           </div>
         </div>
@@ -352,9 +352,9 @@ function NodeTree({ node, getChildren, onToggleRoot, onAddChild, isEditable, isT
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
             <button onClick={() => onToggleRoot(node)} disabled={isToggling}
               title={node.is_root_cause ? t('incidents.unmarkRootCause') : t('incidents.markRootCause')}
-              className={clsx('p-1 rounded transition-colors', node.is_root_cause ? 'text-red-500 hover:bg-red-100' : 'text-gray-400 hover:bg-gray-200 hover:text-red-500')}
+              className={clsx('p-1 rounded transition-colors', node.is_root_cause ? 'text-red-500 hover:bg-red-100' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:text-red-500')}
             ><Target size={12} /></button>
-            <button onClick={() => onAddChild(node.id)} title={t('incidents.addChildNode')} className="p-1 rounded text-gray-400 hover:bg-gray-200 hover:text-paver-blue transition-colors"><Plus size={12} /></button>
+            <button onClick={() => onAddChild(node.id)} title={t('incidents.addChildNode')} className="p-1 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:text-paver-blue transition-colors"><Plus size={12} /></button>
           </div>
         )}
       </div>

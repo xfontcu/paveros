@@ -147,7 +147,7 @@ export default function CategoryTabsRoot({ children }: CategoryTabsRootProps) {
                     flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap
                     ${isActive
                       ? tab.activeColor
-                      : 'border-transparent text-gray-500 hover:text-gray-300 hover:border-gray-600'}
+                      : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-300 hover:border-gray-600'}
                   `}
                 >
                   <Icon size={14} />
@@ -173,7 +173,7 @@ export default function CategoryTabsRoot({ children }: CategoryTabsRootProps) {
                     flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap
                     ${isActive
                       ? tab.activeColor
-                      : 'border-transparent text-gray-500 hover:text-gray-300 hover:border-gray-600'}
+                      : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-300 hover:border-gray-600'}
                   `}
                 >
                   <Icon size={14} />

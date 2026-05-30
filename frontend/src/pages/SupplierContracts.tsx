@@ -50,11 +50,11 @@ function StatCard({ icon: Icon, label, value, suffix, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
-        {value}{suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {value}{suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -133,7 +133,7 @@ export default function SupplierContracts() {
             <FileText className="text-purple-400" size={28} />
             {t('supplierContracts.title')}
           </h1>
-          <p className="text-gray-500 text-sm mt-1">{t('supplierContracts.subtitle')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{t('supplierContracts.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors" aria-label={t('supplierContracts.refresh')}>
@@ -165,7 +165,7 @@ export default function SupplierContracts() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-gray-500 text-xs">{detail.contract_code}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{detail.contract_code}</span>
                 <h2 className="text-xl font-bold">{detail.title}</h2>
               </div>
               <span className={`px-3 py-1 rounded-full text-xs border ${STATUS_COLORS[detail.status] || ''}`}>
@@ -173,20 +173,20 @@ export default function SupplierContracts() {
               </span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6">
-              <div><span className="text-gray-500">{t('supplierContracts.detailSupplier')}:</span> {detail.supplier_name || '—'}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailType')}:</span> {typeLabels[detail.contract_type] || detail.contract_type}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailStartDate')}:</span> {detail.start_date || '—'}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailEndDate')}:</span> {detail.end_date || '—'}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailTotalValue')}:</span> {fmtEur(detail.total_value_eur)}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailConsumed')}:</span> {fmtEur(detail.consumed_value_eur)}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailConsumedPercent')}:</span> {detail.consumed_pct != null ? Number(detail.consumed_pct).toFixed(1) + '%' : '—'}</div>
-              <div><span className="text-gray-500">{t('supplierContracts.detailDaysToExpiry')}:</span> <span className={detail.days_to_expiry <= 30 ? 'text-yellow-400' : ''}>{detail.days_to_expiry ?? '—'}</span></div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailSupplier')}:</span> {detail.supplier_name || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailType')}:</span> {typeLabels[detail.contract_type] || detail.contract_type}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailStartDate')}:</span> {detail.start_date || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailEndDate')}:</span> {detail.end_date || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailTotalValue')}:</span> {fmtEur(detail.total_value_eur)}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailConsumed')}:</span> {fmtEur(detail.consumed_value_eur)}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailConsumedPercent')}:</span> {detail.consumed_pct != null ? Number(detail.consumed_pct).toFixed(1) + '%' : '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('supplierContracts.detailDaysToExpiry')}:</span> <span className={detail.days_to_expiry <= 30 ? 'text-yellow-400' : ''}>{detail.days_to_expiry ?? '—'}</span></div>
             </div>
 
             {/* Consumed bar */}
             {detail.total_value_eur > 0 && (
               <div className="mb-6">
-                <div className="flex justify-between text-xs text-gray-500 mb-1">
+                <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mb-1">
                   <span>{t('supplierContracts.consumed')}</span>
                   <span>{Number(detail.consumed_pct || 0).toFixed(1)}%</span>
                 </div>
@@ -204,13 +204,13 @@ export default function SupplierContracts() {
               <>
                 <h3 className="text-sm font-semibold mb-2">{t('supplierContracts.priceListTitle')} ({priceList.length})</h3>
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-gray-800 text-gray-500 text-xs">
+                  <thead><tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs">
                     <th className="text-left p-2">{t('supplierContracts.tableCode')}</th><th className="text-left p-2">{t('supplierContracts.tableService')}</th><th className="p-2">{t('supplierContracts.tablePrice')}</th><th className="p-2">{t('supplierContracts.tableUnit')}</th><th className="p-2">{t('supplierContracts.tableMinQty')}</th>
                   </tr></thead>
                   <tbody>
                     {priceList.map((p: R, i: number) => (
                       <tr key={i} className="border-b border-gray-800/30">
-                        <td className="p-2 font-mono text-xs text-gray-400">{p.service_code || '—'}</td>
+                        <td className="p-2 font-mono text-xs text-gray-500 dark:text-gray-400">{p.service_code || '—'}</td>
                         <td className="p-2">{p.service_name}</td>
                         <td className="p-2 text-center">{fmtEur(p.unit_price_eur)}</td>
                         <td className="p-2 text-center">{p.price_unit}</td>
@@ -228,7 +228,7 @@ export default function SupplierContracts() {
           {/* Filters */}
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
+              <Search size={16} className="absolute left-3 top-2.5 text-gray-600 dark:text-gray-300" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('supplierContracts.buscarPorTituloCodigoOProveedor')} className="w-full bg-gray-900/50 border border-gray-800 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="bg-gray-900/50 border border-gray-800 rounded-lg px-3 py-2 text-sm">
@@ -241,7 +241,7 @@ export default function SupplierContracts() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-500 text-xs uppercase">
+                <tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs uppercase">
                   <th className="text-left p-3">{t('supplierContracts.tableCode')}</th>
                   <th className="text-left p-3">{t('supplierContracts.tableTitle')}</th>
                   <th className="text-left p-3">{t('supplierContracts.tableSupplier')}</th>
@@ -257,7 +257,7 @@ export default function SupplierContracts() {
                   <tr key={item.id} onClick={() => openDetail(item)} className="border-b border-gray-800/50 hover:bg-gray-800/30 cursor-pointer transition-colors">
                     <td className="p-3 font-mono text-purple-400 text-xs">{item.contract_code}</td>
                     <td className="p-3 font-medium">{item.title}</td>
-                    <td className="p-3 text-gray-400">{item.supplier_name || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400">{item.supplier_name || '—'}</td>
                     <td className="p-3">{typeLabels[item.contract_type] || item.contract_type}</td>
                     <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs border ${STATUS_COLORS[item.status] || ''}`}>{statusLabels[item.status] || item.status}</span></td>
                     <td className="p-3 text-right">{fmtEur(item.total_value_eur)}</td>
@@ -266,13 +266,13 @@ export default function SupplierContracts() {
                       {item.expiring_soon ? (
                         <span className="flex items-center justify-center gap-1 text-yellow-400 text-xs"><Clock size={12} /> {item.days_to_expiry}d</span>
                       ) : (
-                        <span className="text-gray-500 text-xs">{item.end_date || '—'}</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-xs">{item.end_date || '—'}</span>
                       )}
                     </td>
                   </tr>
                 ))}
                 {!items.length && !loading && (
-                  <tr><td colSpan={8} className="p-8 text-center text-gray-500">{t('supplierContracts.noContracts')}</td></tr>
+                  <tr><td colSpan={8} className="p-8 text-center text-gray-600 dark:text-gray-300">{t('supplierContracts.noContracts')}</td></tr>
                 )}
               </tbody>
             </table>

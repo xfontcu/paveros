@@ -99,7 +99,7 @@ export default function ManufacturingOrderDetail() {
 
   if (isLoading) return <div className="animate-pulse"><div className="h-64 bg-gray-100 rounded-xl" /></div>
   const of = ofData as Record<string, unknown> | undefined
-  if (!of) return <div className="text-center py-12 text-gray-400">{t('mfgOrder.notFound')}</div>
+  if (!of) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('mfgOrder.notFound')}</div>
 
   const status = String(of.status)
    
@@ -199,15 +199,15 @@ export default function ManufacturingOrderDetail() {
               [t('mfgOrder.start'), of.actual_start ? new Date(String(of.actual_start)).toLocaleDateString('es-ES') : '-'],
               [t('mfgOrder.end'), of.actual_end ? new Date(String(of.actual_end)).toLocaleDateString('es-ES') : '-'],
             ].map(([k, v]) => (
-              <div key={String(k)}><dt className="text-gray-500">{String(k)}</dt><dd className="font-medium">{String(v ?? '-')}</dd></div>
+              <div key={String(k)}><dt className="text-gray-600 dark:text-gray-300">{String(k)}</dt><dd className="font-medium">{String(v ?? '-')}</dd></div>
             ))}
           </dl>
         </Card>
         <Card title={t('mfgOrder.hermesCosts')}>
           <dl className="space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-gray-500">{t('mfgOrder.estimatedComponents')}</dt><dd className="font-medium">{totalEstimated.toFixed(2)} EUR</dd></div>
-            <div className="flex justify-between"><dt className="text-gray-500">{t('mfgOrder.subcontracting')}</dt><dd className="font-medium">{totalSubcontract.toFixed(2)} EUR</dd></div>
-            <div className="flex justify-between"><dt className="text-gray-500">{t('mfgOrder.labor')}</dt><dd className="font-medium">{Number(of.hermes_labor_cost || hermesData?.labor_cost || 0).toFixed(2)} EUR</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-600 dark:text-gray-300">{t('mfgOrder.estimatedComponents')}</dt><dd className="font-medium">{totalEstimated.toFixed(2)} EUR</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-600 dark:text-gray-300">{t('mfgOrder.subcontracting')}</dt><dd className="font-medium">{totalSubcontract.toFixed(2)} EUR</dd></div>
+            <div className="flex justify-between"><dt className="text-gray-600 dark:text-gray-300">{t('mfgOrder.labor')}</dt><dd className="font-medium">{Number(of.hermes_labor_cost || hermesData?.labor_cost || 0).toFixed(2)} EUR</dd></div>
             <div className="flex justify-between border-t pt-2 mt-2"><dt className="text-gray-700 font-semibold">{t('mfgOrder.actualComponents')}</dt><dd className="font-bold text-lg text-paver-blue">{totalActual.toFixed(2)} EUR</dd></div>
           </dl>
         </Card>
@@ -216,12 +216,12 @@ export default function ManufacturingOrderDetail() {
             <dl className="space-y-1 text-sm">
               {(of.time_sessions_summary as Array<Record<string, unknown>>).map((s) => (
                 <div key={String(s.session_type)} className="flex justify-between">
-                  <dt className="text-gray-500">{sessionLabels[String(s.session_type)] || String(s.session_type)}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300">{sessionLabels[String(s.session_type)] || String(s.session_type)}</dt>
                   <dd className="font-medium">{Number(s.total_minutes)} min ({Number(s.session_count)}x)</dd>
                 </div>
               ))}
             </dl>
-          ) : (<p className="text-sm text-gray-400">{t('mfgOrder.noSessions')}</p>)}
+          ) : (<p className="text-sm text-gray-500 dark:text-gray-400">{t('mfgOrder.noSessions')}</p>)}
         </Card>
       </div>
 
@@ -235,12 +235,12 @@ export default function ManufacturingOrderDetail() {
         </div>
       }>
         {loadingComps ? (<div className="animate-pulse h-20 bg-gray-50 rounded" />)
-        : comps.length === 0 ? (<p className="text-sm text-gray-400 py-4 text-center">{t('mfgOrder.noComponents')}</p>)
+        : comps.length === 0 ? (<p className="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{t('mfgOrder.noComponents')}</p>)
         : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                   <th className="py-2 pr-1 w-6"></th><th className="py-2 pr-3">{t('mfgOrder.columnPosition')}</th><th className="py-2 pr-3">{t('mfgOrder.columnCategory')}</th>
                   <th className="py-2 pr-3">{t('mfgOrder.columnMaterial')}</th><th className="py-2 pr-3">{t('mfgOrder.columnMethod')}</th><th className="py-2 pr-3">{t('mfgOrder.columnSupplier')}</th>
                   <th className="py-2 pr-3">{t('mfgOrder.columnQty')}</th><th className="py-2 pr-3">{t('mfgOrder.columnBatch')}</th><th className="py-2 pr-3">{t('mfgOrder.columnEstimatedCost')}</th>
@@ -251,7 +251,7 @@ export default function ManufacturingOrderDetail() {
                 {comps.map((c) => (<Fragment key={String(c.id)}>
                   <tr className="border-b last:border-0 hover:bg-gray-50">
                     <td className="py-2 pr-1">
-                      <button onClick={() => setExpandedRow(expandedRow === String(c.id) ? null : String(c.id))} className="text-gray-400 hover:text-gray-600">
+                      <button onClick={() => setExpandedRow(expandedRow === String(c.id) ? null : String(c.id))} className="text-gray-500 dark:text-gray-400 hover:text-gray-600">
                         {expandedRow === String(c.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                       </button>
                     </td>
@@ -268,7 +268,7 @@ export default function ManufacturingOrderDetail() {
                     <td className="py-2 pr-3 font-medium">
                       <span className={Number(c.quantity_completed) >= Number(c.quantity_planned) ? 'text-green-600' : ''}>{Number(c.quantity_completed)}/{Number(c.quantity_planned)}</span>
                     </td>
-                    <td className="py-2 pr-3"><span className="flex items-center gap-1 text-xs font-mono text-gray-500"><Hash size={12} />{String(c.batch_number || '-')}</span></td>
+                    <td className="py-2 pr-3"><span className="flex items-center gap-1 text-xs font-mono text-gray-600 dark:text-gray-300"><Hash size={12} />{String(c.batch_number || '-')}</span></td>
                     <td className="py-2 pr-3 text-xs">{c.manufacturing_method === 'subcontract' ? `${Number(c.external_cost || 0).toFixed(2)} EUR` : `${Number(c.estimated_unit_cost || 0).toFixed(2)} EUR`}</td>
                     <td className="py-2 pr-3"><span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${lineStatusColors[String(c.line_status)] || 'bg-gray-100 text-gray-600'}`}>{lineStatusLabels[String(c.line_status)] || String(c.line_status)}</span></td>
                     <td className="py-2 pr-3"><button onClick={() => setShowInspectionModal(String(c.id))} className="p-1 hover:bg-amber-50 rounded text-amber-600" title={t('manufacturingOrderDetail.informeDimensional')}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg></button></td>

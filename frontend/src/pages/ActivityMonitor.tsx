@@ -80,7 +80,7 @@ export default function ActivityMonitor() {
           <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
             <Activity size={24} /> {t('activityMonitor.title')}
           </h1>
-          <p className="text-sm text-gray-500">{t('activityMonitor.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('activityMonitor.subtitle')}</p>
         </div>
         <div className="flex gap-3">
           {stats && (
@@ -106,8 +106,8 @@ export default function ActivityMonitor() {
               <div key={i} className="flex items-center gap-2 px-3 py-1.5 bg-green-50 rounded-lg border border-green-200">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
                 <span className="text-sm font-medium">{s.user_name as string}</span>
-                <span className="text-xs text-gray-500">{s.ip_address as string}</span>
-                <span className="text-xs text-gray-400">{t('activityMonitor.minutesAgo', { count: s.minutes_ago as number })}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{s.ip_address as string}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">{t('activityMonitor.minutesAgo', { count: s.minutes_ago as number })}</span>
               </div>
             ))}
           </div>
@@ -120,7 +120,7 @@ export default function ActivityMonitor() {
             <div key={i} className="bg-white rounded-lg shadow p-3 text-center cursor-pointer hover:ring-2 ring-blue-300"
                  onClick={() => setCategory(c.event_category as string)}>
               <div className="text-xl font-bold">{c.total as number}</div>
-              <div className="text-xs text-gray-500">{c.event_category as string}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{c.event_category as string}</div>
             </div>
           ))}
         </div>
@@ -147,7 +147,7 @@ export default function ActivityMonitor() {
         </div>
         {aiResults && (
           <div className="mt-3 p-3 bg-white rounded-lg border">
-            <div className="text-xs text-gray-500 mb-2">
+            <div className="text-xs text-gray-600 dark:text-gray-300 mb-2">
               {aiResults.ai_sql ? (
                 <span>SQL generado: <code className="bg-gray-100 px-1 rounded text-[10px]">{aiResults.ai_sql as string}</code></span>
               ) : (
@@ -158,7 +158,7 @@ export default function ActivityMonitor() {
             <div className="max-h-48 overflow-auto space-y-1">
               {((aiResults.results || []) as Record<string, unknown>[]).map((r, i) => (
                 <div key={i} className="flex items-center gap-2 text-xs py-1 border-b border-gray-50">
-                  <span className="text-gray-400 w-28 flex-shrink-0">{String(r.event_time || '').slice(0, 16)}</span>
+                  <span className="text-gray-500 dark:text-gray-400 w-28 flex-shrink-0">{String(r.event_time || '').slice(0, 16)}</span>
                   <span className="font-medium w-24 flex-shrink-0">{r.user_name as string || '-'}</span>
                   <span className="text-gray-600 truncate">{r.description as string}</span>
                 </div>
@@ -184,7 +184,7 @@ export default function ActivityMonitor() {
             <option value="critical">Critical</option>
           </select>
           <div className="relative">
-            <Search size={14} className="absolute left-2 top-1.5 text-gray-400" />
+            <Search size={14} className="absolute left-2 top-1.5 text-gray-500 dark:text-gray-400" />
             <input value={userSearch} onChange={e => setUserSearch(e.target.value)}
               placeholder={t('activityMonitor.searchUser')}
               className="pl-7 pr-2 py-1 border rounded text-xs w-40 focus:ring-1 ring-blue-300 outline-none" />
@@ -194,7 +194,7 @@ export default function ActivityMonitor() {
 
       <div className="bg-white rounded-lg shadow overflow-hidden">
         {loading ? (
-          <div className="text-center py-12 text-gray-400">{t('activityMonitor.loading')}</div>
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('activityMonitor.loading')}</div>
         ) : (
           <div className="divide-y divide-gray-50">
             {events.map((ev, i) => {
@@ -203,7 +203,7 @@ export default function ActivityMonitor() {
               return (
                 <div key={i} className={`flex items-start gap-3 px-4 py-3 hover:bg-gray-50 border-l-3 ${sevClass}`}>
                   <div className="mt-0.5">
-                    <Icon size={16} className="text-gray-500" />
+                    <Icon size={16} className="text-gray-600 dark:text-gray-300" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -222,14 +222,14 @@ export default function ActivityMonitor() {
                     <p className="text-xs text-gray-600 mt-0.5 truncate">{ev.description as string}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <div className="text-[10px] text-gray-400">{String(ev.event_time || '').slice(0, 16)}</div>
+                    <div className="text-[10px] text-gray-500 dark:text-gray-400">{String(ev.event_time || '').slice(0, 16)}</div>
                     {(ev.ip_address as string) && <div className="text-[10px] text-gray-300">{ev.ip_address as string}</div>}
                   </div>
                 </div>
               )
             })}
             {events.length === 0 && (
-              <div className="text-center py-8 text-gray-400">{t('activityMonitor.noActivity')}</div>
+              <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('activityMonitor.noActivity')}</div>
             )}
           </div>
         )}

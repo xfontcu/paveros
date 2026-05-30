@@ -98,7 +98,7 @@ export default function PasswordlessLogin() {
                 <p className="text-xs text-gray-300 mb-2">
                   <span className="font-semibold">🔒 Seguridad:</span>
                 </p>
-                <ul className="text-xs text-gray-400 space-y-1">
+                <ul className="text-xs text-gray-500 dark:text-gray-400 space-y-1">
                   <li>• Usa tu dispositivo biométrico registrado</li>
                   <li>• Sign count: {signCount} (detección de cloning)</li>
                   <li>• No se transmiten contraseñas</li>
@@ -118,7 +118,7 @@ export default function PasswordlessLogin() {
               {/* Sign Count Display */}
               {credentialSignature && (
                 <div className="mb-4 p-3 bg-white/5 rounded-lg border border-white/10">
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Sign Count: <span className="text-paver-gold font-semibold">{signCount}</span>
                   </p>
                 </div>
@@ -135,7 +135,7 @@ export default function PasswordlessLogin() {
 
               <button
                 onClick={() => navigate('/login')}
-                className="w-full text-xs text-gray-500 hover:text-gray-400"
+                className="w-full text-xs text-gray-600 dark:text-gray-300 hover:text-gray-400"
               >
                 Volver a login tradicional
               </button>

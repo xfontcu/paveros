@@ -128,7 +128,7 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
       {!isLoading && suggestions.length === 0 && (
         <div className="text-center py-12">
           <Brain size={40} className="mx-auto text-gray-200 mb-3" />
-          <p className="text-sm text-gray-400">No hay sugerencias pendientes de revisión</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">No hay sugerencias pendientes de revisión</p>
         </div>
       )}
 
@@ -153,13 +153,13 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
                     <span className="text-xs font-mono bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">
                       {s.suggestion_type.replace('_', ' ')}
                     </span>
-                    <span className="text-xs text-gray-400">{s.ai_model}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{s.ai_model}</span>
                   </div>
                   <p className="text-sm font-medium text-gray-800 mt-0.5 truncate">
                     {s.target_entity_type}{s.target_entity_id ? ` #${s.target_entity_id}` : ''}
                   </p>
                   {s.rationale && (
-                    <p className="text-xs text-gray-500 truncate mt-0.5">{s.rationale}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 truncate mt-0.5">{s.rationale}</p>
                   )}
                 </div>
                 {selectedId === s.id ? <ChevronUp size={16} className="text-purple-400" /> : <ChevronDown size={16} className="text-gray-300" />}
@@ -175,7 +175,7 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
               <h3 className="font-bold text-gray-900 mb-1">
                 {selected.suggestion_type.replace(/_/g, ' ')}
               </h3>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 Modelo: <span className="font-medium text-gray-600">{selected.ai_model}</span>
                 {' · '}Confianza: <span className="font-medium text-gray-600">{Math.round(selected.confidence * 100)}%</span>
               </p>
@@ -183,7 +183,7 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
 
             {/* Payload */}
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Payload IA</p>
+              <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1">Payload IA</p>
               <pre className="text-xs bg-gray-50 rounded-lg p-3 overflow-auto max-h-40 text-gray-700 font-mono">
                 {JSON.stringify(selected.payload, null, 2)}
               </pre>
@@ -192,7 +192,7 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
             {/* Rationale */}
             {selected.rationale && (
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Justificación</p>
+                <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider mb-1">Justificación</p>
                 <p className="text-sm text-gray-700 bg-amber-50 rounded-lg p-3 border border-amber-100">
                   {selected.rationale}
                 </p>
@@ -201,8 +201,8 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
 
             {/* Motivo (todos los casos) */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">
-                Motivo / Comentario <span className="text-gray-400">(opcional)</span>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
+                Motivo / Comentario <span className="text-gray-500 dark:text-gray-400">(opcional)</span>
               </label>
               <textarea
                 value={editReason}
@@ -215,8 +215,8 @@ export default function AIHITLPanel({ companyId, reviewerId }: Props) {
 
             {/* Payload editado (solo para acción "edited") */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">
-                Payload editado <span className="text-gray-400">(JSON — solo si "Editar y aprobar")</span>
+              <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">
+                Payload editado <span className="text-gray-500 dark:text-gray-400">(JSON — solo si "Editar y aprobar")</span>
               </label>
               <textarea
                 value={editPayload}

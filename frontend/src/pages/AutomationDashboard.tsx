@@ -87,7 +87,7 @@ function ScoreGauge({ score }: { score: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className={`text-3xl font-black ${color}`}>{score}</span>
-        <span className="text-[10px] text-gray-400 font-medium">/ 100</span>
+        <span className="text-[10px] text-gray-500 dark:text-gray-400 font-medium">/ 100</span>
       </div>
     </div>
   )
@@ -100,7 +100,7 @@ function PillarCard({ label, value, icon: Icon, good }: { label: string; value: 
         <Icon size={18} className={good ? 'text-green-600' : 'text-amber-600'} />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-xs text-gray-500 truncate">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{label}</p>
         <p className={`text-sm font-bold ${good ? 'text-green-700' : 'text-amber-700'}`}>{value}</p>
       </div>
       {good ? <CheckCircle size={16} className="text-green-400" /> : <AlertTriangle size={16} className="text-amber-400" />}
@@ -114,7 +114,7 @@ function StatusBadge({ active, t }: { active: boolean; t: (key: string) => strin
       <Power size={10} /> {t('system.active')}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-gray-100 text-gray-500">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded-full bg-gray-100 text-gray-600 dark:text-gray-300">
       <PowerOff size={10} /> {t('system.inactive')}
     </span>
   )
@@ -128,7 +128,7 @@ function LifecycleBadge({ status }: { status: string }) {
     history: 'bg-blue-100 text-blue-700',
   }
   return (
-    <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${colors[status] || 'bg-gray-100 text-gray-500'}`}>
+    <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full ${colors[status] || 'bg-gray-100 text-gray-600 dark:text-gray-300'}`}>
       {status}
     </span>
   )
@@ -210,7 +210,7 @@ export default function AutomationDashboard() {
             </div>
             <div>
               <h1 className="text-2xl font-black text-gray-900">{t('automationDashboard.title')}</h1>
-              <p className="text-sm text-gray-500">Rol 46 — Experto 5S y Gestión Visual</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">Rol 46 — Experto 5S y Gestión Visual</p>
             </div>
           </div>
           <div className="flex gap-2" data-tour="automation-actions">
@@ -243,7 +243,7 @@ export default function AutomationDashboard() {
             className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-all ${
               activeTab === tab.key
                 ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}
           >
             <tab.icon size={16} />
@@ -272,7 +272,7 @@ export default function AutomationDashboard() {
                   <ScoreGauge score={health.health_score_5s || 0} />
                   <p className="text-sm font-semibold text-gray-700 mt-2">{t('automationDashboard.healthScore5s')}</p>
                   {health.shitsuke_last_audit && (
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
                       {t('automationDashboard.lastAudit')}: {new Date(health.shitsuke_last_audit).toLocaleString('es-ES')}
                     </p>
                   )}
@@ -296,19 +296,19 @@ export default function AutomationDashboard() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4" data-tour="automation-stats">
             <div className="bg-white rounded-xl border p-4 text-center">
               <p className="text-2xl font-black text-gray-900">{rules.length}</p>
-              <p className="text-xs text-gray-500">{t('automationDashboard.reglasTotal')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('automationDashboard.reglasTotal')}</p>
             </div>
             <div className="bg-white rounded-xl border p-4 text-center">
               <p className="text-2xl font-black text-green-600">{rules.filter(r => r.is_active).length}</p>
-              <p className="text-xs text-gray-500">{t('automationDashboard.reglasActivas')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('automationDashboard.reglasActivas')}</p>
             </div>
             <div className="bg-white rounded-xl border p-4 text-center">
               <p className="text-2xl font-black text-gray-900">{registryData?.total || 0}</p>
-              <p className="text-xs text-gray-500">{t('automationDashboard.tablasRegistradas')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('automationDashboard.tablasRegistradas')}</p>
             </div>
             <div className="bg-white rounded-xl border p-4 text-center">
               <p className="text-2xl font-black text-blue-600">{logs.length}</p>
-              <p className="text-xs text-gray-500">{t('automationDashboard.ejecucionesLog')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('automationDashboard.ejecucionesLog')}</p>
             </div>
           </div>
         </div>
@@ -319,7 +319,7 @@ export default function AutomationDashboard() {
           {loadingRules ? (
             <div className="flex justify-center py-10"><Loader2 className="w-8 h-8 text-[#c8a96e] animate-spin" /></div>
           ) : rules.length === 0 ? (
-            <p className="text-center py-10 text-gray-400">{t('automationDashboard.sinReglas')}</p>
+            <p className="text-center py-10 text-gray-500 dark:text-gray-400">{t('automationDashboard.sinReglas')}</p>
           ) : (
             rules.map((rule, idx) => (
               <div key={idx} className="bg-white rounded-xl border border-gray-100 overflow-hidden" data-tour={idx === 0 ? 'automation-rule-first' : undefined}>
@@ -327,22 +327,22 @@ export default function AutomationDashboard() {
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
                     rule.is_active ? 'bg-green-100' : 'bg-gray-100'
                   }`}>
-                    <Zap size={18} className={rule.is_active ? 'text-green-600' : 'text-gray-400'} />
+                    <Zap size={18} className={rule.is_active ? 'text-green-600' : 'text-gray-500 dark:text-gray-400'} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <h3 className="font-bold text-sm text-gray-900">{rule.rule_name || rule.rule_code}</h3>
                       <StatusBadge active={!!rule.is_active} t={t} />
                     </div>
-                    <p className="text-[11px] text-gray-400">
-                      <span className="px-1.5 py-0.5 bg-gray-100 rounded text-gray-500 font-mono">{rule.rule_code}</span>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                      <span className="px-1.5 py-0.5 bg-gray-100 rounded text-gray-600 dark:text-gray-300 font-mono">{rule.rule_code}</span>
                       {' · '}{t('automationDashboard.dominio')}: <span className="font-medium">{rule.domain}</span>
                       {' · '}{t('automationDashboard.tipo')}: {rule.trigger_type}
                       {' · '}{t('automationDashboard.accion')}: <span className="font-medium text-[#c8a96e]">{rule.action_type}</span>
                       {' · '}{t('automationDashboard.cooldown')}: {rule.cooldown_minutes}min
                     </p>
                     {rule.total_executions != null && (
-                      <p className="text-[10px] text-gray-400 mt-1">
+                      <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
                         {rule.total_executions} {t('automationDashboard.ejecuciones')}
                         {rule.last_execution && ` · ${t('automationDashboard.ultima')}: ${new Date(rule.last_execution).toLocaleString('es-ES')}`}
                       </p>
@@ -396,7 +396,7 @@ export default function AutomationDashboard() {
             <div className="bg-white rounded-xl border overflow-hidden">
               <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase tracking-wider sticky top-0">
+                  <thead className="bg-gray-50 text-gray-600 dark:text-gray-300 text-[11px] uppercase tracking-wider sticky top-0">
                     <tr>
                       <th className="text-left px-4 py-3">{t('automationDashboard.schemaTabla')}</th>
                       <th className="text-left px-3 py-3">{t('automationDashboard.estado')}</th>
@@ -410,7 +410,7 @@ export default function AutomationDashboard() {
                       <tr key={t.id} className="hover:bg-gray-50/50" data-tour={t.id === (filteredRegistry[0]?.id) ? 'registry-row-first' : undefined}>
                         <td className="px-4 py-2.5 font-mono text-xs">
                           <span className="text-[#c8a96e]">{t.schema_name}</span>
-                          <span className="text-gray-400">.</span>
+                          <span className="text-gray-500 dark:text-gray-400">.</span>
                           <span className="text-gray-700">{t.table_name}</span>
                         </td>
                         <td className="px-3 py-2.5"><LifecycleBadge status={t.lifecycle_status} /></td>
@@ -424,13 +424,13 @@ export default function AutomationDashboard() {
                             <XCircle size={14} className="text-gray-300 mx-auto" />
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-xs text-gray-500 max-w-[200px] truncate">{t.purpose}</td>
+                        <td className="px-3 py-2.5 text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">{t.purpose}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="px-4 py-2 bg-gray-50 border-t text-[10px] text-gray-400">
+              <div className="px-4 py-2 bg-gray-50 border-t text-[10px] text-gray-500 dark:text-gray-400">
                 {filteredRegistry.length} {t('automationDashboard.tablasMostradas')} {registryData?.total || 0} {t('automationDashboard.tablasRegistradas')}
               </div>
             </div>
@@ -441,12 +441,12 @@ export default function AutomationDashboard() {
       {activeTab === 'log' && (
         <div data-tour="automation-log-tab">
           {logs.length === 0 ? (
-            <p className="text-center py-10 text-gray-400">{t('automationDashboard.sinEjecuciones')}</p>
+            <p className="text-center py-10 text-gray-500 dark:text-gray-400">{t('automationDashboard.sinEjecuciones')}</p>
           ) : (
             <div className="bg-white rounded-xl border overflow-hidden">
               <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase tracking-wider sticky top-0">
+                  <thead className="bg-gray-50 text-gray-600 dark:text-gray-300 text-[11px] uppercase tracking-wider sticky top-0">
                     <tr>
                       <th className="text-left px-4 py-3">{t('automationDashboard.regla')}</th>
                       <th className="text-left px-3 py-3">{t('automationDashboard.fecha')}</th>
@@ -460,7 +460,7 @@ export default function AutomationDashboard() {
                     {logs.map(l => (
                       <tr key={l.id} className="hover:bg-gray-50/50">
                         <td className="px-4 py-2.5 font-mono text-xs font-medium">{l.rule_code}</td>
-                        <td className="px-3 py-2.5 text-xs text-gray-500">
+                        <td className="px-3 py-2.5 text-xs text-gray-600 dark:text-gray-300">
                           {new Date(l.triggered_at).toLocaleString('es-ES')}
                         </td>
                         <td className="px-3 py-2.5 text-center">
@@ -474,10 +474,10 @@ export default function AutomationDashboard() {
                           {l.action_executed ? (
                             <CheckCircle size={14} className="text-blue-500 mx-auto" />
                           ) : (
-                            <span className="text-[10px] text-gray-400">—</span>
+                            <span className="text-[10px] text-gray-500 dark:text-gray-400">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono text-xs text-gray-500">{l.execution_ms}</td>
+                        <td className="px-3 py-2.5 text-right font-mono text-xs text-gray-600 dark:text-gray-300">{l.execution_ms}</td>
                         <td className="px-3 py-2.5 text-xs text-red-500 max-w-[150px] truncate">{l.error_message || '—'}</td>
                       </tr>
                     ))}

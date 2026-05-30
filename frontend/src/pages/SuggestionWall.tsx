@@ -107,7 +107,7 @@ export default function SuggestionWall() {
       ) : entries.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
           <Lightbulb size={40} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-gray-500">{t('suggestionWall.noPublicEntries')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('suggestionWall.noPublicEntries')}</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -123,9 +123,9 @@ export default function SuggestionWall() {
                     <div className="flex items-center gap-2 mb-2">
                       <Icon size={16} className={cfg.color} />
                       <span className={clsx('text-xs font-semibold uppercase', cfg.color)}>{cfg.label}</span>
-                      <span className="text-[10px] text-gray-400 font-mono">{entry.proposal_code}</span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">{entry.proposal_code}</span>
                       {entry.affected_department && (
-                        <span className="text-[10px] text-gray-400">| {entry.affected_department}</span>
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">| {entry.affected_department}</span>
                       )}
                     </div>
                     {/* Title + Description */}
@@ -135,7 +135,7 @@ export default function SuggestionWall() {
                     {/* Action Taken */}
                     {(entry.action_taken || entry.response_text) && (
                       <div className="bg-white rounded-lg p-3 border border-gray-100">
-                        <h4 className="text-xs font-semibold text-gray-500 uppercase mb-1">{t('suggestionWall.paverResponse')}</h4>
+                        <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-1">{t('suggestionWall.paverResponse')}</h4>
                         <p className="text-sm text-gray-700">{entry.action_taken || entry.response_text}</p>
                       </div>
                     )}
@@ -154,7 +154,7 @@ export default function SuggestionWall() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center gap-4 mt-3 pt-3 border-t border-gray-100/50 text-[11px] text-gray-400">
+                <div className="flex items-center gap-4 mt-3 pt-3 border-t border-gray-100/50 text-[11px] text-gray-500 dark:text-gray-400">
                   <span>{entry.proposer_display}</span>
                   <span>{new Date(entry.created_at).toLocaleDateString('es-ES')}</span>
                   {entry.completion_date && <span>Completada: {new Date(entry.completion_date).toLocaleDateString('es-ES')}</span>}

@@ -69,7 +69,7 @@ function SensorGauge({ config, value }: { config: SensorConfig; value: number | 
       <Icon className={`w-4 h-4 ${hasData ? color : 'text-gray-600'} flex-shrink-0`} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[11px] text-gray-400 font-medium">{config.label}</span>
+          <span className="text-[11px] text-gray-500 dark:text-gray-400 font-medium">{config.label}</span>
           <span className={`text-xs font-mono font-bold ${hasData ? color : 'text-gray-600'}`}>
             {hasData ? `${value.toFixed(1)} ${config.unit}` : '—'}
           </span>
@@ -101,10 +101,10 @@ export default function SensorGaugePanel({ data, lastHeartbeat, effectiveStatus 
   return (
     <div className="bg-gray-800 border border-gray-700 rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider">Sensores</h3>
+        <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sensores</h3>
         <div className="flex items-center gap-2">
           <div className={`w-2.5 h-2.5 rounded-full ${statusColors[effectiveStatus || 'no_data'] || 'bg-gray-600'}`} />
-          <span className="text-[10px] text-gray-500 font-mono">
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 font-mono">
             {effectiveStatus || 'sin datos'}
           </span>
         </div>
@@ -113,7 +113,7 @@ export default function SensorGaugePanel({ data, lastHeartbeat, effectiveStatus 
       {!data ? (
         <div className="py-8 text-center">
           <Activity className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-          <p className="text-xs text-gray-500">Sin datos de telemetría</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">Sin datos de telemetría</p>
           <p className="text-[10px] text-gray-600 mt-1">
             Conecte un dispositivo IoT para ver lecturas en tiempo real
           </p>

@@ -84,7 +84,7 @@ function SqlResultTable({ block }: { block: SqlBlock }) {
             </tbody>
           </table>
           {(block.rows_count ?? 0) > 50 && (
-            <div className="px-3 py-1 bg-gray-900 text-[10px] text-gray-500 text-center">
+            <div className="px-3 py-1 bg-gray-900 text-[10px] text-gray-600 dark:text-gray-300 text-center">
               Mostrando 50 de {block.rows_count} filas
             </div>
           )}
@@ -113,7 +113,7 @@ function SqlBlockView({ block, onExecute }: { block: SqlBlock; onExecute: (sql: 
         </span>
         <div className="flex items-center gap-1">
           <button onClick={handleCopy} className="p-1 hover:bg-gray-700 rounded" title={t('aiDbAdmin.copyTitle')}>
-            {copied ? <CheckCircle size={12} className="text-green-400" /> : <Copy size={12} className="text-gray-400" />}
+            {copied ? <CheckCircle size={12} className="text-green-400" /> : <Copy size={12} className="text-gray-500 dark:text-gray-400" />}
           </button>
           {block.requires_confirmation && (
             <button
@@ -284,14 +284,14 @@ export default function AiDbAdmin() {
             IA Administrador de BD
             <span className="text-[10px] bg-[#c8a96e]/20 text-[#c8a96e] px-2 py-0.5 rounded-full font-mono">qwen2.5-coder:32b</span>
           </h1>}
-          subtitle={<span className="text-xs text-gray-400">
+          subtitle={<span className="text-xs text-gray-500 dark:text-gray-400">
             {loadingCtx ? t('aiDbAdmin.cargandoContexto') :
               dbContext ? `${dbContext.tables_count} ${t('aiDbAdmin.tablasSchema')} cargados en contexto` : t('aiDbAdmin.sinContexto')}
-            {sessionId && <span className="ml-2 text-gray-500">Session: {sessionId.slice(-8)}</span>}
+            {sessionId && <span className="ml-2 text-gray-600 dark:text-gray-300">Session: {sessionId.slice(-8)}</span>}
           </span>}
           actions={<div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 cursor-pointer">
-              <span className="text-[10px] text-gray-400">Auto SELECT</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400">Auto SELECT</span>
               <div className="relative">
                 <input type="checkbox" checked={autoExec} onChange={e => setAutoExec(e.target.checked)} className="sr-only" />
                 <div className={clsx('w-8 h-4 rounded-full transition-colors', autoExec ? 'bg-[#c8a96e]' : 'bg-gray-600')}>
@@ -299,7 +299,7 @@ export default function AiDbAdmin() {
                 </div>
               </div>
             </label>
-            <button onClick={clearSession} className="p-2 hover:bg-gray-700 rounded-lg text-gray-400 hover:text-red-400 transition-colors" title={t('aiDbAdmin.nuevaSesion')} aria-label={t('aiDbAdmin.nuevaSesion')}>
+            <button onClick={clearSession} className="p-2 hover:bg-gray-700 rounded-lg text-gray-500 dark:text-gray-400 hover:text-red-400 transition-colors" title={t('aiDbAdmin.nuevaSesion')} aria-label={t('aiDbAdmin.nuevaSesion')}>
               <Trash2 size={16} />
             </button>
           </div>}
@@ -335,10 +335,10 @@ export default function AiDbAdmin() {
             <h2 className="text-lg font-bold text-gray-700 dark:text-gray-300 mb-2">
               {t('aiDbAdmin.dbaInteligente')}
             </h2>
-            <p className="text-sm text-gray-500 max-w-md">
+            <p className="text-sm text-gray-600 dark:text-gray-300 max-w-md">
               {t('aiDbAdmin.hablaConIa32b')}
             </p>
-            <div className="flex items-center gap-4 mt-4 text-xs text-gray-400">
+            <div className="flex items-center gap-4 mt-4 text-xs text-gray-500 dark:text-gray-400">
               <span className="flex items-center gap-1"><Terminal size={12} /> {t('aiDbAdmin.sqlServer2022')}</span>
               <span className="flex items-center gap-1"><Database size={12} /> {dbContext?.tables_count || '...'} {t('aiDbAdmin.tablasSchema')}</span>
               <span className="flex items-center gap-1"><Shield size={12} /> {t('aiDbAdmin.auditado')}</span>
@@ -391,8 +391,8 @@ export default function AiDbAdmin() {
           <div className="flex justify-start">
             <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-2">
               <Loader2 size={16} className="text-[#c8a96e] animate-spin" />
-              <span className="text-sm text-gray-500">{t('aiDbAdmin.ia32bPensando')}</span>
-              <span className="text-[10px] text-gray-400">{t('aiDbAdmin.puedeItarSeg')}</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300">{t('aiDbAdmin.ia32bPensando')}</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400">{t('aiDbAdmin.puedeItarSeg')}</span>
             </div>
           </div>
         )}
@@ -429,7 +429,7 @@ export default function AiDbAdmin() {
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between mt-2 text-[10px] text-gray-400">
+      <div className="flex items-center justify-between mt-2 text-[10px] text-gray-500 dark:text-gray-400">
         <span className="flex items-center gap-1">
           <AlertTriangle size={10} />
           {t('aiDbAdmin.modificacionesRequierenConfirmacion')}

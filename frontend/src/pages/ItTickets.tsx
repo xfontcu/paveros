@@ -35,7 +35,7 @@ const STATUS_COLORS: Record<string, string> = {
   asignado: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
   en_curso: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
   resuelto: 'bg-green-500/20 text-green-300 border-green-500/30',
-  cerrado: 'bg-gray-500/20 text-gray-400 border-gray-500/30',
+  cerrado: 'bg-gray-500/20 text-gray-500 dark:text-gray-400 border-gray-500/30',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -63,8 +63,8 @@ function StatCard({ icon: Icon, label, value, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">{value}</p>
     </div>
@@ -154,7 +154,7 @@ export default function ItTickets() {
             <Monitor className="text-blue-400" size={28} />
             {t('title')}
           </h1>
-          <p className="text-gray-500 text-sm mt-1">{t('subtitle')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{t('subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors" aria-label={t('refresh')}>
@@ -189,7 +189,7 @@ export default function ItTickets() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-gray-500 text-xs">{selectedTicket.ticket_code}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{selectedTicket.ticket_code}</span>
                 <h2 className="text-xl font-bold">{selectedTicket.title}</h2>
               </div>
               <span className={`px-3 py-1 rounded-full text-xs border ${STATUS_COLORS[selectedTicket.status] || ''}`}>
@@ -197,13 +197,13 @@ export default function ItTickets() {
               </span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
-              <div><span className="text-gray-500">{t('detailCategory')}:</span> {CATEGORY_LABELS[selectedTicket.category] || selectedTicket.category}</div>
-              <div><span className="text-gray-500">{t('detailPriority')}:</span> <span className={`px-2 py-0.5 rounded text-xs ${PRIORITY_COLORS[selectedTicket.priority] || ''}`}>{selectedTicket.priority}</span></div>
-              <div><span className="text-gray-500">SLA:</span> {selectedTicket.sla_hours}h</div>
-              <div><span className="text-gray-500">{t('detailElapsed')}:</span> {selectedTicket.elapsed_hours ?? '—'}</div>
-              <div><span className="text-gray-500">{t('detailReportedBy')}:</span> {selectedTicket.reported_by_name || '—'}</div>
-              <div><span className="text-gray-500">{t('detailAssigned')}:</span> {selectedTicket.assigned_to_name || t('notAssigned')}</div>
-              <div><span className="text-gray-500">SLA OK:</span> {selectedTicket.sla_ok ? '✓' : '✗'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('detailCategory')}:</span> {CATEGORY_LABELS[selectedTicket.category] || selectedTicket.category}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('detailPriority')}:</span> <span className={`px-2 py-0.5 rounded text-xs ${PRIORITY_COLORS[selectedTicket.priority] || ''}`}>{selectedTicket.priority}</span></div>
+              <div><span className="text-gray-600 dark:text-gray-300">SLA:</span> {selectedTicket.sla_hours}h</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('detailElapsed')}:</span> {selectedTicket.elapsed_hours ?? '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('detailReportedBy')}:</span> {selectedTicket.reported_by_name || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('detailAssigned')}:</span> {selectedTicket.assigned_to_name || t('notAssigned')}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">SLA OK:</span> {selectedTicket.sla_ok ? '✓' : '✗'}</div>
             </div>
             {selectedTicket.description && (
               <div className="bg-gray-800/50 rounded-lg p-4 text-sm text-gray-300 mb-4">{selectedTicket.description}</div>
@@ -234,7 +234,7 @@ export default function ItTickets() {
             <div className="space-y-3 mb-4">
               {comments.map((c: R, i: number) => (
                 <div key={i} className="bg-gray-800/50 rounded-lg p-3 text-sm">
-                  <div className="flex justify-between text-xs text-gray-500 mb-1">
+                  <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mb-1">
                     <span className="flex items-center gap-1"><User size={12} /> {c.author_name || 'Sistema'}</span>
                     <span>{c.created_at ? new Date(c.created_at).toLocaleString() : ''}</span>
                   </div>
@@ -261,7 +261,7 @@ export default function ItTickets() {
           {/* Filters */}
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
+              <Search size={16} className="absolute left-3 top-2.5 text-gray-600 dark:text-gray-300" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -291,7 +291,7 @@ export default function ItTickets() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-500 text-xs uppercase">
+                <tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs uppercase">
                   <th className="text-left p-3">{t('tableCode')}</th>
                   <th className="text-left p-3">{t('tableTitle')}</th>
                   <th className="text-left p-3">{t('tableCategory')}</th>
@@ -314,13 +314,13 @@ export default function ItTickets() {
                     <td className="p-3">{CATEGORY_LABELS[t.category] || t.category}</td>
                     <td className="p-3"><span className={`px-2 py-0.5 rounded text-xs ${PRIORITY_COLORS[t.priority] || ''}`}>{t.priority}</span></td>
                     <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs border ${STATUS_COLORS[t.status] || ''}`}>{STATUS_LABELS[t.status] || t.status}</span></td>
-                    <td className="p-3 text-gray-400">{t.assigned_to_name || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400">{t.assigned_to_name || '—'}</td>
                     <td className="p-3">{t.sla_ok ? <CheckCircle size={14} className="text-green-400" /> : <AlertTriangle size={14} className="text-red-400" />}</td>
-                    <td className="p-3 text-gray-500 text-xs">{t.created_at ? new Date(t.created_at).toLocaleDateString() : ''}</td>
+                    <td className="p-3 text-gray-600 dark:text-gray-300 text-xs">{t.created_at ? new Date(t.created_at).toLocaleDateString() : ''}</td>
                   </tr>
                 ))}
                 {!tickets.length && !loading && (
-                  <tr><td colSpan={8} className="p-8 text-center text-gray-500">{t('noTickets')}</td></tr>
+                  <tr><td colSpan={8} className="p-8 text-center text-gray-600 dark:text-gray-300">{t('noTickets')}</td></tr>
                 )}
               </tbody>
             </table>

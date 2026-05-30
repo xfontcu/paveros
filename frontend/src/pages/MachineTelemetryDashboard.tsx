@@ -73,7 +73,7 @@ export default function MachineTelemetryDashboard() {
   if (isLoading || !latest) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-gray-600 dark:text-gray-300" />
       </div>
     )
   }
@@ -89,10 +89,10 @@ export default function MachineTelemetryDashboard() {
   const statusColors: Record<string, string> = {
     online: 'text-green-400',
     warning: 'text-yellow-400',
-    offline: 'text-gray-400',
+    offline: 'text-gray-500 dark:text-gray-400',
     error: 'text-red-400',
     stale: 'text-orange-400',
-    no_data: 'text-gray-500',
+    no_data: 'text-gray-600 dark:text-gray-300',
   }
 
   return (
@@ -106,12 +106,12 @@ export default function MachineTelemetryDashboard() {
         imageSize="sm"
         title={<div className="flex items-center gap-3">
           <h1 className="text-2xl font-black text-white">{m.machine_name}</h1>
-          <span className="text-xs font-mono text-gray-500 bg-gray-800 px-2 py-1 rounded">{m.asset_code}</span>
-          {isConnected ? <Wifi className="w-5 h-5 text-green-400" /> : <WifiOff className="w-5 h-5 text-gray-500" />}
+          <span className="text-xs font-mono text-gray-600 dark:text-gray-300 bg-gray-800 px-2 py-1 rounded">{m.asset_code}</span>
+          {isConnected ? <Wifi className="w-5 h-5 text-green-400" /> : <WifiOff className="w-5 h-5 text-gray-600 dark:text-gray-300" />}
         </div>}
         subtitle={<>
-          <span className="text-xs text-gray-500">{m.machine_category}</span>
-          <span className={`text-xs font-bold ${statusColors[m.effective_status] || 'text-gray-500'}`}>{m.effective_status}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{m.machine_category}</span>
+          <span className={`text-xs font-bold ${statusColors[m.effective_status] || 'text-gray-600 dark:text-gray-300'}`}>{m.effective_status}</span>
           {m.last_heartbeat_at && (
             <span className="text-xs text-gray-600 flex items-center gap-1">
               <Clock className="w-3 h-3" />
@@ -123,7 +123,7 @@ export default function MachineTelemetryDashboard() {
           <QualityFlagBadge flags={flagList} onAcknowledge={(flagId) => ackMutation.mutate(flagId)} />
           <button
             onClick={() => navigate('/machines')}
-            className="flex items-center gap-2 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-400 hover:text-white transition-colors"
+            className="flex items-center gap-2 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
           >
             <Settings2 className="w-4 h-4" />
             {t('telemetry.configure')}
@@ -134,25 +134,25 @@ export default function MachineTelemetryDashboard() {
       {/* Machine stats bar */}
       <div className="grid grid-cols-4 gap-4">
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 text-center">
-          <span className="text-[10px] text-gray-500 uppercase font-bold block">{t('machineTelemetry.operatedHours')}</span>
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-bold block">{t('machineTelemetry.operatedHours')}</span>
           <span className="text-xl font-mono font-black text-white">
             {m.total_hours_operated?.toLocaleString() || '—'}
           </span>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 text-center">
-          <span className="text-[10px] text-gray-500 uppercase font-bold block">MTBF</span>
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-bold block">MTBF</span>
           <span className="text-xl font-mono font-black text-white">
             {m.mtbf_hours ? `${m.mtbf_hours}h` : '—'}
           </span>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 text-center">
-          <span className="text-[10px] text-gray-500 uppercase font-bold block">MTTR</span>
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-bold block">MTTR</span>
           <span className="text-xl font-mono font-black text-white">
             {m.mttr_hours ? `${m.mttr_hours}h` : '—'}
           </span>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 text-center">
-          <span className="text-[10px] text-gray-500 uppercase font-bold block">Target OEE</span>
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-bold block">Target OEE</span>
           <span className="text-xl font-mono font-black text-blue-400">
             {m.target_oee_pct ? `${m.target_oee_pct}%` : '—'}
           </span>
@@ -192,7 +192,7 @@ export default function MachineTelemetryDashboard() {
       {/* Row 3: Quality Flags detallados */}
       {flagList.length > 0 && (
         <div className="bg-gray-800 border border-gray-700 rounded-2xl p-5">
-          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">
+          <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">
             Quality Flags ({flagList.length})
           </h3>
           <div className="space-y-2">
@@ -215,7 +215,7 @@ export default function MachineTelemetryDashboard() {
                   <AlertCircle className={`w-4 h-4 ${severityTextColors[flag.severity]} flex-shrink-0`} />
                   <div className="flex-1 min-w-0">
                     <p className={`text-sm font-bold ${severityTextColors[flag.severity]}`}>{flag.title}</p>
-                    {flag.detail && <p className="text-xs text-gray-500 mt-0.5">{flag.detail}</p>}
+                    {flag.detail && <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{flag.detail}</p>}
                   </div>
                   <span className="text-[10px] text-gray-600 font-mono">
                     {new Date(flag.flag_created_at).toLocaleString('es-ES')}
@@ -223,7 +223,7 @@ export default function MachineTelemetryDashboard() {
                   <button
                     onClick={() => ackMutation.mutate(flag.flag_id)}
                     disabled={ackMutation.isPending}
-                    className="px-2.5 py-1 rounded-lg bg-gray-700 hover:bg-gray-600 text-xs text-gray-400 hover:text-green-400 font-bold transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-gray-700 hover:bg-gray-600 text-xs text-gray-500 dark:text-gray-400 hover:text-green-400 font-bold transition-colors"
                   >
                     ACK
                   </button>
@@ -238,8 +238,8 @@ export default function MachineTelemetryDashboard() {
       {!isConnected && !m.last_heartbeat_at && (
         <div className="bg-gray-800 border border-gray-700 rounded-2xl p-8 text-center">
           <Activity className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <h3 className="text-lg font-bold text-gray-400">{t('telemetry.noIot')}</h3>
-          <p className="text-sm text-gray-500 mt-2 max-w-md mx-auto">
+          <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400">{t('telemetry.noIot')}</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-2 max-w-md mx-auto">
             {t('machineTelemetry.iotNotConfigured')} <code className="mx-1 px-1.5 py-0.5 bg-gray-700 rounded text-xs">{t('machineTelemetry.iotDeviceId')}</code> {t('machineTelemetry.iotConfigMessage')}
           </p>
         </div>

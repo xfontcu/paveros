@@ -49,8 +49,8 @@ function StatCard({ icon: Icon, label, value, color, loading }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-gray-100 mt-2">
         {loading ? '...' : value}
@@ -120,9 +120,9 @@ export default function QualityReactiveDashboard() {
             </button>
           </div>
           {loading ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('qualityReactiveDashboard.loading')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('qualityReactiveDashboard.loading')}</p>
           ) : recentNc.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('qualityReactiveDashboard.noNcsRegistered')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('qualityReactiveDashboard.noNcsRegistered')}</p>
           ) : (
             <div className="space-y-2">
               {recentNc.map((n: R) => (
@@ -137,7 +137,7 @@ export default function QualityReactiveDashboard() {
                       <Badge text={n.severity} className={SEVERITY_COLORS[n.severity] || 'bg-gray-500/20 text-gray-300'} />
                       <Badge text={n.status} className={STATUS_COLORS[n.status] || 'bg-gray-500/20 text-gray-300'} />
                     </div>
-                    <p className="text-xs text-gray-500 truncate mt-0.5">{n.title}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 truncate mt-0.5">{n.title}</p>
                   </div>
                   <div className="flex items-center gap-2 ml-2 flex-shrink-0">
                     {n.cost_total_eur > 0 && (
@@ -181,7 +181,7 @@ export default function QualityReactiveDashboard() {
           {/* Cost Trend Mini */}
           {data?.cost_trend && data.cost_trend.length > 0 && (
             <div className="mt-4">
-              <h3 className="text-sm font-medium text-gray-400 mb-2">{t('qualityReactiveDashboard.costTrend')}</h3>
+              <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">{t('qualityReactiveDashboard.costTrend')}</h3>
               <div className="flex items-end gap-1 h-20">
                 {data.cost_trend.slice().reverse().map((m: R, i: number) => {
                   const maxCost = Math.max(...data.cost_trend.map((x: R) => x.cost_eur || 1))
@@ -193,7 +193,7 @@ export default function QualityReactiveDashboard() {
                         style={{ height: `${h}%` }}
                         title={`${m.cost_eur || 0} EUR`}
                       />
-                      <span className="text-[9px] text-gray-500">{m.month_num}/{String(m.year_num).slice(-2)}</span>
+                      <span className="text-[9px] text-gray-600 dark:text-gray-300">{m.month_num}/{String(m.year_num).slice(-2)}</span>
                     </div>
                   )
                 })}

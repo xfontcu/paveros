@@ -171,7 +171,7 @@ function ApprovalBadge({ status }: { status: string }) {
   if (status === 'aprobado') return <span className="text-green-600 text-xs font-medium flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" /> {t('himInterventions.aprobado')}</span>
   if (status === 'rechazado') return <span className="text-red-600 text-xs font-medium flex items-center gap-1"><XCircle className="w-3.5 h-3.5" /> {t('himInterventions.rechazado')}</span>
   if (status === 'con_Observaciones') return <span className="text-orange-600 text-xs font-medium flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> {t('himInterventions.conObservaciones')}</span>
-  return <span className="text-gray-400 text-xs flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {t('himInterventions.pendiente')}</span>
+  return <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {t('himInterventions.pendiente')}</span>
 }
 
 
@@ -209,7 +209,7 @@ function HimListView() {
             <Wrench className="w-7 h-7 text-paver-blue" />
             {t('himInterventions.pageTitle')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">{t('himInterventions.subtitle')} — {total} registros</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{t('himInterventions.subtitle')} — {total} registros</p>
         </div>
         <button
           onClick={() => navigate('/him/new')}
@@ -222,7 +222,7 @@ function HimListView() {
       {/* Filters */}
       <div className="bg-white rounded-xl border p-4 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             placeholder={t('himInterventions.searchPlaceholder')}
@@ -265,7 +265,7 @@ function HimListView() {
             <div className="animate-spin h-6 w-6 border-2 border-paver-blue border-t-transparent rounded-full" />
           </div>
         ) : items.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('himInterventions.noInterventions')}</p>
           </div>
@@ -294,13 +294,13 @@ function HimListView() {
                   <td className="px-4 py-3 text-gray-600">{him.incident_date}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium"><EntityLink type="die" id={him.die_id} label={him.die_number} /></div>
-                    {him.die_description && <div className="text-xs text-gray-400 truncate max-w-[200px]">{him.die_description}</div>}
+                    {him.die_description && <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]">{him.die_description}</div>}
                   </td>
                   <td className="px-4 py-3 capitalize">{him.incident_type?.replace(/_/g, ' ')}</td>
-                  <td className="px-4 py-3 text-gray-500">{him.ot_type ? t(`himInterventions.otType_${him.ot_type}`, { defaultValue: him.ot_type }) : '-'}</td>
-                  <td className="px-4 py-3 text-gray-500">{him.machine_id ? <EntityLink type="machine" id={him.machine_id} label={him.machine_code || him.machine_id} /> : '-'}</td>
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{him.ot_type ? t(`himInterventions.otType_${him.ot_type}`, { defaultValue: him.ot_type }) : '-'}</td>
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{him.machine_id ? <EntityLink type="machine" id={him.machine_id} label={him.machine_code || him.machine_id} /> : '-'}</td>
                   <td className="px-4 py-3"><StatusBadge status={him.status} /></td>
-                  <td className="px-4 py-3 text-gray-500">{him.reported_by_name || '-'}</td>
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{him.reported_by_name || '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -310,7 +310,7 @@ function HimListView() {
         {/* Págination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t bg-gray-50">
-            <span className="text-xs text-gray-500">{t('himInterventions.pageInfo', { page, totalPages, total })}</span>
+            <span className="text-xs text-gray-600 dark:text-gray-300">{t('himInterventions.pageInfo', { page, totalPages, total })}</span>
             <div className="flex gap-1">
               <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1} className="px-3 py-1 text-xs border rounded disabled:opacity-40">{t('himInterventions.previous')}</button>
               <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages} className="px-3 py-1 text-xs border rounded disabled:opacity-40">{t('himInterventions.next')}</button>
@@ -561,7 +561,7 @@ function HimDetailView() {
             {isNew ? t('himInterventions.newHim') : `${headerInfo?.him_number || ''}`}
           </h1>
           {!isNew && headerInfo && (
-            <div className="flex items-center gap-3 text-sm text-gray-500 mt-0.5">
+            <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300 mt-0.5">
               <StatusBadge status={headerInfo.status} />
               <span>{headerInfo.him_version}</span>
               <span>{headerInfo.incident_date}</span>
@@ -704,21 +704,21 @@ function HimDetailView() {
                         </span>
                       )}
                     </div>
-                    <div className="text-xs text-gray-400">{tk.task_date}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">{tk.task_date}</div>
                   </div>
                   <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-gray-600">
-                    <div><span className="text-gray-400">{t('himInterventions.operator')}:</span> {tk.operator_name_full || tk.operator_name || '-'}</div>
-                    <div><span className="text-gray-400">{t('himInterventions.machine')}:</span> {tk.machine_code || '-'}</div>
-                    <div><span className="text-gray-400">{t('himInterventions.duration')}:</span> {tk.duration_minutes ? `${tk.duration_minutes} min` : '-'}</div>
-                    <div><span className="text-gray-400">{t('himInterventions.cost')}:</span> {tk.labor_cost_eur != null ? `${tk.labor_cost_eur.toFixed(2)} EUR` : '-'}</div>
+                    <div><span className="text-gray-500 dark:text-gray-400">{t('himInterventions.operator')}:</span> {tk.operator_name_full || tk.operator_name || '-'}</div>
+                    <div><span className="text-gray-500 dark:text-gray-400">{t('himInterventions.machine')}:</span> {tk.machine_code || '-'}</div>
+                    <div><span className="text-gray-500 dark:text-gray-400">{t('himInterventions.duration')}:</span> {tk.duration_minutes ? `${tk.duration_minutes} min` : '-'}</div>
+                    <div><span className="text-gray-500 dark:text-gray-400">{t('himInterventions.cost')}:</span> {tk.labor_cost_eur != null ? `${tk.labor_cost_eur.toFixed(2)} EUR` : '-'}</div>
                   </div>
-                  {tk.task_description && <p className="mt-1 text-xs text-gray-500">{tk.task_description}</p>}
-                  {tk.notes && <p className="mt-1 text-xs text-gray-400 italic">{tk.notes}</p>}
+                  {tk.task_description && <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">{tk.task_description}</p>}
+                  {tk.notes && <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 italic">{tk.notes}</p>}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 mb-4">{t('himInterventions.noTasks')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t('himInterventions.noTasks')}</p>
           )}
 
           {/* Add task button / form */}
@@ -804,9 +804,9 @@ function HimDetailView() {
                   {approval ? (
                     <div>
                       <ApprovalBadge status={approval.status} />
-                      {approval.approved_by_name && <p className="text-xs text-gray-400 mt-1">{approval.approved_by_name}</p>}
+                      {approval.approved_by_name && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{approval.approved_by_name}</p>}
                       {approval.approved_at && <p className="text-xs text-gray-300">{new Date(approval.approved_at).toLocaleString('es-ES')}</p>}
-                      {approval.observations && <p className="text-xs text-gray-500 mt-1 italic">{approval.observations}</p>}
+                      {approval.observations && <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 italic">{approval.observations}</p>}
                     </div>
                   ) : (
                     <ApprovalBadge status="pendiente" />
@@ -869,11 +869,11 @@ function HimDetailView() {
                     )}>
                       {v.result?.toUpperCase()}
                     </span>
-                    {v.verification_of_number && <span className="ml-2 text-xs text-gray-500">OF: {v.verification_of_number}</span>}
-                    {v.pieces_checked != null && <span className="ml-2 text-xs text-gray-500">{v.pieces_checked} {t('himInterventions.pieces')}</span>}
-                    {v.observations && <span className="ml-2 text-xs text-gray-400 italic">{v.observations}</span>}
+                    {v.verification_of_number && <span className="ml-2 text-xs text-gray-600 dark:text-gray-300">OF: {v.verification_of_number}</span>}
+                    {v.pieces_checked != null && <span className="ml-2 text-xs text-gray-600 dark:text-gray-300">{v.pieces_checked} {t('himInterventions.pieces')}</span>}
+                    {v.observations && <span className="ml-2 text-xs text-gray-500 dark:text-gray-400 italic">{v.observations}</span>}
                   </div>
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     {v.verified_by_name} — {v.verification_date}
                   </div>
                 </div>
@@ -929,7 +929,7 @@ function SectionCard({ title, icon: Icon, open, toggle, children }: {
         <div className="flex items-center gap-2 font-semibold text-sm text-gray-700">
           <Icon className="w-4 h-4 text-paver-blue" /> {title}
         </div>
-        {open ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+        {open ? <ChevronUp className="w-4 h-4 text-gray-500 dark:text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" />}
       </button>
       {open && <div className="px-4 pb-4">{children}</div>}
     </div>
@@ -939,7 +939,7 @@ function SectionCard({ title, icon: Icon, open, toggle, children }: {
 function ReadOnlyField({ label, value }: { label: string; value?: string | number | null }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-400 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">{label}</label>
       <div className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 min-h-[38px]">
         {value ?? <span className="text-gray-300">-</span>}
       </div>

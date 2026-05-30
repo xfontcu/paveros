@@ -41,7 +41,7 @@ export default function EngineeringOps() {
         <Settings className="text-indigo-600" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('engineeringOps.title')}</h1>
-          <p className="text-sm text-gray-500">{t('engineeringOps.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('engineeringOps.subtitle')}</p>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export default function EngineeringOps() {
         {tabDefs.map(td => (
           <button key={td.key} onClick={() => setTab(td.key)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              tab === td.key ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'
+              tab === td.key ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}>
             {td.icon} {t(td.labelKey)}
           </button>
@@ -88,7 +88,7 @@ export default function EngineeringOps() {
                 </tr>
               ))}
               {(ecos.data?.ecos ?? []).length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noEcos')}</td></tr>
+                <tr><td colSpan={6} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noEcos')}</td></tr>
               )}
             </tbody>
           </table>
@@ -131,7 +131,7 @@ export default function EngineeringOps() {
                   </tr>
                 ))}
                 {(calibration.data?.instruments ?? []).length === 0 && (
-                  <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noInstruments')}</td></tr>
+                  <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noInstruments')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -165,7 +165,7 @@ export default function EngineeringOps() {
                 </tr>
               ))}
               {(handovers.data?.handovers ?? []).length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noHandovers')}</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noHandovers')}</td></tr>
               )}
             </tbody>
           </table>
@@ -198,7 +198,7 @@ export default function EngineeringOps() {
                 </tr>
               ))}
               {(forecasts.data?.forecasts ?? []).length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noForecasts')}</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noForecasts')}</td></tr>
               )}
             </tbody>
           </table>
@@ -227,7 +227,7 @@ export default function EngineeringOps() {
                 </tr>
               ))}
               {(scans.data?.scans ?? []).length === 0 && (
-                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noScans')}</td></tr>
+                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noScans')}</td></tr>
               )}
             </tbody>
           </table>
@@ -260,7 +260,7 @@ export default function EngineeringOps() {
                 </tr>
               ))}
               {(containers.data?.containers ?? []).length === 0 && (
-                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">{t('engineeringOps.noContainers')}</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('engineeringOps.noContainers')}</td></tr>
               )}
             </tbody>
           </table>

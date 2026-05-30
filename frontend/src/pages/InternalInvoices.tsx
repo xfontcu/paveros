@@ -145,7 +145,7 @@ export default function InternalInvoices() {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-2 text-gray-500">
+        <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
           <Filter size={16} />
           <span className="text-sm font-medium">{t('internalInvoices.filters', 'Filtros')}</span>
         </div>
@@ -184,7 +184,7 @@ export default function InternalInvoices() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
             <Receipt size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('internalInvoices.noInvoices', 'Sin facturas internas')}</p>
           </div>
@@ -209,7 +209,7 @@ export default function InternalInvoices() {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1.5 text-xs">
                       <span className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full font-medium">{inv.from_company_name}</span>
-                      <ArrowRight size={12} className="text-gray-400" />
+                      <ArrowRight size={12} className="text-gray-500 dark:text-gray-400" />
                       <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-full font-medium">{inv.to_company_name}</span>
                     </div>
                   </td>
@@ -231,7 +231,7 @@ export default function InternalInvoices() {
                           title={t('internalInvoices.buttonSend')}
                           onClick={() => sendInvoice.mutate(inv.id)}
                           disabled={sendInvoice.isPending}
-                          className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-500 hover:text-blue-600"
+                          className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-blue-600"
                         >
                           <Send size={15} />
                         </button>
@@ -241,7 +241,7 @@ export default function InternalInvoices() {
                           title={t('internalInvoices.buttonAccept')}
                           onClick={() => acceptInvoice.mutate(inv.id)}
                           disabled={acceptInvoice.isPending}
-                          className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-500 hover:text-green-600"
+                          className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-green-600"
                         >
                           <CheckCircle size={15} />
                         </button>
@@ -251,7 +251,7 @@ export default function InternalInvoices() {
                           title={t('internalInvoices.buttonMarkAsPaid')}
                           onClick={() => payInvoice.mutate(inv.id)}
                           disabled={payInvoice.isPending}
-                          className="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-gray-500 hover:text-emerald-600"
+                          className="p-1.5 hover:bg-emerald-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-emerald-600"
                         >
                           <CreditCard size={15} />
                         </button>
@@ -275,7 +275,7 @@ export default function InternalInvoices() {
                 <h2 className="text-lg font-bold text-gray-800">{t('internalInvoices.autoGenerateModalTitle')}</h2>
               </div>
               <button onClick={() => setShowAutoGenModal(false)} className="p-1.5 hover:bg-gray-100 rounded-lg">
-                <X size={18} className="text-gray-500" />
+                <X size={18} className="text-gray-600 dark:text-gray-300" />
               </button>
             </div>
             <div className="p-6 space-y-4">
@@ -287,7 +287,7 @@ export default function InternalInvoices() {
                   placeholder={t('internalInvoices.ofIdPlaceholder')}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
                 />
-                <p className="text-xs text-gray-400 mt-1">{t('internalInvoices.autoGenerateHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('internalInvoices.autoGenerateHint')}</p>
               </div>
               {autoGenerate.isError && (
                 <div className="flex items-center gap-2 text-red-600 bg-red-50 px-3 py-2 rounded-lg text-sm">
@@ -354,7 +354,7 @@ function StatCard({ label, value, color, icon: Icon, isText }: {
       </div>
       <div>
         <p className={clsx('font-bold text-gray-800', isText ? 'text-lg' : 'text-2xl')}>{typeof value === 'number' ? value : value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )
@@ -411,7 +411,7 @@ function CreateInvoiceModal({ onClose }: { onClose: () => void }) {
             <h2 className="text-lg font-bold text-gray-800">{t('internalInvoices.createModalTitle')}</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg" aria-label={t('internalInvoices.close')}>
-            <X size={18} className="text-gray-500" />
+            <X size={18} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
 

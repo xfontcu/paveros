@@ -55,11 +55,11 @@ function StatCard({ icon: Icon, label, value, suffix, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
-        {value}{suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {value}{suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -125,11 +125,11 @@ export default function PaymentTracking() {
             <Banknote className="text-emerald-400" size={28} />
             {t('paymentTracking.title', 'Control de Cobros')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {t('paymentTracking.subtitle')}
           </p>
         </div>
-        <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600" aria-label={t('paymentTracking.refreshButton')}>
+        <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-600" aria-label={t('paymentTracking.refreshButton')}>
           <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
@@ -153,7 +153,7 @@ export default function PaymentTracking() {
             const bucketKey = BUCKET_LABELS[bucket.aging_bucket] || bucket.aging_bucket
             return (
               <div key={bucket.aging_bucket} className="flex items-center gap-3">
-                <span className="w-24 text-xs text-gray-400 text-right">
+                <span className="w-24 text-xs text-gray-500 dark:text-gray-400 text-right">
                   {t(`paymentTracking.bucket_${bucketKey}`)}
                 </span>
                 <div className="flex-1 h-6 bg-gray-700/50 rounded-full overflow-hidden relative">
@@ -169,7 +169,7 @@ export default function PaymentTracking() {
             )
           })}
           {agingSummary.length === 0 && (
-            <p className="text-center text-gray-500 text-sm py-4">{t('paymentTracking.noAgingData')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 text-sm py-4">{t('paymentTracking.noAgingData')}</p>
           )}
         </div>
       </div>
@@ -183,7 +183,7 @@ export default function PaymentTracking() {
         ] as const).map(item => (
           <button key={item.key} onClick={() => setTab(item.key)}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              tab === item.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
+              tab === item.key ? 'bg-gray-700 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-white'
             }`}>
             {item.label}
           </button>
@@ -194,7 +194,7 @@ export default function PaymentTracking() {
       {(tab === 'aging' || tab === 'overdue') && (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+            <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-left">{t('paymentTracking.invoice')}</th>
                 <th className="px-4 py-3 text-left">{t('paymentTracking.customer')}</th>
@@ -216,7 +216,7 @@ export default function PaymentTracking() {
                     <td className="px-4 py-3 text-right text-gray-300">{fmtEur(inv.total_eur)}</td>
                     <td className="px-4 py-3 text-right text-green-400">{fmtEur(inv.paid_amount_eur)}</td>
                     <td className="px-4 py-3 text-right text-white font-medium">{fmtEur(inv.remaining_eur)}</td>
-                    <td className="px-4 py-3 text-center text-gray-400">{inv.days_since_invoice}d</td>
+                    <td className="px-4 py-3 text-center text-gray-500 dark:text-gray-400">{inv.days_since_invoice}d</td>
                     <td className="px-4 py-3 text-center">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${BUCKET_BADGE_COLORS[inv.aging_bucket] || ''}`}>
                         {t(`paymentTracking.bucket_${bucketKey}`)}
@@ -250,7 +250,7 @@ export default function PaymentTracking() {
             </tbody>
           </table>
           {(tab === 'overdue' ? overdue : agingItems).length === 0 && (
-            <p className="text-center text-gray-500 py-8">{t('paymentTracking.noInvoices')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('paymentTracking.noInvoices')}</p>
           )}
         </div>
       )}
@@ -259,7 +259,7 @@ export default function PaymentTracking() {
       {tab === 'entries' && (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+            <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-left">{t('paymentTracking.invoice')}</th>
                 <th className="px-4 py-3 text-right">{t('paymentTracking.amountEur')}</th>
@@ -277,15 +277,15 @@ export default function PaymentTracking() {
                   <td className="px-4 py-3 text-gray-300 text-xs">
                     {item.payment_date ? new Date(item.payment_date).toLocaleDateString('es-ES') : '-'}
                   </td>
-                  <td className="px-4 py-3 text-gray-400 text-xs capitalize">{item.payment_method}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{item.reference || '-'}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{item.registered_by_name || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs capitalize">{item.payment_method}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{item.reference || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{item.registered_by_name || '-'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {entries.length === 0 && (
-            <p className="text-center text-gray-500 py-8">{t('paymentTracking.noPayments')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('paymentTracking.noPayments')}</p>
           )}
         </div>
       )}
@@ -340,9 +340,9 @@ function RegisterPaymentModal({ invoice, onClose, onCreated }: { invoice: R; onC
       <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">{t('paymentTracking.registerPaymentTitle')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label={t('paymentTracking.closeButton')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white" aria-label={t('paymentTracking.closeButton')}><X size={20} /></button>
         </div>
-        <p className="text-sm text-gray-400 mb-4">
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
           {t('paymentTracking.invoice')}: <span className="text-white font-mono">{invoice.invoice_code}</span>
           {' '} | {t('paymentTracking.pendingAmount')}: <span className="text-yellow-400">
             {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(invoice.remaining_eur)}
@@ -351,20 +351,20 @@ function RegisterPaymentModal({ invoice, onClose, onCreated }: { invoice: R; onC
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         <div className="space-y-4">
           <div>
-            <label className="text-sm text-gray-400">{t('paymentTracking.amountEurRequired')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('paymentTracking.amountEurRequired')}</label>
             <input type="number" step="0.01" value={form.amount_eur}
               onChange={e => setForm(f => ({ ...f, amount_eur: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-emerald-500 focus:outline-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('paymentTracking.paymentDateRequired')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('paymentTracking.paymentDateRequired')}</label>
               <input type="date" value={form.payment_date}
                 onChange={e => setForm(f => ({ ...f, payment_date: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-emerald-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('paymentTracking.method')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('paymentTracking.method')}</label>
               <select value={form.payment_method} onChange={e => setForm(f => ({ ...f, payment_method: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-emerald-500 focus:outline-none">
                 <option value="transferencia">{t('paymentTracking.transfer')}</option>
@@ -376,18 +376,18 @@ function RegisterPaymentModal({ invoice, onClose, onCreated }: { invoice: R; onC
             </div>
           </div>
           <div>
-            <label className="text-sm text-gray-400">{t('paymentTracking.bankReference')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('paymentTracking.bankReference')}</label>
             <input value={form.reference} onChange={e => setForm(f => ({ ...f, reference: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-emerald-500 focus:outline-none" />
           </div>
           <div>
-            <label className="text-sm text-gray-400">{t('paymentTracking.notes')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('paymentTracking.notes')}</label>
             <input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-emerald-500 focus:outline-none" />
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white text-sm">{t('paymentTracking.cancel')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm">{t('paymentTracking.cancel')}</button>
           <button onClick={handleSubmit} disabled={saving}
             className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 text-sm font-medium disabled:opacity-50">
             {saving ? t('paymentTracking.saving') : t('paymentTracking.registerPaymentTitle')}

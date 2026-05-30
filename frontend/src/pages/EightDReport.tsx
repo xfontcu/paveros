@@ -93,7 +93,7 @@ export default function EightDReport() {
     return (
       <div className="text-center py-16">
         <FileWarning size={48} className="mx-auto text-gray-600 mb-4" />
-        <p className="text-gray-400">{t('eightDReport.notFound')}</p>
+        <p className="text-gray-500 dark:text-gray-400">{t('eightDReport.notFound')}</p>
         <button onClick={() => navigate(-1)} className="mt-4 text-sm text-[#c8a96e] hover:underline">{t('common.back')}</button>
       </div>
     )
@@ -132,7 +132,7 @@ export default function EightDReport() {
                     ? 'bg-green-500/20 text-green-300 border border-green-500/30'
                     : isCurrent
                     ? 'bg-[#c8a96e]/20 text-[#c8a96e] border border-[#c8a96e]/30'
-                    : 'bg-gray-700/30 text-gray-500 border border-gray-700/30'
+                    : 'bg-gray-700/30 text-gray-600 dark:text-gray-300 border border-gray-700/30'
                 }`}
                 onClick={() => setOpenSection(d.num)}
                 title={t(d.labelKey)}
@@ -150,7 +150,7 @@ export default function EightDReport() {
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 flex items-center gap-3">
           <Clock size={18} className="text-orange-400" />
           <div>
-            <p className="text-xs text-gray-400">{t('eightDReport.deadlineContainment')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('eightDReport.deadlineContainment')}</p>
             <p className="text-sm text-gray-200">
               {report.deadline_containment ? new Date(report.deadline_containment).toLocaleString() : '-'}
             </p>
@@ -159,7 +159,7 @@ export default function EightDReport() {
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 flex items-center gap-3">
           <AlertTriangle size={18} className="text-red-400" />
           <div>
-            <p className="text-xs text-gray-400">{t('eightDReport.deadline8d')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('eightDReport.deadline8d')}</p>
             <p className="text-sm text-gray-200">
               {report.deadline_8d ? new Date(report.deadline_8d).toLocaleString() : '-'}
             </p>
@@ -173,7 +173,7 @@ export default function EightDReport() {
           className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 cursor-pointer hover:bg-gray-700/30 transition-colors"
           onClick={() => navigate(`/quality/reactive/nc/${report.nc.id}`)}
         >
-          <p className="text-xs text-gray-400 mb-1">{t('eightDReport.linkedNonConformity')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('eightDReport.linkedNonConformity')}</p>
           <p className="text-sm text-gray-200 font-semibold">{report.nc.nc_code} - {report.nc.title}</p>
         </div>
       )}
@@ -192,15 +192,15 @@ export default function EightDReport() {
                 className="w-full flex items-center gap-3 p-4 hover:bg-gray-700/30 transition-colors text-left"
               >
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
-                  hasContent ? 'bg-green-500/20 text-green-300' : 'bg-gray-700/50 text-gray-400'
+                  hasContent ? 'bg-green-500/20 text-green-300' : 'bg-gray-700/50 text-gray-500 dark:text-gray-400'
                 }`}>
                   D{d.num}
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-gray-200">{t(d.labelKey)}</p>
-                  <p className="text-xs text-gray-500">{t(d.descKey)}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t(d.descKey)}</p>
                 </div>
-                {isOpen ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronRight size={16} className="text-gray-400" />}
+                {isOpen ? <ChevronDown size={16} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />}
               </button>
 
               {isOpen && (

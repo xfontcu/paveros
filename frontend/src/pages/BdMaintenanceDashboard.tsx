@@ -240,7 +240,7 @@ export default function BdMaintenanceDashboard() {
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px',
                 isActive
                   ? 'border-[#c8a96e] text-[#c8a96e]'
-                  : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-600'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:border-gray-600'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -320,7 +320,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-400">
+      <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
         <RefreshCw className="w-6 h-6 animate-spin mr-2" />
         {t('bdMaintenance.loading')}
       </div>
@@ -389,7 +389,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
           {data?.agent_jobs?.length ? (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-400 border-b border-gray-700/50">
+                <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                   <th className="text-left py-2 px-2">{t('bdMaintenance.jobName')}</th>
                   <th className="text-center py-2 px-2">{t('bdMaintenance.jobStatus')}</th>
                   <th className="text-left py-2 px-2">{t('bdMaintenance.lastRun')}</th>
@@ -410,7 +410,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
               </tbody>
             </table>
           ) : (
-            <p className="text-gray-500 text-sm">{t('bdMaintenance.noJobs')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noJobs')}</p>
           )}
         </Card>
 
@@ -420,7 +420,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
             <div className="space-y-2">
               {data.schema_growth.map((s, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <span className="text-xs font-mono text-gray-400 w-28 truncate" title={s.schema_name}>
+                  <span className="text-xs font-mono text-gray-500 dark:text-gray-400 w-28 truncate" title={s.schema_name}>
                     {s.schema_name}
                   </span>
                   <div className="flex-1 bg-gray-800 rounded-full h-5 relative overflow-hidden">
@@ -432,14 +432,14 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
                       {s.size_mb} MB
                     </span>
                   </div>
-                  <span className="text-xs text-gray-500 w-20 text-right">
+                  <span className="text-xs text-gray-600 dark:text-gray-300 w-20 text-right">
                     {formatNumber(s.total_rows)} rows
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t('bdMaintenance.noData')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noData')}</p>
           )}
         </Card>
       </div>
@@ -451,7 +451,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
             <div className="space-y-2">
               {data.biggest_tables.map((tbl, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <span className="text-xs font-mono text-gray-400 w-40 truncate" title={tbl.table_name}>
+                  <span className="text-xs font-mono text-gray-500 dark:text-gray-400 w-40 truncate" title={tbl.table_name}>
                     {tbl.table_name}
                   </span>
                   <div className="flex-1 bg-gray-800 rounded-full h-4 relative overflow-hidden">
@@ -460,13 +460,13 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
                       style={{ width: `${Math.max(2, (tbl.size_mb / maxTableSize) * 100)}%` }}
                     />
                   </div>
-                  <span className="text-xs text-gray-400 w-16 text-right">{tbl.size_mb} MB</span>
-                  <span className="text-xs text-gray-500 w-20 text-right">{formatNumber(tbl.rows)}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 w-16 text-right">{tbl.size_mb} MB</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300 w-20 text-right">{formatNumber(tbl.rows)}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t('bdMaintenance.noData')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noData')}</p>
           )}
         </Card>
 
@@ -475,7 +475,7 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
           {data?.fragmented_indexes?.length ? (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-400 border-b border-gray-700/50">
+                <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                   <th className="text-left py-2 px-2">{t('bdMaintenance.tableName')}</th>
                   <th className="text-left py-2 px-2">{t('bdMaintenance.indexName')}</th>
                   <th className="text-right py-2 px-2">%</th>
@@ -517,13 +517,13 @@ function DashboardTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
                 </span>
               </InfoRow>
               {data.last_health_check.result_summary && (
-                <div className="mt-2 p-2 bg-gray-800 rounded text-xs text-gray-400 whitespace-pre-wrap max-h-40 overflow-y-auto">
+                <div className="mt-2 p-2 bg-gray-800 rounded text-xs text-gray-500 dark:text-gray-400 whitespace-pre-wrap max-h-40 overflow-y-auto">
                   {data.last_health_check.result_summary}
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t('bdMaintenance.noHealthCheck')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noHealthCheck')}</p>
           )}
         </Card>
 
@@ -598,7 +598,7 @@ function SchedulesTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-400 border-b border-gray-700/50">
+                <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                   <th className="text-left py-2 px-2">{t('bdMaintenance.jobName')}</th>
                   <th className="text-left py-2 px-2">{t('bdMaintenance.schedules.schedule')}</th>
                   <th className="text-center py-2 px-2">{t('bdMaintenance.jobStatus')}</th>
@@ -619,7 +619,7 @@ function SchedulesTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
                           'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium transition-colors',
                           job.is_enabled
                             ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
-                            : 'bg-gray-700/50 text-gray-500 hover:bg-gray-700'
+                            : 'bg-gray-700/50 text-gray-600 dark:text-gray-300 hover:bg-gray-700'
                         )}
                       >
                         {job.is_enabled ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
@@ -658,7 +658,7 @@ function SchedulesTab({ queryClient }: { queryClient: ReturnType<typeof useQuery
             </table>
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">{t('bdMaintenance.noJobs')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noJobs')}</p>
         )}
       </Card>
 
@@ -734,10 +734,10 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
       <div className="bg-[#16213e] border border-gray-700/50 rounded-lg p-6 w-full max-w-md space-y-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">{t('bdMaintenance.schedules.editSchedule')}</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
 
-        <div className="text-sm text-gray-400 font-mono">{job.job_name}</div>
+        <div className="text-sm text-gray-500 dark:text-gray-400 font-mono">{job.job_name}</div>
 
         {/* Enabled toggle */}
         <div className="flex items-center justify-between">
@@ -759,7 +759,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
         {/* Hour/Minute */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-gray-400 mb-1">{t('bdMaintenance.schedules.hour')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('bdMaintenance.schedules.hour')}</label>
             <select value={hour} onChange={e => setHour(Number(e.target.value))}
               className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white">
               {Array.from({ length: 24 }, (_, i) => (
@@ -768,7 +768,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-gray-400 mb-1">{t('bdMaintenance.schedules.minute')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('bdMaintenance.schedules.minute')}</label>
             <select value={minute} onChange={e => setMinute(Number(e.target.value))}
               className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white">
               {Array.from({ length: 60 }, (_, i) => (
@@ -780,7 +780,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
 
         {/* Frequency */}
         <div>
-          <label className="block text-xs text-gray-400 mb-1">{t('bdMaintenance.schedules.frequency')}</label>
+          <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('bdMaintenance.schedules.frequency')}</label>
           <select value={freqType} onChange={e => setFreqType(Number(e.target.value))}
             className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-sm text-white">
             <option value={4}>{t('bdMaintenance.schedules.freqDaily')}</option>
@@ -792,7 +792,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
         {/* Weekly Day Checkboxes */}
         {freqType === 8 && (
           <div>
-            <label className="block text-xs text-gray-400 mb-2">{t('bdMaintenance.schedules.selectDays')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-2">{t('bdMaintenance.schedules.selectDays')}</label>
             <div className="flex flex-wrap gap-2">
               {DAY_NAMES.map((name, i) => (
                 <button
@@ -802,7 +802,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
                     'px-3 py-1 rounded text-xs font-medium transition-colors',
                     weekDays.includes(i)
                       ? 'bg-[#c8a96e] text-gray-900'
-                      : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
+                      : 'bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-600'
                   )}
                 >
                   {name}
@@ -815,7 +815,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
         {/* Monthly interval */}
         {freqType === 16 && (
           <div>
-            <label className="block text-xs text-gray-400 mb-1">{t('bdMaintenance.schedules.dayOfMonth')}</label>
+            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('bdMaintenance.schedules.dayOfMonth')}</label>
             <input
               type="number" min={1} max={28} value={freqInterval}
               onChange={e => setFreqInterval(Number(e.target.value))}
@@ -826,7 +826,7 @@ function ScheduleEditModal({ job, onSave, onClose, saving }: {
 
         {/* Buttons */}
         <div className="flex justify-end gap-3 pt-2">
-          <button onClick={onClose} className="px-4 py-2 rounded text-sm text-gray-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="px-4 py-2 rounded text-sm text-gray-500 dark:text-gray-400 hover:text-white transition-colors">
             {t('bdMaintenance.schedules.cancel')}
           </button>
           <button
@@ -874,7 +874,7 @@ function ReportsTab() {
       {/* Filter */}
       <div className="flex items-center gap-4">
         <div>
-          <label className="block text-xs text-gray-400 mb-1">{t('bdMaintenance.reports.filterType')}</label>
+          <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('bdMaintenance.reports.filterType')}</label>
           <select
             value={operationType}
             onChange={e => { setOperationType(e.target.value); setPage(1) }}
@@ -886,7 +886,7 @@ function ReportsTab() {
             ))}
           </select>
         </div>
-        <div className="text-sm text-gray-400 self-end pb-2">
+        <div className="text-sm text-gray-500 dark:text-gray-400 self-end pb-2">
           {data?.total ?? 0} {t('bdMaintenance.reports.totalRecords')}
         </div>
       </div>
@@ -897,7 +897,7 @@ function ReportsTab() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-400 border-b border-gray-700/50">
+                <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                   <th className="w-6" />
                   <th className="text-left py-2 px-2">{t('bdMaintenance.reports.operationType')}</th>
                   <th className="text-left py-2 px-2">{t('bdMaintenance.reports.startDate')}</th>
@@ -921,7 +921,7 @@ function ReportsTab() {
             </table>
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">{t('bdMaintenance.noData')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noData')}</p>
         )}
 
         {/* Pagination */}
@@ -934,7 +934,7 @@ function ReportsTab() {
             >
               {t('bdMaintenance.reports.prev')}
             </button>
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               {page} / {totalPages}
             </span>
             <button
@@ -965,7 +965,7 @@ function ReportRow({ report, isExpanded, expandedReport, onToggle }: {
         onClick={onToggle}
       >
         <td className="py-2 px-1">
-          {isExpanded ? <ChevronDown className="w-4 h-4 text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-400" />}
+          {isExpanded ? <ChevronDown className="w-4 h-4 text-gray-500 dark:text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-500 dark:text-gray-400" />}
         </td>
         <td className="py-2 px-2">
           <OperationTypeBadge type={report.operation_type} />
@@ -973,10 +973,10 @@ function ReportRow({ report, isExpanded, expandedReport, onToggle }: {
         <td className="py-2 px-2 text-xs">{formatDate(report.started_at)}</td>
         <td className="py-2 px-2 text-right text-xs">{formatDuration(report.duration_seconds)}</td>
         <td className="py-2 px-2 text-right text-xs">{report.tables_affected ?? '-'}</td>
-        <td className={clsx('py-2 px-2 text-right text-xs font-medium', (report.errors_found ?? 0) > 0 ? 'text-red-400' : 'text-gray-400')}>
+        <td className={clsx('py-2 px-2 text-right text-xs font-medium', (report.errors_found ?? 0) > 0 ? 'text-red-400' : 'text-gray-500 dark:text-gray-400')}>
           {report.errors_found ?? 0}
         </td>
-        <td className="py-2 px-2 text-xs text-gray-400">{report.executed_by ?? 'system'}</td>
+        <td className="py-2 px-2 text-xs text-gray-500 dark:text-gray-400">{report.executed_by ?? 'system'}</td>
       </tr>
       {isExpanded && (
         <tr>
@@ -985,7 +985,7 @@ function ReportRow({ report, isExpanded, expandedReport, onToggle }: {
               {/* Notes */}
               {(expandedReport?.notes || report.notes) && (
                 <div>
-                  <span className="text-xs text-gray-400 font-medium">{t('bdMaintenance.reports.notes')}:</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('bdMaintenance.reports.notes')}:</span>
                   <div className="mt-1 p-3 bg-gray-800 rounded text-xs text-gray-300 whitespace-pre-wrap max-h-48 overflow-y-auto">
                     {expandedReport?.notes || report.notes}
                   </div>
@@ -994,7 +994,7 @@ function ReportRow({ report, isExpanded, expandedReport, onToggle }: {
               {/* Related alerts */}
               {expandedReport?.related_alerts && expandedReport.related_alerts.length > 0 && (
                 <div>
-                  <span className="text-xs text-gray-400 font-medium">
+                  <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                     {t('bdMaintenance.reports.relatedAlerts')} ({expandedReport.related_alerts.length}):
                   </span>
                   <div className="mt-1 space-y-1">
@@ -1048,7 +1048,7 @@ function AlertsTab({ queryClient }: { queryClient: ReturnType<typeof useQueryCli
             onClick={() => setActiveOnly(true)}
             className={clsx(
               'px-3 py-1.5 rounded text-sm font-medium transition-colors',
-              activeOnly ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+              activeOnly ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             )}
           >
             {t('bdMaintenance.alerts.activeOnly')}
@@ -1057,13 +1057,13 @@ function AlertsTab({ queryClient }: { queryClient: ReturnType<typeof useQueryCli
             onClick={() => setActiveOnly(false)}
             className={clsx(
               'px-3 py-1.5 rounded text-sm font-medium transition-colors',
-              !activeOnly ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+              !activeOnly ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             )}
           >
             {t('bdMaintenance.alerts.showAll')}
           </button>
         </div>
-        <span className="text-sm text-gray-400">{alerts?.length ?? 0} {t('bdMaintenance.alerts.total')}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{alerts?.length ?? 0} {t('bdMaintenance.alerts.total')}</span>
       </div>
 
       <Card title={t('bdMaintenance.alerts.title')} icon={<AlertTriangle className="w-5 h-5 text-amber-400" />}>
@@ -1071,7 +1071,7 @@ function AlertsTab({ queryClient }: { queryClient: ReturnType<typeof useQueryCli
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-400 border-b border-gray-700/50">
+                <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                   <th className="text-left py-2 px-2">{t('bdMaintenance.alerts.type')}</th>
                   <th className="text-center py-2 px-2">{t('bdMaintenance.alerts.severity')}</th>
                   <th className="text-left py-2 px-2">{t('bdMaintenance.alerts.message')}</th>
@@ -1160,7 +1160,7 @@ function SummaryTab() {
         {data?.operations_last_30d?.length ? (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-400 border-b border-gray-700/50">
+              <tr className="text-gray-500 dark:text-gray-400 border-b border-gray-700/50">
                 <th className="text-left py-2 px-2">{t('bdMaintenance.reports.operationType')}</th>
                 <th className="text-right py-2 px-2">{t('bdMaintenance.summary.count')}</th>
                 <th className="text-right py-2 px-2">{t('bdMaintenance.summary.avgDuration')}</th>
@@ -1177,7 +1177,7 @@ function SummaryTab() {
             </tbody>
           </table>
         ) : (
-          <p className="text-gray-500 text-sm">{t('bdMaintenance.noData')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm">{t('bdMaintenance.noData')}</p>
         )}
       </Card>
 
@@ -1193,7 +1193,7 @@ function SummaryTab() {
                     <AlertTypeBadge type={alert.alert_type} />
                     <p className="text-xs text-gray-300 mt-1">{alert.message}</p>
                   </div>
-                  <span className="text-xs text-gray-500">{formatRelativeDate(alert.detected_at)}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">{formatRelativeDate(alert.detected_at)}</span>
                 </div>
               ))}
             </div>
@@ -1233,7 +1233,7 @@ function SummaryTab() {
       {data?.last_monthly_report && (
         <Card title={t('bdMaintenance.summary.lastMonthlyTitle')} icon={<FileText className="w-5 h-5 text-[#c8a96e]" />}>
           <div className="space-y-2">
-            <div className="text-xs text-gray-400">
+            <div className="text-xs text-gray-500 dark:text-gray-400">
               {t('bdMaintenance.summary.generatedAt')}: {formatDate(data.last_monthly_report.completed_at)}
             </div>
             <div className="p-3 bg-gray-800 rounded text-xs text-gray-300 whitespace-pre-wrap max-h-64 overflow-y-auto">
@@ -1272,7 +1272,7 @@ function KpiCard({ icon, label, value, className = '' }: {
     )}>
       {icon}
       <span className="text-2xl font-bold text-white">{value}</span>
-      <span className="text-xs text-gray-400">{label}</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400">{label}</span>
     </div>
   )
 }
@@ -1286,7 +1286,7 @@ function StatusBadge({ status }: { status: string }) {
       'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium',
       isSuccess ? 'bg-green-500/20 text-green-400'
         : isFailed ? 'bg-red-500/20 text-red-400'
-        : 'bg-gray-700/50 text-gray-400'
+        : 'bg-gray-700/50 text-gray-500 dark:text-gray-400'
     )}>
       {isSuccess && <CheckCircle className="w-3 h-3" />}
       {isFailed && <X className="w-3 h-3" />}
@@ -1299,7 +1299,7 @@ function SeverityBadge({ severity }: { severity: string }) {
   return (
     <span className={clsx(
       'px-2 py-0.5 rounded text-xs font-medium border',
-      SEVERITY_COLORS[severity] ?? 'bg-gray-700/50 text-gray-400 border-gray-600'
+      SEVERITY_COLORS[severity] ?? 'bg-gray-700/50 text-gray-500 dark:text-gray-400 border-gray-600'
     )}>
       {severity}
     </span>
@@ -1310,7 +1310,7 @@ function AlertTypeBadge({ type }: { type: string }) {
   return (
     <span className={clsx(
       'px-2 py-0.5 rounded text-xs font-medium',
-      ALERT_TYPE_COLORS[type] ?? 'bg-gray-700/50 text-gray-400'
+      ALERT_TYPE_COLORS[type] ?? 'bg-gray-700/50 text-gray-500 dark:text-gray-400'
     )}>
       {type}
     </span>
@@ -1328,7 +1328,7 @@ function OperationTypeBadge({ type }: { type: string }) {
     backup: 'bg-teal-500/20 text-teal-400',
   }
   return (
-    <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', colors[type] ?? 'bg-gray-700/50 text-gray-400')}>
+    <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', colors[type] ?? 'bg-gray-700/50 text-gray-500 dark:text-gray-400')}>
       {type}
     </span>
   )
@@ -1361,7 +1361,7 @@ function ActionButton({ onClick, icon, label, variant = 'default', disabled = fa
 function InfoRow({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
   return (
     <div className="flex justify-between">
-      <span className="text-gray-400">{label}:</span>
+      <span className="text-gray-500 dark:text-gray-400">{label}:</span>
       {children ?? <span>{value}</span>}
     </div>
   )
@@ -1369,7 +1369,7 @@ function InfoRow({ label, value, children }: { label: string; value?: string; ch
 
 function LoadingSpinner({ label }: { label: string }) {
   return (
-    <div className="flex items-center justify-center h-48 text-gray-400">
+    <div className="flex items-center justify-center h-48 text-gray-500 dark:text-gray-400">
       <RefreshCw className="w-5 h-5 animate-spin mr-2" />
       {label}
     </div>

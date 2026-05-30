@@ -328,8 +328,8 @@ export default function MachiningTemplates() {
           )}
         >
           {isExpanded
-            ? <ChevronDown size={16} className="text-gray-400 flex-shrink-0" />
-            : <ChevronRight size={16} className="text-gray-400 flex-shrink-0" />}
+            ? <ChevronDown size={16} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
+            : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />}
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
@@ -341,7 +341,7 @@ export default function MachiningTemplates() {
                 {isRepair ? t('machiningTemplates.repairSharpening') : t('machiningTemplates.manufacturing')}
               </span>
             </div>
-            <p className="text-xs text-gray-400 mt-0.5">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
               {CATEGORY_LABELS[tmpl.component_category] || tmpl.component_category}
               {tmpl.description ? ` — ${tmpl.description}` : ''}
             </p>
@@ -350,23 +350,23 @@ export default function MachiningTemplates() {
           <div className="flex items-center gap-6 text-sm flex-shrink-0">
             <div className="text-center">
               <div className="font-semibold text-gray-700">{tmpl.total_phases}</div>
-              <div className="text-[10px] text-gray-400 uppercase">{t('machiningTemplates.fases', 'Fases')}</div>
+              <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase">{t('machiningTemplates.fases', 'Fases')}</div>
             </div>
             <div className="text-center">
               <div className="font-semibold text-gray-700">{formatMinutes(tmpl.total_minutes)}</div>
-              <div className="text-[10px] text-gray-400 uppercase">{t('machiningTemplates.tiempoEst', 'Tiempo est.')}</div>
+              <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase">{t('machiningTemplates.tiempoEst', 'Tiempo est.')}</div>
             </div>
             <div className="text-center">
               <div className="flex items-center gap-1 justify-center">
                 <Shield size={12} className="text-red-500" />
                 <span className="font-semibold text-gray-700">{tmpl.mandatory_phases}</span>
               </div>
-              <div className="text-[10px] text-gray-400 uppercase">{t('machiningTemplates.obligat', 'Obligat.')}</div>
+              <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase">{t('machiningTemplates.obligat', 'Obligat.')}</div>
             </div>
             {tmpl.subcontracted_phases > 0 && (
               <div className="text-center">
                 <div className="font-semibold text-amber-600">{tmpl.subcontracted_phases}</div>
-                <div className="text-[10px] text-gray-400 uppercase">{t('machiningTemplates.ext', 'Ext.')}</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase">{t('machiningTemplates.ext', 'Ext.')}</div>
               </div>
             )}
           </div>
@@ -409,7 +409,7 @@ export default function MachiningTemplates() {
               <div className="px-5 py-3 bg-blue-50/30 border-b border-gray-100">
                 <div className="flex items-end gap-3 flex-wrap">
                   <div>
-                    <label className="text-[10px] text-gray-500 uppercase block mb-1">{t('machiningTemplates.nombre', 'Nombre')}</label>
+                    <label className="text-[10px] text-gray-600 dark:text-gray-300 uppercase block mb-1">{t('machiningTemplates.nombre', 'Nombre')}</label>
                     <input
                       type="text"
                       value={newPhase.phase_name}
@@ -419,7 +419,7 @@ export default function MachiningTemplates() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-500 uppercase block mb-1">{t('machiningTemplates.tipo', 'Tipo')}</label>
+                    <label className="text-[10px] text-gray-600 dark:text-gray-300 uppercase block mb-1">{t('machiningTemplates.tipo', 'Tipo')}</label>
                     <select
                       value={newPhase.phase_type}
                       onChange={e => setNewPhase(prev => ({ ...prev, phase_type: e.target.value }))}
@@ -431,7 +431,7 @@ export default function MachiningTemplates() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-500 uppercase block mb-1">{t('machiningTemplates.orden', 'Orden')}</label>
+                    <label className="text-[10px] text-gray-600 dark:text-gray-300 uppercase block mb-1">{t('machiningTemplates.orden', 'Orden')}</label>
                     <input
                       type="number"
                       value={newPhase.phase_order}
@@ -441,7 +441,7 @@ export default function MachiningTemplates() {
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-500 uppercase block mb-1">{t('machiningTemplates.maquina', 'Maquina')}</label>
+                    <label className="text-[10px] text-gray-600 dark:text-gray-300 uppercase block mb-1">{t('machiningTemplates.maquina', 'Maquina')}</label>
                     <select
                       value={newPhase.machine_category}
                       onChange={e => setNewPhase(prev => ({ ...prev, machine_category: e.target.value }))}
@@ -454,7 +454,7 @@ export default function MachiningTemplates() {
                     </select>
                   </div>
                   <div>
-                    <label className="text-[10px] text-gray-500 uppercase block mb-1">{t('machiningTemplates.min', 'Min.')}</label>
+                    <label className="text-[10px] text-gray-600 dark:text-gray-300 uppercase block mb-1">{t('machiningTemplates.min', 'Min.')}</label>
                     <input
                       type="number"
                       value={newPhase.estimated_minutes}
@@ -490,16 +490,16 @@ export default function MachiningTemplates() {
               <table className="w-full">
                 <thead>
                   <tr className="bg-gray-50/80">
-                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-8"></th>
-                    <th className="text-left px-2 py-2 text-[10px] font-semibold text-gray-500 uppercase w-10">#</th>
-                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase">{t('machiningTemplates.fase', 'Fase')}</th>
-                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-24">{t('machiningTemplates.tipo', 'Tipo')}</th>
-                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-28">{t('machiningTemplates.maquina', 'Maquina')}</th>
-                    <th className="text-right px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-20">{t('machiningTemplates.min', 'Min.')}</th>
-                    <th className="text-center px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-16">{t('machiningTemplates.flags', 'Flags')}</th>
-                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase">{t('machiningTemplates.notas', 'Notas')}</th>
+                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-8"></th>
+                    <th className="text-left px-2 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-10">#</th>
+                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase">{t('machiningTemplates.fase', 'Fase')}</th>
+                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-24">{t('machiningTemplates.tipo', 'Tipo')}</th>
+                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-28">{t('machiningTemplates.maquina', 'Maquina')}</th>
+                    <th className="text-right px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-20">{t('machiningTemplates.min', 'Min.')}</th>
+                    <th className="text-center px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-16">{t('machiningTemplates.flags', 'Flags')}</th>
+                    <th className="text-left px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase">{t('machiningTemplates.notas', 'Notas')}</th>
                     {userLevel >= 3 && (
-                      <th className="text-center px-4 py-2 text-[10px] font-semibold text-gray-500 uppercase w-24">{t('machiningTemplates.actions')}</th>
+                      <th className="text-center px-4 py-2 text-[10px] font-semibold text-gray-600 dark:text-gray-300 uppercase w-24">{t('machiningTemplates.actions')}</th>
                     )}
                   </tr>
                 </thead>
@@ -514,7 +514,7 @@ export default function MachiningTemplates() {
                       <td className="px-4 py-2.5 text-gray-300">
                         <GripVertical size={12} />
                       </td>
-                      <td className="px-2 py-2.5 text-xs text-gray-400 font-mono">{p.phase_order}</td>
+                      <td className="px-2 py-2.5 text-xs text-gray-500 dark:text-gray-400 font-mono">{p.phase_order}</td>
                       <td className="px-4 py-2.5">
                         {editingId === p.id ? (
                           <input
@@ -528,7 +528,7 @@ export default function MachiningTemplates() {
                         )}
                       </td>
                       <td className="px-4 py-2.5">
-                        <span className="text-[10px] text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">
                           {p.phase_type}
                         </span>
                       </td>
@@ -587,7 +587,7 @@ export default function MachiningTemplates() {
                             placeholder={t('machiningTemplates.notas')}
                           />
                         ) : (
-                          <span className="text-xs text-gray-500">{p.notes || ''}</span>
+                          <span className="text-xs text-gray-600 dark:text-gray-300">{p.notes || ''}</span>
                         )}
                       </td>
                       {userLevel >= 3 && (
@@ -603,7 +603,7 @@ export default function MachiningTemplates() {
                               </button>
                               <button
                                 onClick={() => setEditingId(null)}
-                                className="p-1 hover:bg-gray-100 rounded text-gray-400"
+                                className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400"
                                 title={t('machiningTemplates.cancelar')}
                               >
                                 <X size={14} />
@@ -614,7 +614,7 @@ export default function MachiningTemplates() {
                               <button
                                 onClick={() => handleMovePhase(p, 'up')}
                                 disabled={expandedPhases.indexOf(p) === 0}
-                                className="p-1 hover:bg-gray-100 rounded text-gray-400 disabled:opacity-25"
+                                className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400 disabled:opacity-25"
                                 title={t('machiningTemplates.moveUp')}
                               >
                                 <ChevronUp size={13} />
@@ -622,7 +622,7 @@ export default function MachiningTemplates() {
                               <button
                                 onClick={() => handleMovePhase(p, 'down')}
                                 disabled={expandedPhases.indexOf(p) === expandedPhases.length - 1}
-                                className="p-1 hover:bg-gray-100 rounded text-gray-400 disabled:opacity-25"
+                                className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400 disabled:opacity-25"
                                 title={t('machiningTemplates.moveDown')}
                               >
                                 <ChevronDown size={13} />
@@ -668,12 +668,12 @@ export default function MachiningTemplates() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">{t('machiningTemplates.title')}</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('machiningTemplates.subtitle')}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-sm text-gray-400">
+        <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
           <div className="flex items-center gap-1">
             <Clock size={14} />
             <span>{templates.reduce((s, tmp) => s + tmp.total_minutes, 0)} min {t('machiningTemplates.total', 'total')}</span>
@@ -708,7 +708,7 @@ export default function MachiningTemplates() {
       ) : templates.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
           <Factory size={40} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-gray-500">{t('machiningTemplates.noTemplates', 'Sin plantillas de mecanizado')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('machiningTemplates.noTemplates', 'Sin plantillas de mecanizado')}</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -745,7 +745,7 @@ export default function MachiningTemplates() {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
           <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
             <h3 className="text-lg font-bold text-gray-800 mb-4">{t('machiningTemplates.applyToWo')}</h3>
-            <p className="text-sm text-gray-500 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
               {t('machiningTemplates.applyInstructions')}
             </p>
             <div className="mb-4">

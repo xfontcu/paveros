@@ -17,7 +17,7 @@ function CapBadge({ value, label }: { value: number | null | undefined; label: s
   const color = v >= 1.67 ? 'text-green-400' : v >= 1.33 ? 'text-blue-400' : v >= 1.0 ? 'text-yellow-400' : 'text-red-400'
   return (
     <div className="text-center">
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       <p className={`text-sm font-bold ${color}`}>{v ? v.toFixed(2) : '-'}</p>
     </div>
   )
@@ -29,11 +29,11 @@ function MiniChart({ readings, ucl, lcl, centerLine }: {
   const { t } = useTranslation()
 
   if (!readings || readings.length === 0) {
-    return <div className="h-24 flex items-center justify-center text-xs text-gray-500">{t('spcDashboard.noData')}</div>
+    return <div className="h-24 flex items-center justify-center text-xs text-gray-600 dark:text-gray-300">{t('spcDashboard.noData')}</div>
   }
 
   const values = readings.map((r: R) => r.subgroup_mean as number).filter(v => v != null)
-  if (values.length === 0) return <div className="h-24 flex items-center justify-center text-xs text-gray-500">{t('spcDashboard.noData')}</div>
+  if (values.length === 0) return <div className="h-24 flex items-center justify-center text-xs text-gray-600 dark:text-gray-300">{t('spcDashboard.noData')}</div>
 
   const allVals = [...values]
   if (ucl != null) allVals.push(ucl)
@@ -108,7 +108,7 @@ function ChartCard({ chart, onClick }: { chart: R; onClick: () => void }) {
           <span className="text-xs bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">{ooc} OOC</span>
         )}
       </div>
-      <p className="text-xs text-gray-400 mb-2 truncate">{chart.characteristic_name}</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 truncate">{chart.characteristic_name}</p>
 
       <div className="flex gap-3 mb-2">
         <CapBadge value={chart.cp} label="Cp" />
@@ -118,7 +118,7 @@ function ChartCard({ chart, onClick }: { chart: R; onClick: () => void }) {
       </div>
 
       {chart.last_mean != null && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-600 dark:text-gray-300">
           {t('spcDashboard.lastMean')}: <span className="text-gray-300">{Number(chart.last_mean).toFixed(3)}</span>
         </p>
       )}
@@ -141,7 +141,7 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
   if (loading) {
     return (
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-6">
-        <p className="text-sm text-gray-500">{t('spc.loading')}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-300">{t('spc.loading')}</p>
       </div>
     )
   }
@@ -156,15 +156,15 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold text-gray-200">{chart.chart_code} - {chart.characteristic_name}</h3>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {t('spcDashboard.usl')}: {chart.usl ?? '-'} | {t('spcDashboard.lsl')}: {chart.lsl ?? '-'} | {t('spcDashboard.target')}: {chart.target_value ?? '-'}
           </p>
         </div>
-        <button onClick={onClose} className="text-sm text-gray-400 hover:text-gray-200">{t('spc.close')}</button>
+        <button onClick={onClose} className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-200">{t('spc.close')}</button>
       </div>
 
       <div>
-        <p className="text-xs text-gray-400 mb-1">{t('spcDashboard.xChart')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('spcDashboard.xChart')}</p>
         <MiniChart
           readings={readings}
           ucl={chart.ucl}
@@ -175,7 +175,7 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
 
       {/* R chart */}
       <div>
-        <p className="text-xs text-gray-400 mb-1">{t('spcDashboard.rChart')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('spcDashboard.rChart')}</p>
         <div className="h-16">
           {readings.length > 0 ? (
             <svg viewBox={`-10 -5 300 70`} className="w-full h-16" preserveAspectRatio="none">
@@ -188,7 +188,7 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
                 return <polyline points={pts} fill="none" stroke="#f59e0b" strokeWidth={1.5} />
               })()}
             </svg>
-          ) : <p className="text-xs text-gray-500 text-center">{t('spcDashboard.noRangeData')}</p>}
+          ) : <p className="text-xs text-gray-600 dark:text-gray-300 text-center">{t('spcDashboard.noRangeData')}</p>}
         </div>
       </div>
 
@@ -197,11 +197,11 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
         <table className="min-w-full text-xs">
           <thead>
             <tr className="border-b border-gray-700">
-              <th className="px-2 py-1 text-left text-gray-400">{t('spcDashboard.subgroup')}</th>
-              <th className="px-2 py-1 text-left text-gray-400">X&#772;</th>
-              <th className="px-2 py-1 text-left text-gray-400">R</th>
-              <th className="px-2 py-1 text-left text-gray-400">OOC</th>
-              <th className="px-2 py-1 text-left text-gray-400">{t('spcDashboard.date')}</th>
+              <th className="px-2 py-1 text-left text-gray-500 dark:text-gray-400">{t('spcDashboard.subgroup')}</th>
+              <th className="px-2 py-1 text-left text-gray-500 dark:text-gray-400">X&#772;</th>
+              <th className="px-2 py-1 text-left text-gray-500 dark:text-gray-400">R</th>
+              <th className="px-2 py-1 text-left text-gray-500 dark:text-gray-400">OOC</th>
+              <th className="px-2 py-1 text-left text-gray-500 dark:text-gray-400">{t('spcDashboard.date')}</th>
             </tr>
           </thead>
           <tbody>
@@ -211,7 +211,7 @@ function ChartDetail({ chartId, onClose }: { chartId: string; onClose: () => voi
                 <td className="px-2 py-1 text-gray-200 font-mono">{r.subgroup_mean != null ? Number(r.subgroup_mean).toFixed(3) : '-'}</td>
                 <td className="px-2 py-1 text-gray-200 font-mono">{r.subgroup_range != null ? Number(r.subgroup_range).toFixed(3) : '-'}</td>
                 <td className="px-2 py-1">{r.is_out_of_control ? <AlertTriangle size={12} className="text-red-400" /> : <CheckCircle size={12} className="text-green-400" />}</td>
-                <td className="px-2 py-1 text-gray-400">{r.measured_at ? new Date(r.measured_at).toLocaleDateString() : '-'}</td>
+                <td className="px-2 py-1 text-gray-500 dark:text-gray-400">{r.measured_at ? new Date(r.measured_at).toLocaleDateString() : '-'}</td>
               </tr>
             ))}
           </tbody>
@@ -248,15 +248,15 @@ export default function SpcDashboard() {
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-sm text-gray-400">{t('spc.activeCharts')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('spc.activeCharts')}</p>
           <p className="text-2xl font-bold text-gray-100 mt-1">{loading ? '...' : summary.total_charts || 0}</p>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-red-500/30 p-4">
-          <p className="text-sm text-gray-400">{t('spc.withOOC')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('spc.withOOC')}</p>
           <p className="text-2xl font-bold text-red-400 mt-1">{loading ? '...' : summary.ooc_charts_7d || 0}</p>
         </div>
         <div className="bg-gray-800/50 rounded-xl border border-yellow-500/30 p-4">
-          <p className="text-sm text-gray-400">{t('spc.lowCpk')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('spc.lowCpk')}</p>
           <p className="text-2xl font-bold text-yellow-400 mt-1">{loading ? '...' : summary.low_cpk_count || 0}</p>
         </div>
       </div>
@@ -274,8 +274,8 @@ export default function SpcDashboard() {
       ) : charts.length === 0 ? (
         <div className="text-center py-16 bg-gray-800/50 rounded-xl border border-gray-700/50">
           <BarChart3 size={48} className="mx-auto text-gray-600 mb-4" />
-          <p className="text-gray-400">{t('spc.noCharts')}</p>
-          <p className="text-xs text-gray-500 mt-1">{t('spc.noChartsHelp')}</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('spc.noCharts')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('spc.noChartsHelp')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -111,7 +111,7 @@ export default function CamProgramImport() {
         <h1 className="text-2xl font-bold text-gray-800">{t('camProgramImport.title')}</h1>
       </div>
 
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-600 dark:text-gray-300">
         {t('camProgramImport.subtitle')}
       </p>
 
@@ -267,11 +267,11 @@ export default function CamProgramImport() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="py-2 px-2 text-left text-gray-500 text-xs font-medium">{t('camProgramImport.programCol')}</th>
-                  <th className="py-2 px-2 text-left text-gray-500 text-xs font-medium">{t('camProgramImport.softwareCol')}</th>
-                  <th className="py-2 px-2 text-left text-gray-500 text-xs font-medium">{t('camProgramImport.machineCol')}</th>
-                  <th className="py-2 px-2 text-right text-gray-500 text-xs font-medium">Ciclo (min)</th>
-                  <th className="py-2 px-2 text-left text-gray-500 text-xs font-medium">{t('camProgramImport.statusCol')}</th>
+                  <th className="py-2 px-2 text-left text-gray-600 dark:text-gray-300 text-xs font-medium">{t('camProgramImport.programCol')}</th>
+                  <th className="py-2 px-2 text-left text-gray-600 dark:text-gray-300 text-xs font-medium">{t('camProgramImport.softwareCol')}</th>
+                  <th className="py-2 px-2 text-left text-gray-600 dark:text-gray-300 text-xs font-medium">{t('camProgramImport.machineCol')}</th>
+                  <th className="py-2 px-2 text-right text-gray-600 dark:text-gray-300 text-xs font-medium">Ciclo (min)</th>
+                  <th className="py-2 px-2 text-left text-gray-600 dark:text-gray-300 text-xs font-medium">{t('camProgramImport.statusCol')}</th>
                 </tr>
               </thead>
               <tbody>

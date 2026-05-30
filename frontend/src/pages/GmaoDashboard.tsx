@@ -112,7 +112,7 @@ function MtbfBar({ value, max }: { value: number | null; max: number }) {
       <div className="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
         <div className={clsx('h-2 rounded-full transition-all', color)} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-gray-400 w-16 text-right">{v.toLocaleString()}</span>
+      <span className="text-xs text-gray-500 dark:text-gray-400 w-16 text-right">{v.toLocaleString()}</span>
     </div>
   )
 }
@@ -140,7 +140,7 @@ function KpiCard({
         <div className={clsx('w-8 h-8 rounded-lg flex items-center justify-center', color)}>
           <Icon className="w-4 h-4 text-white" />
         </div>
-        <span className="text-xs text-gray-400 leading-tight">{label}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 leading-tight">{label}</span>
       </div>
       {loading ? (
         <div className="h-7 w-16 bg-gray-700 rounded animate-pulse" />
@@ -149,7 +149,7 @@ function KpiCard({
           <span className="text-2xl font-bold text-white">
             {value ?? 'N/A'}
           </span>
-          {unit && <span className="text-xs text-gray-400">{unit}</span>}
+          {unit && <span className="text-xs text-gray-500 dark:text-gray-400">{unit}</span>}
         </div>
       )}
     </div>
@@ -216,14 +216,14 @@ function AssessmentModal({
           <h3 className="font-semibold text-white">
             {t('gmaoDashboard.newAssessment')} — {asset.asset_name}
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.conditionLabel')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.conditionLabel')}</label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map(n => (
                 <button
@@ -243,7 +243,7 @@ function AssessmentModal({
           </div>
 
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.findings')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.findings')}</label>
             <textarea
               className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white resize-none focus:outline-none focus:border-blue-500"
               rows={3}
@@ -254,7 +254,7 @@ function AssessmentModal({
           </div>
 
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.recommendations')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.recommendations')}</label>
             <textarea
               className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white resize-none focus:outline-none focus:border-blue-500"
               rows={3}
@@ -352,7 +352,7 @@ function ScheduleFormModal({
           <h3 className="font-semibold text-white">
             {isEdit ? 'Editar Programación' : 'Nueva Programación'}
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -360,7 +360,7 @@ function ScheduleFormModal({
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.codeLabel')} *</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.codeLabel')} *</label>
               <input
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 value={form.schedule_code}
@@ -369,7 +369,7 @@ function ScheduleFormModal({
               />
             </div>
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.sectionLabel')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.sectionLabel')}</label>
               <select
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 value={form.maintenance_section}
@@ -385,7 +385,7 @@ function ScheduleFormModal({
           </div>
 
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.descriptionLabel')} *</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.descriptionLabel')} *</label>
             <input
               className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
               value={form.description}
@@ -396,7 +396,7 @@ function ScheduleFormModal({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.targetType')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.targetType')}</label>
               <select
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 value={form.target_type}
@@ -408,7 +408,7 @@ function ScheduleFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.frequencyTypeLabel')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.frequencyTypeLabel')}</label>
               <select
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 value={form.frequency_type}
@@ -420,7 +420,7 @@ function ScheduleFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.valueLabel')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.valueLabel')}</label>
               <input
                 type="number"
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
@@ -433,7 +433,7 @@ function ScheduleFormModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.priorityLabel')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.priorityLabel')}</label>
               <select
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
                 value={form.priority}
@@ -446,7 +446,7 @@ function ScheduleFormModal({
               </select>
             </div>
             <div>
-              <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.estimatedTimeMin')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.estimatedTimeMin')}</label>
               <input
                 type="number"
                 className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
@@ -459,7 +459,7 @@ function ScheduleFormModal({
           </div>
 
           <div>
-            <label className="text-xs text-gray-400 mb-1 block">{t('gmaoDashboard.assignedTo')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">{t('gmaoDashboard.assignedTo')}</label>
             <input
               className="w-full bg-gray-700 border border-gray-600 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500"
               value={form.assigned_to ?? ''}
@@ -575,7 +575,7 @@ function TabOverview({ t }: { t: (key: string) => string }) {
           <div className="space-y-3">
             {woChartItems.map(item => (
               <div key={item.label} className="flex items-center gap-3">
-                <span className="text-xs text-gray-400 w-20 text-right shrink-0">{item.label}</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 w-20 text-right shrink-0">{item.label}</span>
                 <div className="flex-1 h-6 bg-gray-700 rounded-lg overflow-hidden">
                   <div
                     className={clsx('h-6 rounded-lg transition-all', item.color)}
@@ -598,7 +598,7 @@ function TabOverview({ t }: { t: (key: string) => string }) {
           </h3>
           <button
             onClick={load}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
             title={t('gmaoDashboard.refreshTitle')}
           >
             <RefreshCw className="w-4 h-4" />
@@ -609,7 +609,7 @@ function TabOverview({ t }: { t: (key: string) => string }) {
             <thead className="bg-gray-900/50">
               <tr>
                 {[t('gmaoDashboard.scheduleCode'), t('gmaoDashboard.description'), t('gmaoDashboard.section'), t('gmaoDashboard.frequency'), t('gmaoDashboard.nextDueDate'), t('gmaoDashboard.priority'), ''].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 font-medium">
+                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-500 dark:text-gray-400 font-medium">
                     {h}
                   </th>
                 ))}
@@ -628,7 +628,7 @@ function TabOverview({ t }: { t: (key: string) => string }) {
                 ))
               ) : schedules.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-gray-500 text-sm">
+                  <td colSpan={7} className="px-4 py-8 text-center text-gray-600 dark:text-gray-300 text-sm">
                     {t('gmaoDashboard.noSchedules')}
                   </td>
                 </tr>
@@ -637,8 +637,8 @@ function TabOverview({ t }: { t: (key: string) => string }) {
                   <tr key={s.id} className="border-t border-gray-700 hover:bg-gray-700/30 transition-colors">
                     <td className="px-4 py-3 text-blue-400 font-mono text-xs">{s.schedule_code}</td>
                     <td className="px-4 py-3 text-gray-200">{s.description}</td>
-                    <td className="px-4 py-3 text-gray-400 capitalize">{s.maintenance_section}</td>
-                    <td className="px-4 py-3 text-gray-400">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 capitalize">{s.maintenance_section}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                       {s.frequency_value} {s.frequency_type}
                     </td>
                     <td className="px-4 py-3 text-gray-300">
@@ -705,7 +705,7 @@ function TabAssets({ t }: { t: (key: string) => string }) {
         </h3>
         <button
           onClick={load}
-          className="text-gray-400 hover:text-white transition-colors"
+          className="text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
           title={t('gmaoDashboard.refreshTitle')}
         >
           <RefreshCw className="w-4 h-4" />
@@ -724,7 +724,7 @@ function TabAssets({ t }: { t: (key: string) => string }) {
             <thead className="bg-gray-900/50">
               <tr>
                 {['Código', 'Nombre', 'Ubicación', 'Criticidad', 'Condición', 'Últ. evaluación', 'Próx. evaluación', ''].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 font-medium">
+                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-500 dark:text-gray-400 font-medium">
                     {h}
                   </th>
                 ))}
@@ -743,7 +743,7 @@ function TabAssets({ t }: { t: (key: string) => string }) {
                 ))
               ) : assets.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500 text-sm">
+                  <td colSpan={8} className="px-4 py-8 text-center text-gray-600 dark:text-gray-300 text-sm">
                     No hay activos registrados
                   </td>
                 </tr>
@@ -752,7 +752,7 @@ function TabAssets({ t }: { t: (key: string) => string }) {
                   <tr key={a.id} className="border-t border-gray-700 hover:bg-gray-700/30 transition-colors">
                     <td className="px-4 py-3 text-blue-400 font-mono text-xs">{a.asset_code}</td>
                     <td className="px-4 py-3 text-gray-200 font-medium">{a.asset_name}</td>
-                    <td className="px-4 py-3 text-gray-400">{a.location}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{a.location}</td>
                     <td className="px-4 py-3">
                       <span className={clsx('px-2 py-0.5 rounded text-xs font-medium', CRITICALITY_COLORS[a.criticality] ?? 'bg-gray-600 text-gray-300')}>
                         {a.criticality}
@@ -761,12 +761,12 @@ function TabAssets({ t }: { t: (key: string) => string }) {
                     <td className="px-4 py-3">
                       <StarRating score={a.condition_score} />
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                       {a.last_assessment_date
                         ? new Date(a.last_assessment_date).toLocaleDateString('es-ES')
                         : '—'}
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                       {a.next_assessment_date
                         ? new Date(a.next_assessment_date).toLocaleDateString('es-ES')
                         : '—'}
@@ -836,7 +836,7 @@ function TabMtbf({ t }: { t: any }) {
         </h3>
         <button
           onClick={load}
-          className="text-gray-400 hover:text-white transition-colors"
+          className="text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
           title={t('gmaoDashboard.refresh', 'Actualizar')}
         >
           <RefreshCw className="w-4 h-4" />
@@ -844,7 +844,7 @@ function TabMtbf({ t }: { t: any }) {
       </div>
 
       {/* Legend */}
-      <div className="flex gap-4 text-xs text-gray-400">
+      <div className="flex gap-4 text-xs text-gray-500 dark:text-gray-400">
         <span className="flex items-center gap-1.5">
           <span className="w-3 h-2 rounded bg-green-500 inline-block" /> MTBF &gt;1000 golpes
         </span>
@@ -868,7 +868,7 @@ function TabMtbf({ t }: { t: any }) {
             <thead className="bg-gray-900/50">
               <tr>
                 {['Troquel', 'Máquina', 'MTBF (golpes)', 'MTTR (min)', 'Fallos', 'Último fallo'].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 font-medium">
+                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-500 dark:text-gray-400 font-medium">
                     {h}
                   </th>
                 ))}
@@ -887,7 +887,7 @@ function TabMtbf({ t }: { t: any }) {
                 ))
               ) : rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500 text-sm">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-600 dark:text-gray-300 text-sm">
                     No hay datos de MTBF/MTTR disponibles
                   </td>
                 </tr>
@@ -898,14 +898,14 @@ function TabMtbf({ t }: { t: any }) {
                       {r.die_id ? (
                         <EntityLink type="die" id={String(r.die_id)} label={r.die_number ?? String(r.die_id)} />
                       ) : (
-                        <span className="text-gray-500">—</span>
+                        <span className="text-gray-600 dark:text-gray-300">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       {r.machine_id ? (
                         <EntityLink type="machine" id={String(r.machine_id)} label={r.machine_name ?? String(r.machine_id)} />
                       ) : (
-                        <span className="text-gray-500">—</span>
+                        <span className="text-gray-600 dark:text-gray-300">—</span>
                       )}
                     </td>
                     <td className="px-4 py-3 w-48">
@@ -915,7 +915,7 @@ function TabMtbf({ t }: { t: any }) {
                       {r.mttr_minutes != null ? r.mttr_minutes.toFixed(1) : '—'}
                     </td>
                     <td className="px-4 py-3 text-gray-300">{r.failure_count}</td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                       {r.last_failure
                         ? new Date(r.last_failure).toLocaleDateString('es-ES')
                         : '—'}
@@ -967,7 +967,7 @@ function TabSchedules({ t }: { t: any }) {
         <div className="flex gap-2">
           <button
             onClick={load}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-gray-500 dark:text-gray-400 hover:text-white transition-colors"
             title={t('gmaoDashboard.refresh', 'Actualizar')}
           >
             <RefreshCw className="w-4 h-4" />
@@ -994,7 +994,7 @@ function TabSchedules({ t }: { t: any }) {
             <thead className="bg-gray-900/50">
               <tr>
                 {['Código', 'Descripción', 'Sección', 'Objetivo', 'Frecuencia', 'Prioridad', 'Asignado', 'Est. (min)', ''].map(h => (
-                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-400 font-medium">
+                  <th key={h} className="px-4 py-3 text-left text-xs text-gray-500 dark:text-gray-400 font-medium">
                     {h}
                   </th>
                 ))}
@@ -1013,7 +1013,7 @@ function TabSchedules({ t }: { t: any }) {
                 ))
               ) : schedules.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-gray-500 text-sm">
+                  <td colSpan={9} className="px-4 py-8 text-center text-gray-600 dark:text-gray-300 text-sm">
                     No hay programaciones. Crea la primera con el botón Nueva.
                   </td>
                 </tr>
@@ -1022,9 +1022,9 @@ function TabSchedules({ t }: { t: any }) {
                   <tr key={s.id} className="border-t border-gray-700 hover:bg-gray-700/30 transition-colors">
                     <td className="px-4 py-3 text-blue-400 font-mono text-xs">{s.schedule_code}</td>
                     <td className="px-4 py-3 text-gray-200">{s.description}</td>
-                    <td className="px-4 py-3 text-gray-400 capitalize">{s.maintenance_section}</td>
-                    <td className="px-4 py-3 text-gray-400 capitalize">{s.target_type}</td>
-                    <td className="px-4 py-3 text-gray-400">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 capitalize">{s.maintenance_section}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 capitalize">{s.target_type}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                       {s.frequency_value} {s.frequency_type}
                     </td>
                     <td className="px-4 py-3">
@@ -1032,12 +1032,12 @@ function TabSchedules({ t }: { t: any }) {
                         {s.priority}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">{s.assigned_to ?? '—'}</td>
-                    <td className="px-4 py-3 text-gray-400">{s.estimated_minutes ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{s.assigned_to ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{s.estimated_minutes ?? '—'}</td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => setFormTarget(s)}
-                        className="p-1.5 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition-colors"
+                        className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-700 rounded transition-colors"
                         title={t('gmaoDashboard.editTitle')}
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -1156,7 +1156,7 @@ export default function GmaoDashboard() {
               <h1 className="text-lg font-bold text-white">
                 {t('nav.gmao', 'GMAO — Gestión de Activos')}
               </h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 Mantenimiento físico de máquinas, troqueles e instrumentos
               </p>
             </div>
@@ -1232,7 +1232,7 @@ export default function GmaoDashboard() {
                   'px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-colors',
                   activeTab === tab.key
                     ? 'border-orange-500 text-orange-400 bg-orange-500/5'
-                    : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-600',
+                    : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:border-gray-600',
                 )}
               >
                 {t(tab.labelKey)}

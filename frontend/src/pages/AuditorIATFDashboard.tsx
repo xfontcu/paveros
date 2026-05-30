@@ -56,7 +56,7 @@ function DrillDownRow({ session }: DrillDownRowProps) {
         onClick={() => setOpen(v => !v)}
       >
         <td className="px-4 py-2.5 text-gray-800">{session.machine_name ?? session.machine_id ?? '-'}</td>
-        <td className="px-4 py-2.5 text-gray-500">{fmtDate(session.session_date)}</td>
+        <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300">{fmtDate(session.session_date)}</td>
         <td className="px-4 py-2.5 text-center">
           <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${scoreBadge(score)}`}>
             {fmt(score)}%
@@ -71,11 +71,11 @@ function DrillDownRow({ session }: DrillDownRowProps) {
           {(session.non_conformities ?? 0) > 0 ? (
             <span className="text-red-600 font-semibold">{session.non_conformities}</span>
           ) : (
-            <span className="text-gray-400">0</span>
+            <span className="text-gray-500 dark:text-gray-400">0</span>
           )}
         </td>
-        <td className="px-4 py-2.5 text-gray-500 capitalize">{session.status ?? '-'}</td>
-        <td className="px-4 py-2.5 text-gray-400 text-center">
+        <td className="px-4 py-2.5 text-gray-600 dark:text-gray-300 capitalize">{session.status ?? '-'}</td>
+        <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400 text-center">
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </td>
       </tr>
@@ -88,7 +88,7 @@ function DrillDownRow({ session }: DrillDownRowProps) {
                   .filter(([k]) => !['machine_name', 'session_date', 'vda_completeness_pct', 'iatf_score', 'non_conformities', 'status'].includes(k))
                   .map(([k, v]) => (
                     <div key={k}>
-                      <span className="text-gray-400">{k}: </span>
+                      <span className="text-gray-500 dark:text-gray-400">{k}: </span>
                       <span className="font-medium">{String(v ?? '-')}</span>
                     </div>
                   ))}
@@ -139,23 +139,23 @@ export default function AuditorIATFDashboard() {
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
           <div className="text-3xl font-bold text-gray-900">{sessions.length}</div>
-          <div className="text-xs text-gray-500 mt-1">Sesiones totales</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">Sesiones totales</div>
         </div>
         <div className="bg-white border border-green-200 rounded-xl p-4 text-center">
           <div className="text-3xl font-bold text-green-700">{fmt(avgScore)}%</div>
-          <div className="text-xs text-gray-500 mt-1">Score VDA medio</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">Score VDA medio</div>
         </div>
         <div className="bg-white border border-red-200 rounded-xl p-4 text-center">
           <div className="text-3xl font-bold text-red-600">{lowCount}</div>
-          <div className="text-xs text-gray-500 mt-1">Sesiones score &lt; 80%</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">Sesiones score &lt; 80%</div>
         </div>
       </div>
 
       {/* Filtros */}
       <div className="flex flex-wrap gap-3 items-end bg-gray-50 border border-gray-200 rounded-xl p-4">
-        <Filter size={16} className="text-gray-400 mt-1" />
+        <Filter size={16} className="text-gray-500 dark:text-gray-400 mt-1" />
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Máquina</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">Máquina</label>
           <input
             type="text"
             value={filterMachine}
@@ -165,7 +165,7 @@ export default function AuditorIATFDashboard() {
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">Desde fecha</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">Desde fecha</label>
           <input
             type="date"
             value={filterDateFrom}
@@ -190,23 +190,23 @@ export default function AuditorIATFDashboard() {
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Máquina</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Fecha</th>
-              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">VDA %</th>
-              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">IATF Score</th>
-              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-500 uppercase">NC</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Estado</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Máquina</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Fecha</th>
+              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">VDA %</th>
+              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">IATF Score</th>
+              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">NC</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Estado</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">Cargando…</td>
+                <td colSpan={7} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Cargando…</td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-400">Sin sesiones</td>
+                <td colSpan={7} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">Sin sesiones</td>
               </tr>
             ) : (
               filtered.map((s, i) => <DrillDownRow key={(s.session_id ?? i)} session={s} />)

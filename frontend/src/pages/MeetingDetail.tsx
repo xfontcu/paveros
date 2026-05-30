@@ -60,7 +60,7 @@ export default function MeetingDetail() {
   }
 
   const m = meeting as Record<string, unknown> | undefined
-  if (!m) return <div className="text-center py-12 text-gray-400">{t('meetingDetail.notFound')}</div>
+  if (!m) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('meetingDetail.notFound')}</div>
 
   return (
     <div className="space-y-4">
@@ -71,7 +71,7 @@ export default function MeetingDetail() {
         </Button>
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-bold text-gray-800">{String(m.title)}</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
             {meetingTypeLabels[String(m.meeting_type)] || String(m.meeting_type || '')}
             {Boolean(m.meeting_date) && (
               <> - {new Date(String(m.meeting_date)).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' })}</>
@@ -120,7 +120,7 @@ export default function MeetingDetail() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === t.key
                   ? 'bg-white text-paver-blue shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
               )}
             >
               <Icon size={14} />

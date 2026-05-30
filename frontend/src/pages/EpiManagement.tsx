@@ -68,11 +68,11 @@ function StatCard({ icon: Icon, label, value, suffix, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
-        {value}{suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {value}{suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -137,7 +137,7 @@ export default function EpiManagement() {
         title={t('epiManagement.title', 'Gestión de EPIs')}
         subtitle={<>{t('epiManagement.subtitle', 'Equipos de Protección Individual - Catálogo, entregas y stock')}</>}
         actions={<div className="flex gap-3">
-          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600" aria-label={t('epiManagement.refresh')}>
+          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-600" aria-label={t('epiManagement.refresh')}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
           <button
@@ -174,7 +174,7 @@ export default function EpiManagement() {
         ] as const).map(item => (
           <button key={item.key} onClick={() => setTab(item.key)}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              tab === item.key ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
+              tab === item.key ? 'bg-gray-700 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-white'
             }`}>
             {item.label}
           </button>
@@ -184,7 +184,7 @@ export default function EpiManagement() {
       {/* Search + Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
           <input value={search} onChange={e => setSearch(e.target.value)}
             placeholder={t('epiManagement.buscarPorCodigoNombreOMarca')}
             className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:border-orange-500 focus:outline-none" />
@@ -215,7 +215,7 @@ export default function EpiManagement() {
                   <div className="flex items-center gap-3">
                     <CatIcon size={24} className="text-gray-300" />
                     <div>
-                      <span className="text-xs text-gray-500 font-mono">{epi.epi_code}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">{epi.epi_code}</span>
                       <h4 className="text-sm font-medium text-white">{epi.name}</h4>
                     </div>
                   </div>
@@ -227,17 +227,17 @@ export default function EpiManagement() {
                     {t(STOCK_STATUS_LABELS[epi.stock_status] || epi.stock_status)}
                   </span>
                 </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
+                <div className="mt-3 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                   <span>{t(CATEGORY_LABELS[epi.category] || epi.category)}</span>
                   <span>{epi.certification || '-'}</span>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
                   <div className="text-sm">
                     <span className="text-white font-bold">{epi.stock_current}</span>
-                    <span className="text-gray-500"> / min {epi.stock_minimum}</span>
+                    <span className="text-gray-600 dark:text-gray-300"> / min {epi.stock_minimum}</span>
                   </div>
                   {epi.unit_cost_eur && (
-                    <span className="text-xs text-gray-500">{fmtEur(epi.unit_cost_eur)}/ud</span>
+                    <span className="text-xs text-gray-600 dark:text-gray-300">{fmtEur(epi.unit_cost_eur)}/ud</span>
                   )}
                 </div>
                 {/* Stock bar */}
@@ -254,7 +254,7 @@ export default function EpiManagement() {
             )
           })}
           {epis.length === 0 && (
-            <p className="col-span-full text-center text-gray-500 py-8">{t('epiManagement.noEpisEncontrados')}</p>
+            <p className="col-span-full text-center text-gray-600 dark:text-gray-300 py-8">{t('epiManagement.noEpisEncontrados')}</p>
           )}
         </div>
       )}
@@ -263,10 +263,10 @@ export default function EpiManagement() {
       {tab === 'deliveries' && (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           {deliveries.length === 0 ? (
-            <p className="text-center text-gray-500 py-8">{t('epiManagement.noHayEntregasRegistradas')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('epiManagement.noHayEntregasRegistradas')}</p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+              <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
                 <tr>
                   <th className="px-4 py-3 text-left">{t('epiManagement.epi')}</th>
                   <th className="px-4 py-3 text-left">{t('epiManagement.categoria')}</th>
@@ -282,13 +282,13 @@ export default function EpiManagement() {
                 {deliveries.map(d => (
                   <tr key={d.id} className="hover:bg-gray-700/30 transition-colors">
                     <td className="px-4 py-3">
-                      <span className="text-xs text-gray-500 font-mono">{d.epi_code}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">{d.epi_code}</span>
                       <p className="text-white text-xs">{d.epi_name}</p>
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">{t(CATEGORY_LABELS[d.category] || d.category)}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{t(CATEGORY_LABELS[d.category] || d.category)}</td>
                     <td className="px-4 py-3 text-gray-300 text-xs">{d.staff_name || '-'}</td>
                     <td className="px-4 py-3 text-center text-white">{d.quantity}</td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">{d.size || '-'}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{d.size || '-'}</td>
                     <td className="px-4 py-3 text-center">
                       {d.signature_obtained ? (
                         <CheckCircle size={14} className="text-green-400 mx-auto" />
@@ -296,10 +296,10 @@ export default function EpiManagement() {
                         <X size={14} className="text-gray-600 mx-auto" />
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-400 text-xs">
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                       {d.expiry_date ? new Date(d.expiry_date).toLocaleDateString('es-ES') : '-'}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300 text-xs">
                       {d.delivered_at ? new Date(d.delivered_at).toLocaleString('es-ES') : '-'}
                     </td>
                   </tr>
@@ -325,16 +325,16 @@ export default function EpiManagement() {
                 <CatIcon size={24} className={a.stock_status === 'sin_stock' ? 'text-red-400' : 'text-yellow-400'} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-500 font-mono">{a.epi_code}</span>
+                    <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">{a.epi_code}</span>
                     <h4 className="text-sm font-medium text-white">{a.name}</h4>
                   </div>
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                     {t(CATEGORY_LABELS[a.category])} | {a.certification || '-'}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="text-lg font-bold text-white">{a.stock_current}</p>
-                  <p className="text-xs text-gray-500">min: {a.stock_minimum}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">min: {a.stock_minimum}</p>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                   a.stock_status === 'sin_stock' ? 'bg-red-500/20 text-red-300' : 'bg-yellow-500/20 text-yellow-300'
@@ -347,7 +347,7 @@ export default function EpiManagement() {
           {alerts.length === 0 && (
             <div className="text-center py-12">
               <CheckCircle size={48} className="text-green-500 mx-auto mb-3" />
-              <p className="text-gray-400">{t('epiManagement.todosStockOk')}</p>
+              <p className="text-gray-500 dark:text-gray-400">{t('epiManagement.todosStockOk')}</p>
             </div>
           )}
         </div>
@@ -359,7 +359,7 @@ export default function EpiManagement() {
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-white">{selectedEpi.epi_code}</h2>
-              <button onClick={() => setSelectedEpi(null)} className="text-gray-400 hover:text-white">
+              <button onClick={() => setSelectedEpi(null)} className="text-gray-500 dark:text-gray-400 hover:text-white">
                 <X size={20} />
               </button>
             </div>
@@ -408,30 +408,30 @@ function DetailSection({ selectedEpi, fmtEur }: { selectedEpi: R; fmtEur: (v: nu
   return (
     <div className="grid grid-cols-2 gap-3 text-sm mb-6">
       <div className="bg-gray-800 rounded-lg p-3">
-        <span className="text-gray-500 text-xs">{t('epiManagement.stockActual')}</span>
+        <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.stockActual')}</span>
         <p className="text-white text-lg font-bold">{selectedEpi.stock_current}</p>
       </div>
       <div className="bg-gray-800 rounded-lg p-3">
-        <span className="text-gray-500 text-xs">{t('epiManagement.stockMinimo')}</span>
+        <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.stockMinimo')}</span>
         <p className="text-white text-lg font-bold">{selectedEpi.stock_minimum}</p>
       </div>
       <div className="bg-gray-800 rounded-lg p-3">
-        <span className="text-gray-500 text-xs">{t('epiManagement.certificacion')}</span>
+        <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.certificacion')}</span>
         <p className="text-white">{selectedEpi.certification || '-'}</p>
       </div>
       <div className="bg-gray-800 rounded-lg p-3">
-        <span className="text-gray-500 text-xs">{t('epiManagement.costeUnitario')}</span>
+        <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.costeUnitario')}</span>
         <p className="text-white">{fmtEur(selectedEpi.unit_cost_eur)}</p>
       </div>
       {selectedEpi.brand && (
         <div className="bg-gray-800 rounded-lg p-3">
-          <span className="text-gray-500 text-xs">{t('epiManagement.marca')}</span>
+          <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.marca')}</span>
           <p className="text-white">{selectedEpi.brand}</p>
         </div>
       )}
       {selectedEpi.model && (
         <div className="bg-gray-800 rounded-lg p-3">
-          <span className="text-gray-500 text-xs">{t('epiManagement.modelo')}</span>
+          <span className="text-gray-600 dark:text-gray-300 text-xs">{t('epiManagement.modelo')}</span>
           <p className="text-white">{selectedEpi.model}</p>
         </div>
       )}
@@ -451,11 +451,11 @@ function RecentDeliveries({ selectedEpi }: { selectedEpi: R }) {
           <div key={d.id} className="bg-gray-800 border border-gray-700/50 rounded-lg p-3 text-xs">
             <div className="flex justify-between">
               <span className="text-white">{d.staff_name || '-'}</span>
-              <span className="text-gray-500">
+              <span className="text-gray-600 dark:text-gray-300">
                 {d.delivered_at ? new Date(d.delivered_at).toLocaleDateString('es-ES') : '-'}
               </span>
             </div>
-            <div className="flex gap-3 mt-1 text-gray-400">
+            <div className="flex gap-3 mt-1 text-gray-500 dark:text-gray-400">
               <span>x{d.quantity}</span>
               {d.size && <span>{t('epiManagement.talla')}: {d.size}</span>}
               {d.signature_obtained && <span className="text-green-400">{t('epiManagement.firmado')}</span>}
@@ -510,12 +510,12 @@ function DeliverEpiModal({ epis, onClose, onCreated }: { epis: R[]; onClose: () 
       <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">{t('epiManagement.entregarEpi')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label={t('epiManagement.cerrar')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white" aria-label={t('epiManagement.cerrar')}><X size={20} /></button>
         </div>
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         <div className="space-y-4">
           <div>
-            <label className="text-sm text-gray-400">{t('epiManagement.epi')} *</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.epi')} *</label>
             <select value={form.epi_id} onChange={e => setForm(f => ({ ...f, epi_id: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-orange-500 focus:outline-none">
               <option value="">{t('epiManagement.seleccionarEpi')}</option>
@@ -525,7 +525,7 @@ function DeliverEpiModal({ epis, onClose, onCreated }: { epis: R[]; onClose: () 
             </select>
           </div>
           <div>
-            <label className="text-sm text-gray-400">{t('epiManagement.trabajador')} *</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.trabajador')} *</label>
             <select value={form.staff_id} onChange={e => setForm(f => ({ ...f, staff_id: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-orange-500 focus:outline-none">
               <option value="">{t('epiManagement.seleccionarTrabajador')}</option>
@@ -536,19 +536,19 @@ function DeliverEpiModal({ epis, onClose, onCreated }: { epis: R[]; onClose: () 
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.cantidad')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.cantidad')}</label>
               <input type="number" min="1" value={form.quantity}
                 onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-orange-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.talla')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.talla')}</label>
               <input value={form.size} onChange={e => setForm(f => ({ ...f, size: e.target.value }))}
                 placeholder={t('epiManagement.tallaPlaceholder')}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-orange-500 focus:outline-none" />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
+          <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 cursor-pointer">
             <input type="checkbox" checked={form.signature_obtained}
               onChange={e => setForm(f => ({ ...f, signature_obtained: e.target.checked }))}
               className="rounded border-gray-600" />
@@ -556,7 +556,7 @@ function DeliverEpiModal({ epis, onClose, onCreated }: { epis: R[]; onClose: () 
           </label>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white text-sm">{t('epiManagement.cancelar')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm">{t('epiManagement.cancelar')}</button>
           <button onClick={handleSubmit} disabled={saving}
             className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-500 text-sm font-medium disabled:opacity-50">
             {saving ? t('epiManagement.guardando') : t('epiManagement.registrarEntrega')}
@@ -605,19 +605,19 @@ function CreateEpiModal({ onClose, onCreated }: { onClose: () => void; onCreated
       <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-lg shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">{t('epiManagement.nuevoEpi')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label={t('epiManagement.cerrar')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white" aria-label={t('epiManagement.cerrar')}><X size={20} /></button>
         </div>
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.codigo')} *</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.codigo')} *</label>
               <input value={form.epi_code} onChange={e => setForm(f => ({ ...f, epi_code: e.target.value }))}
                 placeholder="EPI-XXX"
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.categoria')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.categoria')}</label>
               <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none">
                 {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
@@ -627,18 +627,18 @@ function CreateEpiModal({ onClose, onCreated }: { onClose: () => void; onCreated
             </div>
           </div>
           <div>
-            <label className="text-sm text-gray-400">{t('epiManagement.nombre')} *</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.nombre')} *</label>
             <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.marca')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.marca')}</label>
               <input value={form.brand} onChange={e => setForm(f => ({ ...f, brand: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.certificacion')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.certificacion')}</label>
               <input value={form.certification} onChange={e => setForm(f => ({ ...f, certification: e.target.value }))}
                 placeholder="EN 388, EN 166..."
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
@@ -646,19 +646,19 @@ function CreateEpiModal({ onClose, onCreated }: { onClose: () => void; onCreated
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.stockMinimo')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.stockMinimo')}</label>
               <input type="number" value={form.stock_minimum}
                 onChange={e => setForm(f => ({ ...f, stock_minimum: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.stockActual')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.stockActual')}</label>
               <input type="number" value={form.stock_current}
                 onChange={e => setForm(f => ({ ...f, stock_current: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('epiManagement.costeEur')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('epiManagement.costeEur')}</label>
               <input type="number" step="0.01" value={form.unit_cost_eur}
                 onChange={e => setForm(f => ({ ...f, unit_cost_eur: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
@@ -666,7 +666,7 @@ function CreateEpiModal({ onClose, onCreated }: { onClose: () => void; onCreated
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white text-sm">{t('epiManagement.cancelar')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm">{t('epiManagement.cancelar')}</button>
           <button onClick={handleSubmit} disabled={saving}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 text-sm font-medium disabled:opacity-50">
             {saving ? t('epiManagement.creando') : t('epiManagement.crearEpi')}

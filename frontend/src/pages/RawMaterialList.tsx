@@ -148,7 +148,7 @@ export default function RawMaterialList() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('rawMaterialList.filters')}</span>
           </div>
@@ -198,7 +198,7 @@ export default function RawMaterialList() {
           </select>
 
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input
               type="text"
               value={searchQuery}
@@ -220,7 +220,7 @@ export default function RawMaterialList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <Package size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('rawMaterialList.noLots')}</p>
           </div>
@@ -231,14 +231,14 @@ export default function RawMaterialList() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.lot')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.material')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.format')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.supplier')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.weightKg')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.status')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.inspection')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('rawMaterialList.reception')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.lot')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.material')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.format')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.supplier')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.weightKg')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.status')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.inspection')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('rawMaterialList.reception')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -253,9 +253,9 @@ export default function RawMaterialList() {
                       >
                         <td className="px-4 py-3 font-mono font-semibold text-gray-200">{m.lot_code}</td>
                         <td className="px-4 py-3 text-gray-300">{m.material_name || '-'}</td>
-                        <td className="px-4 py-3 text-gray-400">{m.material_format || '-'}</td>
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{m.material_format || '-'}</td>
                         <td className="px-4 py-3 text-gray-300">{m.supplier_name || '-'}</td>
-                        <td className="px-4 py-3 text-right text-gray-400 font-mono">
+                        <td className="px-4 py-3 text-right text-gray-500 dark:text-gray-400 font-mono">
                           {m.weight_kg != null ? Number(m.weight_kg).toLocaleString('es-ES') : '-'}
                         </td>
                         <td className="px-4 py-3">
@@ -268,7 +268,7 @@ export default function RawMaterialList() {
                             {insCfg.label}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-gray-400">
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                           {m.reception_date ? new Date(m.reception_date).toLocaleDateString('es-ES') : '-'}
                         </td>
                       </tr>
@@ -300,11 +300,11 @@ export default function RawMaterialList() {
                         {stCfg.label}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-500">
-                      <span>{t('rawMaterialList.material')}: <span className="text-gray-400">{m.material_name || '-'}</span></span>
-                      <span>{t('rawMaterialList.supplier')}: <span className="text-gray-400">{m.supplier_name || '-'}</span></span>
-                      <span>{t('rawMaterialList.weight')}: <span className="text-gray-400">{m.weight_kg != null ? `${m.weight_kg} kg` : '-'}</span></span>
-                      <span>{t('rawMaterialList.reception')}: <span className="text-gray-400">{m.reception_date ? new Date(m.reception_date).toLocaleDateString('es-ES') : '-'}</span></span>
+                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-600 dark:text-gray-300">
+                      <span>{t('rawMaterialList.material')}: <span className="text-gray-500 dark:text-gray-400">{m.material_name || '-'}</span></span>
+                      <span>{t('rawMaterialList.supplier')}: <span className="text-gray-500 dark:text-gray-400">{m.supplier_name || '-'}</span></span>
+                      <span>{t('rawMaterialList.weight')}: <span className="text-gray-500 dark:text-gray-400">{m.weight_kg != null ? `${m.weight_kg} kg` : '-'}</span></span>
+                      <span>{t('rawMaterialList.reception')}: <span className="text-gray-500 dark:text-gray-400">{m.reception_date ? new Date(m.reception_date).toLocaleDateString('es-ES') : '-'}</span></span>
                     </div>
                   </div>
                 )
@@ -319,18 +319,18 @@ export default function RawMaterialList() {
         <button
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} />
           {t('rawMaterialList.previous')}
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">
           {t('rawMaterialList.page')} {page}
         </span>
         <button
           onClick={() => setPage(p => p + 1)}
           disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t('rawMaterialList.next')}
           <ChevronRight size={16} />
@@ -355,7 +355,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: typeof Package; l
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-100">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

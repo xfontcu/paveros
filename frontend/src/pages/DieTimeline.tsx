@@ -236,7 +236,7 @@ function KpiCard({ label, value, icon: Icon, colorClass }: {
         <Icon size={20} className="text-white" />
       </div>
       <div>
-        <p className="text-xs text-gray-500 font-medium">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 font-medium">{label}</p>
         <p className="text-lg font-bold text-gray-800 leading-tight">{value}</p>
       </div>
     </div>
@@ -257,7 +257,7 @@ function ComponentLifeBar({ regrind_count, max_regrind_cycles }: {
         <div className="flex-1 bg-gray-100 rounded-full h-2">
           <div className="bg-gray-300 h-2 rounded-full" style={{ width: '0%' }} />
         </div>
-        <span className="text-xs text-gray-400">{regrind_count} / -</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400">{regrind_count} / -</span>
       </div>
     )
   }
@@ -299,12 +299,12 @@ function ComponentsPanel({ dieId }: { dieId: string }) {
 
   if (loading) return (
     <div className="flex items-center justify-center py-8">
-      <Loader2 size={20} className="animate-spin text-gray-400" />
+      <Loader2 size={20} className="animate-spin text-gray-500 dark:text-gray-400" />
     </div>
   )
 
   if (!components.length) return (
-    <p className="text-sm text-gray-400 italic py-4 text-center">
+    <p className="text-sm text-gray-500 dark:text-gray-400 italic py-4 text-center">
       {t('dieTimeline.noComponents', 'Sin componentes registrados')}
     </p>
   )
@@ -334,10 +334,10 @@ function ComponentsPanel({ dieId }: { dieId: string }) {
               </span>
             </div>
             {material && (
-              <p className="text-xs text-gray-500 mb-1.5">{material}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1.5">{material}</p>
             )}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 whitespace-nowrap">
+              <span className="text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
                 {t('dieTimeline.lifeUsage', 'Vida útil')}:
               </span>
               <div className="flex-1">
@@ -383,7 +383,7 @@ function TimelineEventCardWrapper({ event, isLast, eventConfig, t }: { event: Ti
               </div>
             </div>
             <div className="flex-shrink-0 text-right">
-              <p className="text-xs text-gray-500 whitespace-nowrap">
+              <p className="text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
                 {fmtDateTime(event.event_date)}
               </p>
               {event.entity_id && (
@@ -434,7 +434,7 @@ function TimelineEventCardWrapper({ event, isLast, eventConfig, t }: { event: Ti
           <div className="px-3 pb-3 pt-2 border-t border-white/60">
             {Object.entries(event.extra).filter(([, v]) => v != null).map(([k, v]) => (
               <div key={k} className="flex justify-between text-xs py-0.5">
-                <span className="text-gray-500 capitalize">{k.replace(/_/g, ' ')}</span>
+                <span className="text-gray-600 dark:text-gray-300 capitalize">{k.replace(/_/g, ' ')}</span>
                 <span className="font-medium text-gray-700">{String(v)}</span>
               </div>
             ))}
@@ -535,7 +535,7 @@ export default function DieTimeline() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <Loader2 size={32} className="animate-spin text-blue-500 mx-auto mb-3" />
-          <p className="text-gray-500">{t('dieTimeline.loadingDie', 'Cargando troquel...')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('dieTimeline.loadingDie', 'Cargando troquel...')}</p>
         </div>
       </div>
     )
@@ -565,7 +565,7 @@ export default function DieTimeline() {
         <div className="max-w-5xl mx-auto">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition mb-3"
+            className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-800 transition mb-3"
           >
             <ArrowLeft size={15} />
             {t('common.goBack', 'Volver')}
@@ -591,13 +591,13 @@ export default function DieTimeline() {
                 )}
               </div>
               {die?.description && (
-                <p className="text-sm text-gray-500 mt-0.5">{die.description}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{die.description}</p>
               )}
             </div>
 
             <div className="ml-auto flex items-center gap-3 flex-wrap">
               {die?.created_at && (
-                <div className="flex items-center gap-1.5 text-sm text-gray-500">
+                <div className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
                   <Calendar size={14} />
                   <span>
                     {t('dieTimeline.created', 'Alta')}: {fmtDate(die.created_at)}
@@ -606,7 +606,7 @@ export default function DieTimeline() {
               )}
               {die?.total_strokes != null && (
                 <div className="flex items-center gap-1.5 text-sm text-gray-700 font-semibold">
-                  <Hammer size={14} className="text-gray-400" />
+                  <Hammer size={14} className="text-gray-500 dark:text-gray-400" />
                   {fmtNum(die.total_strokes)} {t('dieTimeline.strokes', 'golpes')}
                 </div>
               )}
@@ -687,11 +687,11 @@ export default function DieTimeline() {
             <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                  <Clock size={15} className="text-gray-400" />
+                  <Clock size={15} className="text-gray-500 dark:text-gray-400" />
                   {t('dieTimeline.historyTitle', 'Historial cronológico')}
                 </h2>
                 {loadingEvents && (
-                  <RefreshCw size={14} className="animate-spin text-gray-400" />
+                  <RefreshCw size={14} className="animate-spin text-gray-500 dark:text-gray-400" />
                 )}
               </div>
 
@@ -702,7 +702,7 @@ export default function DieTimeline() {
               ) : filteredEvents.length === 0 ? (
                 <div className="text-center py-10">
                   <Info size={28} className="text-gray-300 mx-auto mb-2" />
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     {filterType !== 'all'
                       ? t('dieTimeline.noEventsFilter', 'Sin eventos de este tipo')
                       : t('dieTimeline.noEvents', 'Sin eventos registrados para este troquel')}
@@ -733,10 +733,10 @@ export default function DieTimeline() {
                 className="w-full flex items-center justify-between px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition"
               >
                 <span className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                  <Package size={15} className="text-gray-400" />
+                  <Package size={15} className="text-gray-500 dark:text-gray-400" />
                   {t('dieTimeline.componentsTitle', 'Componentes del troquel')}
                 </span>
-                {showComponents ? <ChevronUp size={15} className="text-gray-400" /> : <ChevronDown size={15} className="text-gray-400" />}
+                {showComponents ? <ChevronUp size={15} className="text-gray-500 dark:text-gray-400" /> : <ChevronDown size={15} className="text-gray-500 dark:text-gray-400" />}
               </button>
 
               {showComponents && dieId && (
@@ -748,7 +748,7 @@ export default function DieTimeline() {
               )}
 
               {!showComponents && (
-                <div className="px-4 py-3 text-xs text-gray-400 italic">
+                <div className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 italic">
                   {t('dieTimeline.componentsHint', 'Haz clic para ver estado de componentes y vida útil')}
                 </div>
               )}

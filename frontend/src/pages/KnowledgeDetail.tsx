@@ -57,7 +57,7 @@ export default function KnowledgeDetail() {
   }
 
   const e = entry as Record<string, unknown> | undefined
-  if (!e) return <div className="text-center py-12 text-gray-400">{t('knowledgeDetail.notFound')}</div>
+  if (!e) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('knowledgeDetail.notFound')}</div>
 
   const domain = String(e.domain || 'general')
   const dCfg = domainConfig[domain] || domainConfig.general
@@ -137,13 +137,13 @@ export default function KnowledgeDetail() {
           {/* Linked objects */}
           <Card title={t('knowledgeDetail.linkedObjects', { count: linkedObjects.length })} icon={<Link2 size={18} />}>
             {linkedObjects.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-4">{t('knowledgeDetail.noLinkedObjects')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('knowledgeDetail.noLinkedObjects')}</p>
             ) : (
               <div className="divide-y divide-gray-100">
                 {linkedObjects.map((obj, idx) => (
                   <div key={idx} className="flex items-center justify-between py-2.5">
                     <div>
-                      <span className="text-xs font-medium text-gray-500 uppercase">{String(obj.object_type)}</span>
+                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{String(obj.object_type)}</span>
                       <p className="text-sm font-medium text-gray-800">{String(obj.object_name || obj.object_id)}</p>
                     </div>
                     <button
@@ -170,13 +170,13 @@ export default function KnowledgeDetail() {
           <Card title={t('knowledgeDetail.attachments', { count: attachments.length })} icon={<Paperclip size={18} />}>
             <input type="file" ref={fileInputRef} onChange={onFileSelected} className="hidden" />
             {attachments.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-4">{t('knowledgeDetail.noAttachments')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('knowledgeDetail.noAttachments')}</p>
             ) : (
               <div className="divide-y divide-gray-100 mb-3">
                 {attachments.map((att, idx) => (
                   <div key={idx} className="flex items-center justify-between py-2.5">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Paperclip size={14} className="text-gray-400 flex-shrink-0" />
+                      <Paperclip size={14} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
                       <span className="text-sm text-gray-700 truncate">{String(att.filename || att.file_name)}</span>
                     </div>
                     <a
@@ -208,7 +208,7 @@ export default function KnowledgeDetail() {
                 ))}
               </div>
               <span className="text-sm font-medium text-gray-700">{avgScore.toFixed(1)}</span>
-              <span className="text-xs text-gray-400">{t('knowledgeDetail.ratingsCount', { count: ratings.length })}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{t('knowledgeDetail.ratingsCount', { count: ratings.length })}</span>
             </div>
 
             <div className="border-t border-gray-100 pt-4">
@@ -251,7 +251,7 @@ export default function KnowledgeDetail() {
           <Card title={t('knowledgeDetail.information')} icon={<BookOpen size={18} />}>
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-gray-500 text-xs">{t('knowledgeDetail.domain')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.domain')}</dt>
                 <dd>
                   <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', dCfg.bg, dCfg.text)}>
                     {dCfg.label}
@@ -260,41 +260,41 @@ export default function KnowledgeDetail() {
               </div>
               {Boolean(e.category) && (
                 <div>
-                  <dt className="text-gray-500 text-xs">{t('knowledgeDetail.category')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.category')}</dt>
                   <dd className="font-medium text-gray-800">{String(e.category)}</dd>
                 </div>
               )}
               {Boolean(e.severity) && (
                 <div>
-                  <dt className="text-gray-500 text-xs">{t('knowledgeDetail.severity')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.severity')}</dt>
                   <dd className="font-medium text-gray-800">{t(`knowledgeDetail.severity${String(e.severity).charAt(0).toUpperCase() + String(e.severity).slice(1)}`) || String(e.severity)}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-gray-500 text-xs">{t('knowledgeDetail.verification')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.verification')}</dt>
                 <dd className="flex items-center gap-1">
                   {e.is_verified ? (
                     <span className="inline-flex items-center gap-1 text-green-600 font-medium">
                       <CheckCircle size={14} /> {t('knowledgeDetail.verified')}
                     </span>
                   ) : (
-                    <span className="text-gray-400">{t('knowledgeDetail.notVerified')}</span>
+                    <span className="text-gray-500 dark:text-gray-400">{t('knowledgeDetail.notVerified')}</span>
                   )}
                 </dd>
               </div>
               {Boolean(e.author_name) && (
                 <div>
-                  <dt className="text-gray-500 text-xs">{t('knowledgeDetail.author')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.author')}</dt>
                   <dd className="font-medium text-gray-800 flex items-center gap-1.5">
-                    <User size={14} className="text-gray-400" />
+                    <User size={14} className="text-gray-500 dark:text-gray-400" />
                     {String(e.author_name)}
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="text-gray-500 text-xs">{t('knowledgeDetail.createdDate')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.createdDate')}</dt>
                 <dd className="font-medium text-gray-800 flex items-center gap-1.5">
-                  <Calendar size={14} className="text-gray-400" />
+                  <Calendar size={14} className="text-gray-500 dark:text-gray-400" />
                   {new Date(String(e.created_at)).toLocaleDateString('es-ES', {
                     day: '2-digit', month: 'short', year: 'numeric',
                   })}
@@ -302,7 +302,7 @@ export default function KnowledgeDetail() {
               </div>
               {Boolean(e.modified_at) && (
                 <div>
-                  <dt className="text-gray-500 text-xs">{t('knowledgeDetail.lastModified')}</dt>
+                  <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('knowledgeDetail.lastModified')}</dt>
                   <dd className="text-gray-600 text-xs">
                     {new Date(String(e.modified_at)).toLocaleString('es-ES')}
                   </dd>

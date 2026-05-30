@@ -59,8 +59,8 @@ export default function NexusHealthPanel() {
   if (isLoading) {
     return (
       <div className="bg-white rounded-xl shadow-sm p-8 flex items-center justify-center">
-        <Loader2 className="animate-spin text-gray-400" size={24} />
-        <span className="ml-2 text-sm text-gray-500">Cargando Nexus...</span>
+        <Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={24} />
+        <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">Cargando Nexus...</span>
       </div>
     )
   }
@@ -69,7 +69,7 @@ export default function NexusHealthPanel() {
     return (
       <div className="bg-white rounded-xl shadow-sm p-8 text-center">
         <Network size={40} className="mx-auto text-gray-300 mb-3" />
-        <p className="text-gray-500">Sin cajas Nexus configuradas</p>
+        <p className="text-gray-600 dark:text-gray-300">Sin cajas Nexus configuradas</p>
       </div>
     )
   }
@@ -90,12 +90,12 @@ export default function NexusHealthPanel() {
       <div className="flex items-center gap-2">
         <Network size={20} className="text-paver-blue" />
         <h2 className="text-lg font-bold text-gray-800">Nexus Health</h2>
-        <span className="text-xs text-gray-400 ml-auto">{boxes.length} cajas</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">{boxes.length} cajas</span>
       </div>
 
       {sortedKeys.map(scope => (
         <div key={scope}>
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+          <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">
             {SCOPE_LABELS[scope] || scope}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -110,7 +110,7 @@ export default function NexusHealthPanel() {
                       <StatusDot status={box.box_status} />
                       <span className="font-semibold text-sm text-gray-800">{box.box_name}</span>
                     </div>
-                    <span className="text-xs text-gray-400 font-mono">{box.box_code}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">{box.box_code}</span>
                   </div>
                   {box.simulation_active && (
                     <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">SIM</span>
@@ -121,12 +121,12 @@ export default function NexusHealthPanel() {
                   <div>
                     <Activity size={14} className="mx-auto text-blue-500 mb-1" />
                     <p className="text-lg font-bold text-gray-800">{box.stats_events_24h}</p>
-                    <p className="text-[10px] text-gray-400">Eventos 24h</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Eventos 24h</p>
                   </div>
                   <div>
-                    <Clock size={14} className="mx-auto text-gray-500 mb-1" />
+                    <Clock size={14} className="mx-auto text-gray-600 dark:text-gray-300 mb-1" />
                     <p className="text-sm font-semibold text-gray-700">{timeAgo(box.stats_last_event_at)}</p>
-                    <p className="text-[10px] text-gray-400">Último evento</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Último evento</p>
                   </div>
                   <div>
                     {box.pending_events > 0 ? (
@@ -135,13 +135,13 @@ export default function NexusHealthPanel() {
                       <CheckCircle2 size={14} className="mx-auto text-green-500 mb-1" />
                     )}
                     <p className="text-sm font-semibold text-gray-700">{box.pending_events}</p>
-                    <p className="text-[10px] text-gray-400">Pendientes</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">Pendientes</p>
                   </div>
                 </div>
 
                 {box.active_channels > 0 && (
                   <div className="mt-2 text-right">
-                    <span className="text-[10px] text-gray-400">{box.active_channels} canales</span>
+                    <span className="text-[10px] text-gray-500 dark:text-gray-400">{box.active_channels} canales</span>
                   </div>
                 )}
               </div>

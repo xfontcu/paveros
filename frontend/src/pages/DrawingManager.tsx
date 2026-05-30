@@ -138,7 +138,7 @@ export default function DrawingManager() {
       visi: 'bg-purple-50 text-purple-600',
     }
     return (
-      <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${colors[ft] || 'bg-gray-50 text-gray-500'}`}>
+      <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${colors[ft] || 'bg-gray-50 text-gray-600 dark:text-gray-300'}`}>
         {ft}
       </span>
     )
@@ -178,7 +178,7 @@ export default function DrawingManager() {
           <h3 className="text-sm font-semibold text-gray-800">{t('drawingManager.newDrawing')}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('drawingManager.dieId')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('drawingManager.dieId')}</label>
               <input
                 value={newDrawing.die_id}
                 onChange={e => setNewDrawing(p => ({ ...p, die_id: e.target.value }))}
@@ -187,7 +187,7 @@ export default function DrawingManager() {
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs text-gray-500 mb-1">{t('common.title')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('common.title')}</label>
               <input
                 value={newDrawing.title}
                 onChange={e => setNewDrawing(p => ({ ...p, title: e.target.value }))}
@@ -214,7 +214,7 @@ export default function DrawingManager() {
       {/* Filters */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-gray-400" />
+          <Filter className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
@@ -228,7 +228,7 @@ export default function DrawingManager() {
           </select>
         </div>
         <button onClick={load} className="p-1.5 hover:bg-gray-100 rounded-lg" aria-label={t('common.refresh')}>
-          <RefreshCw className="w-4 h-4 text-gray-500" />
+          <RefreshCw className="w-4 h-4 text-gray-600 dark:text-gray-300" />
         </button>
       </div>
 
@@ -249,7 +249,7 @@ export default function DrawingManager() {
       {loading ? (
         <div className="flex justify-center py-12"><RefreshCw className="w-6 h-6 animate-spin text-paver-blue" /></div>
       ) : drawings.length === 0 ? (
-        <div className="bg-white rounded-xl border p-8 text-center text-gray-400">
+        <div className="bg-white rounded-xl border p-8 text-center text-gray-500 dark:text-gray-400">
           <Image className="w-10 h-10 mx-auto mb-2 opacity-40" />
           <p>{t('drawingManager.noDrawingsFound')}</p>
         </div>
@@ -261,7 +261,7 @@ export default function DrawingManager() {
               <div className="flex items-start justify-between mb-3">
                 <div>
                   <p className="text-sm font-mono font-bold text-gray-900">{d.drawing_code}</p>
-                  <p className="text-xs text-gray-400"><EntityLink type="die" id={d.die_id} label={d.die_number} /> | Rev {d.revisión}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400"><EntityLink type="die" id={d.die_id} label={d.die_number} /> | Rev {d.revisión}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   {fileTypeBadge(d.file_type)}
@@ -274,7 +274,7 @@ export default function DrawingManager() {
 
               {/* Component info */}
               {d.component_position && (
-                <p className="text-xs text-gray-400 mb-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                   {t('drawingManager.component')}: {d.component_position} ({d.component_category})
                 </p>
               )}

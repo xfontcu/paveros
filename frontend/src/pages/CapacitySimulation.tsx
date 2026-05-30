@@ -62,7 +62,7 @@ export default function CapacitySimulation() {
           <h1 className="text-2xl font-bold text-gray-800">
             {t('capacitySimulation.title', 'Simulación de Capacidad')}
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
             {t('capacitySimulation.subtitle', 'Proyección con IA avanzada (32B) sobre datos reales de producción')}
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function CapacitySimulation() {
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Cpu className="w-4 h-4 text-indigo-500" />
-                <span className="text-xs font-medium text-gray-500 uppercase">Modelo IA</span>
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">Modelo IA</span>
               </div>
               <p className="text-sm font-semibold text-gray-800">{result.model}</p>
             </div>
@@ -196,33 +196,33 @@ export default function CapacitySimulation() {
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Factory className="w-4 h-4 text-blue-500" />
-                <span className="text-xs font-medium text-gray-500 uppercase">
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">
                   {t('capacitySimulation.machines', 'Máquinas')}
                 </span>
               </div>
               <p className="text-sm font-semibold text-gray-800">
                 {result.data_used.machines.active} / {result.data_used.machines.total}
-                <span className="text-xs text-gray-400 ml-1">activas</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">activas</span>
               </p>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Wrench className="w-4 h-4 text-amber-500" />
-                <span className="text-xs font-medium text-gray-500 uppercase">
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">
                   {t('capacitySimulation.dies', 'Troqueles')}
                 </span>
               </div>
               <p className="text-sm font-semibold text-gray-800">
                 {result.data_used.dies.active} / {result.data_used.dies.total}
-                <span className="text-xs text-gray-400 ml-1">activos</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">activos</span>
               </p>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
               <div className="flex items-center gap-2 mb-1">
                 <BarChart3 className="w-4 h-4 text-green-500" />
-                <span className="text-xs font-medium text-gray-500 uppercase">OEE Datos</span>
+                <span className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">OEE Datos</span>
               </div>
               <p className="text-sm font-semibold text-gray-800">
                 {(result.data_used.oee?.length ?? 0)} meses

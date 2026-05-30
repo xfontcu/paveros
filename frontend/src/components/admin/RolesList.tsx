@@ -159,7 +159,7 @@ export function RolesList() {
   }
 
   if (loading) {
-    return <div className="p-6 text-center text-gray-500">Cargando roles...</div>;
+    return <div className="p-6 text-center text-gray-600 dark:text-gray-300">Cargando roles...</div>;
   }
 
   return (
@@ -176,7 +176,7 @@ export function RolesList() {
       </div>
 
       {roles.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">No hay roles disponibles</div>
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">No hay roles disponibles</div>
       ) : (
         <>
           <div className="overflow-x-auto">
@@ -252,7 +252,7 @@ export function RolesList() {
                   setShowModal(false);
                   setEditingRole(null);
                 }}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-700"
               >
                 <X className="h-5 w-5" />
               </button>

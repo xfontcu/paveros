@@ -68,7 +68,7 @@ export default function AmfeDetail() {
     enabled: Boolean(id),
   })
 
-  if (isLoading) return <div className="p-6 text-gray-400">{t('common.loading')}</div>
+  if (isLoading) return <div className="p-6 text-gray-500 dark:text-gray-400">{t('common.loading')}</div>
   if (error || !data) return <div className="p-6 text-red-400">Error o AMFE no encontrado</div>
 
   const lines = (data.lines ?? []).slice().sort((a, b) => b.rpn - a.rpn)
@@ -88,7 +88,7 @@ export default function AmfeDetail() {
           <ShieldAlert className="w-5 h-5 text-paver-gold" />
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-300">Datos clave</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-400">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-gray-500 dark:text-gray-400">
           {data.die_number && <span><Wrench size={12} className="inline mr-1" />Troquel {data.die_number}</span>}
           {data.product_code && <span><FileText size={12} className="inline mr-1" />Producto {data.product_code}</span>}
           {data.responsable && <span><User size={12} className="inline mr-1" />{data.responsable}</span>}
@@ -100,7 +100,7 @@ export default function AmfeDetail() {
       <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
         <div className="px-4 py-3 border-b border-gray-700 flex items-center justify-between">
           <h2 className="font-semibold">Líneas FMEA ({lines.length}) — IATF §10.2</h2>
-          <span className="text-xs text-gray-400">Max RPN actual: <b className="text-paver-gold">{maxRpn}</b></span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">Max RPN actual: <b className="text-paver-gold">{maxRpn}</b></span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -121,7 +121,7 @@ export default function AmfeDetail() {
             </thead>
             <tbody>
               {lines.length === 0 ? (
-                <tr><td colSpan={11} className="px-3 py-6 text-center text-gray-500">Sin líneas FMEA</td></tr>
+                <tr><td colSpan={11} className="px-3 py-6 text-center text-gray-600 dark:text-gray-300">Sin líneas FMEA</td></tr>
               ) : lines.map(l => (
                 <tr key={l.id} className="border-t border-gray-700 hover:bg-gray-700/30">
                   <td className="px-3 py-2 font-mono">{l.line_number}</td>
@@ -137,14 +137,14 @@ export default function AmfeDetail() {
                   <td className="px-3 py-2 text-center">
                     {l.new_rpn !== null ? (
                       <span className={`inline-block px-2 py-0.5 rounded ${rpnColor(l.new_rpn)} text-xs font-bold`}>{l.new_rpn}</span>
-                    ) : <span className="text-gray-500">—</span>}
+                    ) : <span className="text-gray-600 dark:text-gray-300">—</span>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-2 bg-gray-700/30 text-xs text-gray-400">
+        <div className="px-4 py-2 bg-gray-700/30 text-xs text-gray-500 dark:text-gray-400">
           Severidad/Ocurrencia/Detectabilidad escala 1-10. RPN = S × O × D.
           Verde &lt;30 · Amarillo 30-59 · Naranja 60-99 · Rojo ≥100.
           Norma IATF 16949 §10.2 + AIAG-VDA FMEA Handbook 1ª ed.

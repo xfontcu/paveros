@@ -146,9 +146,9 @@ export default function ZeroTypingViolations() {
       </div>
 
       {loading ? (
-        <p className="text-gray-500">{t('common.loading', 'Cargando...')}</p>
+        <p className="text-gray-600 dark:text-gray-300">{t('common.loading', 'Cargando...')}</p>
       ) : violations.length === 0 ? (
-        <p className="text-gray-500 italic">{t('zero_typing.empty', 'Sin violaciones para los filtros aplicados.')}</p>
+        <p className="text-gray-600 dark:text-gray-300 italic">{t('zero_typing.empty', 'Sin violaciones para los filtros aplicados.')}</p>
       ) : (
         <div className="overflow-x-auto border rounded">
           <table className="w-full text-sm">
@@ -187,13 +187,13 @@ export default function ZeroTypingViolations() {
                   <td className="p-2 text-right">
                     <button
                       onClick={() => handleDismiss(v.id)}
-                      className="text-xs text-gray-500 hover:text-red-600"
+                      className="text-xs text-gray-600 dark:text-gray-300 hover:text-red-600"
                       title={t('zero_typing.dismiss', 'Dismiss')}
                     >
                       <X className="w-4 h-4" />
                     </button>
                     {v.sample_violations && (
-                      <span className="ml-1 text-xs text-gray-400" title={v.sample_violations}>
+                      <span className="ml-1 text-xs text-gray-500 dark:text-gray-400" title={v.sample_violations}>
                         <ChevronRight className="w-4 h-4 inline" />
                       </span>
                     )}

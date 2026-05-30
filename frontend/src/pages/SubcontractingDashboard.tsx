@@ -58,8 +58,8 @@ function StatCard({ icon: Icon, label, value, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-gray-100 mt-2">{value}</p>
     </div>
@@ -113,16 +113,16 @@ function OrderDetail({ orderId, onBack }: { orderId: string; onBack: () => void 
   }
 
   if (loading) return <div className="flex justify-center py-12"><div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full" /></div>
-  if (!order) return <div className="text-gray-400 text-center py-12">{t('subcontractingDashboard.orderNotFound')}</div>
+  if (!order) return <div className="text-gray-500 dark:text-gray-400 text-center py-12">{t('subcontractingDashboard.orderNotFound')}</div>
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <button onClick={onBack} className="p-2 rounded-lg hover:bg-gray-700/50 text-gray-400"><ArrowLeft size={20} /></button>
+        <button onClick={onBack} className="p-2 rounded-lg hover:bg-gray-700/50 text-gray-500 dark:text-gray-400"><ArrowLeft size={20} /></button>
         <div className="flex-1">
           <h2 className="text-xl font-bold text-gray-100">{order.order_code}</h2>
-          <p className="text-sm text-gray-400">{order.supplier_name} &mdash; {SERVICE_LABELS[order.service_type] || order.service_type}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{order.supplier_name} &mdash; {SERVICE_LABELS[order.service_type] || order.service_type}</p>
         </div>
         <Badge text={order.status} className={STATUS_COLORS[order.status] || STATUS_COLORS.borrador} />
         {order.days_overdue > 0 && (
@@ -133,10 +133,10 @@ function OrderDetail({ orderId, onBack }: { orderId: string; onBack: () => void 
       {/* Info + Actions */}
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <div><p className="text-xs text-gray-500">{t('subcontractingDashboard.specification')}</p><p className="text-sm text-gray-200">{order.specification || '-'}</p></div>
-          <div><p className="text-xs text-gray-500">{t('subcontractingDashboard.quantity')}</p><p className="text-sm text-gray-200">{order.quantity}</p></div>
-          <div><p className="text-xs text-gray-500">{t('subcontractingDashboard.totalEur')}</p><p className="text-sm text-gray-200">{order.total_eur ? `${Number(order.total_eur).toFixed(2)} EUR` : '-'}</p></div>
-          <div><p className="text-xs text-gray-500">{t('subcontractingDashboard.deliveryDateRequested')}</p><p className="text-sm text-gray-200">{order.delivery_date_requested || '-'}</p></div>
+          <div><p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.specification')}</p><p className="text-sm text-gray-200">{order.specification || '-'}</p></div>
+          <div><p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.quantity')}</p><p className="text-sm text-gray-200">{order.quantity}</p></div>
+          <div><p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.totalEur')}</p><p className="text-sm text-gray-200">{order.total_eur ? `${Number(order.total_eur).toFixed(2)} EUR` : '-'}</p></div>
+          <div><p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.deliveryDateRequested')}</p><p className="text-sm text-gray-200">{order.delivery_date_requested || '-'}</p></div>
         </div>
         <div className="flex gap-2">
           {order.status === 'borrador' && (
@@ -173,7 +173,7 @@ function OrderDetail({ orderId, onBack }: { orderId: string; onBack: () => void 
           </div>
         </div>
         {shipments.length === 0 ? (
-          <p className="text-sm text-gray-500">{t('subcontractingDashboard.noShipments')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.noShipments')}</p>
         ) : (
           <div className="space-y-2">
             {shipments.map(s => (
@@ -185,8 +185,8 @@ function OrderDetail({ orderId, onBack }: { orderId: string; onBack: () => void 
                 )}
                 <span className="text-sm text-gray-300 font-medium">{s.shipment_code}</span>
                 <Badge text={s.shipment_type} className={s.shipment_type === 'salida' ? 'bg-orange-500/20 text-orange-300' : 'bg-green-500/20 text-green-300'} />
-                <span className="text-xs text-gray-500">{s.quantity} {t('subcontractingDashboard.units')}</span>
-                {s.weight_kg && <span className="text-xs text-gray-500">{s.weight_kg} {t('subcontractingDashboard.kg')}</span>}
+                <span className="text-xs text-gray-600 dark:text-gray-300">{s.quantity} {t('subcontractingDashboard.units')}</span>
+                {s.weight_kg && <span className="text-xs text-gray-600 dark:text-gray-300">{s.weight_kg} {t('subcontractingDashboard.kg')}</span>}
                 <span className="text-xs text-gray-600 ml-auto">{s.shipped_at ? new Date(s.shipped_at).toLocaleDateString() : ''}</span>
                 {s.condition_notes && <span className="text-xs text-yellow-400 truncate max-w-[150px]">{s.condition_notes}</span>}
               </div>
@@ -199,14 +199,14 @@ function OrderDetail({ orderId, onBack }: { orderId: string; onBack: () => void 
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
         <h3 className="text-lg font-semibold text-gray-200 mb-3">{t('subcontractingDashboard.certificates')}</h3>
         {certificates.length === 0 ? (
-          <p className="text-sm text-gray-500">{t('subcontractingDashboard.noCertificates')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.noCertificates')}</p>
         ) : (
           <div className="space-y-2">
             {certificates.map(c => (
               <div key={c.id} className="flex items-center gap-3 p-2 rounded-lg bg-gray-900/50">
-                <FileCheck size={16} className={c.result_ok ? 'text-green-400' : c.result_ok === false ? 'text-red-400' : 'text-gray-400'} />
+                <FileCheck size={16} className={c.result_ok ? 'text-green-400' : c.result_ok === false ? 'text-red-400' : 'text-gray-500 dark:text-gray-400'} />
                 <span className="text-sm text-gray-300 font-medium">{c.certificate_code}</span>
-                <Badge text={c.certificate_type} className="bg-gray-600/20 text-gray-400" />
+                <Badge text={c.certificate_type} className="bg-gray-600/20 text-gray-500 dark:text-gray-400" />
                 <span className="text-sm text-gray-200">{c.result_value || '-'}</span>
                 {c.result_ok !== null && (
                   c.result_ok ? <CheckCircle size={14} className="text-green-400" /> : <XCircle size={14} className="text-red-400" />
@@ -341,7 +341,7 @@ export default function SubcontractingDashboard() {
               <datalist id="homologated-suppliers">
                 {homologatedSuppliers.map(s => <option key={s.id} value={s.name}>{s.code}</option>)}
               </datalist>
-              <span className="text-xs text-gray-500 mt-1">IATF §8.4 — solo {homologatedSuppliers.length} homologados</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300 mt-1">IATF §8.4 — solo {homologatedSuppliers.length} homologados</span>
             </div>
             <select value={form.service_type}
               onChange={e => setForm(f => ({ ...f, service_type: e.target.value }))}
@@ -372,7 +372,7 @@ export default function SubcontractingDashboard() {
       {loading ? (
         <div className="flex justify-center py-12"><div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full" /></div>
       ) : orders.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">{t('subcontractingDashboard.noOrders')}</div>
+        <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.noOrders')}</div>
       ) : (
         <div className="space-y-2">
           {orders.map(o => (
@@ -384,21 +384,21 @@ export default function SubcontractingDashboard() {
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-200">{o.order_code}</span>
                     <Badge text={o.status} className={STATUS_COLORS[o.status] || STATUS_COLORS.borrador} />
-                    <Badge text={SERVICE_LABELS[o.service_type] || o.service_type} className="bg-gray-600/20 text-gray-400" />
+                    <Badge text={SERVICE_LABELS[o.service_type] || o.service_type} className="bg-gray-600/20 text-gray-500 dark:text-gray-400" />
                     {o.days_overdue > 0 && <Badge text={`${o.days_overdue}${t('subcontractingDashboard.daysAbbr')}`} className="bg-red-500/20 text-red-300" />}
                   </div>
-                  <p className="text-sm text-gray-400 truncate">{o.supplier_name}{o.specification ? ` — ${o.specification}` : ''}</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{o.supplier_name}{o.specification ? ` — ${o.specification}` : ''}</p>
                 </div>
                 <div className="text-right w-20">
                   <p className="text-sm font-medium text-gray-200">{o.total_eur ? `${Number(o.total_eur).toFixed(0)} EUR` : '-'}</p>
-                  <p className="text-xs text-gray-500">{o.quantity} {t('subcontractingDashboard.units')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{o.quantity} {t('subcontractingDashboard.units')}</p>
                 </div>
                 <div className="text-center w-16">
-                  <p className="text-xs text-gray-500">{t('subcontractingDashboard.shipments2')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.shipments2')}</p>
                   <p className="text-sm text-gray-300">{o.shipments_out || 0}/{o.shipments_in || 0}</p>
                 </div>
                 <div className="text-center w-16">
-                  <p className="text-xs text-gray-500">{t('subcontractingDashboard.certs')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('subcontractingDashboard.certs')}</p>
                   <p className="text-sm text-gray-300">{o.certificates_ok || 0}/{o.total_certificates || 0}</p>
                 </div>
                 <ChevronRight size={16} className="text-gray-600" />

@@ -110,7 +110,7 @@ export default function TechnicalDataSheets() {
           <h1 className="text-2xl font-bold text-gray-100">
             {t('technicalDataSheets.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-0.5">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
             {t('technicalDataSheets.subtitle')}
           </p>
         </div>
@@ -122,7 +122,7 @@ export default function TechnicalDataSheets() {
       {/* Filtres */}
       <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={15} />
             <span className="text-sm font-medium">
               {t('common.filters', 'Filtres')}
@@ -142,7 +142,7 @@ export default function TechnicalDataSheets() {
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Cerca de text */}
           <div className="relative flex-1">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 pointer-events-none" />
             <input
               type="text"
               value={search}
@@ -175,7 +175,7 @@ export default function TechnicalDataSheets() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <ClipboardList size={40} className="mb-3 opacity-40" />
             <p className="text-sm">{t('technicalDataSheets.empty')}</p>
             {hasFilters && (
@@ -191,31 +191,31 @@ export default function TechnicalDataSheets() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('common.reference')}
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">
                       {t('common.name')}
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('technicalDataSheets.die')}
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('technicalDataSheets.material')}
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('technicalDataSheets.customer')}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-center px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('technicalDataSheets.revision')}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-center px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('common.status')}
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400 whitespace-nowrap">
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400 whitespace-nowrap">
                       {t('technicalDataSheets.lastUpdate')}
                     </th>
-                    <th className="text-center px-4 py-3 font-semibold text-gray-400">
+                    <th className="text-center px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">
                       {t('common.actions')}
                     </th>
                   </tr>
@@ -237,7 +237,7 @@ export default function TechnicalDataSheets() {
                         <td className="px-4 py-3">
                           <span className="font-mono font-semibold text-gray-200">{row.internal_code}</span>
                           {row.customer_part_number && (
-                            <div className="text-xs text-gray-500 font-mono mt-0.5">{row.customer_part_number}</div>
+                            <div className="text-xs text-gray-600 dark:text-gray-300 font-mono mt-0.5">{row.customer_part_number}</div>
                           )}
                         </td>
 
@@ -245,7 +245,7 @@ export default function TechnicalDataSheets() {
                         <td className="px-4 py-3 text-gray-300 max-w-[220px] truncate" title={row.name}>
                           {row.name}
                           {row.product_family && (
-                            <span className="ml-1.5 text-xs text-gray-500">[{row.product_family}]</span>
+                            <span className="ml-1.5 text-xs text-gray-600 dark:text-gray-300">[{row.product_family}]</span>
                           )}
                         </td>
 
@@ -263,12 +263,12 @@ export default function TechnicalDataSheets() {
                         </td>
 
                         {/* Material / Plànol */}
-                        <td className="px-4 py-3 font-mono text-xs text-gray-400">
+                        <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">
                           {row.drawing_number || <span className="text-gray-600">—</span>}
                         </td>
 
                         {/* Client */}
-                        <td className="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs whitespace-nowrap">
                           {row.customer_name || '—'}
                         </td>
 
@@ -294,7 +294,7 @@ export default function TechnicalDataSheets() {
                         </td>
 
                         {/* Data */}
-                        <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
                           {updatedAt
                             ? new Date(String(updatedAt)).toLocaleDateString('ca-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })
                             : '—'}
@@ -306,21 +306,21 @@ export default function TechnicalDataSheets() {
                             <button
                               onClick={() => navigate(`/products/${row.id}`)}
                               title={t('common.view')}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 transition-colors"
+                              className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 transition-colors"
                             >
                               <Eye size={14} />
                             </button>
                             <button
                               onClick={e => handleDownload(e, row.id)}
                               title={t('technicalDataSheets.downloadPdf')}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-[#c8a96e] hover:bg-[#c8a96e]/10 transition-colors"
+                              className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-[#c8a96e] hover:bg-[#c8a96e]/10 transition-colors"
                             >
                               <FileDown size={14} />
                             </button>
                             <button
                               onClick={e => handleEdit(e, row.id)}
                               title={t('common.edit')}
-                              className="p-1.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-blue-900/20 transition-colors"
+                              className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-blue-400 hover:bg-blue-900/20 transition-colors"
                             >
                               <Pencil size={14} />
                             </button>
@@ -350,7 +350,7 @@ export default function TechnicalDataSheets() {
                       <div>
                         <span className="font-mono font-semibold text-gray-200">{row.internal_code}</span>
                         {row.customer_part_number && (
-                          <span className="ml-2 text-xs text-gray-500 font-mono">{row.customer_part_number}</span>
+                          <span className="ml-2 text-xs text-gray-600 dark:text-gray-300 font-mono">{row.customer_part_number}</span>
                         )}
                       </div>
                       <span className={clsx(
@@ -363,7 +363,7 @@ export default function TechnicalDataSheets() {
 
                     <p className="text-sm text-gray-300 truncate mb-2">{row.name}</p>
 
-                    <div className="flex flex-wrap gap-2 text-xs text-gray-500">
+                    <div className="flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
                       {dieNumbers.length > 0 && (
                         <div className="flex flex-wrap gap-1" onClick={e => e.stopPropagation()}>
                           {dieNumbers.map((num, i) => (
@@ -389,18 +389,18 @@ export default function TechnicalDataSheets() {
         <button
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} />
           {t('common.previous')}
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">
           {t('common.page')} {page}
         </span>
         <button
           onClick={() => setPage(p => p + 1)}
           disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t('common.next')}
           <ChevronRight size={16} />

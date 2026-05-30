@@ -90,9 +90,9 @@ export const inspStatusLabels: Record<string, string> = {
 }
 
 export const phaseStatusColors: Record<string, string> = {
-  pending: 'bg-gray-100 text-gray-500',
+  pending: 'bg-gray-100 text-gray-600 dark:text-gray-300',
   in_progress: 'bg-blue-100 text-blue-700',
   completed: 'bg-green-100 text-green-700',
-  skipped: 'bg-gray-100 text-gray-400',
+  skipped: 'bg-gray-100 text-gray-500 dark:text-gray-400',
   on_hold: 'bg-yellow-100 text-yellow-700',
 }

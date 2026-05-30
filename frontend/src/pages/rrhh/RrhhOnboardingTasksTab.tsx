@@ -28,7 +28,7 @@ export default function RrhhOnboardingTasksTab({ staff }: RrhhOnboardingTasksTab
       <Card title={t('rrhhTabs.onboardingTasksTitle')}>
         <div className="flex flex-wrap items-end gap-4 mb-5">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.collaborator')}</label>
+            <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.collaborator')}</label>
             <select
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
               value={selectedStaff}
@@ -79,13 +79,13 @@ export default function RrhhOnboardingTasksTab({ staff }: RrhhOnboardingTasksTab
                     )}>
                       {done
                         ? <Check size={14} className="text-white" />
-                        : <X size={14} className="text-gray-400" />
+                        : <X size={14} className="text-gray-500 dark:text-gray-400" />
                       }
                     </div>
                     <div>
                       <p className={clsx('text-sm font-medium', done ? 'text-green-800' : 'text-gray-700')}>{label}</p>
                       {done && task?.completed_at && (
-                        <p className="text-xs text-gray-400">{new Date(task.completed_at).toLocaleDateString('es-ES')}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{new Date(task.completed_at).toLocaleDateString('es-ES')}</p>
                       )}
                     </div>
                   </div>

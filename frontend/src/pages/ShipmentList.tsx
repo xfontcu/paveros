@@ -89,18 +89,18 @@ export default function ShipmentList() {
           <h1 className="text-2xl font-bold text-gray-100">{t('shipmentList.title')}</h1>
         </div>
         <button onClick={fetch} disabled={loading}
-          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('common.refresh')}>
+          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('common.refresh')}>
           <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 
       {/* Filtros */}
       <div className="flex items-center gap-3 flex-wrap">
-        <Filter size={16} className="text-gray-500" />
+        <Filter size={16} className="text-gray-600 dark:text-gray-300" />
         <button
           onClick={() => { setStatusFilter(''); setPage(1) }}
           className={clsx('px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-            !statusFilter ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+            !statusFilter ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
           )}
         >
           {t('shipmentList.all')}
@@ -110,7 +110,7 @@ export default function ShipmentList() {
             key={s}
             onClick={() => { setStatusFilter(s); setPage(1) }}
             className={clsx('px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-              statusFilter === s ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+              statusFilter === s ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             )}
           >
             {STATUS_CONFIG[s]?.label ?? s}
@@ -121,12 +121,12 @@ export default function ShipmentList() {
       {/* Tabla */}
       <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 overflow-hidden">
         {shipments.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-12">{t('shipmentList.noShipments')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-12">{t('shipmentList.noShipments')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-500 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
+                <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
                   <th className="py-3 px-4 text-left">{t('shipmentList.shipment')}</th>
                   <th className="py-3 px-4 text-left">{t('shipmentList.customer')}</th>
                   <th className="py-3 px-4 text-center">{t('shipmentList.status')}</th>
@@ -150,12 +150,12 @@ export default function ShipmentList() {
                           {cfg.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-gray-400 capitalize">{sh.transport_type}</td>
-                      <td className="py-3 px-4 text-center text-gray-400">{sh.num_packages}</td>
-                      <td className="py-3 px-4 text-gray-400">{sh.order_number ?? '-'}</td>
-                      <td className="py-3 px-4 text-gray-400">{fmtDate(sh.actual_dispatch_date ?? sh.planned_dispatch_date)}</td>
-                      <td className="py-3 px-4 text-gray-400">{fmtDate(sh.actual_delivery_date ?? sh.estimated_delivery_date)}</td>
-                      <td className="py-3 px-4 text-center text-gray-500">{sh.dias_transito ?? '-'}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400 capitalize">{sh.transport_type}</td>
+                      <td className="py-3 px-4 text-center text-gray-500 dark:text-gray-400">{sh.num_packages}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400">{sh.order_number ?? '-'}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400">{fmtDate(sh.actual_dispatch_date ?? sh.planned_dispatch_date)}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400">{fmtDate(sh.actual_delivery_date ?? sh.estimated_delivery_date)}</td>
+                      <td className="py-3 px-4 text-center text-gray-600 dark:text-gray-300">{sh.dias_transito ?? '-'}</td>
                     </tr>
                   )
                 })}
@@ -168,12 +168,12 @@ export default function ShipmentList() {
       {/* Páginacion */}
       <div className="flex justify-center gap-2">
         <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
+          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
           {t('shipmentList.previous')}
         </button>
-        <span className="px-4 py-2 text-sm text-gray-500">{t('shipmentList.page')} {page}</span>
+        <span className="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">{t('shipmentList.page')} {page}</span>
         <button disabled={shipments.length < 30} onClick={() => setPage(p => p + 1)}
-          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
+          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
           {t('shipmentList.next')}
         </button>
       </div>

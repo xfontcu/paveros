@@ -177,13 +177,13 @@ export default function ManagementDashboard() {
           <h1 className="text-2xl font-bold text-gray-100">{t('managementDashboard.title')}</h1>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('managementDashboard.updated')}: {lastRefresh.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
           <button
             onClick={fetchAll}
             disabled={loading}
-            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors"
+            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors"
             aria-label={t('managementDashboard.refreshLabel')}
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
@@ -198,7 +198,7 @@ export default function ManagementDashboard() {
           return (
             <div key={kc.label} className={clsx('rounded-2xl border p-5', kc.bg, kc.border)}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-semibold text-gray-400">{kc.label}</span>
+                <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">{kc.label}</span>
                 <Icon size={22} className={kc.color} />
               </div>
               <p className={clsx('text-4xl font-bold', kc.color)}>{kc.value}</p>
@@ -212,12 +212,12 @@ export default function ManagementDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('managementDashboard.oeeByWorkcenter')}</h2>
           {wcOee.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('managementDashboard.noWorkcentersData')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('managementDashboard.noWorkcentersData')}</p>
           ) : (
             <div className="space-y-3">
               {wcOee.map(wc => (
                 <div key={wc.workcenter_name} className="flex items-center gap-3">
-                  <span className="w-32 text-sm text-gray-400 truncate">{wc.workcenter_name}</span>
+                  <span className="w-32 text-sm text-gray-500 dark:text-gray-400 truncate">{wc.workcenter_name}</span>
                   <div className="flex-1 bg-gray-900 rounded-full h-6 overflow-hidden">
                     <div
                       className={clsx('h-full rounded-full transition-all duration-500', oeeColor(wc.oee))}
@@ -237,12 +237,12 @@ export default function ManagementDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('managementDashboard.wosCompletedToday')}</h2>
           {completedWos.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('managementDashboard.noWosCompletedToday')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('managementDashboard.noWosCompletedToday')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('managementDashboard.number')}</th>
                     <th className="py-2 text-left">{t('managementDashboard.title')}</th>
                     <th className="py-2 text-right">{t('managementDashboard.time')}</th>
@@ -253,7 +253,7 @@ export default function ManagementDashboard() {
                     <tr key={wo.id} className="border-b border-gray-800/50 hover:bg-gray-800/30">
                       <td className="py-2 text-[#c8a96e] font-medium">{wo.wo_number ?? wo.id}</td>
                       <td className="py-2 text-gray-300 truncate max-w-[200px]">{wo.title}</td>
-                      <td className="py-2 text-right text-gray-500">
+                      <td className="py-2 text-right text-gray-600 dark:text-gray-300">
                         {wo.completed_at
                           ? new Date(wo.completed_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
                           : '-'}
@@ -272,12 +272,12 @@ export default function ManagementDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('managementDashboard.ordersInProgress')}</h2>
           {orders.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('managementDashboard.noActiveOrders')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('managementDashboard.noActiveOrders')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('managementDashboard.order')}</th>
                     <th className="py-2 text-left">{t('managementDashboard.customer')}</th>
                     <th className="py-2 text-right">{t('managementDashboard.progressPct')}</th>
@@ -302,7 +302,7 @@ export default function ManagementDashboard() {
                                 style={{ width: `${Math.min(pct, 100)}%` }}
                               />
                             </div>
-                            <span className="text-xs text-gray-400 w-8 text-right">{pct}%</span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 w-8 text-right">{pct}%</span>
                           </div>
                         </td>
                       </tr>
@@ -318,12 +318,12 @@ export default function ManagementDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('managementDashboard.ncrOpenBySeverity')}</h2>
           {ncrs.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('managementDashboard.noNcrOpen')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('managementDashboard.noNcrOpen')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('managementDashboard.ncr')}</th>
                     <th className="py-2 text-left">{t('managementDashboard.title')}</th>
                     <th className="py-2 text-center">{t('managementDashboard.severity')}</th>
@@ -340,7 +340,7 @@ export default function ManagementDashboard() {
                           {n.severity}
                         </span>
                       </td>
-                      <td className="py-2 text-right text-gray-500 text-xs">
+                      <td className="py-2 text-right text-gray-600 dark:text-gray-300 text-xs">
                         {n.created_at
                           ? new Date(n.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })
                           : '-'}

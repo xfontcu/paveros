@@ -102,7 +102,7 @@ export default function TimeCategorySelector({
       {/* Cabecera */}
       {!compact && (
         <div className="flex items-center gap-2 mb-3">
-          <Clock size={16} className="text-gray-400" />
+          <Clock size={16} className="text-gray-500 dark:text-gray-400" />
           <span className="text-sm font-medium text-gray-700">Categoría de tiempo</span>
         </div>
       )}
@@ -162,7 +162,7 @@ export default function TimeCategorySelector({
                   <div className={`text-xs font-semibold ${isActive ? cfg.color : 'text-gray-700'}`}>
                     {cfg.label}
                   </div>
-                  <div className="text-[10px] text-gray-400">{cfg.desc}</div>
+                  <div className="text-[10px] text-gray-500 dark:text-gray-400">{cfg.desc}</div>
                 </div>
               )}
             </button>

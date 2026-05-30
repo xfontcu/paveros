@@ -68,7 +68,7 @@ export default function CncProgramDetail() {
   if (isLoading) return <div className="animate-pulse"><div className="h-64 bg-gray-100 rounded-xl" /></div>
 
   const p = program as Record<string, string | number | boolean | null | undefined> | undefined
-  if (!p) return <div className="text-center py-12 text-gray-400">{t('cncProgram.notFound')}</div>
+  if (!p) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('cncProgram.notFound')}</div>
 
   const st = String(p.status)
   const anyPending = approveMut.isPending || activateMut.isPending || retireMut.isPending
@@ -178,7 +178,7 @@ export default function CncProgramDetail() {
               [t('cncProgramDetail.cicloEstimado'), p.estimated_cycle_minutes ? `${p.estimated_cycle_minutes} ${t('cncProgramDetail.min')}` : '-'],
             ] as [string, string][]).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-gray-500">{k}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{k}</dt>
                 <dd className="font-medium text-gray-800">{v}</dd>
               </div>
             ))}
@@ -197,7 +197,7 @@ export default function CncProgramDetail() {
               [t('cncProgramDetail.modificado'), p.modified_at ? new Date(String(p.modified_at)).toLocaleString('es-ES') : '-'],
             ] as [string, string][]).map(([k, v]) => (
               <div key={k}>
-                <dt className="text-gray-500">{k}</dt>
+                <dt className="text-gray-600 dark:text-gray-300">{k}</dt>
                 <dd className="font-medium text-gray-800">{v}</dd>
               </div>
             ))}
@@ -210,13 +210,13 @@ export default function CncProgramDetail() {
         <Card title={t('cncProgramDetail.referenciaVisiCam')}>
           <dl className="space-y-3 text-sm">
             <div className="flex items-center gap-2">
-              <FileDigit size={16} className="text-gray-400" />
-              <dt className="text-gray-500">{t('cncProgramDetail.proyectoVisi')}</dt>
+              <FileDigit size={16} className="text-gray-500 dark:text-gray-400" />
+              <dt className="text-gray-600 dark:text-gray-300">{t('cncProgramDetail.proyectoVisi')}</dt>
               <dd className="font-mono font-medium">{String(p.visi_project_ref || t('cncProgramDetail.noAsignado'))}</dd>
             </div>
             <div className="flex items-center gap-2">
-              <Calendar size={16} className="text-gray-400" />
-              <dt className="text-gray-500">{t('cncProgramDetail.fechaExport')}</dt>
+              <Calendar size={16} className="text-gray-500 dark:text-gray-400" />
+              <dt className="text-gray-600 dark:text-gray-300">{t('cncProgramDetail.fechaExport')}</dt>
               <dd>{p.visi_export_date ? new Date(String(p.visi_export_date)).toLocaleString('es-ES') : '-'}</dd>
             </div>
           </dl>
@@ -225,8 +225,8 @@ export default function CncProgramDetail() {
         <Card title={t('cncProgramDetail.integridadDelArchivo')}>
           <dl className="space-y-3 text-sm">
             <div className="flex items-center gap-2">
-              <Hash size={16} className="text-gray-400" />
-              <dt className="text-gray-500">{t('cncProgramDetail.sha256')}</dt>
+              <Hash size={16} className="text-gray-500 dark:text-gray-400" />
+              <dt className="text-gray-600 dark:text-gray-300">{t('cncProgramDetail.sha256')}</dt>
               <dd className="font-mono text-xs break-all">{String(p.file_hash_sha256 || t('cncProgramDetail.noCalculado'))}</dd>
             </div>
             <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export default function CncProgramDetail() {
       {p.notes && (
         <Card title={t('cncProgramDetail.notas')}>
           <div className="flex items-start gap-2">
-            <Info size={16} className="text-gray-400 mt-0.5" />
+            <Info size={16} className="text-gray-500 dark:text-gray-400 mt-0.5" />
             <p className="text-sm text-gray-700 whitespace-pre-wrap">{String(p.notes)}</p>
           </div>
         </Card>
@@ -268,7 +268,7 @@ export default function CncProgramDetail() {
                   isRetired && isActive ? 'bg-gray-200 text-gray-600' :
                   isActive ? 'bg-paver-blue text-white' :
                   isPast ? 'bg-green-100 text-green-700' :
-                  'bg-gray-100 text-gray-400'
+                  'bg-gray-100 text-gray-500 dark:text-gray-400'
                 }`}>
                   {s === 'draft' ? t('cncProgramDetail.borrador') :
                    s === 'approved' ? t('cncProgramDetail.aprobado') :

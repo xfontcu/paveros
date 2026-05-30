@@ -51,7 +51,7 @@ function StatusIcon({ status }: { status: string }) {
     case 'overdue':
       return <AlertTriangle size={14} className="text-red-500" />
     default:
-      return <Clock size={14} className="text-gray-400" />
+      return <Clock size={14} className="text-gray-500 dark:text-gray-400" />
   }
 }
 
@@ -86,7 +86,7 @@ export default function FractalQueueCard({ task, onClick, compact = false }: Fra
       </div>
 
       {/* Status y edad */}
-      <div className="flex items-center gap-3 text-gray-500">
+      <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300">
         <span className="flex items-center gap-1">
           <StatusIcon status={task.status} />
           <span className="capitalize">{task.status}</span>
@@ -99,7 +99,7 @@ export default function FractalQueueCard({ task, onClick, compact = false }: Fra
 
       {/* Asignado / máquina */}
       {!compact && (task.assigned_to || task.machine_id) && (
-        <div className="mt-1.5 flex items-center gap-3 text-xs text-gray-400">
+        <div className="mt-1.5 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
           {task.assigned_to && (
             <span className="flex items-center gap-1">
               <User size={11} />
@@ -117,7 +117,7 @@ export default function FractalQueueCard({ task, onClick, compact = false }: Fra
 
       {/* Empresa / departamento (para vistas holding) */}
       {!compact && task.company_name && (
-        <div className="mt-1 text-xs text-gray-400 truncate">{task.company_name}</div>
+        <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 truncate">{task.company_name}</div>
       )}
     </div>
   )

@@ -60,12 +60,12 @@ function LEDDeviceCard({ device }: { device: LEDDevice }) {
             {device.device_name ?? device.device_code}
           </p>
           {device.machine_name && (
-            <p className="text-gray-400 text-sm">{device.machine_name}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">{device.machine_name}</p>
           )}
         </div>
         <span
           className={`text-xs px-2 py-1 rounded-full font-bold uppercase ${
-            device.is_active ? 'bg-green-900 text-green-400' : 'bg-gray-800 text-gray-500'
+            device.is_active ? 'bg-green-900 text-green-400' : 'bg-gray-800 text-gray-600 dark:text-gray-300'
           }`}
         >
           {device.is_active ? 'ACTIVA' : 'INACTIVA'}
@@ -91,7 +91,7 @@ function LEDDeviceCard({ device }: { device: LEDDevice }) {
 
       {/* Botones de test */}
       <div>
-        <p className="text-gray-500 text-xs uppercase mb-2">TEST MANUAL</p>
+        <p className="text-gray-600 dark:text-gray-300 text-xs uppercase mb-2">TEST MANUAL</p>
         <div className="flex flex-wrap gap-2">
           {TEST_COLORS.map(color => (
             <button
@@ -140,7 +140,7 @@ export default function LEDStatusPanel() {
             <h1 className="text-3xl font-black uppercase tracking-widest text-white">
               ESTADO BALIZAS LED
             </h1>
-            <p className="text-gray-400 text-sm uppercase tracking-wide">
+            <p className="text-gray-500 dark:text-gray-400 text-sm uppercase tracking-wide">
               Visual Management — Refresco cada 3s
             </p>
           </div>
@@ -159,7 +159,7 @@ export default function LEDStatusPanel() {
 
       {/* Filtro por máquina */}
       <div className="flex gap-4 items-center">
-        <label className="text-gray-400 text-sm uppercase font-bold">MÁQUINA:</label>
+        <label className="text-gray-500 dark:text-gray-400 text-sm uppercase font-bold">MÁQUINA:</label>
         <input
           type="text"
           value={filterMachine}
@@ -171,7 +171,7 @@ export default function LEDStatusPanel() {
         {filterMachine && (
           <button
             onClick={() => setFilterMachine('')}
-            className="text-gray-400 hover:text-white text-sm"
+            className="text-gray-500 dark:text-gray-400 hover:text-white text-sm"
           >
             LIMPIAR
           </button>
@@ -186,7 +186,7 @@ export default function LEDStatusPanel() {
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="w-12 h-12 animate-spin text-blue-400" />
-            <p className="text-gray-400 uppercase text-lg">CARGANDO BALIZAS…</p>
+            <p className="text-gray-500 dark:text-gray-400 uppercase text-lg">CARGANDO BALIZAS…</p>
           </div>
         </div>
       )}
@@ -205,7 +205,7 @@ export default function LEDStatusPanel() {
         <div className="flex-1 flex items-center justify-center text-center">
           <div>
             <Zap className="w-16 h-16 text-gray-700 mx-auto mb-4" />
-            <p className="text-gray-500 text-xl uppercase font-bold">SIN BALIZAS REGISTRADAS</p>
+            <p className="text-gray-600 dark:text-gray-300 text-xl uppercase font-bold">SIN BALIZAS REGISTRADAS</p>
             <p className="text-gray-600 text-sm mt-2">
               Configure dispositivos LED en la base de datos.
             </p>

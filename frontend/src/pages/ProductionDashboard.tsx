@@ -80,7 +80,7 @@ export default function ProductionDashboard() {
             </button>
           </div>
           {isLoading ? <LoadingSpinner /> : activeOrders.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('productionDashboard.noActiveOrders')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('productionDashboard.noActiveOrders')}</p>
           ) : (
             <div className="space-y-2">
               {activeOrders.map((o: Record<string, unknown>) => {
@@ -94,7 +94,7 @@ export default function ProductionDashboard() {
                         <span className="font-mono text-sm font-semibold text-gray-200">{o.po_number as string}</span>
                         <span className={clsx('inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium', stCfg.bg, stCfg.text)}>{stCfg.label}</span>
                       </div>
-                      <p className="text-xs text-gray-500 mt-0.5">{o.die_number as string} - {o.workcenter_name as string || t('productionDashboard.noWorkcenter')}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{o.die_number as string} - {o.workcenter_name as string || t('productionDashboard.noWorkcenter')}</p>
                     </div>
                     <div className="text-right flex-shrink-0 ml-2">
                       {o.completion_pct != null && (
@@ -120,7 +120,7 @@ export default function ProductionDashboard() {
             </button>
           </div>
           {isLoading ? <LoadingSpinner /> : wcList.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('productionDashboard.noWorkcenters')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('productionDashboard.noWorkcenters')}</p>
           ) : (
             <div className="space-y-2">
               {wcList.slice(0, 8).map((wc: Record<string, unknown>) => {
@@ -130,7 +130,7 @@ export default function ProductionDashboard() {
                   <div key={wc.id as string} className="flex items-center justify-between p-3 bg-gray-900/50 rounded-lg">
                     <div className="min-w-0 flex-1">
                       <span className="font-mono text-sm font-semibold text-gray-200">{wc.workcenter_code as string}</span>
-                      <span className="text-xs text-gray-500 ml-2">{wc.workcenter_name as string}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 ml-2">{wc.workcenter_name as string}</span>
                     </div>
                     <div className="flex items-center gap-3 flex-shrink-0">
                       {active > 0 && (
@@ -165,7 +165,7 @@ function StatCard({ icon: Icon, label, value, color, suffix, loading }: {
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-100">{loading ? '-' : `${value}${suffix || ''}`}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

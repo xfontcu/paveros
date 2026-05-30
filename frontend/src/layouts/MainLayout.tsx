@@ -642,7 +642,7 @@ export default function MainLayout() {
           </div>
           <div className="flex items-center gap-1 flex-shrink-0">
             <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)} className="hidden lg:block p-1 hover:bg-white/10 rounded">
-              <ChevronLeft size={16} className={clsx('transition-transform text-gray-500', sidebarCollapsed && 'rotate-180')} />
+              <ChevronLeft size={16} className={clsx('transition-transform text-gray-600 dark:text-gray-300', sidebarCollapsed && 'rotate-180')} />
             </button>
             <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 hover:bg-white/10 rounded">
               <X size={16} />
@@ -686,7 +686,7 @@ export default function MainLayout() {
                   'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-colors text-[12px]',
                   isActive
                     ? 'bg-paver-gold/15 text-paver-gold font-semibold'
-                    : 'text-gray-400 hover:bg-white/5 hover:text-gray-200',
+                    : 'text-gray-500 dark:text-gray-400 hover:bg-white/5 hover:text-gray-200',
                   sidebarCollapsed && 'justify-center px-0',
                   !sidebarCollapsed && (indent === 1 ? 'pl-5' : 'pl-8')
                 )}
@@ -714,14 +714,14 @@ export default function MainLayout() {
                       hasActiveChild && !isExpanded && 'bg-white/3'
                     )}
                   >
-                    <group.icon size={12} className={clsx('transition-colors', hasActiveChild ? 'text-paver-gold' : 'text-gray-500 group-hover:text-gray-400')} />
+                    <group.icon size={12} className={clsx('transition-colors', hasActiveChild ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-300 group-hover:text-gray-400')} />
                     <EditableLabel
                       entityType="sidebar.item"
                       fieldKey={group.titleKey}
                       fallback={t(group.titleKey)}
                       className={clsx(
                         'text-[10px] font-semibold tracking-wider uppercase select-none flex-1 text-left transition-colors',
-                        hasActiveChild ? 'text-paver-gold' : 'text-gray-500 group-hover:text-gray-400'
+                        hasActiveChild ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-300 group-hover:text-gray-400'
                       )}
                     />
                     <ChevronDown size={12} className={clsx(
@@ -766,7 +766,7 @@ export default function MainLayout() {
                             <sub.icon size={13} className={clsx('transition-colors flex-shrink-0', hasActiveSub ? 'text-paver-gold/70' : 'text-gray-600 group-hover/sub:text-gray-500')} />
                             <span className={clsx(
                               'text-[11px] font-medium select-none flex-1 text-left transition-colors',
-                              hasActiveSub ? 'text-paver-gold/80' : 'text-gray-500 group-hover/sub:text-gray-400'
+                              hasActiveSub ? 'text-paver-gold/80' : 'text-gray-600 dark:text-gray-300 group-hover/sub:text-gray-400'
                             )}>
                               <EditableLabel
                                 entityType="sidebar.item"
@@ -817,7 +817,7 @@ export default function MainLayout() {
               onClick={() => setSidebarOpen(false)}
               className={({ isActive }) => clsx(
                 'flex-1 flex items-center justify-center gap-2 py-2 text-[11px] transition-colors',
-                isActive ? 'text-paver-gold' : 'text-gray-500 hover:bg-white/5 hover:text-gray-300',
+                isActive ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-300 hover:bg-white/5 hover:text-gray-300',
               )}
               title="Cambiar password"
             >
@@ -826,7 +826,7 @@ export default function MainLayout() {
             </NavLink>
             <button
               onClick={logout}
-              className="flex-1 flex items-center justify-center gap-2 py-2 text-[11px] text-gray-500 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+              className="flex-1 flex items-center justify-center gap-2 py-2 text-[11px] text-gray-600 dark:text-gray-300 hover:bg-red-500/10 hover:text-red-400 transition-colors"
               title="Cerrar sesion"
             >
               <LogOut size={14} />
@@ -863,7 +863,7 @@ export default function MainLayout() {
                 onClick={(e) => { e.stopPropagation(); setCompanyDropdown(!companyDropdown); setDeptDropdown(false) }}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-elevated border border-gray-200 dark:border-dark-border transition-colors"
               >
-                <Building2 size={14} className="text-gray-400" />
+                <Building2 size={14} className="text-gray-500 dark:text-gray-400" />
                 <span className={clsx(
                   'text-xs font-medium px-1.5 py-0.5 rounded text-white',
                   getCompanyColor(activeCompany)
@@ -911,7 +911,7 @@ export default function MainLayout() {
                   <span className="text-xs text-gray-600">
                     {activeDepartment?.name || 'Todos los dptos'}
                   </span>
-                  <ChevronDown size={12} className="text-gray-400" />
+                  <ChevronDown size={12} className="text-gray-500 dark:text-gray-400" />
                 </button>
                 {deptDropdown && (
                   <div className="absolute top-full left-0 mt-1 w-44 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
@@ -971,7 +971,7 @@ export default function MainLayout() {
                       )}
                     >
                       <span>{lang.label}</span>
-                      <span className="text-[10px] text-gray-400 font-mono">{lang.code.toUpperCase()}</span>
+                      <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">{lang.code.toUpperCase()}</span>
                     </button>
                   ))}
                 </div>
@@ -989,7 +989,7 @@ export default function MainLayout() {
                 'p-1.5 rounded-lg transition-colors',
                 aiPanelOpen
                   ? 'bg-paver-gold/15 text-paver-gold'
-                  : 'hover:bg-gray-100 dark:hover:bg-dark-elevated text-gray-500'
+                  : 'hover:bg-gray-100 dark:hover:bg-dark-elevated text-gray-600 dark:text-gray-300'
               )}
             >
               <Brain size={18} />
@@ -1123,7 +1123,7 @@ export default function MainLayout() {
             end={item.to === '/'}
             className={({ isActive }) => clsx(
               'flex flex-col items-center gap-0.5 px-3 py-1 text-[10px]',
-              isActive ? 'text-paver-gold' : 'text-gray-400'
+              isActive ? 'text-paver-gold' : 'text-gray-500 dark:text-gray-400'
             )}
           >
             <item.icon size={18} />

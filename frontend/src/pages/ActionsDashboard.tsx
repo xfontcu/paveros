@@ -97,7 +97,7 @@ export default function ActionsDashboard() {
           </div>
           <div>
             <p className="text-2xl font-bold text-gray-800">{categorized.urgent.length}</p>
-            <p className="text-xs text-gray-500">{t('actionsDashboard.urgentOverdue')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('actionsDashboard.urgentOverdue')}</p>
           </div>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
@@ -106,7 +106,7 @@ export default function ActionsDashboard() {
           </div>
           <div>
             <p className="text-2xl font-bold text-gray-800">{categorized.upcoming.length}</p>
-            <p className="text-xs text-gray-500">{t('actionsDashboard.upcoming')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('actionsDashboard.upcoming')}</p>
           </div>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 flex items-center gap-4">
@@ -115,13 +115,13 @@ export default function ActionsDashboard() {
           </div>
           <div>
             <p className="text-2xl font-bold text-gray-800">{categorized.onTime.length}</p>
-            <p className="text-xs text-gray-500">{t('actionsDashboard.onTime')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('actionsDashboard.onTime')}</p>
           </div>
         </div>
       </div>
 
       {total === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+        <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
           <CheckCircle size={40} className="mb-3 opacity-50" />
           <p className="text-sm">{t('actionsDashboard.empty')}</p>
         </div>
@@ -188,7 +188,7 @@ function ActionSection({
             )}
           >
             <p className="text-sm font-medium text-gray-800 mb-2">{action.description}</p>
-            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-300">
               {action.meeting_title && (
                 <span className="flex items-center gap-1">
                   <ListChecks size={10} />

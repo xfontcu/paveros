@@ -49,7 +49,7 @@ export default function NodeTree({
               </span>
             )}
             {node.evidence && (
-              <span className="text-[9px] text-gray-400" title={node.evidence}>
+              <span className="text-[9px] text-gray-500 dark:text-gray-400" title={node.evidence}>
                 [{node.evidence_type || 'evidencia'}]
               </span>
             )}
@@ -72,7 +72,7 @@ export default function NodeTree({
                 'p-1 rounded transition-colors',
                 node.is_root_cause
                   ? 'text-red-500 hover:bg-red-100'
-                  : 'text-gray-400 hover:bg-gray-200 hover:text-red-500'
+                  : 'text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:text-red-500'
               )}
             >
               <Target size={12} />
@@ -80,7 +80,7 @@ export default function NodeTree({
             <button
               onClick={() => onAddChild(node.id)}
               title="Agregar nodo hijo"
-              className="p-1 rounded text-gray-400 hover:bg-gray-200 hover:text-paver-blue transition-colors"
+              className="p-1 rounded text-gray-500 dark:text-gray-400 hover:bg-gray-200 hover:text-paver-blue transition-colors"
             >
               <Plus size={12} />
             </button>

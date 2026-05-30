@@ -117,7 +117,7 @@ export default function InterCompanyDashboard() {
             </svg>
           </div>
         ) : margins.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">{t('interCompanyDashboard.sinDatosMargen')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">{t('interCompanyDashboard.sinDatosMargen')}</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {margins.map(m => (
@@ -181,7 +181,7 @@ export default function InterCompanyDashboard() {
               </svg>
             </div>
           ) : summaries.filter(s => s.internal_invoice_required).length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-6">{t('interCompanyDashboard.sinOfsInterempresariales')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-6">{t('interCompanyDashboard.sinOfsInterempresariales')}</p>
           ) : (
             <div className="space-y-2 max-h-80 overflow-y-auto">
               {summaries.filter(s => s.internal_invoice_required).slice(0, 10).map(s => (
@@ -190,13 +190,13 @@ export default function InterCompanyDashboard() {
                     <p className="font-mono text-sm font-semibold text-gray-800"><EntityLink type="manufacturing-order" id={s.of_id} label={s.of_number} /></p>
                     <div className="flex items-center gap-1.5 text-xs mt-0.5">
                       <span className={clsx('px-1.5 py-0.5 rounded', getCompanyColor(s.owner_company))}>{s.owner_company}</span>
-                      <ArrowRight size={10} className="text-gray-400" />
+                      <ArrowRight size={10} className="text-gray-500 dark:text-gray-400" />
                       <span className={clsx('px-1.5 py-0.5 rounded', getCompanyColor(s.producer_company))}>{s.producer_company}</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <p className="text-xs font-mono text-gray-600">{s.die_number}</p>
-                    <p className="text-xs text-gray-500">{s.quantity?.toLocaleString('es-ES') || '-'} {t('interCompanyDashboard.uds')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{s.quantity?.toLocaleString('es-ES') || '-'} {t('interCompanyDashboard.uds')}</p>
                   </div>
                 </div>
               ))}
@@ -219,7 +219,7 @@ export default function InterCompanyDashboard() {
             </button>
           </div>
           {pendingInvoices.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-8 text-gray-500 dark:text-gray-400">
               <CheckCircle size={32} className="mb-2 opacity-50" />
               <p className="text-sm">{t('interCompanyDashboard.sinFacturasPendientesAceptar')}</p>
             </div>
@@ -231,7 +231,7 @@ export default function InterCompanyDashboard() {
                     <p className="font-mono text-sm font-semibold text-gray-800">{inv.invoice_code}</p>
                     <div className="flex items-center gap-1.5 text-xs mt-0.5">
                       <span className="text-gray-600">{inv.from_company_name}</span>
-                      <ArrowRight size={10} className="text-gray-400" />
+                      <ArrowRight size={10} className="text-gray-500 dark:text-gray-400" />
                       <span className="text-gray-600">{inv.to_company_name}</span>
                     </div>
                   </div>
@@ -269,7 +269,7 @@ function TopCard({ icon: Icon, label, value, color, isText }: {
       </div>
       <div>
         <p className={clsx('font-bold text-gray-800', isText ? 'text-base' : 'text-2xl')}>{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

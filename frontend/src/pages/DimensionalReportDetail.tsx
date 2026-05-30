@@ -201,7 +201,7 @@ export default function DimensionalReportDetail() {
     return (
       <div className="text-center py-16">
         <AlertTriangle size={48} className="mx-auto mb-4 text-gray-600" />
-        <p className="text-gray-500">{t('dimensionalReportDetail.notFound')}</p>
+        <p className="text-gray-600 dark:text-gray-300">{t('dimensionalReportDetail.notFound')}</p>
       </div>
     )
   }
@@ -296,7 +296,7 @@ export default function DimensionalReportDetail() {
       {/* Info Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.smartCode')}
           </span>
           <p className="text-lg font-mono font-semibold text-gray-100 mt-1">
@@ -305,7 +305,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.die')}
           </span>
           <div className="mt-1">
@@ -319,7 +319,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.batch')}
           </span>
           <p className="text-lg font-mono font-semibold text-gray-100 mt-1">
@@ -328,7 +328,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.date')}
           </span>
           <p className="text-lg font-semibold text-gray-100 mt-1">
@@ -337,7 +337,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.inspector')}
           </span>
           <p className="text-lg font-semibold text-gray-100 mt-1">
@@ -346,7 +346,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.cmm')}
           </span>
           <p className="text-lg font-semibold text-gray-100 mt-1">
@@ -355,7 +355,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.passRate')}
           </span>
           <p className="text-lg font-semibold text-gray-100 mt-1">
@@ -364,7 +364,7 @@ export default function DimensionalReportDetail() {
         </Card>
 
         <Card className="bg-gray-800/50">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('dimensionalReportDetail.source')}
           </span>
           <p className="text-lg font-semibold text-gray-100 mt-1">
@@ -376,13 +376,13 @@ export default function DimensionalReportDetail() {
       {/* Edit Result Section */}
       <Card className="bg-gray-800/50 border border-gray-700/50">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-semibold text-gray-400">
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400">
             {t('dimensionalReportDetail.result')}
           </h2>
           {!editingResult && (
             <button
               onClick={() => setEditingResult(true)}
-              className="p-1 text-gray-400 hover:text-blue-400 transition-colors"
+              className="p-1 text-gray-500 dark:text-gray-400 hover:text-blue-400 transition-colors"
             >
               <Edit size={16} />
             </button>
@@ -428,7 +428,7 @@ export default function DimensionalReportDetail() {
       {/* Measurements Table */}
       <Card className="bg-gray-800/50 border border-gray-700/50">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-400">
+          <h2 className="text-lg font-semibold text-gray-500 dark:text-gray-400">
             {t('dimensionalReportDetail.measurements')}
           </h2>
           <Button

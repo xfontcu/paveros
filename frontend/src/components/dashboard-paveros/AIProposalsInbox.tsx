@@ -86,7 +86,7 @@ function EvidenceModal({ proposalId, titulo, onClose }: EvidenceModalProps) {
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-gray-800 rounded-lg text-gray-400 active:scale-95"
+            className="p-1.5 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400 active:scale-95"
             aria-label={t('common.cerrar', 'Cerrar')}
           >
             <X size={16} />
@@ -98,7 +98,7 @@ function EvidenceModal({ proposalId, titulo, onClose }: EvidenceModalProps) {
           <p className="text-sm font-medium text-white">{titulo}</p>
 
           {cargando && (
-            <div className="flex items-center gap-2 text-gray-500 py-8 justify-center">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 py-8 justify-center">
               <Brain size={16} className="animate-pulse" />
               <span>{t('paveros.ia.cargandoEvidencia', 'Cargando evidencia...')}</span>
             </div>
@@ -113,19 +113,19 @@ function EvidenceModal({ proposalId, titulo, onClose }: EvidenceModalProps) {
           {evidencia && !cargando && (
             <>
               <div>
-                <p className="text-xs text-gray-500 uppercase font-medium mb-2">
+                <p className="text-xs text-gray-600 dark:text-gray-300 uppercase font-medium mb-2">
                   {t('paveros.ia.modeloUsado', 'Modelo IA:')} {evidencia.modelo_ia}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs text-gray-400 uppercase font-medium mb-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-medium mb-2">
                   {t('paveros.ia.datosEvidencia', 'Datos de evidencia')}
                 </p>
                 <div className="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-green-300 overflow-auto max-h-48">
                   {Object.entries(evidencia.evidence_data).map(([k, v]) => (
                     <div key={k} className="flex gap-2">
-                      <span className="text-gray-500">{k}:</span>
+                      <span className="text-gray-600 dark:text-gray-300">{k}:</span>
                       <span>{JSON.stringify(v)}</span>
                     </div>
                   ))}
@@ -133,13 +133,13 @@ function EvidenceModal({ proposalId, titulo, onClose }: EvidenceModalProps) {
               </div>
 
               <div>
-                <p className="text-xs text-gray-400 uppercase font-medium mb-2">
+                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase font-medium mb-2">
                   {t('paveros.ia.datosInput', 'Datos de entrada (input_data)')}
                 </p>
                 <div className="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-blue-300 overflow-auto max-h-40">
                   {Object.entries(evidencia.input_data).map(([k, v]) => (
                     <div key={k} className="flex gap-2">
-                      <span className="text-gray-500">{k}:</span>
+                      <span className="text-gray-600 dark:text-gray-300">{k}:</span>
                       <span>{JSON.stringify(v)}</span>
                     </div>
                   ))}
@@ -152,7 +152,7 @@ function EvidenceModal({ proposalId, titulo, onClose }: EvidenceModalProps) {
         <div className="px-6 py-4 border-t border-gray-800 flex-shrink-0">
           <button
             onClick={onClose}
-            className="w-full py-2 text-sm text-gray-400 hover:bg-gray-800 rounded-lg transition-colors"
+            className="w-full py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-800 rounded-lg transition-colors"
           >
             {t('common.cerrar', 'Cerrar')}
           </button>
@@ -203,7 +203,7 @@ function ProposalCard({ propuesta, onDecision, isDeciding, onVerEvidencia }: Pro
 
           <button
             onClick={() => setExpandido(p => !p)}
-            className="p-1 hover:bg-gray-800 rounded text-gray-500 flex-shrink-0"
+            className="p-1 hover:bg-gray-800 rounded text-gray-600 dark:text-gray-300 flex-shrink-0"
             aria-label={expandido ? t('common.colapsar', 'Colapsar') : t('common.expandir', 'Expandir')}
           >
             {expandido ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -211,7 +211,7 @@ function ProposalCard({ propuesta, onDecision, isDeciding, onVerEvidencia }: Pro
         </div>
 
         {/* Resumen siempre visible */}
-        <p className="text-sm text-gray-400 mt-2 pl-7">{propuesta.resumen}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 pl-7">{propuesta.resumen}</p>
 
         {/* Modelo IA */}
         {expandido && (
@@ -306,7 +306,7 @@ export default function AIProposalsInbox({ category, maxHeight = '600px' }: AIPr
                   </span>
                 )}
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 {t('paveros.ia.subtitulo', 'HITL — Humano decide siempre. ADR-004 §19')}
               </p>
             </div>
@@ -355,7 +355,7 @@ export default function AIProposalsInbox({ category, maxHeight = '600px' }: AIPr
             {propuestas.length === 0 && (
               <div className="text-center py-12">
                 <Brain size={32} className="text-gray-700 mx-auto mb-3" />
-                <p className="text-gray-500 text-sm">
+                <p className="text-gray-600 dark:text-gray-300 text-sm">
                   {t('paveros.ia.sinPropuestas', 'No hay propuestas IA pendientes')}
                 </p>
                 <p className="text-gray-600 text-xs mt-1">

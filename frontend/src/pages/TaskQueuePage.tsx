@@ -235,7 +235,7 @@ export default function TaskQueuePage() {
                 'flex-1 py-3 text-sm font-medium text-center border-b-2 transition-colors',
                 activeTab === tab.key
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700',
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700',
               )}
             >
               {tab.label}
@@ -256,7 +256,7 @@ export default function TaskQueuePage() {
 
       {/* Task List */}
       {filtered.length === 0 ? (
-        <div className="text-center text-gray-400 py-16 text-sm">
+        <div className="text-center text-gray-500 dark:text-gray-400 py-16 text-sm">
           {activeTab === 'pending' ? t('taskQueuePage.noTasksPending') : activeTab === 'in_progress' ? t('taskQueuePage.noTasksInProgress') : t('taskQueuePage.noTasksCompleted')}
         </div>
       ) : (
@@ -294,7 +294,7 @@ function StatCard({
 }) {
   return (
     <div className={clsx('rounded-lg px-4 py-3', bg)}>
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       <p className={clsx('text-xl font-bold', color)}>{value}</p>
     </div>
   )
@@ -331,7 +331,7 @@ function TaskCard({
       {/* Top row: code + source badge */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="min-w-0">
-          <p className="text-xs text-gray-400 font-mono">{task.task_code}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 font-mono">{task.task_code}</p>
           <p className="font-semibold text-gray-900 leading-snug">{task.title}</p>
         </div>
         <span
@@ -346,7 +346,7 @@ function TaskCard({
       </div>
 
       {/* Meta row */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-3">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-300 mb-3">
         {/* Priority */}
         <span className={clsx('px-2 py-0.5 rounded-full text-xs font-medium', prio.bg, prio.text)}>
           {prio.label}
@@ -358,7 +358,7 @@ function TaskCard({
         </span>
         {/* Estimated minutes */}
         {task.estimated_minutes != null && (
-          <span className="text-gray-400">
+          <span className="text-gray-500 dark:text-gray-400">
             {t('taskQueuePage.estimated')} {formatMinutes(task.estimated_minutes)}
           </span>
         )}
@@ -372,7 +372,7 @@ function TaskCard({
           className={clsx(
             'w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors',
             loading
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? 'bg-gray-200 text-gray-500 dark:text-gray-400 cursor-not-allowed'
               : 'bg-green-600 hover:bg-green-700 text-white active:bg-green-800',
           )}
         >
@@ -393,7 +393,7 @@ function TaskCard({
             className={clsx(
               'flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors',
               loading
-                ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                ? 'bg-gray-200 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                 : 'bg-blue-600 hover:bg-blue-700 text-white active:bg-blue-800',
             )}
           >
@@ -410,7 +410,7 @@ function TaskCard({
             {task.result ?? 'ok'}
           </span>
           {task.actual_minutes != null && (
-            <span className="text-gray-400">
+            <span className="text-gray-500 dark:text-gray-400">
               {formatMinutes(task.actual_minutes)}
             </span>
           )}

@@ -153,33 +153,33 @@ export default function CalculationEnginesPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('calculationEngines.title')}</h1>
-            <p className="text-sm text-gray-500">{t('calculationEngines.subtitle')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('calculationEngines.subtitle')}</p>
           </div>
         </div>
 
         {/* KPI cards */}
         <div className="grid grid-cols-4 gap-3 mt-4">
           <div className="bg-white rounded-xl border border-gray-100 p-3">
-            <div className="text-[10px] text-gray-400 uppercase tracking-wider">{t('calculationEngines.engines')}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('calculationEngines.engines')}</div>
             <div className="text-2xl font-bold text-gray-900">{engines.length}</div>
             <div className="text-xs text-green-600">{healthyCount} {t('calculationEngines.healthy')}</div>
           </div>
           <div className="bg-white rounded-xl border border-gray-100 p-3">
-            <div className="text-[10px] text-gray-400 uppercase tracking-wider">{t('calculationEngines.executions')}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('calculationEngines.executions')}</div>
             <div className="text-2xl font-bold text-gray-900">{totalExecs.toLocaleString()}</div>
-            <div className="text-xs text-gray-400">{t('calculationEngines.totalAccumulated')}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">{t('calculationEngines.totalAccumulated')}</div>
           </div>
           <div className="bg-white rounded-xl border border-gray-100 p-3">
-            <div className="text-[10px] text-gray-400 uppercase tracking-wider">{t('calculationEngines.pipelines')}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('calculationEngines.pipelines')}</div>
             <div className="text-2xl font-bold text-gray-900">{pipelines.length || '4'}</div>
             <div className="text-xs text-indigo-600">{t('calculationEngines.decisionChains')}</div>
           </div>
           <div className="bg-white rounded-xl border border-gray-100 p-3">
-            <div className="text-[10px] text-gray-400 uppercase tracking-wider">{t('system.errors')}</div>
+            <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('system.errors')}</div>
             <div className={`text-2xl font-bold ${errorCount > 0 ? 'text-red-600' : 'text-green-600'}`}>
               {errorCount}
             </div>
-            <div className="text-xs text-gray-400">{t('calculationEngines.enginesWithError')}</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">{t('calculationEngines.enginesWithError')}</div>
           </div>
         </div>
       </div>
@@ -191,7 +191,7 @@ export default function CalculationEnginesPage() {
             key={tabKey}
             onClick={() => setTab(tabKey)}
             className={`flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-              tab === tabKey ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+              tab === tabKey ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}
           >
             {tabKey === 'engines' ? t('calculationEngines.engines') : tabKey === 'pipelines' ? t('calculationEngines.pipelines') : 'DAG'}
@@ -215,22 +215,22 @@ export default function CalculationEnginesPage() {
                   onClick={() => setSelectedEngine(isSelected ? null : eng.engine_code)}
                   className="w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-gray-50 transition-colors"
                 >
-                  <DomainIcon size={18} className="text-gray-400 flex-shrink-0" />
+                  <DomainIcon size={18} className="text-gray-500 dark:text-gray-400 flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm text-gray-900 truncate">{eng.engine_name}</span>
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${DOMAIN_COLORS[eng.domain] || 'bg-gray-100 text-gray-500'}`}>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${DOMAIN_COLORS[eng.domain] || 'bg-gray-100 text-gray-600 dark:text-gray-300'}`}>
                         {eng.domain}
                       </span>
                       {eng.iatf_clause && (
-                        <span className="text-[10px] text-gray-400">IATF {eng.iatf_clause}</span>
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400">IATF {eng.iatf_clause}</span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400 truncate">{eng.description}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{eng.description}</p>
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <HealthIcon size={14} className={health.color} />
-                    <span className="text-xs text-gray-400 w-12 text-right">{eng.execution_count}x</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 w-12 text-right">{eng.execution_count}x</span>
                     {eng.avg_exec_ms != null && (
                       <span className="text-[10px] text-gray-300">{eng.avg_exec_ms}ms</span>
                     )}
@@ -243,21 +243,21 @@ export default function CalculationEnginesPage() {
                   <div className="px-4 pb-4 border-t border-gray-50 pt-3">
                     <div className="grid grid-cols-3 gap-4 mb-3">
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.type')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.type')}</div>
                         <div className="text-xs font-medium">{eng.engine_type}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.sqlObject')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.sqlObject')}</div>
                         <div className="text-xs font-mono text-indigo-600">{eng.primary_object}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.refresh')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.refresh')}</div>
                         <div className="text-xs font-medium">{eng.refresh_mode}</div>
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-4 mb-3">
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.dependencies')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.dependencies')}</div>
                         <div className="text-xs">
                           <span className="text-orange-600">{eng.upstream_count} {t('calculationEngines.upstream')}</span>
                           {' / '}
@@ -265,11 +265,11 @@ export default function CalculationEnginesPage() {
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.lastExecution')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.lastExecution')}</div>
                         <div className="text-xs">{eng.last_execution ? new Date(eng.last_execution).toLocaleString() : t('calculationEngines.never')}</div>
                       </div>
                       <div>
-                        <div className="text-[10px] text-gray-400 mb-1">{t('system.errors')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('system.errors')}</div>
                         <div className={`text-xs font-medium ${eng.error_count > 0 ? 'text-red-600' : 'text-green-600'}`}>
                           {eng.error_count}
                         </div>
@@ -277,7 +277,7 @@ export default function CalculationEnginesPage() {
                     </div>
                     {eng.last_output && (
                       <div className="mb-3">
-                        <div className="text-[10px] text-gray-400 mb-1">{t('calculationEngines.lastResult')}</div>
+                        <div className="text-[10px] text-gray-500 dark:text-gray-400 mb-1">{t('calculationEngines.lastResult')}</div>
                         <div className="text-xs text-gray-600 bg-gray-50 rounded p-2 font-mono">{eng.last_output}</div>
                       </div>
                     )}
@@ -316,11 +316,11 @@ export default function CalculationEnginesPage() {
                     <GitBranch size={16} className="text-indigo-500" />
                     <h3 className="font-semibold text-sm text-gray-900">{pipe.pipeline_name}</h3>
                     {!pipe.is_active && (
-                      <span className="text-[10px] bg-gray-100 text-gray-400 px-1.5 py-0.5 rounded-full">{t('system.inactive')}</span>
+                      <span className="text-[10px] bg-gray-100 text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded-full">{t('system.inactive')}</span>
                     )}
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400">{pipe.execution_count}x</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">{pipe.execution_count}x</span>
                     <button
                       onClick={() => execPipeline.mutate(pipe.pipeline_code)}
                       disabled={!pipe.is_active || execPipeline.isPending}
@@ -331,7 +331,7 @@ export default function CalculationEnginesPage() {
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-400 mb-3">{pipe.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{pipe.description}</p>
 
                 {/* Chain visualization */}
                 <div className="flex items-center gap-1 flex-wrap">
@@ -346,7 +346,7 @@ export default function CalculationEnginesPage() {
                 </div>
 
                 {pipe.trigger_event && (
-                  <div className="mt-2 text-[10px] text-gray-400">
+                  <div className="mt-2 text-[10px] text-gray-500 dark:text-gray-400">
                     {t('calculationEngines.trigger')}: <span className="text-indigo-500 font-mono">{pipe.trigger_event}</span>
                   </div>
                 )}
@@ -363,7 +363,7 @@ export default function CalculationEnginesPage() {
             {t('calculationEngines.dependencyGraph')}
           </h3>
           {dagEdges.length === 0 ? (
-            <p className="text-sm text-gray-400">{t('calculationEngines.loadingDependencies')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('calculationEngines.loadingDependencies')}</p>
           ) : (
             <div className="space-y-1.5">
               {dagEdges.map((edge, i) => (
@@ -379,10 +379,10 @@ export default function CalculationEnginesPage() {
                     {edge.downstream_code}
                   </span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                    edge.dependency_type === 'data' ? 'bg-gray-100 text-gray-500' :
+                    edge.dependency_type === 'data' ? 'bg-gray-100 text-gray-600 dark:text-gray-300' :
                     edge.dependency_type === 'trigger' ? 'bg-amber-100 text-amber-600' :
                     edge.dependency_type === 'enrichment' ? 'bg-purple-100 text-purple-600' :
-                    'bg-gray-100 text-gray-500'
+                    'bg-gray-100 text-gray-600 dark:text-gray-300'
                   }`}>
                     {edge.dependency_type}
                   </span>
@@ -393,7 +393,7 @@ export default function CalculationEnginesPage() {
               ))}
             </div>
           )}
-          <div className="mt-4 text-[10px] text-gray-400">
+          <div className="mt-4 text-[10px] text-gray-500 dark:text-gray-400">
             {dagEdges.length} {t('calculationEngines.dependencies')} | {t('calculationEngines.redCritical')}, {t('calculationEngines.grayEnrichment')}
           </div>
         </div>

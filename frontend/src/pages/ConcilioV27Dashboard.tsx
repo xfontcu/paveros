@@ -146,7 +146,7 @@ export default function ConcilioV27Dashboard() {
             <Shield className="w-7 h-7 text-paver-blue" />
             {t('concilioV27.title')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             {t('concilioV27.complianceStatus')}: {data?.verdict_count} verdicts | {t('concilioV27.migration')} {data?.migration}
           </p>
         </div>
@@ -215,7 +215,7 @@ export default function ConcilioV27Dashboard() {
                     <span className="text-xs font-mono bg-paver-blue text-white px-2 py-0.5 rounded">
                       {v.id}
                     </span>
-                    <span className="text-gray-500">{v.icon}</span>
+                    <span className="text-gray-600 dark:text-gray-300">{v.icon}</span>
                     <span className="font-medium text-gray-900">{t(v.nameKey)}</span>
                     {count !== null && (
                       <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
@@ -231,7 +231,7 @@ export default function ConcilioV27Dashboard() {
                 {isExpanded && (
                   <div className="px-4 pb-3 text-sm text-gray-600 border-t">
                     <p className="mt-2">{t(v.descriptionKey)}</p>
-                    <p className="mt-1 text-xs text-gray-400 font-mono">{v.table}</p>
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 font-mono">{v.table}</p>
                   </div>
                 )}
               </div>
@@ -252,7 +252,7 @@ export default function ConcilioV27Dashboard() {
               <div key={ll.id} className="px-4 py-3 flex items-center justify-between">
                 <div>
                   <p className="font-medium text-gray-900">{ll.title}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-600 dark:text-gray-300">
                     {ll.category} | {ll.source_type} | {ll.author_name}
                   </p>
                 </div>
@@ -295,7 +295,7 @@ function SummaryCard({ title, value, icon, color }: {
 function StatChip({ label, value }: { label: string; value: number }) {
   return (
     <div className="bg-white border rounded-lg px-3 py-2 text-center">
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       <p className="text-lg font-semibold text-gray-800">{value}</p>
     </div>
   )

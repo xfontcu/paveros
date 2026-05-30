@@ -94,7 +94,7 @@ export default function StripDesignIAProposal() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/strip-designs')} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-          <ArrowLeft size={20} className="text-gray-500" />
+          <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
         </button>
         <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
           <Sparkles size={20} className="text-white" />

@@ -49,7 +49,7 @@ const milestoneIcons: Record<string, { icon: typeof CheckCircle; color: string }
   completado: { icon: CheckCircle, color: 'text-green-400' },
   en_curso:   { icon: Clock, color: 'text-orange-400' },
   retrasado:  { icon: AlertTriangle, color: 'text-red-400' },
-  pendiente:  { icon: Target, color: 'text-gray-500' },
+  pendiente:  { icon: Target, color: 'text-gray-600 dark:text-gray-300' },
 }
 
 const docIcons: Record<string, typeof FileText> = {
@@ -85,7 +85,7 @@ export default function ExternalProjectDetail() {
   }
 
   const p = project as Record<string, unknown> | undefined
-  if (!p) return <div className="text-center py-12 text-gray-500">{t('externalProjectDetail.notFound')}</div>
+  if (!p) return <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('externalProjectDetail.notFound')}</div>
 
   const status = String(p.status || 'borrador')
   const stCfg = statusColors[status] || statusColors.borrador
@@ -114,7 +114,7 @@ export default function ExternalProjectDetail() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === td.key
                   ? 'bg-gray-700 text-[#c8a96e] shadow-sm'
-                  : 'text-gray-500 hover:text-gray-300'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-300'
               )}
             >
               <Icon size={14} />
@@ -148,30 +148,30 @@ function TabGeneral({ p }: { p: Record<string, unknown> }) {
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <Card title={t('externalProjectDetail.projectInfo')} icon={<Globe size={18} />}>
         <dl className="space-y-3 text-sm">
-          <div><dt className="text-gray-500 text-xs">{t('common.code')}</dt><dd className="font-medium text-gray-200">{String(p.project_code ?? '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('common.name')}</dt><dd className="font-medium text-gray-200">{String(p.project_name ?? '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('externalProjectDetail.die')}</dt><dd><EntityLink type="die" id={p.die_id as string} label={String(p.die_number || '')} fallback="-" className="font-medium" /></dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('externalProjectDetail.projectType')}</dt><dd className="font-medium text-gray-200">{String(p.project_type || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('externalProjectDetail.deliveryDate')}</dt><dd className="font-medium text-gray-200">{p.delivery_date ? new Date(String(p.delivery_date)).toLocaleDateString('es-ES') : '-'}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('documentDetail.created')}</dt><dd className="font-medium text-gray-200">{p.created_at ? new Date(String(p.created_at)).toLocaleDateString('es-ES') : '-'}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('common.code')}</dt><dd className="font-medium text-gray-200">{String(p.project_code ?? '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('common.name')}</dt><dd className="font-medium text-gray-200">{String(p.project_name ?? '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.die')}</dt><dd><EntityLink type="die" id={p.die_id as string} label={String(p.die_number || '')} fallback="-" className="font-medium" /></dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.projectType')}</dt><dd className="font-medium text-gray-200">{String(p.project_type || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.deliveryDate')}</dt><dd className="font-medium text-gray-200">{p.delivery_date ? new Date(String(p.delivery_date)).toLocaleDateString('es-ES') : '-'}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('documentDetail.created')}</dt><dd className="font-medium text-gray-200">{p.created_at ? new Date(String(p.created_at)).toLocaleDateString('es-ES') : '-'}</dd></div>
         </dl>
       </Card>
 
       <Card title={t('externalProjectDetail.supplier')} icon={<RelIcon size={18} />}>
         <dl className="space-y-3 text-sm">
           <div>
-            <dt className="text-gray-500 text-xs">{t('externalProjectDetail.supplier')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.supplier')}</dt>
             <dd><EntityLink type="supplier" id={p.supplier_id as string} label={String(p.supplier_name || '')} fallback="-" className="font-medium text-gray-200" /></dd>
           </div>
           <div>
-            <dt className="text-gray-500 text-xs">{t('externalProjectDetail.country')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.country')}</dt>
             <dd className="font-medium text-gray-200 flex items-center gap-1.5">
-              <MapPin size={14} className="text-gray-500" />
+              <MapPin size={14} className="text-gray-600 dark:text-gray-300" />
               {String(p.country_name || p.country_code || '-')}
             </dd>
           </div>
           <div>
-            <dt className="text-gray-500 text-xs">{t('externalProjectDetail.relationshipType')}</dt>
+            <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('externalProjectDetail.relationshipType')}</dt>
             <dd className="font-medium text-gray-200 flex items-center gap-1.5">
               <RelIcon size={14} className="text-[#c8a96e]" />
               {relType === 'subcontratista' ? t('externalProjectDetail.subcontractor') : t('externalProjectDetail.supplier')}
@@ -179,14 +179,14 @@ function TabGeneral({ p }: { p: Record<string, unknown> }) {
           </div>
           {relType === 'subcontratista' && (
             <div className="bg-gray-700/30 p-3 rounded-lg">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {t('externalProjectDetail.subcontractorDesc')}
               </p>
             </div>
           )}
           {relType === 'proveedor' && (
             <div className="bg-gray-700/30 p-3 rounded-lg">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {t('externalProjectDetail.supplierDesc')}
               </p>
             </div>
@@ -199,17 +199,17 @@ function TabGeneral({ p }: { p: Record<string, unknown> }) {
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-xs text-gray-500">{t('externalProjectDetail.budget')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('externalProjectDetail.budget')}</p>
               <p className="text-xl font-bold text-gray-200">{budget.toLocaleString('es-ES', { minimumFractionDigits: 2 })} EUR</p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">{t('externalProjectDetail.actualCost')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('externalProjectDetail.actualCost')}</p>
               <p className={clsx('text-xl font-bold', costPct > 100 ? 'text-red-400' : 'text-green-400')}>
                 {actual.toLocaleString('es-ES', { minimumFractionDigits: 2 })} EUR
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500">{t('externalProjectDetail.executedPct')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('externalProjectDetail.executedPct')}</p>
               <p className={clsx('text-xl font-bold', costPct > 100 ? 'text-red-400' : costPct > 80 ? 'text-orange-400' : 'text-green-400')}>
                 {costPct.toFixed(1)}%
               </p>
@@ -249,7 +249,7 @@ function TabHitos({ projectId }: { projectId: string }) {
   return (
     <Card title={`${t('externalProjectDetail.milestones')} (${milestones.length})`} icon={<Target size={18} />}>
       {milestones.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <Target size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('externalProjectDetail.noMilestones')}</p>
         </div>
@@ -278,7 +278,7 @@ function TabHitos({ projectId }: { projectId: string }) {
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-200 text-sm">{String(m.name || `${t('externalProjectDetail.milestone')} ${idx + 1}`)}</h4>
-                      <div className="flex flex-wrap gap-3 mt-1 text-xs text-gray-500">
+                      <div className="flex flex-wrap gap-3 mt-1 text-xs text-gray-600 dark:text-gray-300">
                         <span className="flex items-center gap-1">
                           <Calendar size={10} />
                           {t('externalProjectDetail.planned')}: {m.planned_date ? new Date(String(m.planned_date)).toLocaleDateString('es-ES') : '-'}
@@ -366,7 +366,7 @@ function TabDocumentos({ projectId }: { projectId: string }) {
   return (
     <Card title={`${t('externalProjectDetail.tabDocuments')} (${docs.length})`} icon={<FileText size={18} />}>
       {docs.length === 0 ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <FileText size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('externalProjectDetail.noDocuments')}</p>
         </div>
@@ -375,11 +375,11 @@ function TabDocumentos({ projectId }: { projectId: string }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-700/50">
-                <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.direction')}</th>
-                <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('common.type')}</th>
-                <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('common.name')}</th>
-                <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.version')}</th>
-                <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.date')}</th>
+                <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.direction')}</th>
+                <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('common.type')}</th>
+                <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('common.name')}</th>
+                <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.version')}</th>
+                <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.date')}</th>
               </tr>
             </thead>
             <tbody>
@@ -403,8 +403,8 @@ function TabDocumentos({ projectId }: { projectId: string }) {
                       </span>
                     </td>
                     <td className="px-3 py-2 text-gray-200">{String(doc.name || doc.filename || '-')}</td>
-                    <td className="px-3 py-2 text-gray-400 font-mono text-xs">{String(doc.version || 'v1')}</td>
-                    <td className="px-3 py-2 text-gray-400 text-xs">
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400 font-mono text-xs">{String(doc.version || 'v1')}</td>
+                    <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs">
                       {doc.created_at ? new Date(String(doc.created_at)).toLocaleDateString('es-ES') : '-'}
                     </td>
                   </tr>
@@ -441,7 +441,7 @@ function TabCostes({ projectId }: { projectId: string }) {
       {/* Cost breakdown table */}
       <Card title={t('externalProjectDetail.costBreakdown')} icon={<DollarSign size={18} />}>
         {costs.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-600 dark:text-gray-300">
             <DollarSign size={32} className="mx-auto mb-2 opacity-50" />
             <p className="text-sm">{t('externalProjectDetail.noCostBreakdown')}</p>
           </div>
@@ -451,10 +451,10 @@ function TabCostes({ projectId }: { projectId: string }) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50">
-                    <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.concept')}</th>
-                    <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.estimatedEur')}</th>
-                    <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.actualEur')}</th>
-                    <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('externalProjectDetail.deviation')}</th>
+                    <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.concept')}</th>
+                    <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.estimatedEur')}</th>
+                    <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.actualEur')}</th>
+                    <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('externalProjectDetail.deviation')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -465,7 +465,7 @@ function TabCostes({ projectId }: { projectId: string }) {
                     return (
                       <tr key={idx} className="border-b border-gray-700/20">
                         <td className="px-3 py-2 text-gray-200">{String(c.concept || c.description || '-')}</td>
-                        <td className="px-3 py-2 text-right text-gray-400 font-mono">{est.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</td>
+                        <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400 font-mono">{est.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</td>
                         <td className="px-3 py-2 text-right text-gray-200 font-mono">{act.toLocaleString('es-ES', { minimumFractionDigits: 2 })}</td>
                         <td className="px-3 py-2 text-right">
                           <span className={clsx('font-mono text-xs font-semibold',
@@ -510,17 +510,17 @@ function TabCostes({ projectId }: { projectId: string }) {
               const maxVal = Math.max(est, act, 1)
               return (
                 <div key={idx}>
-                  <p className="text-xs text-gray-400 mb-1">{String(c.concept || c.description || `${t('externalProjectDetail.concept')} ${idx + 1}`)}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{String(c.concept || c.description || `${t('externalProjectDetail.concept')} ${idx + 1}`)}</p>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 w-16">{t('externalProjectDetail.estimated')}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 w-16">{t('externalProjectDetail.estimated')}</span>
                       <div className="flex-1 h-4 bg-gray-700/50 rounded overflow-hidden">
                         <div className="h-full bg-gray-500 rounded" style={{ width: `${(est / maxVal) * 100}%` }} />
                       </div>
-                      <span className="text-xs text-gray-400 font-mono w-20 text-right">{est.toLocaleString('es-ES')}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400 font-mono w-20 text-right">{est.toLocaleString('es-ES')}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-gray-500 w-16">{t('externalProjectDetail.actualShort')}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 w-16">{t('externalProjectDetail.actualShort')}</span>
                       <div className="flex-1 h-4 bg-gray-700/50 rounded overflow-hidden">
                         <div className={clsx('h-full rounded', act > est ? 'bg-red-500/70' : 'bg-[#c8a96e]')}
                           style={{ width: `${(act / maxVal) * 100}%` }} />

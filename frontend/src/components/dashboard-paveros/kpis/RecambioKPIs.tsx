@@ -24,7 +24,7 @@ export default function RecambioKPIs() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-gray-500 py-4">
+      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 py-4">
         <Package size={16} className="animate-pulse" />
         <span className="text-sm">{t('paveros.dashboard.cargandoKpis', 'Cargando KPIs...')}</span>
       </div>
@@ -37,11 +37,11 @@ export default function RecambioKPIs() {
     <div className="bg-gray-900/30 border border-gray-800 rounded-xl p-3">
       <div className="flex items-center gap-2 mb-2">
         <Package size={14} className="text-blue-400" />
-        <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">
+        <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           {t('paveros.dashboard.categoriaRecambio', 'Recambios — resumen')}
         </span>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-600 dark:text-gray-300">
         {t('paveros.dashboard.recambiosDelegado',
           'Vista completa disponible en el panel principal.')}
       </p>

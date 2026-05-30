@@ -29,7 +29,7 @@ const typeBadge: Record<string, string> = {
 }
 
 function RatingStars({ score }: { score: number | null }) {
-  if (!score) return <span className="text-gray-400 text-xs">-</span>
+  if (!score) return <span className="text-gray-500 dark:text-gray-400 text-xs">-</span>
   const full = Math.floor(score)
   const half = score - full >= 0.5
   return (
@@ -109,17 +109,17 @@ export default function SupplierDetail() {
         <div className="bg-white rounded-lg border p-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.code')} *</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.code')} *</label>
               <input value={newForm.code} onChange={e => setNewForm(p => ({ ...p, code: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" placeholder="SUP-028" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.name')} *</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.name')} *</label>
               <input value={newForm.name} onChange={e => setNewForm(p => ({ ...p, name: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.type')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.type')}</label>
               <select value={newForm.supplier_type} onChange={e => setNewForm(p => ({ ...p, supplier_type: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm">
                 <option value="manufacturer">{t('supplierDetail.manufacturer', 'Fabricante')}</option>
@@ -128,57 +128,57 @@ export default function SupplierDetail() {
               </select>
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('supplierDetail.taxId', 'NIF/CIF')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('supplierDetail.taxId', 'NIF/CIF')}</label>
               <input value={newForm.tax_id} onChange={e => setNewForm(p => ({ ...p, tax_id: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.country')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.country')}</label>
               <input value={newForm.country_code} onChange={e => setNewForm(p => ({ ...p, country_code: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" placeholder="ES" maxLength={2} />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.contact')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.contact')}</label>
               <input value={newForm.contact_name} onChange={e => setNewForm(p => ({ ...p, contact_name: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('common.email', 'Email')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('common.email', 'Email')}</label>
               <input value={newForm.contact_email} onChange={e => setNewForm(p => ({ ...p, contact_email: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" type="email" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.phone')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.phone')}</label>
               <input value={newForm.contact_phone} onChange={e => setNewForm(p => ({ ...p, contact_phone: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div className="col-span-2">
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.address')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.address')}</label>
               <input value={newForm.address_line1} onChange={e => setNewForm(p => ({ ...p, address_line1: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.city')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.city')}</label>
               <input value={newForm.city} onChange={e => setNewForm(p => ({ ...p, city: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.postalCode')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.postalCode')}</label>
               <input value={newForm.postal_code} onChange={e => setNewForm(p => ({ ...p, postal_code: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('supplierDetail.leadTimeDays', 'Lead time (días)')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('supplierDetail.leadTimeDays', 'Lead time (días)')}</label>
               <input type="number" value={newForm.lead_time_days} onChange={e => setNewForm(p => ({ ...p, lead_time_days: +e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div>
-              <label className="text-xs text-gray-500 block mb-1">{t('supplierDetail.paymentTerms', 'Plazo pago (días)')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('supplierDetail.paymentTerms', 'Plazo pago (días)')}</label>
               <input type="number" value={newForm.payment_terms_days} onChange={e => setNewForm(p => ({ ...p, payment_terms_days: +e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" />
             </div>
             <div className="col-span-2">
-              <label className="text-xs text-gray-500 block mb-1">{t('suppliers.notes')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.notes')}</label>
               <textarea value={newForm.notes} onChange={e => setNewForm(p => ({ ...p, notes: e.target.value }))}
                 className="w-full border rounded px-3 py-1.5 text-sm" rows={2} />
             </div>
@@ -203,7 +203,7 @@ export default function SupplierDetail() {
     )
   }
 
-  if (isLoading) return <div className="p-8 text-center text-gray-400">{t('common.loading', 'Cargando...')}</div>
+  if (isLoading) return <div className="p-8 text-center text-gray-500 dark:text-gray-400">{t('common.loading', 'Cargando...')}</div>
   if (!supplier) return <div className="p-8 text-center text-red-500">{t('supplierDetail.notFound', 'Proveedor no encontrado')}</div>
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
@@ -236,7 +236,7 @@ export default function SupplierDetail() {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+          <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300 mt-1">
             {supplier.contact_name && <span>{supplier.contact_name}</span>}
             {supplier.contact_email && <span>{supplier.contact_email}</span>}
             {supplier.contact_phone && <span>{supplier.contact_phone}</span>}
@@ -259,7 +259,7 @@ export default function SupplierDetail() {
         {tabs.map(tabItem => (
           <button key={tabItem.key} onClick={() => setTab(tabItem.key)}
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              tab === tabItem.key ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
+              tab === tabItem.key ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}>
             {tabItem.icon} {tabItem.label}
           </button>
@@ -296,7 +296,7 @@ function InfoTab({ supplier }: { supplier: Record<string, unknown> }) {
 
   const Field = ({ label, field, type = 'text', span2 = false }: { label: string; field: string; type?: string; span2?: boolean }) => (
     <div className={span2 ? 'col-span-2' : ''}>
-      <label className="text-xs text-gray-500 block mb-1">{label}</label>
+      <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{label}</label>
       {editing ? (
         <input type={type} value={(form[field] as string) || ''}
           onChange={e => setForm(p => ({ ...p, [field]: type === 'number' ? +e.target.value : e.target.value }))}
@@ -316,7 +316,7 @@ function InfoTab({ supplier }: { supplier: Record<string, unknown> }) {
             className="text-sm text-blue-600 hover:underline">{t('supplierDetail.edit', 'Editar')}</button>
         ) : (
           <div className="flex gap-2">
-            <button onClick={() => setEditing(false)} className="text-sm text-gray-500 hover:underline">{t('common.cancel')}</button>
+            <button onClick={() => setEditing(false)} className="text-sm text-gray-600 dark:text-gray-300 hover:underline">{t('common.cancel')}</button>
             <button onClick={() => {
               const diff: Record<string, unknown> = {}
               for (const k of Object.keys(form)) {
@@ -364,13 +364,13 @@ function InfoTab({ supplier }: { supplier: Record<string, unknown> }) {
           {Boolean(supplier.cert_nadcap) && <span className="bg-green-50 text-green-700 text-xs px-2 py-1 rounded">NADCAP</span>}
           {Boolean(supplier.cert_other) && <span className="bg-blue-50 text-blue-700 text-xs px-2 py-1 rounded">{String(supplier.cert_other)}</span>}
           {!supplier.cert_iso_9001 && !supplier.cert_iso_14001 && !supplier.cert_iatf_16949 && !supplier.cert_nadcap && !supplier.cert_other &&
-            <span className="text-xs text-gray-400">{t('supplierDetail.noCertifications', 'Sin certificaciones registradas')}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{t('supplierDetail.noCertifications', 'Sin certificaciones registradas')}</span>
           }
         </div>
       </div>
 
       <div>
-        <label className="text-xs text-gray-500 block mb-1">{t('suppliers.notes')}</label>
+        <label className="text-xs text-gray-600 dark:text-gray-300 block mb-1">{t('suppliers.notes')}</label>
         {editing ? (
           <textarea value={(form.notes as string) || ''}
             onChange={e => setForm(p => ({ ...p, notes: e.target.value }))}
@@ -458,7 +458,7 @@ function ServicesTab({ supplierId, services }: { supplierId: string; services: R
       )}
 
       {services.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">{t('supplierDetail.noServices', 'Sin servicios registrados')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('supplierDetail.noServices', 'Sin servicios registrados')}</p>
       ) : (
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
@@ -514,9 +514,9 @@ function MaterialsTab({ supplierId }: { supplierId: string }) {
     <div className="bg-white rounded-lg border p-4">
       <h3 className="font-semibold text-gray-800 mb-3">{t('suppliers.tabMaterials')} ({materials.length})</h3>
       {isLoading ? (
-        <p className="text-gray-400 text-sm text-center py-4">{t('common.loading', 'Cargando...')}</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('common.loading', 'Cargando...')}</p>
       ) : materials.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">{t('supplierDetail.noMaterials', 'Sin materiales registrados')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('supplierDetail.noMaterials', 'Sin materiales registrados')}</p>
       ) : (
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-xs text-gray-600 uppercase">
@@ -611,14 +611,14 @@ function RatingsTab({ supplierId, ratings }: { supplierId: string; ratings: Reco
       )}
 
       {ratings.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">{t('supplierDetail.noRatings', 'Sin valoraciones')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('supplierDetail.noRatings', 'Sin valoraciones')}</p>
       ) : (
         <>
           {/* Chart-like visualization */}
           <div className="space-y-2">
             {ratings.slice(0, 10).map((r: Record<string, unknown>, i: number) => (
               <div key={`${r.id || i}`} className="flex items-center gap-3 text-sm border-b pb-2">
-                <span className="w-24 text-xs text-gray-500 shrink-0">
+                <span className="w-24 text-xs text-gray-600 dark:text-gray-300 shrink-0">
                   {r.evaluation_date ? new Date(r.evaluation_date as string).toLocaleDateString('es-ES') : '-'}
                 </span>
                 <div className="flex-1 grid grid-cols-4 gap-2">
@@ -719,7 +719,7 @@ function IncidentsTab({ supplierId, incidents }: { supplierId: string; incidents
       )}
 
       {incidents.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">{t('supplierDetail.noIncidents', 'Sin incidencias registradas')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('supplierDetail.noIncidents', 'Sin incidencias registradas')}</p>
       ) : (
         <div className="space-y-2">
           {incidents.map((inc: Record<string, unknown>, i: number) => (
@@ -731,13 +731,13 @@ function IncidentsTab({ supplierId, incidents }: { supplierId: string; incidents
                 <span className={`px-2 py-0.5 rounded text-xs font-medium ${statusColor[inc.status as string] || 'bg-gray-100'}`}>
                   {t(`supplierDetail.status_${inc.status}`, inc.status as string)}
                 </span>
-                <span className="text-xs text-gray-500 capitalize">{t(`supplierDetail.incidentType_${inc.incident_type}`, inc.incident_type as string)}</span>
-                <span className="ml-auto text-xs text-gray-400">
+                <span className="text-xs text-gray-600 dark:text-gray-300 capitalize">{t(`supplierDetail.incidentType_${inc.incident_type}`, inc.incident_type as string)}</span>
+                <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
                   {inc.created_at ? new Date(inc.created_at as string).toLocaleDateString('es-ES') : ''}
                 </span>
               </div>
               <p className="text-sm text-gray-700">{(inc.description as string) || t('supplierDetail.noDescription', 'Sin descripción')}</p>
-              <div className="flex gap-4 text-xs text-gray-500 mt-1">
+              <div className="flex gap-4 text-xs text-gray-600 dark:text-gray-300 mt-1">
                 {inc.financial_impact_eur != null && Number(inc.financial_impact_eur) > 0 &&
                   <span>{t('supplierDetail.impact', 'Impacto')}: {Number(inc.financial_impact_eur).toFixed(0)} EUR</span>}
                 {inc.production_impact_hours != null && Number(inc.production_impact_hours) > 0 &&
@@ -768,7 +768,7 @@ function EsgTab({ esgScores }: { esgScores: Record<string, unknown>[] }) {
       <h3 className="font-semibold text-gray-800">{t('suppliers.tabEsg')}</h3>
 
       {esgScores.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-4">{t('supplierDetail.noEsgAssessments', 'Sin Evaluaciónes ESG registradas')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('supplierDetail.noEsgAssessments', 'Sin Evaluaciónes ESG registradas')}</p>
       ) : (
         <div className="space-y-3">
           {esgScores.map((e: Record<string, unknown>, i: number) => (
@@ -794,7 +794,7 @@ function EsgTab({ esgScores }: { esgScores: Record<string, unknown>[] }) {
                 {Boolean(e.has_ecodesign) && <span className="bg-green-50 text-green-700 text-xs px-2 py-0.5 rounded">{t('supplierDetail.ecodesign', 'Ecodiseno')}</span>}
                 {Boolean(e.carbon_disclosure) && <span className="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded">Carbon Disclosure</span>}
               </div>
-              {Boolean(e.notes) && <p className="text-xs text-gray-500 mt-1">{String(e.notes)}</p>}
+              {Boolean(e.notes) && <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{String(e.notes)}</p>}
             </div>
           ))}
         </div>

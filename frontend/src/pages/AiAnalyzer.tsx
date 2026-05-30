@@ -246,7 +246,7 @@ export default function AiAnalyzer() {
             {t('aiAnalyzer.history')} ({history.length})
           </button>
           {models.length > 0 && (
-            <div className="hidden sm:flex items-center gap-1 text-[10px] text-gray-400">
+            <div className="hidden sm:flex items-center gap-1 text-[10px] text-gray-500 dark:text-gray-400">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
               {models.length} {t('aiAnalyzer.models')}
             </div>
@@ -286,7 +286,7 @@ export default function AiAnalyzer() {
                   <FileIcon size={24} className="text-green-600" />
                 </div>
                 <p className="text-sm font-medium text-gray-700 truncate">{selectedFile.name}</p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {formatFileSize(selectedFile.size)} &middot; {ext.replace('.', '').toUpperCase()}
                 </p>
                 <button
@@ -299,10 +299,10 @@ export default function AiAnalyzer() {
             ) : (
               <div className="space-y-2">
                 <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center mx-auto">
-                  <Upload size={24} className="text-gray-400" />
+                  <Upload size={24} className="text-gray-500 dark:text-gray-400" />
                 </div>
                 <p className="text-sm font-medium text-gray-600">{t('aiAnalyzer.dragHere')}</p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t('aiAnalyzer.clickToSelect')}
                 </p>
                 <p className="text-[10px] text-gray-300">
@@ -316,7 +316,7 @@ export default function AiAnalyzer() {
           {filePreview && selectedFile && (
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-3 py-2 bg-gray-50 border-b border-gray-100">
-                <span className="text-[10px] font-medium text-gray-500 uppercase">{t('aiAnalyzer.preview')}</span>
+                <span className="text-[10px] font-medium text-gray-600 dark:text-gray-300 uppercase">{t('aiAnalyzer.preview')}</span>
               </div>
               {isImage ? (
                 <div className="p-2">
@@ -361,7 +361,7 @@ export default function AiAnalyzer() {
                       <opt.icon size={12} className="text-paver-blue" />
                       <span className="text-xs font-medium text-gray-700">{opt.label}</span>
                     </div>
-                    <p className="text-[10px] text-gray-400 mt-0.5">{opt.desc}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{opt.desc}</p>
                   </div>
                 </label>
               ))}
@@ -382,7 +382,7 @@ export default function AiAnalyzer() {
               className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-paver-blue/30 resize-none placeholder:text-gray-300"
             />
             <div className="flex items-center justify-between">
-              <p className="text-[10px] text-gray-400">
+              <p className="text-[10px] text-gray-500 dark:text-gray-400">
                 {selectedFile
                   ? t('aiAnalyzer.readyToAnalyze', { name: selectedFile.name })
                   : t('aiAnalyzer.selectFileFirst')}
@@ -394,7 +394,7 @@ export default function AiAnalyzer() {
                   'flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all',
                   selectedFile && !loading
                     ? 'bg-paver-blue text-white hover:bg-paver-blue/90 shadow-sm'
-                    : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    : 'bg-gray-100 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                 )}
               >
                 {loading ? (
@@ -419,7 +419,7 @@ export default function AiAnalyzer() {
               <p className="text-sm font-medium text-gray-700">
                 {t('aiAnalyzer.analyzing')} {selectedFile?.name}...
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                 {t('aiAnalyzer.model')}: {MODEL_OPTIONS.find(o => o.value === model)?.label || model}
                 {model === '32b' && ` — ${t('aiAnalyzer.mayTakeSeveral')}`}
               </p>
@@ -447,7 +447,7 @@ export default function AiAnalyzer() {
                   <Brain size={16} className="text-paver-blue" />
                   <span className="text-sm font-semibold text-gray-700">{t('aiAnalyzer.result')}</span>
                 </div>
-                <div className="flex items-center gap-3 text-[10px] text-gray-400">
+                <div className="flex items-center gap-3 text-[10px] text-gray-500 dark:text-gray-400">
                   <span className="bg-paver-blue/10 text-paver-blue px-2 py-0.5 rounded font-medium">
                     {result.modelUsed}
                   </span>
@@ -465,12 +465,12 @@ export default function AiAnalyzer() {
                 </div>
               </div>
               <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-                <span className="text-[10px] text-gray-400">
+                <span className="text-[10px] text-gray-500 dark:text-gray-400">
                   {result.fileName} &middot; {new Date(result.timestamp).toLocaleString('es-ES')}
                 </span>
                 <button
                   onClick={clearAll}
-                  className="text-xs text-gray-500 hover:text-paver-blue flex items-center gap-1"
+                  className="text-xs text-gray-600 dark:text-gray-300 hover:text-paver-blue flex items-center gap-1"
                 >
                   <RotateCcw size={10} />
                   {t('aiAnalyzer.newAnalysis')}
@@ -484,7 +484,7 @@ export default function AiAnalyzer() {
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-4 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Clock size={14} className="text-gray-500" />
+                  <Clock size={14} className="text-gray-600 dark:text-gray-300" />
                   <span className="text-sm font-semibold text-gray-700">{t('aiAnalyzer.historyTitle')}</span>
                 </div>
                 {history.length > 0 && (
@@ -498,7 +498,7 @@ export default function AiAnalyzer() {
                 )}
               </div>
               {history.length === 0 ? (
-                <div className="p-6 text-center text-sm text-gray-400">
+                <div className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">
                   {t('aiAnalyzer.noHistory')}
                 </div>
               ) : (
@@ -511,15 +511,15 @@ export default function AiAnalyzer() {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-medium text-gray-700 truncate">{item.fileName}</span>
-                        <span className="text-[10px] text-gray-400 flex-shrink-0 ml-2">
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400 flex-shrink-0 ml-2">
                           {new Date(item.timestamp).toLocaleDateString('es-ES')}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] bg-gray-100 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 rounded">
                           {item.modelUsed}
                         </span>
-                        <span className="text-[10px] text-gray-400 truncate">{item.question}</span>
+                        <span className="text-[10px] text-gray-500 dark:text-gray-400 truncate">{item.question}</span>
                       </div>
                     </button>
                   ))}
@@ -535,7 +535,7 @@ export default function AiAnalyzer() {
                 <Brain size={32} className="text-gray-300" />
               </div>
               <h3 className="text-lg font-semibold text-gray-600 mb-2">{t('aiAnalyzer.placeholder')}</h3>
-              <p className="text-sm text-gray-400 max-w-md mx-auto mb-6">
+              <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-6">
                 {t('aiAnalyzer.placeholderText')}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-lg mx-auto">
@@ -547,7 +547,7 @@ export default function AiAnalyzer() {
                 ].map((item) => (
                   <div key={item.ext} className="bg-gray-50 rounded-lg p-3 text-center">
                     <span className="text-xs font-bold text-paver-blue">{item.ext}</span>
-                    <p className="text-[10px] text-gray-400 mt-0.5">{item.desc}</p>
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{item.desc}</p>
                   </div>
                 ))}
               </div>

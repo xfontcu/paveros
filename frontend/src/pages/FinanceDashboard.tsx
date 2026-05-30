@@ -55,7 +55,7 @@ function fmtEur(v: number | undefined | null): string {
 }
 
 function costVarianceColor(est: number, actual: number): string {
-  if (est <= 0) return 'text-gray-400'
+  if (est <= 0) return 'text-gray-500 dark:text-gray-400'
   const ratio = actual / est
   if (ratio <= 1.0) return 'text-green-400'
   if (ratio <= 1.15) return 'text-yellow-400'
@@ -196,13 +196,13 @@ export default function FinanceDashboard() {
           <h1 className="text-2xl font-bold text-gray-100">{t('financeDashboard.title')}</h1>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-600 dark:text-gray-300">
             {t('financeDashboard.updated')}: {lastRefresh.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
           </span>
           <button
             onClick={fetchAll}
             disabled={loading}
-            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors"
+            className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors"
             aria-label={t('financeDashboard.refreshButton')}
           >
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
@@ -217,7 +217,7 @@ export default function FinanceDashboard() {
           return (
             <div key={kc.label} className={clsx('rounded-2xl border p-5', kc.bg, kc.border)}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-semibold text-gray-400">{kc.label}</span>
+                <span className="text-sm font-semibold text-gray-500 dark:text-gray-400">{kc.label}</span>
                 <Icon size={22} className={kc.color} />
               </div>
               <p className={clsx('text-3xl font-bold', kc.color)}>{kc.value}</p>
@@ -230,12 +230,12 @@ export default function FinanceDashboard() {
       <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
         <h2 className="text-base font-semibold text-gray-300 mb-4">{t('financeDashboard.ofCostTitle')}</h2>
         {ofCosts.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">{t('financeDashboard.noCostData')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('financeDashboard.noCostData')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                   <th className="py-2 text-left">{t('financeDashboard.wo')}</th>
                   <th className="py-2 text-left">{t('financeDashboard.description')}</th>
                   <th className="py-2 text-right">{t('financeDashboard.estimated')}</th>
@@ -252,7 +252,7 @@ export default function FinanceDashboard() {
                     <tr key={of.id} className={clsx('border-b border-gray-800/50', costVarianceBg(of.estimated_cost_eur, of.actual_cost_eur))}>
                       <td className="py-2 text-[#c8a96e] font-medium">{of.of_number ?? of.id}</td>
                       <td className="py-2 text-gray-300 truncate max-w-[200px]">{of.title ?? '-'}</td>
-                      <td className="py-2 text-right text-gray-400">{fmtEur(of.estimated_cost_eur)}</td>
+                      <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(of.estimated_cost_eur)}</td>
                       <td className={clsx('py-2 text-right font-medium', costVarianceColor(of.estimated_cost_eur, of.actual_cost_eur))}>
                         {fmtEur(of.actual_cost_eur)}
                       </td>
@@ -280,12 +280,12 @@ export default function FinanceDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('financeDashboard.quotationsTitle')}</h2>
           {quotations.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('financeDashboard.noQuotations')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('financeDashboard.noQuotations')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('financeDashboard.quotation')}</th>
                     <th className="py-2 text-left">{t('financeDashboard.customer')}</th>
                     <th className="py-2 text-right">{t('financeDashboard.amount')}</th>
@@ -298,7 +298,7 @@ export default function FinanceDashboard() {
                     <tr key={q.id} className="border-b border-gray-800/50 hover:bg-gray-800/30">
                       <td className="py-2 text-[#c8a96e] font-medium">{q.quotation_number ?? q.id}</td>
                       <td className="py-2 text-gray-300 truncate max-w-[150px]">{q.customer_name ?? q.title}</td>
-                      <td className="py-2 text-right text-gray-400">{fmtEur(q.total_amount)}</td>
+                      <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(q.total_amount)}</td>
                       <td className="py-2 text-right">
                         {q.margin_pct != null ? (
                           <span className={clsx('font-medium', (q.margin_pct ?? 0) >= 20 ? 'text-green-400' : (q.margin_pct ?? 0) >= 10 ? 'text-yellow-400' : 'text-red-400')}>
@@ -323,12 +323,12 @@ export default function FinanceDashboard() {
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
           <h2 className="text-base font-semibold text-gray-300 mb-4">{t('financeDashboard.projectsTitle')}</h2>
           {projects.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('financeDashboard.noProjects')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('financeDashboard.noProjects')}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-gray-500 text-xs uppercase border-b border-gray-700">
+                  <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700">
                     <th className="py-2 text-left">{t('financeDashboard.project')}</th>
                     <th className="py-2 text-left">{t('financeDashboard.customer')}</th>
                     <th className="py-2 text-right">{t('financeDashboard.budget')}</th>
@@ -343,7 +343,7 @@ export default function FinanceDashboard() {
                       <tr key={p.id} className={clsx('border-b border-gray-800/50', over ? 'bg-red-900/10' : 'hover:bg-gray-800/30')}>
                         <td className="py-2 text-[#c8a96e] font-medium truncate max-w-[150px]">{p.project_name}</td>
                         <td className="py-2 text-gray-300 truncate max-w-[120px]">{p.client_name ?? '-'}</td>
-                        <td className="py-2 text-right text-gray-400">{fmtEur(p.budget_eur)}</td>
+                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">{fmtEur(p.budget_eur)}</td>
                         <td className={clsx('py-2 text-right font-medium', over ? 'text-red-400' : 'text-green-400')}>
                           {fmtEur(p.actual_cost_eur)}
                         </td>

@@ -88,7 +88,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload?.length) return null
   return (
     <div className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 shadow-xl text-xs">
-      <p className="text-gray-400 mb-1 font-medium">{label}</p>
+      <p className="text-gray-500 dark:text-gray-400 mb-1 font-medium">{label}</p>
       {payload.map((p, i) => (
         <p key={i} style={{ color: p.color }} className="font-mono">
           {p.name}: {typeof p.value === 'number' ? p.value.toLocaleString('es-ES') : p.value}
@@ -162,7 +162,7 @@ export default function DynamicChart({ config, variant = 'dark' }: { config: Cha
 
   if (!chartData.length) {
     return (
-      <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 text-center text-gray-400 text-sm">
+      <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 text-center text-gray-500 dark:text-gray-400 text-sm">
         Sin datos para generar el grafico
       </div>
     )
@@ -346,8 +346,8 @@ export default function DynamicChart({ config, variant = 'dark' }: { config: Cha
       <div className="mb-3 flex items-start justify-between">
         <div>
           <h3 className={`text-sm font-semibold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>{title}</h3>
-          {summary && <p className={`text-xs mt-0.5 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{summary}</p>}
-          <div className={`flex items-center gap-3 mt-1 text-[10px] ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
+          {summary && <p className={`text-xs mt-0.5 ${isDark ? 'text-gray-500 dark:text-gray-400' : 'text-gray-600 dark:text-gray-300'}`}>{summary}</p>}
+          <div className={`flex items-center gap-3 mt-1 text-[10px] ${isDark ? 'text-gray-600 dark:text-gray-300' : 'text-gray-500 dark:text-gray-400'}`}>
             <span className="uppercase font-medium">{chart_type}</span>
             {config.row_count != null && <span>{config.row_count} registros</span>}
           </div>
@@ -357,14 +357,14 @@ export default function DynamicChart({ config, variant = 'dark' }: { config: Cha
           <button
             onClick={handleDownload}
             title="Descargar PNG"
-            className={`p-1.5 rounded-lg transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-400 hover:text-gray-200' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-700'}`}
+            className={`p-1.5 rounded-lg transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200' : 'hover:bg-gray-100 text-gray-500 dark:text-gray-400 hover:text-gray-700'}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           </button>
           <button
             onClick={handlePrint}
             title="Imprimir"
-            className={`p-1.5 rounded-lg transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-400 hover:text-gray-200' : 'hover:bg-gray-100 text-gray-400 hover:text-gray-700'}`}
+            className={`p-1.5 rounded-lg transition-colors ${isDark ? 'hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200' : 'hover:bg-gray-100 text-gray-500 dark:text-gray-400 hover:text-gray-700'}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           </button>

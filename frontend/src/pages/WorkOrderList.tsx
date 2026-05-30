@@ -183,7 +183,7 @@ export default function WorkOrderList() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-500">
+          <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('workOrderList.filters')}</span>
           </div>
@@ -234,7 +234,7 @@ export default function WorkOrderList() {
           </select>
 
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
             <input
               type="text"
               value={searchQuery}
@@ -256,7 +256,7 @@ export default function WorkOrderList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
             <ClipboardList size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('workOrderList.noWorkOrders')}</p>
           </div>
@@ -320,7 +320,7 @@ export default function WorkOrderList() {
                     <TypeBadge type={wo.maintenance_type} config={typeConfig} />
                     <PriorityDot priority={wo.priority} config={priorityConfig} />
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-xs text-gray-500">
+                  <div className="grid grid-cols-2 gap-1 text-xs text-gray-600 dark:text-gray-300">
                     <span>{t('workOrderList.dieLabel')} <span className="font-mono text-gray-700">{wo.die_number || '-'}</span></span>
                     <span>{t('workOrderList.assignedLabel')} <span className="text-gray-700">{wo.assigned_to_name || '-'}</span></span>
                     <span>{t('workOrderList.dateLabel')} <span className="text-gray-700">{wo.scheduled_date ? new Date(wo.scheduled_date).toLocaleDateString('es-ES') : '-'}</span></span>
@@ -381,7 +381,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: React.ComponentTy
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-800">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )
@@ -408,7 +408,7 @@ function PriorityDot({ priority, config }: { priority: number; config: Record<nu
 
 function TypeBadge({ type, config }: { type: string; config: Record<string, { label: string; color: string; icon: typeof Wrench }> }) {
   const cfg = config[type]
-  if (!cfg) return <span className="text-xs text-gray-500">{type}</span>
+  if (!cfg) return <span className="text-xs text-gray-600 dark:text-gray-300">{type}</span>
   const Icon = cfg.icon
   return (
     <span className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium', cfg.color)}>

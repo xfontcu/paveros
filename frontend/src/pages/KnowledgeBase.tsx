@@ -113,7 +113,7 @@ export default function KnowledgeBase() {
 
       {/* Search bar (prominent) */}
       <div className="relative">
-        <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           value={searchQuery}
@@ -126,7 +126,7 @@ export default function KnowledgeBase() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-500">
+          <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('filters')}</span>
           </div>
@@ -185,7 +185,7 @@ export default function KnowledgeBase() {
           </svg>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+        <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
           <BookOpen size={40} className="mb-3 opacity-50" />
           <p className="text-sm">{t('noResults')}</p>
         </div>
@@ -260,7 +260,7 @@ function KnowledgeCard({ item, onClick }: { item: KnowledgeItem; onClick: () => 
       </div>
 
       {excerpt && (
-        <p className="text-xs text-gray-500 mb-3 line-clamp-3">{excerpt}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 mb-3 line-clamp-3">{excerpt}</p>
       )}
 
       <div className="flex items-center justify-between">
@@ -273,10 +273,10 @@ function KnowledgeCard({ item, onClick }: { item: KnowledgeItem; onClick: () => 
             />
           ))}
           {item.rating_count != null && item.rating_count > 0 && (
-            <span className="text-xs text-gray-400 ml-1">({item.rating_count})</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">({item.rating_count})</span>
           )}
         </div>
-        <span className="text-xs text-gray-400">
+        <span className="text-xs text-gray-500 dark:text-gray-400">
           {new Date(item.created_at).toLocaleDateString('es-ES')}
         </span>
       </div>

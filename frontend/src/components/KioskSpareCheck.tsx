@@ -80,10 +80,10 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
             <Package size={24} className="text-blue-400" />
             <div>
               <h2 className="text-lg font-bold text-white">Recambios Troquel</h2>
-              <p className="text-sm text-gray-400">{dieName || dieId}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{dieName || dieId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-gray-800 rounded-lg text-gray-400" aria-label="Cerrar">
+          <button onClick={onClose} className="p-2 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>
@@ -91,7 +91,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {loading && (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-gray-600 dark:text-gray-300">
               <RefreshCw size={24} className="animate-spin inline mr-2" /> Consultando stock...
             </div>
           )}
@@ -101,7 +101,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
           )}
 
           {!loading && components.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-gray-600 dark:text-gray-300">
               No hay componentes de desgaste (clase A/B) para este troquel.
             </div>
           )}
@@ -129,7 +129,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
                         <span className="text-white font-semibold text-base">
                           {comp.readable_name || comp.component_category}
                         </span>
-                        <span className="text-gray-500 text-xs font-mono">{comp.position_code}</span>
+                        <span className="text-gray-600 dark:text-gray-300 text-xs font-mono">{comp.position_code}</span>
                       </div>
                     </div>
                   </div>
@@ -142,7 +142,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
                       }`}>
                         {comp.available_count}
                       </span>
-                      <span className="text-sm text-gray-500 ml-1">uds</span>
+                      <span className="text-sm text-gray-600 dark:text-gray-300 ml-1">uds</span>
                     </div>
 
                     {/* Action button — kiosk sized (big, touch-friendly) */}
@@ -159,7 +159,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
 
                 {/* Location info */}
                 {comp.locations && (
-                  <div className="flex items-center gap-1 mt-2 text-xs text-gray-400">
+                  <div className="flex items-center gap-1 mt-2 text-xs text-gray-500 dark:text-gray-400">
                     <MapPin size={12} /> {comp.locations}
                   </div>
                 )}
@@ -183,11 +183,11 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
                 <Wrench size={20} className="text-blue-400" />
                 Registrar Cambio
               </h3>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 Componente: <span className="text-white font-medium">{changeModal.readable_name} ({changeModal.position_code})</span>
               </p>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">Motivo</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">Motivo</label>
                 <select
                   value={changeReason}
                   onChange={e => setChangeReason(e.target.value)}
@@ -203,7 +203,7 @@ export default function KioskSpareCheck({ dieId, dieName, onClose }: KioskSpareC
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setChangeModal(null)}
-                  className="flex-1 px-4 py-3 rounded-xl bg-gray-800 text-gray-400 hover:bg-gray-700 text-base"
+                  className="flex-1 px-4 py-3 rounded-xl bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 text-base"
                 >
                   Cancelar
                 </button>

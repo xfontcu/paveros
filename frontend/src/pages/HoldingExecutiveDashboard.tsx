@@ -46,10 +46,10 @@ function KpiCard({
     <div className={`bg-white border rounded-xl p-4 ${color}`}>
       <div className="flex items-center gap-2 mb-1">
         <Icon size={16} className={color.replace('border-', 'text-').replace('-200', '-600')} />
-        <span className="text-xs text-gray-500">{label}</span>
+        <span className="text-xs text-gray-600 dark:text-gray-300">{label}</span>
       </div>
       <div className="text-2xl font-bold text-gray-900">{String(value ?? '-')}</div>
-      {sub && <div className="text-xs text-gray-400 mt-0.5">{sub}</div>}
+      {sub && <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{sub}</div>}
     </div>
   )
 }
@@ -107,7 +107,7 @@ export default function HoldingExecutiveDashboard() {
         {isLoading ? (
           <div className="h-48 bg-gray-100 animate-pulse rounded-xl" />
         ) : companies.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-12">Sin datos</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-12">Sin datos</p>
         ) : (
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
@@ -130,22 +130,22 @@ export default function HoldingExecutiveDashboard() {
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Empresa</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Máquinas</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">OFs 30d</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">OEE %</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Scrap %</th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wide">Cola Holding</th>
+              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Empresa</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Máquinas</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">OFs 30d</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">OEE %</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Scrap %</th>
+              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide">Cola Holding</th>
             </tr>
           </thead>
           <tbody>
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-400 text-sm">Cargando...</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400 text-sm">Cargando...</td>
               </tr>
             ) : companies.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-400 text-sm">Sin datos</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400 text-sm">Sin datos</td>
               </tr>
             ) : (
               companies.map((c, i) => (

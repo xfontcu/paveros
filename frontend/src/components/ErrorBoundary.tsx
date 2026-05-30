@@ -90,7 +90,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">Algo ha ido mal</h1>
-              <p className="text-sm text-gray-400">PaverBD ha encontrado un error inesperado</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">PaverBD ha encontrado un error inesperado</p>
             </div>
           </div>
 
@@ -125,7 +125,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <div className="border-t border-gray-700 pt-4">
               <button
                 onClick={this.toggleDetails}
-                className="flex items-center gap-2 text-xs text-gray-500 hover:text-paver-gold transition-colors w-full"
+                className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 hover:text-paver-gold transition-colors w-full"
               >
                 {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 Detalles del error (desarrolladores)
@@ -143,7 +143,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   {/* Stack trace */}
                   {error.stack && (
                     <div className="p-3 bg-gray-800 border border-gray-700 rounded-lg max-h-48 overflow-y-auto">
-                      <p className="text-[10px] font-mono text-gray-400 whitespace-pre-wrap break-all">
+                      <p className="text-[10px] font-mono text-gray-500 dark:text-gray-400 whitespace-pre-wrap break-all">
                         {error.stack}
                       </p>
                     </div>
@@ -152,8 +152,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                   {/* Component stack */}
                   {errorInfo?.componentStack && (
                     <div className="p-3 bg-gray-800 border border-gray-700 rounded-lg max-h-36 overflow-y-auto">
-                      <p className="text-[10px] text-gray-500 mb-1 font-semibold">Component Stack:</p>
-                      <p className="text-[10px] font-mono text-gray-400 whitespace-pre-wrap break-all">
+                      <p className="text-[10px] text-gray-600 dark:text-gray-300 mb-1 font-semibold">Component Stack:</p>
+                      <p className="text-[10px] font-mono text-gray-500 dark:text-gray-400 whitespace-pre-wrap break-all">
                         {errorInfo.componentStack}
                       </p>
                     </div>

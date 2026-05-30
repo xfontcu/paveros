@@ -73,7 +73,7 @@ const COST_TYPE_COLORS: Record<string, string> = {
 function InfoRow({ label, value }: { label: string; value: string | number | null | undefined }) {
   return (
     <div className="flex justify-between py-2 border-b border-gray-800/50">
-      <span className="text-sm text-gray-400">{label}</span>
+      <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       <span className="text-sm text-white font-medium">{value ?? '-'}</span>
     </div>
   )
@@ -88,7 +88,7 @@ function formatEur(value: number | null | undefined): string {
 function CostPieChart({ data }: { data: { type: string; amount: number }[] }) {
   const total = data.reduce((s, d) => s + d.amount, 0)
   const { t } = useTranslation()
-  if (total === 0) return <div className="text-center py-8 text-gray-500">{t('sparePartDetail.noCostData')}</div>
+  if (total === 0) return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noCostData')}</div>
 
   const items = data.filter(d => d.amount > 0).sort((a, b) => b.amount - a.amount)
 
@@ -113,7 +113,7 @@ function CostPieChart({ data }: { data: { type: string; amount: number }[] }) {
           {items.map(item => (
             <div key={item.type} className="flex items-center gap-1.5">
               <div className={`w-3 h-3 rounded-full ${COST_TYPE_COLORS[item.type] || 'bg-gray-500'}`} />
-              <span className="text-xs text-gray-400">{t(COST_TYPE_LABEL_KEYS[item.type] || item.type)}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{t(COST_TYPE_LABEL_KEYS[item.type] || item.type)}</span>
               <span className="text-xs text-white font-medium">{formatEur(item.amount)}</span>
               <span className="text-xs text-gray-600">({((item.amount / total) * 100).toFixed(0)}%)</span>
             </div>
@@ -181,30 +181,30 @@ function AddCostModal({ spareId, onClose, onAdded }: { spareId: string; onClose:
       <div className="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-md space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white flex items-center gap-2"><PlusCircle size={18} className="text-cyan-400" /> {t('sparePartDetail.addCost')}</h3>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-300" aria-label={t('common.close')}><X size={18} /></button>
+          <button onClick={onClose} className="text-gray-600 dark:text-gray-300 hover:text-gray-300" aria-label={t('common.close')}><X size={18} /></button>
         </div>
 
         {error && <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/30 rounded-lg p-2">{error}</div>}
 
         <div className="space-y-3">
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('sparePartDetail.costType')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('sparePartDetail.costType')}</label>
             <select value={costType} onChange={e => setCostType(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white">
               {Object.entries(COST_TYPE_LABEL_KEYS).map(([k, lk]) => <option key={k} value={k}>{t(lk)}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('common.description')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('common.description')}</label>
             <input type="text" value={description} onChange={e => setDescription(e.target.value)} placeholder={t('sparePartDetail.descriptionPlaceholder')} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600" />
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('sparePartDetail.amountEur')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('sparePartDetail.amountEur')}</label>
             <input type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0.00" className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="flex items-center gap-1 mb-1">
-                <label className="text-xs text-gray-400">{t('sparePartDetail.sourceWo')}</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400">{t('sparePartDetail.sourceWo')}</label>
                 <GoToMaster path="/work-orders" title={t('sparePartDetail.workOrders')} />
                 <AddNewButton path="/work-orders?new=true" title={t('sparePartDetail.workOrder')} />
               </div>
@@ -217,7 +217,7 @@ function AddCostModal({ spareId, onClose, onAdded }: { spareId: string; onClose:
               </div>
             </div>
             <div>
-              <label className="text-xs text-gray-400 block mb-1">{t('sparePartDetail.sourceSubcontract')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('sparePartDetail.sourceSubcontract')}</label>
               <div className="flex gap-2 items-center">
                 <select value={sourceSubcontractId} onChange={e => setSourceSubcontractId(e.target.value)} className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white text-xs">
                   <option value="">-- {t('common.select')} --</option>
@@ -230,7 +230,7 @@ function AddCostModal({ spareId, onClose, onAdded }: { spareId: string; onClose:
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={onClose} className="px-4 py-2 text-sm rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700">{t('common.cancel')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm rounded-lg bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700">{t('common.cancel')}</button>
           <button onClick={handleSave} disabled={saving} className="px-4 py-2 text-sm rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-50 flex items-center gap-1">
             {saving ? <RefreshCw size={14} className="animate-spin" /> : <PlusCircle size={14} />}
             {t('common.save')}
@@ -264,8 +264,8 @@ function CostesTab({ spareId }: { spareId: string }) {
 
   useEffect(() => { loadCosts() }, [loadCosts])
 
-  if (loading) return <div className="text-center py-8 text-gray-500"><RefreshCw className="animate-spin inline mr-2" size={16} /> {t('sparePartDetail.loadingCosts')}</div>
-  if (!costData) return <div className="text-center py-8 text-gray-500">{t('sparePartDetail.noCostData')}</div>
+  if (loading) return <div className="text-center py-8 text-gray-600 dark:text-gray-300"><RefreshCw className="animate-spin inline mr-2" size={16} /> {t('sparePartDetail.loadingCosts')}</div>
+  if (!costData) return <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noCostData')}</div>
 
   const summary = costData.summary || {}
   const entries = costData.entries || []
@@ -296,7 +296,7 @@ function CostesTab({ spareId }: { spareId: string }) {
         <div className="grid grid-cols-5 gap-2 mt-3">
           {pieData.map(d => (
             <div key={d.type} className="text-center">
-              <div className="text-xs text-gray-500">{t(COST_TYPE_LABEL_KEYS[d.type] || d.type)}</div>
+              <div className="text-xs text-gray-600 dark:text-gray-300">{t(COST_TYPE_LABEL_KEYS[d.type] || d.type)}</div>
               <div className="text-sm font-medium text-white">{formatEur(d.amount)}</div>
             </div>
           ))}
@@ -325,7 +325,7 @@ function CostesTab({ spareId }: { spareId: string }) {
                 <div className={`w-3 h-3 rounded-full mt-1.5 flex-shrink-0 ${COST_TYPE_COLORS[entry.cost_type] || 'bg-gray-500'}`} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-medium text-gray-400 uppercase">{t(COST_TYPE_LABEL_KEYS[entry.cost_type] || entry.cost_type)}</span>
+                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">{t(COST_TYPE_LABEL_KEYS[entry.cost_type] || entry.cost_type)}</span>
                     <span className="text-sm font-medium text-cyan-300">{formatEur(entry.amount_eur)} EUR</span>
                   </div>
                   <p className="text-sm text-white mt-0.5">{entry.description}</p>
@@ -347,7 +347,7 @@ function CostesTab({ spareId }: { spareId: string }) {
             )
           })}
           {entries.length === 0 && (
-            <div className="text-center py-6 text-gray-500">{t('sparePartDetail.noCostEntries')}</div>
+            <div className="text-center py-6 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noCostEntries')}</div>
           )}
         </div>
       </div>
@@ -443,7 +443,7 @@ export default function SparePartDetail() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64 text-gray-500">
+      <div className="flex items-center justify-center h-64 text-gray-600 dark:text-gray-300">
         <RefreshCw className="animate-spin mr-2" size={20} /> {t('common.loading')}
       </div>
     )
@@ -456,7 +456,7 @@ export default function SparePartDetail() {
           <ArrowLeft size={16} /> {t('common.back')}
         </button>
         {error && <div className="mt-4 text-red-400">{error}</div>}
-        <p className="mt-4 text-gray-500">{t('sparePartDetail.notFound')}</p>
+        <p className="mt-4 text-gray-600 dark:text-gray-300">{t('sparePartDetail.notFound')}</p>
       </div>
     )
   }
@@ -477,11 +477,11 @@ export default function SparePartDetail() {
             <span className="font-mono text-2xl text-cyan-300">{v64}</span>
           </h1>
           <div className="flex items-center gap-3 mt-1 flex-wrap">
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               {spare.component_name} ({t(CATEGORY_LABEL_KEYS[spare.comp_cat] || spare.comp_cat)})
             </span>
             <span className="text-gray-600">|</span>
-            <span className="text-sm text-gray-400 flex items-center gap-1">{t('sparePartDetail.die')}: <EntityLink type="die" id={spare.die_id} label={spare.die_name || spare.die_number} className="text-cyan-300 hover:text-cyan-100" /></span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">{t('sparePartDetail.die')}: <EntityLink type="die" id={spare.die_id} label={spare.die_name || spare.die_number} className="text-cyan-300 hover:text-cyan-100" /></span>
             {spare.wear_class && (
               <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${WEAR_CLASS_STYLES[spare.wear_class] || WEAR_CLASS_STYLES.C}`}>
                 {spare.wear_class} - {t(WEAR_CLASS_LABEL_KEYS[spare.wear_class] || 'sparePartDetail.wearUnclassified')}
@@ -529,7 +529,7 @@ export default function SparePartDetail() {
       {lifePct != null && (
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-400 flex items-center gap-1"><Gauge size={14} /> {t('sparePartDetail.lifeRemaining')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1"><Gauge size={14} /> {t('sparePartDetail.lifeRemaining')}</span>
             <span className={`text-lg font-bold ${lifePct < 20 ? 'text-red-400' : lifePct < 50 ? 'text-yellow-400' : 'text-green-400'}`}>
               {lifePct.toFixed(1)}%
             </span>
@@ -540,7 +540,7 @@ export default function SparePartDetail() {
               style={{ width: `${Math.max(0, Math.min(100, lifePct))}%` }}
             />
           </div>
-          <div className="flex justify-between text-xs text-gray-500 mt-1">
+          <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mt-1">
             <span>{Number(spare.current_strokes || 0).toLocaleString()} {t('sparePartDetail.currentStrokes')}</span>
             <span>{Number(spare.max_strokes || 0).toLocaleString()} max</span>
           </div>
@@ -551,7 +551,7 @@ export default function SparePartDetail() {
       {spare.stock_total != null && (
         <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm text-gray-400 flex items-center gap-1"><Package size={14} /> {t('sparePartDetail.warehouseStock')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1"><Package size={14} /> {t('sparePartDetail.warehouseStock')}</span>
             <span className={`text-xs px-2 py-0.5 rounded font-medium ${
               spare.stock_vs_min === 'CRITICO' ? 'bg-red-500/20 text-red-300' :
               spare.stock_vs_min === 'BAJO' ? 'bg-amber-500/20 text-amber-300' :
@@ -561,23 +561,23 @@ export default function SparePartDetail() {
           <div className="grid grid-cols-4 gap-3">
             <div className="text-center p-2 bg-green-500/10 rounded-lg border border-green-500/20">
               <div className="text-lg font-bold text-green-300">{spare.stock_disponible ?? 0}</div>
-              <div className="text-[10px] text-gray-500 uppercase">{t('sparePartDetail.available')}</div>
+              <div className="text-[10px] text-gray-600 dark:text-gray-300 uppercase">{t('sparePartDetail.available')}</div>
             </div>
             <div className="text-center p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
               <div className="text-lg font-bold text-blue-300">{spare.stock_montado ?? 0}</div>
-              <div className="text-[10px] text-gray-500 uppercase">{t('sparePartDetail.mounted')}</div>
+              <div className="text-[10px] text-gray-600 dark:text-gray-300 uppercase">{t('sparePartDetail.mounted')}</div>
             </div>
             <div className="text-center p-2 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
               <div className="text-lg font-bold text-yellow-300">{(spare.stock_en_afilado ?? 0) + (spare.stock_en_reparacion ?? 0) + (spare.stock_en_subcontratacion ?? 0)}</div>
-              <div className="text-[10px] text-gray-500 uppercase">{t('sparePartDetail.sharpeningRepair')}</div>
+              <div className="text-[10px] text-gray-600 dark:text-gray-300 uppercase">{t('sparePartDetail.sharpeningRepair')}</div>
             </div>
             <div className="text-center p-2 bg-gray-500/10 rounded-lg border border-gray-500/20">
               <div className="text-lg font-bold text-white">{spare.stock_total ?? 0}</div>
-              <div className="text-[10px] text-gray-500 uppercase">{t('common.total')}</div>
+              <div className="text-[10px] text-gray-600 dark:text-gray-300 uppercase">{t('common.total')}</div>
             </div>
           </div>
           {spare.stock_minimum != null && spare.stock_minimum > 0 && (
-            <div className="mt-2 text-xs text-gray-500 text-right">{t('sparePartDetail.minimumRequired')}: <span className="text-white font-medium">{spare.stock_minimum}</span> {t('sparePartDetail.units')}</div>
+            <div className="mt-2 text-xs text-gray-600 dark:text-gray-300 text-right">{t('sparePartDetail.minimumRequired')}: <span className="text-white font-medium">{spare.stock_minimum}</span> {t('sparePartDetail.units')}</div>
           )}
         </div>
       )}
@@ -616,7 +616,7 @@ export default function SparePartDetail() {
       {/* Tabs */}
       <div className="flex gap-1 border-b border-gray-800 overflow-x-auto">
         {(['info', 'costes', 'movements', 'sharpening', 'fabrication', 'interchangeable', 'dimensional', 'traceability'] as const).map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab ? 'border-blue-400 text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-300'}`}>
+          <button key={tab} onClick={() => setActiveTab(tab)} className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab ? 'border-blue-400 text-blue-400' : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-300'}`}>
             {tab === 'info' && t('sparePartDetail.tabInfo')}
             {tab === 'costes' && (
               <span className="flex items-center gap-1">
@@ -665,7 +665,7 @@ export default function SparePartDetail() {
             <InfoRow label={t('sparePartDetail.location')} value={spare.location_code} />
             <InfoRow label={t('sparePartDetail.zone')} value={spare.location_zone} />
             <div className="flex justify-between py-2 border-b border-gray-800/50">
-              <span className="text-sm text-gray-400">{t('sparePartDetail.mountedDie')}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">{t('sparePartDetail.mountedDie')}</span>
               <EntityLink type="die" id={spare.mounted_die_id} label={spare.mounted_die_number} fallback="-" />
             </div>
           </div>
@@ -719,18 +719,18 @@ export default function SparePartDetail() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-medium text-white">{mv.movement_type}</span>
-                    <ArrowRightLeft size={12} className="text-gray-500" />
+                    <ArrowRightLeft size={12} className="text-gray-600 dark:text-gray-300" />
                     <span className="text-sm text-gray-300">{t(STATUS_LABEL_KEYS[mv.to_status] || mv.to_status)}</span>
                   </div>
-                  {mv.reason && <p className="text-xs text-gray-400 mt-1">{mv.reason}</p>}
-                  {mv.from_location && <span className="text-xs text-gray-500">{t('sparePartDetail.from')}: {mv.from_location}</span>}
-                  {mv.to_location && <span className="text-xs text-gray-500 ml-2">{t('sparePartDetail.to')}: {mv.to_location}</span>}
+                  {mv.reason && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{mv.reason}</p>}
+                  {mv.from_location && <span className="text-xs text-gray-600 dark:text-gray-300">{t('sparePartDetail.from')}: {mv.from_location}</span>}
+                  {mv.to_location && <span className="text-xs text-gray-600 dark:text-gray-300 ml-2">{t('sparePartDetail.to')}: {mv.to_location}</span>}
                 </div>
-                <span className="text-xs text-gray-500">{mv.moved_at ? new Date(mv.moved_at).toLocaleString('es-ES') : ''}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{mv.moved_at ? new Date(mv.moved_at).toLocaleString('es-ES') : ''}</span>
               </div>
             ))}
             {movements.length === 0 && (
-              <div className="text-center py-8 text-gray-500">{t('sparePartDetail.noMovements')}</div>
+              <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noMovements')}</div>
             )}
           </div>
         </div>
@@ -749,17 +749,17 @@ export default function SparePartDetail() {
                     <Settings size={16} className="text-yellow-400" />
                     <div className="flex-1">
                       <p className="text-sm text-white">{mv.movement_type === 'entrada_afilado' ? t('sparePartDetail.sharpeningReturnLabel') : t('sparePartDetail.sentToSharpening')}</p>
-                      {mv.reason && <p className="text-xs text-gray-400">{mv.reason}</p>}
+                      {mv.reason && <p className="text-xs text-gray-500 dark:text-gray-400">{mv.reason}</p>}
                     </div>
-                    <span className="text-xs text-gray-500">{mv.moved_at ? new Date(mv.moved_at).toLocaleDateString('es-ES') : ''}</span>
+                    <span className="text-xs text-gray-600 dark:text-gray-300">{mv.moved_at ? new Date(mv.moved_at).toLocaleDateString('es-ES') : ''}</span>
                   </div>
                 ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-sm">{t('sparePartDetail.noSharpeningRecords')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('sparePartDetail.noSharpeningRecords')}</p>
           )}
           <div className="mt-4 p-3 bg-gray-800/30 rounded-lg">
-            <p className="text-xs text-gray-400">{t('sparePartDetail.accumulatedSharpenings')}: <span className="text-white font-medium">{spare.sharpening_count ?? 0} / {spare.max_sharpenings ?? '?'}</span></p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('sparePartDetail.accumulatedSharpenings')}: <span className="text-white font-medium">{spare.sharpening_count ?? 0} / {spare.max_sharpenings ?? '?'}</span></p>
           </div>
         </div>
       )}
@@ -776,7 +776,7 @@ export default function SparePartDetail() {
                 <InfoRow label={t('sparePartDetail.coating')} value={fabContext.coating} />
                 <InfoRow label={t('sparePartDetail.heatTreatment')} value={fabContext.tt_spec} />
                 <div className="flex justify-between py-2 border-b border-gray-800/50">
-                  <span className="text-sm text-gray-400">{t('sparePartDetail.dieLabel')}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('sparePartDetail.dieLabel')}</span>
                   <EntityLink type="die" id={fabContext.die_id || spare.die_id} label={fabContext.die_number} fallback="-" />
                 </div>
                 <InfoRow label={t('sparePartDetail.positionBom')} value={fabContext.position_code} />
@@ -784,11 +784,11 @@ export default function SparePartDetail() {
               <div className="bg-gray-900/50 border border-gray-800 rounded-xl p-5">
                 <h3 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-2"><Link2 size={16} /> {t('sparePartDetail.linkedResources')}</h3>
                 <div className="flex justify-between py-2 border-b border-gray-800/50">
-                  <span className="text-sm text-gray-400">{t('sparePartDetail.cncProgram')}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('sparePartDetail.cncProgram')}</span>
                   <EntityLink type="cnc-program" id={fabContext.cnc_program_id} label={fabContext.cnc_program_name} fallback={t('sparePartDetail.unlinked')} />
                 </div>
                 <div className="flex justify-between py-2 border-b border-gray-800/50">
-                  <span className="text-sm text-gray-400">{t('sparePartDetail.drawing2d')}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('sparePartDetail.drawing2d')}</span>
                   <EntityLink type="document" id={fabContext.drawing_id} label={fabContext.drawing_number} fallback={t('sparePartDetail.unlinked')} />
                 </div>
                 <InfoRow label={t('sparePartDetail.machiningTemplate')} value={fabContext.template_name || t('sparePartDetail.unlinked')} />
@@ -796,7 +796,7 @@ export default function SparePartDetail() {
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-gray-600 dark:text-gray-300">
               {t('sparePartDetail.noFabricationContext')}
             </div>
           )}
@@ -831,17 +831,17 @@ export default function SparePartDetail() {
                          item.compatibility_type === 'compatible' ? t('sparePartDetail.compatible') : t('sparePartDetail.withModification')}
                       </span>
                     </div>
-                    {item.notes && <p className="text-xs text-gray-400 mt-1">{item.notes}</p>}
+                    {item.notes && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{item.notes}</p>}
                     <div className="flex gap-4 mt-1">
-                      <span className="text-xs text-gray-500">Stock A: <span className={item.component_a_available_stock > 0 ? 'text-green-400' : 'text-red-400'}>{item.component_a_available_stock}</span></span>
-                      <span className="text-xs text-gray-500">Stock B: <span className={item.component_b_available_stock > 0 ? 'text-green-400' : 'text-red-400'}>{item.component_b_available_stock}</span></span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300">Stock A: <span className={item.component_a_available_stock > 0 ? 'text-green-400' : 'text-red-400'}>{item.component_a_available_stock}</span></span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300">Stock B: <span className={item.component_b_available_stock > 0 ? 'text-green-400' : 'text-red-400'}>{item.component_b_available_stock}</span></span>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-center py-8 text-gray-500">{t('sparePartDetail.noInterchangeable')}</p>
+            <p className="text-center py-8 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noInterchangeable')}</p>
           )}
         </div>
       )}
@@ -864,14 +864,14 @@ export default function SparePartDetail() {
             )}
           </div>
           {dimLoading ? (
-            <div className="p-8 text-center text-gray-500">{t('sparePartDetail.loadingReports')}</div>
+            <div className="p-8 text-center text-gray-600 dark:text-gray-300">{t('sparePartDetail.loadingReports')}</div>
           ) : dimReports.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">{t('sparePartDetail.noDimensionalReports')}</div>
+            <div className="p-8 text-center text-gray-600 dark:text-gray-300">{t('sparePartDetail.noDimensionalReports')}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-500 border-b border-gray-800">
+                  <tr className="text-left text-gray-600 dark:text-gray-300 border-b border-gray-800">
                     <th className="px-4 py-2">{t('sparePartDetail.report')}</th>
                     <th className="px-4 py-2">{t('sparePartDetail.measurementDate')}</th>
                     <th className="px-4 py-2">{t('sparePartDetail.cmmOperator')}</th>
@@ -892,7 +892,7 @@ export default function SparePartDetail() {
                           dr.overall_result === 'ok' || dr.overall_result === 'pass' ? 'bg-green-500/20 text-green-300' :
                           dr.overall_result === 'nok' || dr.overall_result === 'fail' ? 'bg-red-500/20 text-red-300' :
                           dr.overall_result === 'conditional' ? 'bg-amber-500/20 text-amber-300' :
-                          'bg-gray-500/20 text-gray-400'
+                          'bg-gray-500/20 text-gray-500 dark:text-gray-400'
                         }`}>
                           {dr.overall_result === 'ok' || dr.overall_result === 'pass' ? 'OK' :
                            dr.overall_result === 'nok' || dr.overall_result === 'fail' ? 'NOK' :
@@ -900,9 +900,9 @@ export default function SparePartDetail() {
                            dr.overall_result || t('common.pending')}
                         </span>
                       </td>
-                      <td className="px-4 py-2 text-gray-400 text-xs">{dr.status || '-'}</td>
-                      <td className="px-4 py-2 text-gray-400">{dr.created_by_name || '-'}</td>
-                      <td className="px-4 py-2 text-gray-500 text-xs max-w-[200px] truncate">{dr.notes || '-'}</td>
+                      <td className="px-4 py-2 text-gray-500 dark:text-gray-400 text-xs">{dr.status || '-'}</td>
+                      <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{dr.created_by_name || '-'}</td>
+                      <td className="px-4 py-2 text-gray-600 dark:text-gray-300 text-xs max-w-[200px] truncate">{dr.notes || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -925,17 +925,17 @@ export default function SparePartDetail() {
                 <div className="p-3 bg-gray-800/20 rounded-lg ml-2">
                   <div className="flex items-center gap-2 text-sm">
                     <span className="font-medium text-white">{tr.movement_type}</span>
-                    <span className="text-gray-500">|</span>
-                    <span className="text-gray-400">{tr.from_status || '(nuevo)'}</span>
-                    <ArrowRightLeft size={12} className="text-gray-500" />
+                    <span className="text-gray-600 dark:text-gray-300">|</span>
+                    <span className="text-gray-500 dark:text-gray-400">{tr.from_status || '(nuevo)'}</span>
+                    <ArrowRightLeft size={12} className="text-gray-600 dark:text-gray-300" />
                     <span className="text-gray-300">{tr.to_status}</span>
                   </div>
-                  <div className="flex gap-4 text-xs text-gray-500 mt-1">
+                  <div className="flex gap-4 text-xs text-gray-600 dark:text-gray-300 mt-1">
                     {tr.from_location && <span>{t('sparePartDetail.from')}: {tr.from_location}</span>}
                     {tr.to_location && <span>{t('sparePartDetail.to')}: {tr.to_location}</span>}
                     {tr.die_number && <span className="inline-flex items-center gap-1">{t('sparePartDetail.die')}: <EntityLink type="die" id={tr.die_id} label={tr.die_number} showIcon={false} /></span>}
                   </div>
-                  {tr.reason && <p className="text-xs text-gray-400 mt-1">{tr.reason}</p>}
+                  {tr.reason && <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{tr.reason}</p>}
                   <span className="text-xs text-gray-600 mt-1 block">
                     {tr.moved_at ? new Date(tr.moved_at).toLocaleString('es-ES') : ''}
                   </span>
@@ -943,7 +943,7 @@ export default function SparePartDetail() {
               </div>
             ))}
             {traceability.length === 0 && (
-              <div className="text-center py-8 text-gray-500">{t('sparePartDetail.noTraceability')}</div>
+              <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('sparePartDetail.noTraceability')}</div>
             )}
           </div>
         </div>

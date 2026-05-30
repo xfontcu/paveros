@@ -80,7 +80,7 @@ export default function BiometricEnrollment({ staffId }: Props) {
           <PageHeader
             onBack={() => navigate(-1)}
             title={<h1 className="text-xl font-bold text-white">Registro Biométrico</h1>}
-            subtitle={<span className="text-xs text-gray-400">WebAuthn FIDO2 — Registro de autenticador</span>}
+            subtitle={<span className="text-xs text-gray-500 dark:text-gray-400">WebAuthn FIDO2 — Registro de autenticador</span>}
             className="mb-6"
           />
 
@@ -111,7 +111,7 @@ export default function BiometricEnrollment({ staffId }: Props) {
             <>
               {/* Nombre de dispositivo opcional */}
               <div className="mb-5">
-                <label className="block text-xs font-medium text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
                   Nombre del dispositivo (opcional)
                 </label>
                 <input
@@ -159,7 +159,7 @@ export default function BiometricEnrollment({ staffId }: Props) {
               {step === 'error' && (
                 <button
                   onClick={() => { setStep('idle'); setErrorMsg(null) }}
-                  className="w-full mt-3 text-xs text-gray-500 hover:text-gray-400"
+                  className="w-full mt-3 text-xs text-gray-600 dark:text-gray-300 hover:text-gray-400"
                 >
                   Reintentar
                 </button>
@@ -193,11 +193,11 @@ function StepIndicator({
       <div className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
         done ? 'bg-green-500 text-white' :
         active ? 'bg-paver-gold text-paver-dark' :
-        'bg-white/10 text-gray-500'
+        'bg-white/10 text-gray-600 dark:text-gray-300'
       }`}>
         {done ? <CheckCircle size={14} /> : active ? <Loader2 size={12} className="animate-spin" /> : num}
       </div>
-      <span className={`text-xs ${active ? 'text-paver-gold font-medium' : done ? 'text-green-400' : 'text-gray-500'}`}>
+      <span className={`text-xs ${active ? 'text-paver-gold font-medium' : done ? 'text-green-400' : 'text-gray-600 dark:text-gray-300'}`}>
         {label}
       </span>
       {active && <ChevronRight size={12} className="text-paver-gold ml-auto" />}

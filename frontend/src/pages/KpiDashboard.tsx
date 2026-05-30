@@ -200,27 +200,27 @@ export default function KpiDashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-center">
               <div>
                 <p className="text-2xl font-bold text-gray-800">{flow.total_wos}</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.totalOts')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.totalOts')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-green-600">{flow.completed}</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.completadas')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.completadas')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-paver-blue">{flow.in_flight}</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.enCurso')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.enCurso')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-red-500">{flow.cancelled}</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.canceladas')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.canceladas')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-paver-gold">{flow.completion_rate?.toFixed(1)}%</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.tasaCompletado')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.tasaCompletado')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-800">{flow.avg_cost?.toFixed(0) || '-'} EUR</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.costeMedioOt')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.costeMedioOt')}</p>
               </div>
             </div>
           </Card>
@@ -248,7 +248,7 @@ export default function KpiDashboard() {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-center py-8 text-gray-400">{t('kpiDashboard.sinDatos')}</p>
+              <p className="text-center py-8 text-gray-500 dark:text-gray-400">{t('kpiDashboard.sinDatos')}</p>
             )}
           </Card>
         </div>
@@ -273,22 +273,22 @@ export default function KpiDashboard() {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-center py-8 text-gray-400">{t('kpiDashboard.sinDatosCostes')}</p>
+            <p className="text-center py-8 text-gray-500 dark:text-gray-400">{t('kpiDashboard.sinDatosCostes')}</p>
           )}
           {/* Resumen */}
           {costs.length > 0 && (
             <div className="grid grid-cols-3 gap-3 pt-3 border-t text-center text-sm mt-3">
               <div>
                 <p className="font-semibold text-gray-800">{costs.reduce((a, b) => a + b.completed_wos, 0)}</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.otCompletadas')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.otCompletadas')}</p>
               </div>
               <div>
                 <p className="font-semibold text-gray-800">{costs.reduce((a, b) => a + b.total_labor_hours, 0).toFixed(0)}h</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.horasLabor')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.horasLabor')}</p>
               </div>
               <div>
                 <p className="font-semibold" style={{ color: PAVER_BLUE }}>{totalCost.toFixed(0)} EUR</p>
-                <p className="text-xs text-gray-500">{t('kpiDashboard.costeTotalResumen')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('kpiDashboard.costeTotalResumen')}</p>
               </div>
             </div>
           )}
@@ -311,7 +311,7 @@ export default function KpiDashboard() {
               </ComposedChart>
             </ResponsiveContainer>
           ) : (
-            <p className="text-center py-8 text-gray-400">{t('kpiDashboard.sinDatosMantenimiento')}</p>
+            <p className="text-center py-8 text-gray-500 dark:text-gray-400">{t('kpiDashboard.sinDatosMantenimiento')}</p>
           )}
         </Card>
       </div>
@@ -321,7 +321,7 @@ export default function KpiDashboard() {
         <div className="overflow-x-auto max-h-80">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-white">
-              <tr className="text-left text-gray-500 border-b">
+              <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                 <th className="py-2 pr-3">{t('kpiDashboard.troquel')}</th>
                 <th className="py-2 pr-3 text-right">{t('kpiDashboard.ots')}</th>
                 <th className="py-2 pr-3 text-right">{t('kpiDashboard.mttrHoras')}</th>
@@ -356,7 +356,7 @@ export default function KpiDashboard() {
                 </tr>
               ))}
               {mtbf.length === 0 && (
-                <tr><td colSpan={5} className="text-center py-6 text-gray-400">{t('kpiDashboard.sinDatosMantenimiento')}</td></tr>
+                <tr><td colSpan={5} className="text-center py-6 text-gray-500 dark:text-gray-400">{t('kpiDashboard.sinDatosMantenimiento')}</td></tr>
               )}
             </tbody>
           </table>
@@ -391,7 +391,7 @@ export default function KpiDashboard() {
         <div className="overflow-x-auto max-h-80">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-white">
-              <tr className="text-left text-gray-500 border-b">
+              <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                 <th className="py-2 pr-2">{t('kpiDashboard.troquel')}</th>
                 <th className="py-2 pr-2">{t('kpiDashboard.pos')}</th>
                 <th className="py-2 pr-2">{t('kpiDashboard.barcode')}</th>
@@ -408,7 +408,7 @@ export default function KpiDashboard() {
                 <tr key={w.instance_id} className="border-b last:border-0 hover:bg-gray-50">
                   <td className="py-1.5 pr-2 font-mono text-xs">{w.die_number}</td>
                   <td className="py-1.5 pr-2 font-mono text-xs">{w.position_code}</td>
-                  <td className="py-1.5 pr-2 font-mono text-[11px] text-gray-500">{w.barcode_id}</td>
+                  <td className="py-1.5 pr-2 font-mono text-[11px] text-gray-600 dark:text-gray-300">{w.barcode_id}</td>
                   <td className="py-1.5 pr-2 text-xs capitalize">{w.component_category}</td>
                   <td className="py-1.5 pr-2 text-right text-xs">
                     {w.current_length_mm?.toFixed(2)} / {w.nominal_length_mm?.toFixed(2)}
@@ -438,7 +438,7 @@ export default function KpiDashboard() {
                 </tr>
               ))}
               {wear.length === 0 && (
-                <tr><td colSpan={9} className="text-center py-6 text-gray-400">{t('kpiDashboard.sinInstanciasActivas')}</td></tr>
+                <tr><td colSpan={9} className="text-center py-6 text-gray-500 dark:text-gray-400">{t('kpiDashboard.sinInstanciasActivas')}</td></tr>
               )}
             </tbody>
           </table>
@@ -490,7 +490,7 @@ export default function KpiDashboard() {
           ) : (
             <div className="text-center py-8">
               <Shield size={32} className="mx-auto text-green-400 mb-2" />
-              <p className="text-gray-500">{t('kpiDashboard.sinAlertasActivas')} {t('kpiDashboard.sistemaOperandoNormalmente')}</p>
+              <p className="text-gray-600 dark:text-gray-300">{t('kpiDashboard.sinAlertasActivas')} {t('kpiDashboard.sistemaOperandoNormalmente')}</p>
             </div>
           )}
         </Card>

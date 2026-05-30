@@ -84,8 +84,8 @@ function StatCard({ icon: Icon, label, value, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">{value}</p>
     </div>
@@ -141,7 +141,7 @@ export default function DesignProjects() {
             <Briefcase className="text-blue-400" size={28} />
             {t('designProjects.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {t('designProjects.subtitle')}
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function DesignProjects() {
           >
             {viewMode === 'kanban' ? t('designProjects.list') : t('designProjects.kanban')}
           </button>
-          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600" aria-label={t('designProjects.refresh')}>
+          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-600" aria-label={t('designProjects.refresh')}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
           <button
@@ -175,7 +175,7 @@ export default function DesignProjects() {
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -200,7 +200,7 @@ export default function DesignProjects() {
               <div key={col.key} className={`min-w-[280px] flex-shrink-0 rounded-xl border p-3 ${col.color}`}>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-sm font-semibold text-gray-200">{t(`designProjects.${col.labelKey}`)}</h3>
-                  <span className="text-xs bg-gray-700 text-gray-400 px-2 py-0.5 rounded-full">
+                  <span className="text-xs bg-gray-700 text-gray-500 dark:text-gray-400 px-2 py-0.5 rounded-full">
                     {colProjects.length}
                   </span>
                 </div>
@@ -212,7 +212,7 @@ export default function DesignProjects() {
                       className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-3 cursor-pointer hover:border-blue-500/50 transition-colors"
                     >
                       <div className="flex items-start justify-between">
-                        <span className="text-xs text-gray-500 font-mono">{p.project_code}</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">{p.project_code}</span>
                         <span className={`text-xs px-1.5 py-0.5 rounded ${TYPE_COLORS[p.project_type] || 'bg-gray-600 text-gray-300'}`}>
                           {getTypeLabel(p.project_type, t)}
                         </span>
@@ -220,7 +220,7 @@ export default function DesignProjects() {
                       <h4 className="text-sm font-medium text-white mt-1 line-clamp-2">{p.title}</h4>
                       {/* Progress bar */}
                       <div className="mt-2">
-                        <div className="flex justify-between text-xs text-gray-500 mb-1">
+                        <div className="flex justify-between text-xs text-gray-600 dark:text-gray-300 mb-1">
                           <span>{p.completed_tasks ?? 0}/{p.total_tasks ?? 0} {t('designProjects.tasks')}</span>
                           <span>{p.progress_pct ?? 0}%</span>
                         </div>
@@ -231,7 +231,7 @@ export default function DesignProjects() {
                           />
                         </div>
                       </div>
-                      <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
+                      <div className="flex items-center justify-between mt-2 text-xs text-gray-600 dark:text-gray-300">
                         <div className="flex items-center gap-1">
                           <User size={12} />
                           <span>{p.lead_designer_name || t('designProjects.unassigned')}</span>
@@ -262,7 +262,7 @@ export default function DesignProjects() {
         /* List View */
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+            <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-left">{t('designProjects.code')}</th>
                 <th className="px-4 py-3 text-left">{t('designProjects.title')}</th>
@@ -289,16 +289,16 @@ export default function DesignProjects() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-gray-300 text-xs capitalize">{p.status?.replace('_', ' ')}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{p.lead_designer_name || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{p.lead_designer_name || '-'}</td>
                   <td className="px-4 py-3 text-center">
                     <div className="w-16 mx-auto">
                       <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
                         <div className="h-full bg-blue-500 rounded-full" style={{ width: `${p.progress_pct ?? 0}%` }} />
                       </div>
-                      <span className="text-xs text-gray-500">{p.progress_pct ?? 0}%</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300">{p.progress_pct ?? 0}%</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                     {p.deadline ? new Date(p.deadline).toLocaleDateString('es-ES') : '-'}
                   </td>
                   <td className={`px-4 py-3 text-center text-xs ${getPriorityColor(p.priority)}`}>
@@ -309,7 +309,7 @@ export default function DesignProjects() {
             </tbody>
           </table>
           {projects.length === 0 && (
-            <p className="text-center text-gray-500 py-8">{t('designProjects.noProjectsFound')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('designProjects.noProjectsFound')}</p>
           )}
         </div>
       )}
@@ -320,7 +320,7 @@ export default function DesignProjects() {
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-white">{selectedProject.project_code}</h2>
-              <button onClick={() => setSelectedProject(null)} className="text-gray-400 hover:text-white">
+              <button onClick={() => setSelectedProject(null)} className="text-gray-500 dark:text-gray-400 hover:text-white">
                 <X size={20} />
               </button>
             </div>
@@ -334,25 +334,25 @@ export default function DesignProjects() {
               </span>
             </div>
             {selectedProject.description && (
-              <p className="text-sm text-gray-400 mb-4">{selectedProject.description}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{selectedProject.description}</p>
             )}
             <div className="grid grid-cols-2 gap-3 text-sm mb-6">
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('designProjects.designer')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('designProjects.designer')}</span>
                 <p className="text-white">{selectedProject.lead_designer_name || t('designProjects.unassigned')}</p>
               </div>
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('designProjects.deadline')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('designProjects.deadline')}</span>
                 <p className="text-white">
                   {selectedProject.deadline ? new Date(selectedProject.deadline).toLocaleDateString('es-ES') : '-'}
                 </p>
               </div>
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('designProjects.estimatedHours')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('designProjects.estimatedHours')}</span>
                 <p className="text-white">{selectedProject.estimated_hours ?? '-'}h</p>
               </div>
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('designProjects.actualHours')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('designProjects.actualHours')}</span>
                 <p className="text-white">{selectedProject.actual_hours ?? 0}h</p>
               </div>
             </div>
@@ -366,19 +366,19 @@ export default function DesignProjects() {
                 <div key={task.id} className="bg-gray-800 border border-gray-700/50 rounded-lg p-3">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="text-xs text-gray-500 font-mono">#{task.task_order}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-300 font-mono">#{task.task_order}</span>
                       <h5 className="text-sm text-white">{task.task_name}</h5>
                     </div>
                     <span className={`text-xs px-2 py-0.5 rounded ${
                       task.status === 'completada' ? 'bg-green-500/20 text-green-300' :
                       task.status === 'en_curso' ? 'bg-blue-500/20 text-blue-300' :
                       task.status === 'bloqueada' ? 'bg-red-500/20 text-red-300' :
-                      'bg-gray-600/50 text-gray-400'
+                      'bg-gray-600/50 text-gray-500 dark:text-gray-400'
                     }`}>
                       {task.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                  <div className="flex items-center gap-4 mt-2 text-xs text-gray-600 dark:text-gray-300">
                     <span>{task.task_type}</span>
                     {task.assigned_name && <span>@ {task.assigned_name}</span>}
                     {task.estimated_hours && <span>{task.actual_hours ?? 0}/{task.estimated_hours}h</span>}
@@ -448,24 +448,24 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
       <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-lg shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">{t('designProjects.newProjectModal')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label={t('designProjects.close')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white" aria-label={t('designProjects.close')}><X size={20} /></button>
         </div>
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         <div className="space-y-4">
           <div>
-            <label className="text-sm text-gray-400">{t('designProjects.title')} *</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.title')} *</label>
             <input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div>
-            <label className="text-sm text-gray-400">{t('designProjects.description')}</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.description')}</label>
             <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               rows={3}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('designProjects.type')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.type')}</label>
               <select value={form.project_type} onChange={e => setForm(f => ({ ...f, project_type: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none">
                 <option value="troquel_nuevo">{getTypeLabel('troquel_nuevo', t)}</option>
@@ -475,7 +475,7 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
               </select>
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('designProjects.priority')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.priority')}</label>
               <select value={form.priority} onChange={e => setForm(f => ({ ...f, priority: parseInt(e.target.value) }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none">
                 <option value={1}>1 - {getPriorityLabel(1, t)}</option>
@@ -488,13 +488,13 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('designProjects.estimatedHours')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.estimatedHours')}</label>
               <input type="number" value={form.estimated_hours}
                 onChange={e => setForm(f => ({ ...f, estimated_hours: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('designProjects.deadline')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('designProjects.deadline')}</label>
               <input type="date" value={form.deadline}
                 onChange={e => setForm(f => ({ ...f, deadline: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-blue-500 focus:outline-none" />
@@ -502,7 +502,7 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white text-sm">{t('designProjects.cancel')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm">{t('designProjects.cancel')}</button>
           <button onClick={handleSubmit} disabled={saving}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500 text-sm font-medium disabled:opacity-50">
             {saving ? t('designProjects.creating') : t('designProjects.createProject')}

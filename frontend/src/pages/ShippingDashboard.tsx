@@ -42,11 +42,11 @@ function StatCard({ icon: Icon, label, value, suffix, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
-        {value}{suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {value}{suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -140,7 +140,7 @@ export default function ShippingDashboard() {
             <Truck className="text-orange-400" size={28} />
             {t('shippingDashboard.title')}
           </h1>
-          <p className="text-gray-500 text-sm mt-1">{t('shippingDashboard.subtitle')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{t('shippingDashboard.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors" aria-label={t('shippingDashboard.refresh')}>
@@ -172,7 +172,7 @@ export default function ShippingDashboard() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-gray-500 text-xs">{detail.shipment_code}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{detail.shipment_code}</span>
                 <h2 className="text-xl font-bold">{detail.carrier_name || 'Expedición'}</h2>
               </div>
               <span className={`px-3 py-1 rounded-full text-xs border ${STATUS_COLORS[detail.status] || ''}`}>
@@ -180,18 +180,18 @@ export default function ShippingDashboard() {
               </span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
-              <div><span className="text-gray-500">{t('shippingDashboard.customer')}:</span> {detail.customer_name || '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.tracking')}:</span> {detail.tracking_number || '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.licensePlate')}:</span> {detail.vehicle_plate || '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.pallets')}:</span> {detail.total_pallets}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.boxes')}:</span> {detail.total_boxes}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.weight')}:</span> {detail.total_weight_kg} {t('shippingDashboard.kg')}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.pickupDate')}:</span> {detail.pickup_date ? new Date(detail.pickup_date).toLocaleDateString() : '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.estimatedDelivery')}:</span> {detail.estimated_delivery || '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.actualDelivery')}:</span> {detail.actual_delivery || '—'}</div>
-              <div><span className="text-gray-500">{t('shippingDashboard.onTime')}:</span> {detail.on_time ? <CheckCircle size={14} className="inline text-green-400" /> : <AlertTriangle size={14} className="inline text-yellow-400" />}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.customer')}:</span> {detail.customer_name || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.tracking')}:</span> {detail.tracking_number || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.licensePlate')}:</span> {detail.vehicle_plate || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.pallets')}:</span> {detail.total_pallets}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.boxes')}:</span> {detail.total_boxes}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.weight')}:</span> {detail.total_weight_kg} {t('shippingDashboard.kg')}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.pickupDate')}:</span> {detail.pickup_date ? new Date(detail.pickup_date).toLocaleDateString() : '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.estimatedDelivery')}:</span> {detail.estimated_delivery || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.actualDelivery')}:</span> {detail.actual_delivery || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.onTime')}:</span> {detail.on_time ? <CheckCircle size={14} className="inline text-green-400" /> : <AlertTriangle size={14} className="inline text-yellow-400" />}</div>
               {detail.delay_days > 0 && <div><span className="text-red-400">{t('shippingDashboard.delayDays', { days: detail.delay_days })}</span></div>}
-              {detail.delivery_signed_by && <div><span className="text-gray-500">{t('shippingDashboard.signedBy')}:</span> {detail.delivery_signed_by}</div>}
+              {detail.delivery_signed_by && <div><span className="text-gray-600 dark:text-gray-300">{t('shippingDashboard.signedBy')}:</span> {detail.delivery_signed_by}</div>}
             </div>
             {detail.notes && <div className="bg-gray-800/50 rounded-lg p-3 text-sm text-gray-300 mb-4">{detail.notes}</div>}
 
@@ -216,7 +216,7 @@ export default function ShippingDashboard() {
               <>
                 <h3 className="text-sm font-semibold mb-2">{t('shippingDashboard.lines')} ({lines.length})</h3>
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-gray-800 text-gray-500 text-xs">
+                  <thead><tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs">
                     <th className="text-left p-2">{t('shippingDashboard.description')}</th><th className="p-2">{t('shippingDashboard.quantity')}</th><th className="p-2">{t('shippingDashboard.weightKg')}</th><th className="p-2">{t('shippingDashboard.pallet')}</th>
                   </tr></thead>
                   <tbody>
@@ -239,7 +239,7 @@ export default function ShippingDashboard() {
           {/* Filters */}
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
+              <Search size={16} className="absolute left-3 top-2.5 text-gray-600 dark:text-gray-300" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('shippingDashboard.searchPlaceholder')} className="w-full bg-gray-900/50 border border-gray-800 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
             </div>
             <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="bg-gray-900/50 border border-gray-800 rounded-lg px-3 py-2 text-sm">
@@ -252,7 +252,7 @@ export default function ShippingDashboard() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-500 text-xs uppercase">
+                <tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs uppercase">
                   <th className="text-left p-3">{t('shippingDashboard.code')}</th>
                   <th className="text-left p-3">{t('shippingDashboard.carrier')}</th>
                   <th className="text-left p-3">{t('shippingDashboard.customer')}</th>
@@ -268,16 +268,16 @@ export default function ShippingDashboard() {
                   <tr key={item.id} onClick={() => openDetail(item)} className="border-b border-gray-800/50 hover:bg-gray-800/30 cursor-pointer transition-colors">
                     <td className="p-3 font-mono text-orange-400 text-xs">{item.shipment_code}</td>
                     <td className="p-3">{item.carrier_name || '—'}</td>
-                    <td className="p-3 text-gray-400">{item.customer_name || '—'}</td>
-                    <td className="p-3 text-gray-400 text-xs">{item.tracking_number || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400">{item.customer_name || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400 text-xs">{item.tracking_number || '—'}</td>
                     <td className="p-3 text-center">{item.total_pallets}</td>
                     <td className="p-3 text-center">{item.total_weight_kg} {t('shippingDashboard.kg')}</td>
                     <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs border ${STATUS_COLORS[item.status] || ''}`}>{statusLabels[item.status] || item.status}</span></td>
-                    <td className="p-3 text-gray-500 text-xs">{item.estimated_delivery || '—'}</td>
+                    <td className="p-3 text-gray-600 dark:text-gray-300 text-xs">{item.estimated_delivery || '—'}</td>
                   </tr>
                 ))}
                 {!items.length && !loading && (
-                  <tr><td colSpan={8} className="p-8 text-center text-gray-500">{t('shippingDashboard.noExpeditions')}</td></tr>
+                  <tr><td colSpan={8} className="p-8 text-center text-gray-600 dark:text-gray-300">{t('shippingDashboard.noExpeditions')}</td></tr>
                 )}
               </tbody>
             </table>

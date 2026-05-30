@@ -20,7 +20,7 @@ export default function RrhhBadgesTab() {
         {loadingCatalog ? (
           <div className="flex justify-center py-8"><div className="animate-spin h-6 w-6 border-2 border-paver-blue border-t-transparent rounded-full" /></div>
         ) : (catalog as Array<{ id: string; badge_name: string; description: string; badge_category: string; points_value: number }>).length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">{t('rrhhTabs.noBadgesConfigured')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">{t('rrhhTabs.noBadgesConfigured')}</p>
         ) : (
           <div className="space-y-3">
             {(catalog as Array<{ id: string; badge_name: string; description: string; badge_category: string; points_value: number }>).map((b) => (
@@ -30,7 +30,7 @@ export default function RrhhBadgesTab() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-gray-800 text-sm">{b.badge_name}</p>
-                  <p className="text-xs text-gray-400 truncate">{b.description}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{b.description}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={clsx('px-2 py-0.5 rounded-full text-[10px] font-medium', badgeCategoryColors[b.badge_category] || 'bg-gray-100 text-gray-600')}>
@@ -49,7 +49,7 @@ export default function RrhhBadgesTab() {
         {loadingRanking ? (
           <div className="flex justify-center py-8"><div className="animate-spin h-6 w-6 border-2 border-paver-blue border-t-transparent rounded-full" /></div>
         ) : (ranking as Array<{ staff_id: string; staff_name: string; company_name: string; total_badges: number; total_points: number }>).length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">{t('rrhhTabs.noBadgesAwarded')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">{t('rrhhTabs.noBadgesAwarded')}</p>
         ) : (
           <div className="space-y-2">
             {(ranking as Array<{ staff_id: string; staff_name: string; company_name: string; total_badges: number; total_points: number }>).map((r, i) => (
@@ -59,13 +59,13 @@ export default function RrhhBadgesTab() {
                   i === 0 ? 'bg-amber-100 text-amber-700' :
                   i === 1 ? 'bg-gray-200 text-gray-700' :
                   i === 2 ? 'bg-orange-100 text-orange-700' :
-                  'bg-gray-100 text-gray-500'
+                  'bg-gray-100 text-gray-600 dark:text-gray-300'
                 )}>
                   {i + 1}
                 </span>
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-800">{r.staff_name}</p>
-                  <p className="text-xs text-gray-400">{r.company_name} · {r.total_badges} badges</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{r.company_name} · {r.total_badges} badges</p>
                 </div>
                 <span className="text-lg font-bold text-paver-gold">{r.total_points}</span>
               </div>

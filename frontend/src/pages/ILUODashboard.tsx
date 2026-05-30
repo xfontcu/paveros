@@ -16,7 +16,7 @@ const ILUO_COLORS: Record<ILUOLevel, string> = {
   L: 'bg-amber-100 text-amber-700 border-amber-200',
   U: 'bg-blue-100 text-blue-700 border-blue-200',
   O: 'bg-green-100 text-green-700 border-green-200',
-  '-': 'bg-gray-100 text-gray-400 border-gray-200',
+  '-': 'bg-gray-100 text-gray-500 dark:text-gray-400 border-gray-200',
 }
 
 const ILUO_LABELS: Record<ILUOLevel, string> = {
@@ -104,13 +104,13 @@ export default function ILUODashboard({ companyId }: Props) {
           </div>
           <div>
             <h2 className="text-lg font-bold text-gray-900">Matriz ILUO</h2>
-            <p className="text-xs text-gray-500">{matrix.length} operarios × {phases.length} fases</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{matrix.length} operarios × {phases.length} fases</p>
           </div>
         </div>
 
         {/* Filtros */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 rounded-lg text-xs text-gray-500">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-gray-100 rounded-lg text-xs text-gray-600 dark:text-gray-300">
             <Filter size={12} />
             <select
               value={deptFilter}
@@ -126,13 +126,13 @@ export default function ILUODashboard({ companyId }: Props) {
             className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border transition ${
               showExpiredOnly
                 ? 'bg-red-100 border-red-300 text-red-700'
-                : 'bg-white border-gray-200 text-gray-500 hover:bg-gray-50'
+                : 'bg-white border-gray-200 text-gray-600 dark:text-gray-300 hover:bg-gray-50'
             }`}
           >
             <AlertTriangle size={12} />
             Solo vencidas
           </button>
-          <button onClick={() => refetch()} className="p-1.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-400">
+          <button onClick={() => refetch()} className="p-1.5 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500 dark:text-gray-400">
             <RefreshCw size={14} />
           </button>
         </div>
@@ -158,11 +158,11 @@ export default function ILUODashboard({ companyId }: Props) {
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
                 <th className="px-3 py-2.5 text-left font-semibold text-gray-600 sticky left-0 bg-gray-50 z-10 min-w-[160px]">Operario</th>
-                <th className="px-3 py-2.5 text-left font-semibold text-gray-500 min-w-[100px]">Dpto.</th>
+                <th className="px-3 py-2.5 text-left font-semibold text-gray-600 dark:text-gray-300 min-w-[100px]">Dpto.</th>
                 {phases.map(p => (
                   <th key={p} className="px-2 py-2.5 text-center font-semibold text-gray-600 min-w-[70px]">{p}</th>
                 ))}
-                <th className="px-3 py-2.5 text-center font-semibold text-gray-500">Certificar</th>
+                <th className="px-3 py-2.5 text-center font-semibold text-gray-600 dark:text-gray-300">Certificar</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -170,9 +170,9 @@ export default function ILUODashboard({ companyId }: Props) {
                 <tr key={row.staff_id} className="hover:bg-gray-50">
                   <td className="px-3 py-2.5 sticky left-0 bg-white z-10">
                     <div className="font-medium text-gray-800">{row.full_name}</div>
-                    <div className="text-gray-400">{row.employee_code}</div>
+                    <div className="text-gray-500 dark:text-gray-400">{row.employee_code}</div>
                   </td>
-                  <td className="px-3 py-2.5 text-gray-500">{row.department}</td>
+                  <td className="px-3 py-2.5 text-gray-600 dark:text-gray-300">{row.department}</td>
                   {phases.map(p => {
                     const cell = row.phases?.[p]
                     const lvl: ILUOLevel = cell?.level ?? '-'
@@ -200,7 +200,7 @@ export default function ILUODashboard({ companyId }: Props) {
             </tbody>
           </table>
           {matrix.length === 0 && (
-            <div className="text-center py-10 text-sm text-gray-400">
+            <div className="text-center py-10 text-sm text-gray-500 dark:text-gray-400">
               No hay datos ILUO con los filtros seleccionados
             </div>
           )}
@@ -212,7 +212,7 @@ export default function ILUODashboard({ companyId }: Props) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
             <h3 className="font-bold text-gray-900 mb-1">Certificar nivel ILUO</h3>
-            <p className="text-xs text-gray-500 mb-4">{certifyModal.staffName}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 mb-4">{certifyModal.staffName}</p>
 
             <div className="space-y-3 mb-4">
               <div>

@@ -53,7 +53,7 @@ export default function KanbanCard({ card, onDragStart }: Props) {
 
       <p className="text-sm text-gray-200 font-medium mb-1.5">{card.phase_name}</p>
 
-      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-gray-400">
+      <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
         {card.die_number && (
           <span className="flex items-center gap-1">
             <Wrench size={10} /> {card.die_number}

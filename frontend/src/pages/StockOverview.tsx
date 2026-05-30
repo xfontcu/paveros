@@ -66,7 +66,7 @@ export default function StockOverview() {
             {criticalAlerts.slice(0, 6).map((a, i) => (
               <div key={i} className="text-sm bg-white rounded-lg p-2 border border-red-100">
                 <span className="font-mono font-medium">{a.component_name || a.component_def_id}</span>
-                <span className="text-gray-500 ml-2">Stock: {a.current_quantity} / Min: {a.min_stock_level}</span>
+                <span className="text-gray-600 dark:text-gray-300 ml-2">Stock: {a.current_quantity} / Min: {a.min_stock_level}</span>
               </div>
             ))}
           </div>
@@ -134,7 +134,7 @@ function StockMovementModal({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800">{t('stockOverview.registerMovementTitle')}</h2>
           <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg transition-colors" aria-label={t('stockOverview.close')}>
-            <X size={20} className="text-gray-500" />
+            <X size={20} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">

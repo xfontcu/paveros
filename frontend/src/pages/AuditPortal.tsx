@@ -178,7 +178,7 @@ export default function AuditPortal() {
               className={`flex items-center gap-2 pb-3 border-b-2 text-sm font-medium transition-colors ${
                 tab === tb.key
                   ? 'border-paver-blue text-paver-blue'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700'
               }`}
             >
               <tb.icon size={16} />
@@ -221,7 +221,7 @@ function MyAuditsTab() {
     <div className="space-y-4">
       {/* Filter */}
       <div className="flex items-center gap-3">
-        <Filter size={16} className="text-gray-400" />
+        <Filter size={16} className="text-gray-500 dark:text-gray-400" />
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
@@ -232,13 +232,13 @@ function MyAuditsTab() {
           <option value="en_curso">{t('auditPortal.enCurso')}</option>
           <option value="completada">{t('auditPortal.completada')}</option>
         </select>
-        <span className="text-sm text-gray-500">{audits.length} {t('auditPortal.auditorias')}</span>
+        <span className="text-sm text-gray-600 dark:text-gray-300">{audits.length} {t('auditPortal.auditorias')}</span>
       </div>
 
       {isLoading ? (
-        <div className="text-center py-8 text-gray-400">{t('auditPortal.cargandoAuditorias')}</div>
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('auditPortal.cargandoAuditorias')}</div>
       ) : audits.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
           <ClipboardCheck size={48} className="mx-auto mb-3 opacity-40" />
           <p>{t('auditPortal.sinAuditorias')}</p>
         </div>
@@ -260,7 +260,7 @@ function MyAuditsTab() {
                       <div className="font-medium text-gray-900 truncate">
                         {a.standard_code} — {a.audit_scope}
                       </div>
-                      <div className="text-xs text-gray-500 mt-0.5">
+                      <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                         {a.audit_type} | {a.planned_date}
                         {a.my_role && <span className="ml-2 text-paver-blue font-medium">({a.my_role})</span>}
                       </div>
@@ -270,14 +270,14 @@ function MyAuditsTab() {
                       {a.overall_result && <Badge text={a.overall_result} colorMap={resultColors} />}
                       <div className="text-right text-xs">
                         <span className="font-medium">{a.total_findings}</span>
-                        <span className="text-gray-400"> {t('auditPortal.hallazgosAbr')}</span>
+                        <span className="text-gray-500 dark:text-gray-400"> {t('auditPortal.hallazgosAbr')}</span>
                         {a.major_findings > 0 && (
                           <span className="text-red-600 ml-1">({a.major_findings} {t('auditPortal.mayorAbr')})</span>
                         )}
                       </div>
                     </div>
                   </div>
-                  {isExpanded ? <ChevronDown size={16} className="text-gray-400 ml-2" /> : <ChevronRight size={16} className="text-gray-400 ml-2" />}
+                  {isExpanded ? <ChevronDown size={16} className="text-gray-500 dark:text-gray-400 ml-2" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400 ml-2" />}
                 </button>
 
                 {isExpanded && summaryData && (
@@ -315,28 +315,28 @@ function AuditExpandedDetail({
     <div className="border-t px-4 pb-4 pt-3 space-y-4 bg-gray-50">
       {/* Datos básicos */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <div><span className="text-gray-500">{t('auditPortal.fechaPlanificada')}:</span> <strong>{audit.planned_date}</strong></div>
-        <div><span className="text-gray-500">{t('auditPortal.fechaReal')}:</span> <strong>{audit.actual_date ?? '—'}</strong></div>
-        <div><span className="text-gray-500">{t('auditPortal.duracion')}:</span> <strong>{audit.duration_days ? `${audit.duration_days} ${t('auditPortal.dias')}` : '—'}</strong></div>
-        <div><span className="text-gray-500">{t('auditPortal.puntuacion')}:</span> <strong>{audit.overall_score ? `${audit.overall_score}%` : '—'}</strong></div>
+        <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.fechaPlanificada')}:</span> <strong>{audit.planned_date}</strong></div>
+        <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.fechaReal')}:</span> <strong>{audit.actual_date ?? '—'}</strong></div>
+        <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.duracion')}:</span> <strong>{audit.duration_days ? `${audit.duration_days} ${t('auditPortal.dias')}` : '—'}</strong></div>
+        <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.puntuacion')}:</span> <strong>{audit.overall_score ? `${audit.overall_score}%` : '—'}</strong></div>
       </div>
 
       {audit.departments_audited && (
         <div className="text-sm">
-          <span className="text-gray-500">{t('auditPortal.departamentos')}:</span> {audit.departments_audited}
+          <span className="text-gray-600 dark:text-gray-300">{t('auditPortal.departamentos')}:</span> {audit.departments_audited}
         </div>
       )}
 
       {/* Equipo */}
       {team.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('auditPortal.equipoAuditor')}</h4>
+          <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('auditPortal.equipoAuditor')}</h4>
           <div className="flex flex-wrap gap-2">
             {team.map((m, i) => (
               <span key={i} className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white border text-xs">
-                <Users size={12} className="text-gray-400" />
+                <Users size={12} className="text-gray-500 dark:text-gray-400" />
                 {m.external_name || m.staff_id || t('auditPortal.interno')}
-                <span className="text-gray-400">({m.role})</span>
+                <span className="text-gray-500 dark:text-gray-400">({m.role})</span>
               </span>
             ))}
           </div>
@@ -346,13 +346,13 @@ function AuditExpandedDetail({
       {/* Desglose hallazgos */}
       {findingBreakdown.length > 0 && (
         <div>
-          <h4 className="text-xs font-semibold text-gray-500 uppercase mb-2">{t('auditPortal.desgloseHallazgos')}</h4>
+          <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase mb-2">{t('auditPortal.desgloseHallazgos')}</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {findingBreakdown.map((fb, i) => (
               <div key={i} className="bg-white rounded border p-2 text-center">
                 <Badge text={fb.finding_type} colorMap={findingTypeColors} />
                 <div className="text-lg font-bold mt-1">{fb.cnt}</div>
-                <div className="text-xs text-gray-400">{fb.status}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{fb.status}</div>
               </div>
             ))}
           </div>
@@ -396,7 +396,7 @@ function CalendarTab() {
     .filter(a => a.status === 'completada' || a.status === 'cancelada' || a.status === 'pospuesta')
     .sort((a, b) => b.planned_date.localeCompare(a.planned_date))
 
-  if (isLoading) return <div className="text-center py-8 text-gray-400">{t('auditPortal.cargandoCalendario')}</div>
+  if (isLoading) return <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('auditPortal.cargandoCalendario')}</div>
 
   return (
     <div className="space-y-6">
@@ -407,7 +407,7 @@ function CalendarTab() {
           {t('auditPortal.proximasEnCurso')} ({upcoming.length})
         </h3>
         {upcoming.length === 0 ? (
-          <p className="text-sm text-gray-400 pl-6">{t('auditPortal.sinAuditoriasPaproximas')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 pl-6">{t('auditPortal.sinAuditoriasPaproximas')}</p>
         ) : (
           <div className="space-y-2">
             {upcoming.map(a => (
@@ -416,7 +416,7 @@ function CalendarTab() {
                   <div className="text-lg font-bold text-paver-blue">
                     {new Date(a.planned_date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })}
                   </div>
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
                     {new Date(a.planned_date).getFullYear()}
                   </div>
                 </div>
@@ -424,7 +424,7 @@ function CalendarTab() {
                   <div className="font-medium text-sm truncate">
                     {a.audit_number} — {a.audit_scope}
                   </div>
-                  <div className="text-xs text-gray-500">{a.audit_type}</div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300">{a.audit_type}</div>
                 </div>
                 <Badge text={a.status} colorMap={statusColors} />
               </div>
@@ -440,12 +440,12 @@ function CalendarTab() {
           {t('auditPortal.historico')} ({past.length})
         </h3>
         {past.length === 0 ? (
-          <p className="text-sm text-gray-400 pl-6">{t('auditPortal.sinAuditoríasCompletadas')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 pl-6">{t('auditPortal.sinAuditoríasCompletadas')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-gray-500 text-xs uppercase">
+                <tr className="bg-gray-50 text-gray-600 dark:text-gray-300 text-xs uppercase">
                   <th className="text-left px-3 py-2">{t('auditPortal.numero')}</th>
                   <th className="text-left px-3 py-2">{t('auditPortal.tipo')}</th>
                   <th className="text-left px-3 py-2">{t('auditPortal.alcance')}</th>
@@ -518,7 +518,7 @@ function FindingsTab() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
-          <Search size={16} className="text-gray-400" />
+          <Search size={16} className="text-gray-500 dark:text-gray-400" />
           <select
             value={selectedAuditId}
             onChange={e => setSelectedAuditId(e.target.value)}
@@ -557,19 +557,19 @@ function FindingsTab() {
           <option value="vencido">{t('auditPortal.vencido')}</option>
         </select>
         {selectedAuditId && (
-          <span className="text-sm text-gray-500">{findings.length} {t('auditPortal.hallazgos')}</span>
+          <span className="text-sm text-gray-600 dark:text-gray-300">{findings.length} {t('auditPortal.hallazgos')}</span>
         )}
       </div>
 
       {!selectedAuditId ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400">
           <AlertTriangle size={48} className="mx-auto mb-3 opacity-40" />
           <p>{t('auditPortal.seleccionaParaVer')}</p>
         </div>
       ) : isLoading ? (
-        <div className="text-center py-8 text-gray-400">{t('auditPortal.cargandoHallazgos')}</div>
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('auditPortal.cargandoHallazgos')}</div>
       ) : findings.length === 0 ? (
-        <div className="text-center py-8 text-gray-400">{t('auditPortal.sinHallazgosConFiltros')}</div>
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('auditPortal.sinHallazgosConFiltros')}</div>
       ) : (
         <div className="space-y-3">
           {findings.map(f => (
@@ -592,23 +592,23 @@ function FindingCard({ finding: f }: { finding: FindingRow }) {
         className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50"
       >
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <span className="text-sm font-mono font-bold text-gray-500">#{f.finding_number}</span>
+          <span className="text-sm font-mono font-bold text-gray-600 dark:text-gray-300">#{f.finding_number}</span>
           <Badge text={f.finding_type} colorMap={findingTypeColors} />
           <Badge text={f.status} colorMap={findingStatusColors} />
           <span className="text-sm text-gray-700 truncate flex-1">{f.description}</span>
         </div>
-        {open ? <ChevronDown size={16} className="text-gray-400" /> : <ChevronRight size={16} className="text-gray-400" />}
+        {open ? <ChevronDown size={16} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />}
       </button>
       {open && (
         <div className="border-t px-4 pb-4 pt-3 space-y-2 bg-gray-50 text-sm">
-          {f.clause_reference && <div><span className="text-gray-500">{t('auditPortal.clausula')}:</span> {String(f.clause_reference)}</div>}
-          {f.process_area && <div><span className="text-gray-500">{t('auditPortal.area')}:</span> {String(f.process_area)}</div>}
-          {f.evidence && <div><span className="text-gray-500">{t('auditPortal.evidencia')}:</span> {String(f.evidence)}</div>}
-          {f.root_cause && <div><span className="text-gray-500">{t('auditPortal.causaRaiz')}:</span> {String(f.root_cause)}</div>}
-          {f.corrective_action && <div><span className="text-gray-500">{t('auditPortal.accionCorrectiva')}:</span> {String(f.corrective_action)}</div>}
-          {f.preventive_action && <div><span className="text-gray-500">{t('auditPortal.accionPreventiva')}:</span> {String(f.preventive_action)}</div>}
-          {f.deadline && <div><span className="text-gray-500">{t('auditPortal.plazo')}:</span> {String(f.deadline)}</div>}
-          {f.ncr_id && <div><span className="text-gray-500">{t('auditPortal.ncrVinculada')}:</span> <span className="text-paver-blue">{String(f.ncr_id)}</span></div>}
+          {f.clause_reference && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.clausula')}:</span> {String(f.clause_reference)}</div>}
+          {f.process_area && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.area')}:</span> {String(f.process_area)}</div>}
+          {f.evidence && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.evidencia')}:</span> {String(f.evidence)}</div>}
+          {f.root_cause && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.causaRaiz')}:</span> {String(f.root_cause)}</div>}
+          {f.corrective_action && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.accionCorrectiva')}:</span> {String(f.corrective_action)}</div>}
+          {f.preventive_action && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.accionPreventiva')}:</span> {String(f.preventive_action)}</div>}
+          {f.deadline && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.plazo')}:</span> {String(f.deadline)}</div>}
+          {f.ncr_id && <div><span className="text-gray-600 dark:text-gray-300">{t('auditPortal.ncrVinculada')}:</span> <span className="text-paver-blue">{String(f.ncr_id)}</span></div>}
         </div>
       )}
     </div>
@@ -643,7 +643,7 @@ function AuditorsTab() {
       {/* Controls */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Filter size={16} className="text-gray-400" />
+          <Filter size={16} className="text-gray-500 dark:text-gray-400" />
           <select
             value={typeFilter}
             onChange={e => setTypeFilter(e.target.value)}
@@ -655,7 +655,7 @@ function AuditorsTab() {
             <option value="cliente">{t('auditPortal.cliente')}</option>
             <option value="organismo">{t('auditPortal.organismo')}</option>
           </select>
-          <span className="text-sm text-gray-500">{auditors.length} {t('auditPortal.auditoresLabel')}</span>
+          <span className="text-sm text-gray-600 dark:text-gray-300">{auditors.length} {t('auditPortal.auditoresLabel')}</span>
         </div>
         <button
           onClick={() => setShowCreate(!showCreate)}
@@ -671,12 +671,12 @@ function AuditorsTab() {
 
       {/* Table */}
       {isLoading ? (
-        <div className="text-center py-8 text-gray-400">{t('auditPortal.cargandoAuditores')}</div>
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('auditPortal.cargandoAuditores')}</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 text-gray-500 text-xs uppercase">
+              <tr className="bg-gray-50 text-gray-600 dark:text-gray-300 text-xs uppercase">
                 <th className="text-left px-3 py-2">{t('auditPortal.tipo')}</th>
                 <th className="text-left px-3 py-2">{t('auditPortal.nombreStaff')}</th>
                 <th className="text-left px-3 py-2">{t('auditPortal.empresa')}</th>
@@ -771,7 +771,7 @@ function AuditorCreateForm({
       <h4 className="font-semibold text-sm text-gray-700">{t('auditPortal.nuevoAuditor')}</h4>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div>
-          <label className="text-xs text-gray-500">{t('auditPortal.tipo')}</label>
+          <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.tipo')}</label>
           <select
             value={form.auditor_type}
             onChange={e => setForm({ ...form, auditor_type: e.target.value })}
@@ -786,7 +786,7 @@ function AuditorCreateForm({
         {isInternal ? (
           <div>
             <div className="flex items-center gap-1 mb-1">
-              <label className="text-xs text-gray-500">Staff</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300">Staff</label>
               <GoToMaster path="/staff" title="Staff" />
               <AddNewButton path="/staff" title="Empleado" />
             </div>
@@ -810,7 +810,7 @@ function AuditorCreateForm({
         ) : (
           <>
             <div>
-              <label className="text-xs text-gray-500">{t('auditPortal.nombre')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.nombre')}</label>
               <input
                 value={form.external_name}
                 onChange={e => setForm({ ...form, external_name: e.target.value })}
@@ -819,7 +819,7 @@ function AuditorCreateForm({
               />
             </div>
             <div>
-              <label className="text-xs text-gray-500">{t('auditPortal.empresa')}</label>
+              <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.empresa')}</label>
               <input
                 value={form.external_company}
                 onChange={e => setForm({ ...form, external_company: e.target.value })}
@@ -830,7 +830,7 @@ function AuditorCreateForm({
           </>
         )}
         <div>
-          <label className="text-xs text-gray-500">{t('auditPortal.noCertificacion')}</label>
+          <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.noCertificacion')}</label>
           <input
             value={form.certification_number}
             onChange={e => setForm({ ...form, certification_number: e.target.value })}
@@ -839,7 +839,7 @@ function AuditorCreateForm({
           />
         </div>
         <div>
-          <label className="text-xs text-gray-500">{t('auditPortal.normasCertificadas')}</label>
+          <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.normasCertificadas')}</label>
           <input
             value={form.certified_standards}
             onChange={e => setForm({ ...form, certified_standards: e.target.value })}
@@ -848,7 +848,7 @@ function AuditorCreateForm({
           />
         </div>
         <div>
-          <label className="text-xs text-gray-500">{t('auditPortal.expiracion')}</label>
+          <label className="text-xs text-gray-600 dark:text-gray-300">{t('auditPortal.expiracion')}</label>
           <input
             type="date"
             value={form.certification_expiry}

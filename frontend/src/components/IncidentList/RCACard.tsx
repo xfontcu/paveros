@@ -26,7 +26,7 @@ export default function RCACard({
         onClick={onToggle}
         className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-gray-50 transition-colors text-left"
       >
-        {isExpanded ? <ChevronDown size={14} className="text-gray-400" /> : <ChevronRight size={14} className="text-gray-400" />}
+        {isExpanded ? <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={14} className="text-gray-500 dark:text-gray-400" />}
         <span className={clsx('px-2 py-0.5 rounded text-[10px] font-medium', methodCfg.color)}>
           {methodCfg.label}
         </span>
@@ -34,7 +34,7 @@ export default function RCACard({
           {statusCfg.label}
         </span>
         <span className="flex-1" />
-        <span className="text-[10px] text-gray-400 flex items-center gap-1">
+        <span className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1">
           <GitBranch size={10} />
           {rca.node_count} nodos
         </span>

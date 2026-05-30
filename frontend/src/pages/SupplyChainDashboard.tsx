@@ -68,12 +68,12 @@ const scoreClass = (v: number) => v > 80 ? 'text-green-600' : v >= 60 ? 'text-ye
 
 const Card = ({ title, value }: { title: string; value: string | number }) => (
   <div className="bg-white rounded-lg shadow p-4 flex flex-col">
-    <span className="text-xs text-gray-500 uppercase">{title}</span>
+    <span className="text-xs text-gray-600 dark:text-gray-300 uppercase">{title}</span>
     <span className="text-2xl font-bold mt-1">{value}</span>
   </div>
 )
 
-const Th = ({ children }: { children: React.ReactNode }) => <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">{children}</th>
+const Th = ({ children }: { children: React.ReactNode }) => <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">{children}</th>
 const Td = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => <td className={`px-3 py-2 text-sm ${className}`}>{children}</td>
 
 export default function SupplyChainDashboard() {
@@ -120,13 +120,13 @@ export default function SupplyChainDashboard() {
       <div className="flex space-x-1 border-b">
         {tabs.map(tb => (
           <button key={tb.key} onClick={() => setTab(tb.key)}
-            className={`px-4 py-2 text-sm font-medium rounded-t ${tab === tb.key ? 'bg-white border border-b-white -mb-px text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}>
+            className={`px-4 py-2 text-sm font-medium rounded-t ${tab === tb.key ? 'bg-white border border-b-white -mb-px text-blue-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'}`}>
             {tb.label}
           </button>
         ))}
       </div>
 
-      {loading && <div className="text-center py-8 text-gray-400">{t('supplyChainDashboard.cargando')}</div>}
+      {loading && <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('supplyChainDashboard.cargando')}</div>}
 
       {!loading && tab === 'proveedores' && (
         <div className="space-y-4">
@@ -238,7 +238,7 @@ export default function SupplyChainDashboard() {
               </table>
             </div>
           )}
-          {perfSuppId && performance.length === 0 && !loading && <p className="text-gray-400 text-sm">{t('supplyChainDashboard.sinDatosPerformance')}</p>}
+          {perfSuppId && performance.length === 0 && !loading && <p className="text-gray-500 dark:text-gray-400 text-sm">{t('supplyChainDashboard.sinDatosPerformance')}</p>}
         </div>
       )}
 

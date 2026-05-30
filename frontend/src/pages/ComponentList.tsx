@@ -61,7 +61,7 @@ export default function ComponentList() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
             placeholder={t('componentList.searchPlaceholder')}
@@ -77,11 +77,11 @@ export default function ComponentList() {
         {isLoading ? (
           <div className="animate-pulse h-40 bg-gray-50" />
         ) : items.length === 0 ? (
-          <p className="text-sm text-gray-400 py-8 text-center">{t('componentList.empty')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center">{t('componentList.empty')}</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-500 border-b bg-gray-50/50">
+              <tr className="text-left text-gray-600 dark:text-gray-300 border-b bg-gray-50/50">
                 <th className="py-2 px-3 w-6"></th>
                 <th className="py-2 px-3">{t('componentList.smartCode')}</th>
                 <th className="py-2 px-3">{t('componentList.category')}</th>
@@ -98,7 +98,7 @@ export default function ComponentList() {
                   className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors cursor-pointer"
                   onClick={() => setExpandedId(expandedId === c.id ? null : c.id)}
                 >
-                  <td className="py-2 px-3 text-gray-400">
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">
                     {expandedId === c.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                   </td>
                   <td className="py-2 px-3 font-mono font-semibold">

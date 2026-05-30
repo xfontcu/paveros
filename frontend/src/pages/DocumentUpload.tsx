@@ -149,7 +149,7 @@ export default function DocumentUpload() {
       {/* Header */}
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/documents')} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">
-          <ArrowLeft size={20} className="text-gray-500" />
+          <ArrowLeft size={20} className="text-gray-600 dark:text-gray-300" />
         </button>
         <Upload className="text-paver-blue" size={28} />
         <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">{t('documentUpload.subirDocumento')}</h1>
@@ -182,23 +182,23 @@ export default function DocumentUpload() {
               <FileText size={24} className="text-green-600" />
               <div className="text-left">
                 <p className="font-medium text-gray-800 dark:text-gray-100">{file.name}</p>
-                <p className="text-sm text-gray-500">{formatBytes(file.size)}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">{formatBytes(file.size)}</p>
               </div>
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setFile(null) }}
                 className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
               >
-                <X size={16} className="text-gray-400" />
+                <X size={16} className="text-gray-500 dark:text-gray-400" />
               </button>
             </div>
           ) : (
             <div>
-              <Upload size={32} className="mx-auto text-gray-400 mb-2" />
+              <Upload size={32} className="mx-auto text-gray-500 dark:text-gray-400 mb-2" />
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 {t('documentUpload.arrayaUnArchivoAquiOHazClicParaSelecciónar')}
               </p>
-              <p className="text-xs text-gray-400 mt-1">{t('documentUpload.maximo100MB')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('documentUpload.maximo100MB')}</p>
             </div>
           )}
         </div>

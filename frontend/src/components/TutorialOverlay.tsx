@@ -397,7 +397,7 @@ export default function TutorialOverlay({ tutorial, onClose, onComplete }: Tutor
                 <p className="text-[10px] text-[#c8a96e] font-semibold uppercase tracking-wider">
                   {tutorial.title}
                 </p>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   Paso {step + 1} de {totalSteps}
                 </p>
               </div>
@@ -408,7 +408,7 @@ export default function TutorialOverlay({ tutorial, onClose, onComplete }: Tutor
               title="Cerrar tutorial"
               aria-label="Cerrar tutorial"
             >
-              <X size={16} className="text-gray-400" />
+              <X size={16} className="text-gray-500 dark:text-gray-400" />
             </button>
           </div>
 
@@ -425,7 +425,7 @@ export default function TutorialOverlay({ tutorial, onClose, onComplete }: Tutor
               </div>
             )}
             {isClickStep && !highlightRect && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-gray-500 bg-gray-50 px-3 py-2 rounded-lg">
+              <div className="mt-3 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300 bg-gray-50 px-3 py-2 rounded-lg">
                 <Eye size={14} />
                 <span className="font-medium">Elemento no visible en esta vista. Pulsa Siguiente para continuar.</span>
               </div>
@@ -458,7 +458,7 @@ export default function TutorialOverlay({ tutorial, onClose, onComplete }: Tutor
           <div className="flex items-center justify-between px-5 py-3 bg-gray-50 border-t border-gray-100">
             <button
               onClick={handleSkip}
-              className="text-xs text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-1"
+              className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-600 transition-colors flex items-center gap-1"
             >
               <SkipForward size={12} />
               Saltar

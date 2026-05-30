@@ -102,7 +102,7 @@ function EditableWORow({ wo, scenarioId, isActive }: {
             <button onClick={handleSave} disabled={updateMut.isPending} className="p-1 text-green-600 hover:bg-green-50 rounded" aria-label={t('simulationDetail.guardar')}>
               <Save size={14} />
             </button>
-            <button onClick={() => setEditing(false)} className="p-1 text-gray-400 hover:bg-gray-100 rounded" aria-label={t('simulationDetail.cancelar')}>
+            <button onClick={() => setEditing(false)} className="p-1 text-gray-500 dark:text-gray-400 hover:bg-gray-100 rounded" aria-label={t('simulationDetail.cancelar')}>
               <X size={14} />
             </button>
           </td>
@@ -115,12 +115,12 @@ function EditableWORow({ wo, scenarioId, isActive }: {
           <td className="px-4 py-2 text-right font-mono">
             {wo.actual_cost != null ? `${Number(wo.actual_cost).toFixed(0)} EUR` : '-'}
           </td>
-          <td className="px-4 py-2 text-xs text-gray-500 max-w-[200px] truncate">
+          <td className="px-4 py-2 text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">
             {(wo.sim_notes as string) || ''}
           </td>
           <td className="px-2 py-2">
             {isActive && (
-              <button onClick={() => setEditing(true)} className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded">
+              <button onClick={() => setEditing(true)} className="p-1 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded">
                 <Pencil size={14} />
               </button>
             )}
@@ -175,7 +175,7 @@ function EditableStockRow({ s, scenarioId, isActive }: {
             <button onClick={handleSave} disabled={updateMut.isPending} className="p-1 text-green-600 hover:bg-green-50 rounded" aria-label={t('simulationDetail.guardar')}>
               <Save size={14} />
             </button>
-            <button onClick={() => setEditing(false)} className="p-1 text-gray-400 hover:bg-gray-100 rounded" aria-label={t('simulationDetail.cancelar')}>
+            <button onClick={() => setEditing(false)} className="p-1 text-gray-500 dark:text-gray-400 hover:bg-gray-100 rounded" aria-label={t('simulationDetail.cancelar')}>
               <X size={14} />
             </button>
           </td>
@@ -185,12 +185,12 @@ function EditableStockRow({ s, scenarioId, isActive }: {
           <td className="px-4 py-2 text-right font-mono font-bold">{s.current_quantity as number}</td>
           <td className="px-4 py-2 text-right font-mono">{s.minimum_quantity as number}</td>
           <td className="px-4 py-2 text-right font-mono">{s.reorder_point as number}</td>
-          <td className="px-4 py-2 text-xs text-gray-500 max-w-[200px] truncate">
+          <td className="px-4 py-2 text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">
             {(s.sim_notes as string) || ''}
           </td>
           <td className="px-2 py-2">
             {isActive && (
-              <button onClick={() => setEditing(true)} className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded">
+              <button onClick={() => setEditing(true)} className="p-1 text-gray-500 dark:text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded">
                 <Pencil size={14} />
               </button>
             )}
@@ -354,7 +354,7 @@ export default function SimulationDetail() {
         <FlaskConical size={28} className="text-blue-500" />
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900">{scenario.scenario_name}</h1>
-          <p className="text-sm text-gray-500">{scenario.description || t('simulationDetail.noDescription')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{scenario.description || t('simulationDetail.noDescription')}</p>
         </div>
         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
           isActive ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
@@ -374,7 +374,7 @@ export default function SimulationDetail() {
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700 hover:border-gray-300'
             }`}>
             <tab.icon size={16} />
             {tab.label}
@@ -410,7 +410,7 @@ export default function SimulationDetail() {
             className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 hover:bg-blue-700">
             {cloneMut.isPending ? t('simulationDetail.cloning') : t('simulationDetail.clone')}
           </button>
-          <button onClick={() => setShowClone(false)} className="p-2 text-gray-400 hover:text-gray-600">
+          <button onClick={() => setShowClone(false)} className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-600">
             <X size={16} />
           </button>
         </div>
@@ -432,17 +432,17 @@ export default function SimulationDetail() {
 
               return (
                 <div key={m.metric_name} className="bg-white rounded-lg p-4 shadow-sm">
-                  <p className="text-xs text-gray-500 mb-1">{metricLabels[m.metric_name] || m.metric_name}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{metricLabels[m.metric_name] || m.metric_name}</p>
                   <p className="text-xl font-bold text-gray-900">
                     {m.metric_value.toLocaleString('es-ES', { maximumFractionDigits: 1 })}
-                    <span className="text-xs font-normal text-gray-400 ml-1">{unitLabels[m.metric_unit] || m.metric_unit}</span>
+                    <span className="text-xs font-normal text-gray-500 dark:text-gray-400 ml-1">{unitLabels[m.metric_unit] || m.metric_unit}</span>
                   </p>
                   <div className={`flex items-center gap-1 mt-1 text-sm ${deltaColor}`}>
                     <DeltaIcon size={14} />
                     <span className="font-medium">{m.delta_value > 0 ? '+' : ''}{m.delta_value.toLocaleString('es-ES', { maximumFractionDigits: 1 })}</span>
                     <span className="text-xs">({m.delta_percentage > 0 ? '+' : ''}{m.delta_percentage.toFixed(1)}%)</span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                     Base: {m.baseline_value.toLocaleString('es-ES', { maximumFractionDigits: 1 })} {unitLabels[m.metric_unit] || ''}
                   </p>
                 </div>
@@ -461,14 +461,14 @@ export default function SimulationDetail() {
               <ClipboardList size={18} className="text-orange-500" />
               <h2 className="font-semibold text-gray-900">{t('simulationDetail.shadowWorkOrders')}</h2>
               <span className="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">{wos.length}</span>
-              {isActive && <span className="text-xs text-gray-400 ml-auto">{t('simulationDetail.clickPencilToEdit')}</span>}
+              {isActive && <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">{t('simulationDetail.clickPencilToEdit')}</span>}
             </div>
             {wos.length === 0 ? (
-              <p className="text-sm text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noWorkOrders')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noWorkOrders')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 dark:text-gray-300 uppercase">
                     <tr>
                       <th className="px-4 py-2 text-left">{t('simulationDetail.wo')}</th>
                       <th className="px-4 py-2 text-left">{t('simulationDetail.type')}</th>
@@ -498,11 +498,11 @@ export default function SimulationDetail() {
               <span className="text-xs bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full">{stocks.length}</span>
             </div>
             {stocks.length === 0 ? (
-              <p className="text-sm text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noStock')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noStock')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 dark:text-gray-300 uppercase">
                     <tr>
                       <th className="px-4 py-2 text-left">{t('simulationDetail.component')}</th>
                       <th className="px-4 py-2 text-right">{t('simulationDetail.quantity')}</th>
@@ -530,11 +530,11 @@ export default function SimulationDetail() {
               <span className="text-xs bg-violet-100 text-violet-600 px-2 py-0.5 rounded-full">{components.length}</span>
             </div>
             {components.length === 0 ? (
-              <p className="text-sm text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noComponents')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 px-5 py-6 text-center">{t('simulationDetail.noComponents')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
+                  <thead className="bg-gray-50 text-xs text-gray-600 dark:text-gray-300 uppercase">
                     <tr>
                       <th className="px-4 py-2 text-left">{t('simulationDetail.serial')}</th>
                       <th className="px-4 py-2 text-left">{t('simulationDetail.component')}</th>
@@ -558,7 +558,7 @@ export default function SimulationDetail() {
                         <td className="px-4 py-2 text-right font-mono">
                           {c.current_strokes != null ? Number(c.current_strokes).toLocaleString('es-ES') : '-'}
                         </td>
-                        <td className="px-4 py-2 text-xs text-gray-500 max-w-[200px] truncate">
+                        <td className="px-4 py-2 text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">
                           {(c.sim_notes as string) || ''}
                         </td>
                       </tr>
@@ -587,7 +587,7 @@ export default function SimulationDetail() {
           {/* Chat messages */}
           <div className="h-[450px] overflow-y-auto p-5 space-y-4 bg-gray-50">
             {chatMessages.length === 0 && (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <Brain size={48} className="mx-auto mb-4 opacity-30" />
                 <p className="text-sm font-medium">{t('simulationDetail.askQuestion')}</p>
                 <p className="text-xs mt-2">{t('simulationDetail.exampleQuestions')}</p>
@@ -616,7 +616,7 @@ export default function SimulationDetail() {
                   <div className={`text-sm whitespace-pre-wrap ${msg.role === 'ai' ? 'leading-relaxed' : ''}`}>
                     {msg.content}
                   </div>
-                  <p className={`text-[10px] mt-1 ${msg.role === 'user' ? 'text-indigo-300' : 'text-gray-400'}`}>
+                  <p className={`text-[10px] mt-1 ${msg.role === 'user' ? 'text-indigo-300' : 'text-gray-500 dark:text-gray-400'}`}>
                     {msg.timestamp.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
@@ -624,7 +624,7 @@ export default function SimulationDetail() {
             ))}
             {askAiMut.isPending && (
               <div className="flex justify-start">
-                <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center gap-2 text-gray-500">
+                <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center gap-2 text-gray-600 dark:text-gray-300">
                   <Loader2 size={16} className="animate-spin" />
                   <span className="text-sm">{t('simulationDetail.analyzing')}</span>
                 </div>
@@ -663,7 +663,7 @@ export default function SimulationDetail() {
           <div className="flex items-center gap-2 mb-2">
             <Sparkles size={20} className="text-amber-500" />
             <h2 className="text-lg font-semibold text-gray-900">{t('simulationDetail.scenarioTemplates')}</h2>
-            <span className="text-sm text-gray-400">— {t('simulationDetail.suggestedQuestions')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">— {t('simulationDetail.suggestedQuestions')}</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {templates.map(tpl => (
@@ -677,7 +677,7 @@ export default function SimulationDetail() {
                         {tpl.category}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-500">{tpl.description}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">{tpl.description}</p>
                   </div>
                 </div>
                 <div className="space-y-1.5 pl-8">
@@ -693,7 +693,7 @@ export default function SimulationDetail() {
             ))}
           </div>
           {templates.length === 0 && (
-            <div className="text-center py-12 text-gray-400">
+            <div className="text-center py-12 text-gray-500 dark:text-gray-400">
               <Sparkles size={48} className="mx-auto mb-4 opacity-30" />
               <p className="text-sm">{t('simulationDetail.templateLoadError')}</p>
             </div>

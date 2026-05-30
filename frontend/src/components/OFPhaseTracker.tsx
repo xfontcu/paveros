@@ -121,9 +121,9 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
   const usedTypeIds = new Set(phaseList.map((p: { phase_type_id?: string }) => p.phase_type_id).filter(Boolean))
   const availableTypes = (phaseTypes as Array<{ id: string; name: string }> || []).filter(pt => !usedTypeIds.has(pt.id))
 
-  if (isLoading) return <div className="text-xs text-gray-400">Cargando fases...</div>
+  if (isLoading) return <div className="text-xs text-gray-500 dark:text-gray-400">Cargando fases...</div>
   if (total === 0 && !showAddPhase) return (
-    <div className="text-xs text-gray-400 italic flex items-center gap-2">
+    <div className="text-xs text-gray-500 dark:text-gray-400 italic flex items-center gap-2">
       Sin fases definidas
       <button onClick={() => setShowAddPhase(true)} className="text-blue-500 hover:text-blue-700">
         <Plus className="w-3 h-3 inline" /> Añadir
@@ -134,7 +134,7 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
   return (
     <div className="space-y-2">
       {/* Progress bar */}
-      <div className="flex items-center gap-2 text-xs text-gray-500">
+      <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
         <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-green-500 rounded-full transition-all duration-300"
@@ -161,10 +161,10 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
               }`} />
 
               {/* Sequence */}
-              <span className="text-xs font-mono text-gray-400 w-4">{phase.sequence_order}</span>
+              <span className="text-xs font-mono text-gray-500 dark:text-gray-400 w-4">{phase.sequence_order}</span>
 
               {/* Phase name */}
-              <span className={`flex-1 ${phase.status === 'skipped' ? 'line-through text-gray-400' : ''}`}>
+              <span className={`flex-1 ${phase.status === 'skipped' ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}>
                 {phase.phase_name}
               </span>
 
@@ -179,14 +179,14 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
 
               {/* Operator */}
               {phase.operator_name && phase.operator_name.trim() && (
-                <span className="text-xs text-gray-400 flex items-center gap-0.5">
+                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-0.5">
                   <User className="w-3 h-3" /> {phase.operator_name.trim().split(' ')[0]}
                 </span>
               )}
 
               {/* Time display (editable estimated) */}
               <div className="flex items-center gap-1 text-xs min-w-[80px] justify-end">
-                <Clock className="w-3 h-3 text-gray-400" />
+                <Clock className="w-3 h-3 text-gray-500 dark:text-gray-400" />
                 {phase.actual_minutes ? (
                   <span className={phase.estimated_minutes && phase.actual_minutes > phase.estimated_minutes ? 'text-red-500 font-semibold' : 'text-green-600'}>
                     {phase.actual_minutes}m
@@ -202,11 +202,11 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
                       onKeyDown={e => e.key === 'Enter' && handleUpdateEstimated(phase.id)}
                     />
                     <button onClick={() => handleUpdateEstimated(phase.id)} disabled={saving} className="text-green-600 text-xs">✓</button>
-                    <button onClick={() => setEditingEstId(null)} className="text-gray-400 text-xs">✗</button>
+                    <button onClick={() => setEditingEstId(null)} className="text-gray-500 dark:text-gray-400 text-xs">✗</button>
                   </div>
                 ) : (
                   <span
-                    className="text-gray-400 cursor-pointer hover:text-blue-500 group"
+                    className="text-gray-500 dark:text-gray-400 cursor-pointer hover:text-blue-500 group"
                     onClick={() => { setEditingEstId(phase.id); setEditEstValue(phase.estimated_minutes?.toString() || '') }}
                     title="Editar tiempo estimado"
                   >
@@ -280,7 +280,7 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
                     >
                       {completeMut.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : '✓'}
                     </button>
-                    <button onClick={() => setCompletingId(null)} className="text-gray-400 text-xs">✗</button>
+                    <button onClick={() => setCompletingId(null)} className="text-gray-500 dark:text-gray-400 text-xs">✗</button>
                   </div>
                 )}
                 {phase.status === 'on_hold' && (
@@ -321,7 +321,7 @@ export default function OFPhaseTracker({ ofId, lineId }: Props) {
           <button onClick={handleAddPhase} disabled={saving || !newPhaseTypeId} className="text-green-600 hover:text-green-800 text-xs font-medium">
             {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Añadir'}
           </button>
-          <button onClick={() => setShowAddPhase(false)} className="text-gray-400 hover:text-gray-600 text-xs">Cancelar</button>
+          <button onClick={() => setShowAddPhase(false)} className="text-gray-500 dark:text-gray-400 hover:text-gray-600 text-xs">Cancelar</button>
         </div>
       ) : (
         <button

@@ -41,7 +41,7 @@ export default function StatsCard({ icon, label, value, trend, color = 'blue', o
       </div>
       <div className="mt-3">
         <p className="text-2xl font-bold text-gray-900">{value}</p>
-        <p className="text-sm text-gray-500 mt-1">{label}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{label}</p>
       </div>
     </div>
   )

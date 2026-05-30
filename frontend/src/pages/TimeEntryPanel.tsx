@@ -120,7 +120,7 @@ export default function TimeEntryPanel() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <Loader2 size={40} className="animate-spin text-[#c8a96e]" />
-        <p className="text-gray-400 text-lg">{t('timeEntry.loading')}</p>
+        <p className="text-gray-500 dark:text-gray-400 text-lg">{t('timeEntry.loading')}</p>
       </div>
     )
   }
@@ -139,7 +139,7 @@ export default function TimeEntryPanel() {
             </h1>
             <div className="flex items-center gap-2 mt-1">
               <ShiftIcon size={18} className={shift.color} />
-              <span className="text-sm font-medium text-gray-400">{shift.name}</span>
+              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">{shift.name}</span>
               <span className="text-xs text-gray-600 ml-2">
                 {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
               </span>
@@ -202,17 +202,17 @@ export default function TimeEntryPanel() {
                 {(active.activity_type as string)?.replace(/_/g, ' ')}
               </p>
               {active.activity_description && (
-                <p className="text-base text-gray-400 mt-1">{active.activity_description as string}</p>
+                <p className="text-base text-gray-500 dark:text-gray-400 mt-1">{active.activity_description as string}</p>
               )}
               {active.workcenter_name && (
-                <p className="text-sm text-gray-500 mt-1">WC: {active.workcenter_name as string}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">WC: {active.workcenter_name as string}</p>
               )}
             </div>
             <div className="text-right">
               <p className="text-4xl sm:text-5xl font-mono font-bold text-[#c8a96e]">
                 {timer}
               </p>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                 {t('timeEntry.since')} {active.start_at
                   ? new Date(active.start_at as string).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
                   : '-'}
@@ -224,7 +224,7 @@ export default function TimeEntryPanel() {
 
       {/* ── Botones de actividad (GRANDES) ── */}
       <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
-        <h2 className="text-base font-semibold text-gray-400 mb-4">{t('timeEntry.selectActivity')}</h2>
+        <h2 className="text-base font-semibold text-gray-500 dark:text-gray-400 mb-4">{t('timeEntry.selectActivity')}</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {activityButtons.map(btn => {
             const isActive = active && (active.activity_type as string) === btn.type
@@ -260,9 +260,9 @@ export default function TimeEntryPanel() {
 
       {/* ── Historial de hoy ── */}
       <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
-        <h2 className="text-base font-semibold text-gray-400 mb-3">{t('timeEntry.todaysRecords')}</h2>
+        <h2 className="text-base font-semibold text-gray-500 dark:text-gray-400 mb-3">{t('timeEntry.todaysRecords')}</h2>
         {entryList.length === 0 ? (
-          <p className="text-base text-gray-500 text-center py-8">{t('timeEntry.noRecords')}</p>
+          <p className="text-base text-gray-600 dark:text-gray-300 text-center py-8">{t('timeEntry.noRecords')}</p>
         ) : (
           <div className="space-y-2">
             {entryList.map((e: Record<string, unknown>) => (
@@ -287,7 +287,7 @@ export default function TimeEntryPanel() {
                     )}
                   </div>
                   {(e.po_number as string) && (
-                    <p className="text-sm text-gray-500 mt-0.5">OP: {String(e.po_number)}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">OP: {String(e.po_number)}</p>
                   )}
                 </div>
                 <div className="text-right flex-shrink-0 ml-3">

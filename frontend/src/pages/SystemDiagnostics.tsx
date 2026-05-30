@@ -145,7 +145,7 @@ export default function SystemDiagnostics() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
           <Activity size={48} className="mx-auto mb-4 text-gray-300" />
           <h2 className="text-lg font-semibold text-gray-600 mb-2">{t('systemDiagnostics.notExecuted')}</h2>
-          <p className="text-sm text-gray-400 mb-6 max-w-md mx-auto">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">
             {t('systemDiagnostics.notExecutedDescription')}
           </p>
           <button
@@ -163,7 +163,7 @@ export default function SystemDiagnostics() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
           <RefreshCw size={40} className="mx-auto mb-4 text-paver-blue animate-spin" />
           <h2 className="text-lg font-semibold text-gray-600 mb-1">{t('systemDiagnostics.running')}</h2>
-          <p className="text-sm text-gray-400">{t('systemDiagnostics.runningDescription')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('systemDiagnostics.runningDescription')}</p>
         </div>
       )}
 
@@ -191,19 +191,19 @@ export default function SystemDiagnostics() {
                 <div className="flex items-center gap-6 text-center">
                   <div>
                     <p className="text-2xl font-bold text-green-600">{health.summary.passed}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">{t('systemDiagnostics.ok')}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-medium">{t('systemDiagnostics.ok')}</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-red-600">{health.summary.failed}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">{t('systemDiagnostics.error')}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-medium">{t('systemDiagnostics.error')}</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-amber-600">{health.summary.warnings}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">{t('systemDiagnostics.warning')}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-medium">{t('systemDiagnostics.warning')}</p>
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-gray-700">{health.summary.total}</p>
-                    <p className="text-[10px] text-gray-500 uppercase font-medium">{t('systemDiagnostics.total')}</p>
+                    <p className="text-[10px] text-gray-600 dark:text-gray-300 uppercase font-medium">{t('systemDiagnostics.total')}</p>
                   </div>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function SystemDiagnostics() {
                 </div>
               )}
               {fixResult.total_applied === 0 && fixResult.total_failed === 0 && (
-                <p className="text-xs text-gray-500">{t('systemDiagnostics.noRepairableIssues')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{t('systemDiagnostics.noRepairableIssues')}</p>
               )}
             </div>
           )}
@@ -311,7 +311,7 @@ export default function SystemDiagnostics() {
                             {check.name}
                           </p>
                           {check.detail && (
-                            <p className="text-[11px] text-gray-500 mt-0.5 break-words">{check.detail}</p>
+                            <p className="text-[11px] text-gray-600 dark:text-gray-300 mt-0.5 break-words">{check.detail}</p>
                           )}
                         </div>
                       </div>
@@ -325,7 +325,7 @@ export default function SystemDiagnostics() {
           {/* Security note */}
           {!isAdmin && health.overall_status !== 'healthy' && (
             <div className="flex items-center gap-2 bg-gray-50 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-600">
-              <Shield size={16} className="text-gray-400" />
+              <Shield size={16} className="text-gray-500 dark:text-gray-400" />
               {t('systemDiagnostics.adminRequired')}
             </div>
           )}

@@ -68,7 +68,7 @@ function GaugeCard({ label, value }: { label: string; value: number | undefined 
   const v = value ?? 0
   return (
     <div className="bg-white rounded-xl shadow-sm p-5 flex flex-col items-center">
-      <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">{label}</p>
+      <p className="text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-3">{label}</p>
       <div className={`w-24 h-24 rounded-full border-4 ${getGaugeRing(v)} ${getGaugeBg(v)} flex items-center justify-center`}>
         <span className={`text-2xl font-bold ${getGaugeColor(v)}`}>{v.toFixed(1)}%</span>
       </div>
@@ -156,8 +156,8 @@ export default function OeeDashboard() {
         /* Empty state */
         <div className="bg-white rounded-xl shadow-sm p-12 text-center">
           <TrendingDown size={48} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500 text-lg font-medium">{t('oee.noData')}</p>
-          <p className="text-gray-400 text-sm mt-1">{t('oee.createSnapshot')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-lg font-medium">{t('oee.noData')}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{t('oee.createSnapshot')}</p>
         </div>
       ) : (
         <>
@@ -215,7 +215,7 @@ export default function OeeDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
+                  <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                     <th className="py-2 pr-3">{t('common.date')}</th>
                     <th className="py-2 pr-3">{t('oee.shift')}</th>
                     <th className="py-2 pr-3">{t('oee.pressLine')}</th>

@@ -53,8 +53,8 @@ function StatCard({ icon: Icon, label, value, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">{value}</p>
     </div>
@@ -114,12 +114,12 @@ export default function FinishedGoodsWarehouse() {
             <Warehouse className="text-green-400" size={28} />
             {t('finishedGoods.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {t('finishedGoods.subtitle')}
           </p>
         </div>
         <div className="flex gap-3">
-          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-400 hover:bg-gray-600" aria-label={t('finishedGoods.refresh')}>
+          <button onClick={fetchData} className="p-2 rounded-lg bg-gray-700 text-gray-500 dark:text-gray-400 hover:bg-gray-600" aria-label={t('finishedGoods.refresh')}>
             <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
           </button>
           <button
@@ -145,7 +145,7 @@ export default function FinishedGoodsWarehouse() {
         {(['inventory', 'picking'] as const).map(tabKey => (
           <button key={tabKey} onClick={() => setTab(tabKey)}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-              tab === tabKey ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'
+              tab === tabKey ? 'bg-gray-700 text-white' : 'text-gray-500 dark:text-gray-400 hover:text-white'
             }`}>
             {tabKey === 'inventory' ? t('finishedGoods.inventory') : t('finishedGoods.pickingOrders')}
           </button>
@@ -155,7 +155,7 @@ export default function FinishedGoodsWarehouse() {
       {/* Search + Filter */}
       <div className="flex gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
           <input value={search} onChange={e => setSearch(e.target.value)}
             placeholder={t('finishedGoods.searchPlaceholder')}
             className="w-full pl-10 pr-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:border-green-500 focus:outline-none" />
@@ -176,7 +176,7 @@ export default function FinishedGoodsWarehouse() {
       {tab === 'inventory' && (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+            <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-left">{t('finishedGoods.lot')}</th>
                 <th className="px-4 py-3 text-left">{t('finishedGoods.product')}</th>
@@ -195,8 +195,8 @@ export default function FinishedGoodsWarehouse() {
                   <td className="px-4 py-3 text-white font-mono text-xs">{item.lot_code}</td>
                   <td className="px-4 py-3 text-gray-300">{item.product_name || '-'}</td>
                   <td className="px-4 py-3 text-right text-white font-medium">{item.quantity}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{item.location_code || '-'}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{item.pallet_id || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{item.location_code || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{item.pallet_id || '-'}</td>
                   <td className="px-4 py-3 text-center">
                     <Badge text={item.status} colorClass={STATUS_COLORS[item.status] || 'bg-gray-600 text-gray-300'} />
                   </td>
@@ -207,8 +207,8 @@ export default function FinishedGoodsWarehouse() {
                       <AlertTriangle size={16} className="text-yellow-400 mx-auto" />
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right text-gray-400">{item.weight_kg ?? '-'}</td>
-                  <td className="px-4 py-3 text-gray-500 text-xs">
+                  <td className="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{item.weight_kg ?? '-'}</td>
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300 text-xs">
                     {item.received_at ? new Date(item.received_at).toLocaleDateString('es-ES') : '-'}
                   </td>
                 </tr>
@@ -216,7 +216,7 @@ export default function FinishedGoodsWarehouse() {
             </tbody>
           </table>
           {inventory.length === 0 && (
-            <p className="text-center text-gray-500 py-8">{t('finishedGoods.noItems')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('finishedGoods.noItems')}</p>
           )}
         </div>
       )}
@@ -225,7 +225,7 @@ export default function FinishedGoodsWarehouse() {
       {tab === 'picking' && (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-800/80 text-gray-400 text-xs uppercase">
+            <thead className="bg-gray-800/80 text-gray-500 dark:text-gray-400 text-xs uppercase">
               <tr>
                 <th className="px-4 py-3 text-left">{t('finishedGoods.code')}</th>
                 <th className="px-4 py-3 text-center">{t('finishedGoods.status')}</th>
@@ -249,11 +249,11 @@ export default function FinishedGoodsWarehouse() {
                   </td>
                   <td className="px-4 py-3 text-right text-gray-300">{pk.items_count}</td>
                   <td className="px-4 py-3 text-right text-gray-300">{pk.total_boxes}</td>
-                  <td className="px-4 py-3 text-right text-gray-400">{pk.total_weight_kg}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{pk.assigned_name || '-'}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{pk.carrier || '-'}</td>
-                  <td className="px-4 py-3 text-gray-400 text-xs">{pk.tracking_number || '-'}</td>
-                  <td className="px-4 py-3 text-gray-500 text-xs">
+                  <td className="px-4 py-3 text-right text-gray-500 dark:text-gray-400">{pk.total_weight_kg}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{pk.assigned_name || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{pk.carrier || '-'}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{pk.tracking_number || '-'}</td>
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300 text-xs">
                     {pk.created_at ? new Date(pk.created_at).toLocaleDateString('es-ES') : '-'}
                   </td>
                 </tr>
@@ -261,7 +261,7 @@ export default function FinishedGoodsWarehouse() {
             </tbody>
           </table>
           {pickings.length === 0 && (
-            <p className="text-center text-gray-500 py-8">{t('finishedGoods.noPickingOrders')}</p>
+            <p className="text-center text-gray-600 dark:text-gray-300 py-8">{t('finishedGoods.noPickingOrders')}</p>
           )}
         </div>
       )}
@@ -272,7 +272,7 @@ export default function FinishedGoodsWarehouse() {
           <div className="p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-white">{selectedPicking.picking_code}</h2>
-              <button onClick={() => setSelectedPicking(null)} className="text-gray-400 hover:text-white">
+              <button onClick={() => setSelectedPicking(null)} className="text-gray-500 dark:text-gray-400 hover:text-white">
                 <X size={20} />
               </button>
             </div>
@@ -280,11 +280,11 @@ export default function FinishedGoodsWarehouse() {
               colorClass={PICKING_STATUS_COLORS[selectedPicking.status] || ''} />
             <div className="grid grid-cols-2 gap-3 mt-4 text-sm">
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('finishedGoods.carrierLabel')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('finishedGoods.carrierLabel')}</span>
                 <p className="text-white">{selectedPicking.carrier || '-'}</p>
               </div>
               <div className="bg-gray-800 rounded-lg p-3">
-                <span className="text-gray-500 text-xs">{t('finishedGoods.trackingLabel')}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{t('finishedGoods.trackingLabel')}</span>
                 <p className="text-white">{selectedPicking.tracking_number || '-'}</p>
               </div>
             </div>
@@ -296,11 +296,11 @@ export default function FinishedGoodsWarehouse() {
                 <div key={line.id} className="bg-gray-800 border border-gray-700/50 rounded-lg p-3">
                   <div className="flex justify-between">
                     <span className="text-sm text-white">{line.product_name || line.lot_code}</span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       {line.picked_qty ?? 0}/{line.requested_qty}
                     </span>
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                     {t('finishedGoods.location')}: {line.location_code || '-'}
                     {line.picked_at && ` | ${t('finishedGoods.picked')}: ${new Date(line.picked_at).toLocaleString('es-ES')}`}
                   </div>
@@ -357,47 +357,47 @@ function CreateInventoryModal({ onClose, onCreated }: { onClose: () => void; onC
       <div className="bg-gray-900 border border-gray-700 rounded-xl p-6 w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-white">{t('finishedGoods.stockEntry')}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white" aria-label={t('finishedGoods.close')}><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white" aria-label={t('finishedGoods.close')}><X size={20} /></button>
         </div>
         {error && <p className="text-red-400 text-sm mb-3">{error}</p>}
         <div className="space-y-4">
           <div>
-            <label className="text-sm text-gray-400">{t('finishedGoods.lotCode')} *</label>
+            <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.lotCode')} *</label>
             <input value={form.lot_code} onChange={e => setForm(f => ({ ...f, lot_code: e.target.value }))}
               className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('finishedGoods.quantity')} *</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.quantity')} *</label>
               <input type="number" value={form.quantity} onChange={e => setForm(f => ({ ...f, quantity: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('finishedGoods.location')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.location')}</label>
               <input value={form.location_code} onChange={e => setForm(f => ({ ...f, location_code: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="text-sm text-gray-400">{t('finishedGoods.pallet')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.pallet')}</label>
               <input value={form.pallet_id} onChange={e => setForm(f => ({ ...f, pallet_id: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('finishedGoods.weight')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.weight')}</label>
               <input type="number" value={form.weight_kg} onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
             </div>
             <div>
-              <label className="text-sm text-gray-400">{t('finishedGoods.boxes')}</label>
+              <label className="text-sm text-gray-500 dark:text-gray-400">{t('finishedGoods.boxes')}</label>
               <input type="number" value={form.boxes_count} onChange={e => setForm(f => ({ ...f, boxes_count: e.target.value }))}
                 className="w-full mt-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm focus:border-green-500 focus:outline-none" />
             </div>
           </div>
         </div>
         <div className="flex justify-end gap-3 mt-6">
-          <button onClick={onClose} className="px-4 py-2 text-gray-400 hover:text-white text-sm">{t('finishedGoods.cancel')}</button>
+          <button onClick={onClose} className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm">{t('finishedGoods.cancel')}</button>
           <button onClick={handleSubmit} disabled={saving}
             className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-500 text-sm font-medium disabled:opacity-50">
             {saving ? t('finishedGoods.saving') : t('finishedGoods.registerEntry')}

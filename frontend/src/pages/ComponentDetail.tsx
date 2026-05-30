@@ -53,7 +53,7 @@ function InfoRow({ label, value, mono, badge }: Row) {
   ) : ''
   return (
     <div className="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-b-0">
-      <span className="text-xs text-gray-500 flex-shrink-0">{label}</span>
+      <span className="text-xs text-gray-600 dark:text-gray-300 flex-shrink-0">{label}</span>
       <span className={clsx('text-sm text-right ml-2 break-all', mono && 'font-mono', badge && badgeClass)}>
         {display}
       </span>
@@ -192,9 +192,9 @@ export default function ComponentDetail() {
     }
   }
 
-  if (loading) return <div className="p-6 text-gray-500">Cargando…</div>
+  if (loading) return <div className="p-6 text-gray-600 dark:text-gray-300">Cargando…</div>
   if (error) return <div className="p-6"><div className="bg-red-50 border-l-4 border-red-500 p-4 text-red-700">{error}</div></div>
-  if (!comp) return <div className="p-6 text-gray-500">No encontrado</div>
+  if (!comp) return <div className="p-6 text-gray-600 dark:text-gray-300">No encontrado</div>
 
   const sparePart = fmtBool(comp.is_spare_part)
   const sparePartMdct = fmtBool(comp.is_spare_part_mdct)
@@ -206,7 +206,7 @@ export default function ComponentDetail() {
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <Link to="/components" className="text-gray-500 hover:text-gray-700 mt-1.5">
+          <Link to="/components" className="text-gray-600 dark:text-gray-300 hover:text-gray-700 mt-1.5">
             <ArrowLeft className="w-5 h-5" />
           </Link>
           {/* Foto componente parte superior izquierda — experto ergonomía visual 2026-05-29 */}
@@ -220,14 +220,14 @@ export default function ComponentDetail() {
             <h1 className="text-2xl font-bold font-mono text-paver-gold leading-tight">
               {comp.smart_code_canonical || `${comp.position_code}-${comp.revision_code || '//'}-${comp.die_number_cache || ''}`}
             </h1>
-            <div className="text-sm text-gray-500 flex items-center gap-2 flex-wrap">
-              <span className="font-mono">{comp.position_code}<span className="text-gray-400">-</span>{comp.revision_code}</span>
+            <div className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2 flex-wrap">
+              <span className="font-mono">{comp.position_code}<span className="text-gray-500 dark:text-gray-400">-</span>{comp.revision_code}</span>
               <span>·</span>
               <span>Troquel <EntityLink type="die" id={comp.die_id} label={comp.die_number || ''} /></span>
               {comp.smart_code_base && comp.smart_code_base !== comp.smart_code_canonical && (
                 <>
                   <span>·</span>
-                  <span className="font-mono text-gray-400">base: {comp.smart_code_base}</span>
+                  <span className="font-mono text-gray-500 dark:text-gray-400">base: {comp.smart_code_base}</span>
                 </>
               )}
             </div>
@@ -252,7 +252,7 @@ export default function ComponentDetail() {
                   {comp.mdct_layer} · {comp.mdct_subcategory}
                 </span>
               ) : (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-200 text-gray-500 text-xs font-medium">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-200 text-gray-600 dark:text-gray-300 text-xs font-medium">
                   <AlertTriangle className="w-3 h-3 mr-1" />
                   MDCT UNKNOWN
                 </span>
@@ -278,7 +278,7 @@ export default function ComponentDetail() {
                 </span>
               )}
               {comp.is_spare_part_effective === false && (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-500 text-xs font-medium">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-600 dark:text-gray-300 text-xs font-medium">
                   <XCircle className="w-3 h-3 mr-1" />
                   No recambio
                 </span>
@@ -325,7 +325,7 @@ export default function ComponentDetail() {
           <div className="relative bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between">
               <h2 className="text-lg font-semibold">Editar componente <span className="font-mono text-paver-gold">{comp.position_code}</span></h2>
-              <button onClick={() => setEditing(false)} disabled={saving} className="text-gray-400 hover:text-gray-700 disabled:opacity-50">
+              <button onClick={() => setEditing(false)} disabled={saving} className="text-gray-500 dark:text-gray-400 hover:text-gray-700 disabled:opacity-50">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -333,7 +333,7 @@ export default function ComponentDetail() {
             <div className="p-5 space-y-5">
               {/* 1. Identidad técnica */}
               <section>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Tag className="w-3 h-3" /> Identidad técnica</h3>
+                <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2 flex items-center gap-1"><Tag className="w-3 h-3" /> Identidad técnica</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <label className="block">
                     <span className="text-xs text-gray-600">Categoría</span>
@@ -364,7 +364,7 @@ export default function ComponentDetail() {
 
               {/* 2. Dimensiones / desgaste */}
               <section>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Ruler className="w-3 h-3" /> Dimensiones y desgaste</h3>
+                <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2 flex items-center gap-1"><Ruler className="w-3 h-3" /> Dimensiones y desgaste</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <label className="block">
                     <span className="text-xs text-gray-600">Longitud nominal (mm)</span>
@@ -386,7 +386,7 @@ export default function ComponentDetail() {
 
               {/* 3. Comercial / stock */}
               <section>
-                <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2 flex items-center gap-1"><Euro className="w-3 h-3" /> Comercial y stock</h3>
+                <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2 flex items-center gap-1"><Euro className="w-3 h-3" /> Comercial y stock</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <label className="block">
                     <span className="text-xs text-gray-600">Proveedor</span>

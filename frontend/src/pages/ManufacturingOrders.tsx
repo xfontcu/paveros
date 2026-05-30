@@ -154,7 +154,7 @@ export default function ManufacturingOrders() {
 
       {/* Filter bar */}
       <div className="flex flex-col sm:flex-row gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-2 text-gray-500">
+        <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
           <Filter size={16} />
           <span className="text-sm font-medium">{t('manufacturingOrders.filters')}</span>
         </div>
@@ -204,7 +204,7 @@ export default function ManufacturingOrders() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
             <Factory size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('manufacturingOrders.noOrders')}</p>
           </div>
@@ -250,7 +250,7 @@ export default function ManufacturingOrders() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1">
-                      <button title={t('manufacturingOrders.viewDetail')} onClick={() => navigate(`/manufacturing-orders/${of.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-500 hover:text-paver-blue">
+                      <button title={t('manufacturingOrders.viewDetail')} onClick={() => navigate(`/manufacturing-orders/${of.id}`)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-paver-blue">
                         <Eye size={16} />
                       </button>
                       {of.status === 'draft' && (
@@ -258,7 +258,7 @@ export default function ManufacturingOrders() {
                           title={t('manufacturingOrders.activate')}
                           onClick={() => handleActivate(of.id)}
                           disabled={activateOF.isPending}
-                          className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-500 hover:text-green-600"
+                          className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-green-600"
                         >
                           <Play size={16} />
                         </button>
@@ -269,7 +269,7 @@ export default function ManufacturingOrders() {
                             title={t('manufacturingOrders.pause')}
                             onClick={() => handlePause(of.id)}
                             disabled={pauseOF.isPending}
-                            className="p-1.5 hover:bg-yellow-50 rounded-lg transition-colors text-gray-500 hover:text-yellow-600"
+                            className="p-1.5 hover:bg-yellow-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-yellow-600"
                           >
                             <Pause size={16} />
                           </button>
@@ -277,7 +277,7 @@ export default function ManufacturingOrders() {
                             title={t('manufacturingOrders.complete')}
                             onClick={() => handleCompleteClick(of.id)}
                             disabled={completeOF.isPending}
-                            className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-500 hover:text-blue-600"
+                            className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-blue-600"
                           >
                             <CheckCircle size={16} />
                           </button>
@@ -302,7 +302,7 @@ export default function ManufacturingOrders() {
                 <h2 className="text-lg font-bold text-gray-800">{t('manufacturingOrders.completeOf')}</h2>
               </div>
               <button onClick={() => setCompletingId(null)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-                <X size={18} className="text-gray-500" />
+                <X size={18} className="text-gray-600 dark:text-gray-300" />
               </button>
             </div>
             <div className="p-6 space-y-4">
@@ -320,7 +320,7 @@ export default function ManufacturingOrders() {
                   autoFocus
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
                 />
-                <p className="text-xs text-gray-400 mt-1">{t('manufacturingOrders.qualityHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('manufacturingOrders.qualityHint')}</p>
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button
@@ -373,7 +373,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: React.ComponentTy
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-800">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )
@@ -399,15 +399,15 @@ function PriorityDot({ priority, config }: { priority: number; config: Record<nu
 }
 
 function CostComparison({ planned, actual }: { planned?: number; actual?: number }) {
-  if (planned == null) return <span className="text-gray-400">-</span>
+  if (planned == null) return <span className="text-gray-500 dark:text-gray-400">-</span>
   const delta = actual != null ? actual - planned : null
   return (
     <div className="flex items-center gap-1.5 text-xs">
-      <DollarSign size={13} className="text-gray-400" />
+      <DollarSign size={13} className="text-gray-500 dark:text-gray-400" />
       <span className="text-gray-600">{planned.toLocaleString('es-ES')}</span>
       {actual != null && (
         <>
-          <span className="text-gray-400">/</span>
+          <span className="text-gray-500 dark:text-gray-400">/</span>
           <span className={clsx(delta! > 0 ? 'text-red-600 font-medium' : 'text-green-600 font-medium')}>
             {actual.toLocaleString('es-ES')}
           </span>
@@ -421,7 +421,7 @@ function CostComparison({ planned, actual }: { planned?: number; actual?: number
 }
 
 function QualityBadge({ score }: { score?: number }) {
-  if (score == null) return <span className="text-gray-400 text-xs">-</span>
+  if (score == null) return <span className="text-gray-500 dark:text-gray-400 text-xs">-</span>
   const color = score >= 90 ? 'bg-green-100 text-green-700' : score >= 70 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'
   return (
     <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium', color)}>
@@ -479,7 +479,7 @@ function CreateOFModal({ onClose, priorityConfig }: { onClose: () => void; prior
             <h2 className="text-lg font-bold text-gray-800">{t('manufacturingOrders.newManufacturingOrder')}</h2>
           </div>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors" aria-label={t('manufacturingOrders.close')}>
-            <X size={18} className="text-gray-500" />
+            <X size={18} className="text-gray-600 dark:text-gray-300" />
           </button>
         </div>
 

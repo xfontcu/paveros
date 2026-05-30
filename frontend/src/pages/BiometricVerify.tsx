@@ -176,7 +176,7 @@ export default function BiometricVerify() {
                 </div>
               </div>
               <p className="text-gray-700">Procesando biométrico...</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Esto puede tomar unos segundos
               </p>
             </div>

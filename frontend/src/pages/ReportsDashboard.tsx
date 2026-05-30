@@ -97,7 +97,7 @@ export default function ReportsDashboard() {
     const { production, quality, maintenance, commercial, stock } = data
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-xs text-gray-400">
+        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
           <Clock size={14} />
           <span>{data.period} | {t('reportsDashboard.generated')}: {String(data.generated_at ?? '').slice(0, 19)}</span>
         </div>
@@ -162,7 +162,7 @@ export default function ReportsDashboard() {
         <FileText className="text-[#c8a96e]" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('reportsDashboard.title')}</h1>
-          <p className="text-sm text-gray-400">{t('reportsDashboard.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('reportsDashboard.subtitle')}</p>
         </div>
       </div>
 
@@ -173,7 +173,7 @@ export default function ReportsDashboard() {
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
               tab === tb.key
                 ? 'bg-gray-800/50 text-[#c8a96e] border-b-2 border-[#c8a96e]'
-                : 'text-gray-400 hover:text-gray-200'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-200'
             }`}>
             {tb.icon} {tb.label}
           </button>
@@ -183,7 +183,7 @@ export default function ReportsDashboard() {
       {/* ── Templates ── */}
       {tab === 'templates' && (
         <div className="space-y-3">
-          {templates.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {templates.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {templates.data && !templates.data.docx_available && (
             <div className="bg-yellow-900/30 border border-yellow-700/50 text-yellow-300 rounded-lg p-3 text-sm">
               {t('reportsDashboard.pythonDocxNotInstalled')}
@@ -196,7 +196,7 @@ export default function ReportsDashboard() {
                   <FileText size={18} className="text-[#c8a96e]" />
                   <h3 className="text-sm font-semibold text-gray-200">{String(tmpl.name ?? '')}</h3>
                 </div>
-                <p className="text-xs text-gray-400 flex-1">{String(tmpl.description ?? '')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 flex-1">{String(tmpl.description ?? '')}</p>
                 <div className="flex items-center justify-between mt-1">
                   <span className="text-[10px] uppercase bg-gray-700 text-gray-300 px-2 py-0.5 rounded">{String(tmpl.format ?? 'docx')}</span>
                   <button
@@ -217,7 +217,7 @@ export default function ReportsDashboard() {
       {/* ── Daily ── */}
       {tab === 'daily' && (
         <>
-          {daily.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {daily.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {daily.data && <SummaryCards data={daily.data} />}
         </>
       )}
@@ -225,7 +225,7 @@ export default function ReportsDashboard() {
       {/* ── Weekly ── */}
       {tab === 'weekly' && (
         <>
-          {weekly.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {weekly.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {weekly.data && <SummaryCards data={weekly.data} />}
         </>
       )}
@@ -233,7 +233,7 @@ export default function ReportsDashboard() {
       {/* ── Monthly ── */}
       {tab === 'monthly' && (
         <>
-          {monthly.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-400" size={32} /></div>}
+          {monthly.isLoading && <div className="flex justify-center py-8"><Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={32} /></div>}
           {monthly.data && <SummaryCards data={monthly.data} />}
         </>
       )}
@@ -244,7 +244,7 @@ export default function ReportsDashboard() {
 function KpiCard({ label, value, color = 'text-gray-100' }: { label: string; value: string; color?: string }) {
   return (
     <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg p-3">
-      <p className="text-[10px] text-gray-400 uppercase tracking-wider">{label}</p>
+      <p className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider">{label}</p>
       <p className={`text-lg font-bold ${color}`}>{value}</p>
     </div>
   )

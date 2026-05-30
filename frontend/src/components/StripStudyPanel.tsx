@@ -99,11 +99,11 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
               <Layers size={18} className="text-blue-600" />
               {t('stripStudy.title')}
             </h3>
-            <span className="text-xs text-gray-400">{studies.length} {t('stripStudy.studies')}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{studies.length} {t('stripStudy.studies')}</span>
           </div>
 
           {studies.length === 0 ? (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
               <Target size={32} className="mx-auto mb-2 opacity-40" />
               <p>{t('stripStudy.noStudies')}</p>
               <p className="text-xs mt-1">{t('stripStudy.importHint')}</p>
@@ -120,7 +120,7 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
                       <AlertTriangle size={16} className="text-yellow-500" />
                     )}
                     <Badge value={String(s.analysis_status || 'pending')} />
-                    <span className="text-xs text-gray-400 ml-auto">
+                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-auto">
                       {String(s.extraction_method || 'manual')} | {s.created_at ? new Date(String(s.created_at)).toLocaleDateString('es-ES') : '-'}
                     </span>
                   </div>
@@ -138,7 +138,7 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
                   </div>
 
                   {/* Additional fields */}
-                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-500">
+                  <div className="mt-3 flex flex-wrap gap-4 text-xs text-gray-600 dark:text-gray-300">
                     {s.material_code ? <span>{t('stripStudy.material')}: <strong className="text-gray-700">{String(s.material_code)}</strong></span> : null}
                     {s.thickness_mm ? <span>{t('stripStudy.thickness')}: <strong className="text-gray-700">{String(fmt(s.thickness_mm as number, 2, ' mm'))}</strong></span> : null}
                     {s.cutting_force_kn ? <span>{t('stripStudy.cuttingForce')}: <strong className="text-gray-700">{String(fmt(s.cutting_force_kn as number, 0, ' kN'))}</strong></span> : null}
@@ -162,12 +162,12 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
             <div className="flex items-center gap-2">
               {grandTotalMin > 0 && (
                 <div className="flex items-center gap-3 mr-4 text-sm">
-                  <span className="flex items-center gap-1 text-gray-500">
+                  <span className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
                     <Clock size={14} /> <strong className="text-gray-800">{fmt(grandTotalMin, 0)} min</strong>
-                    <span className="text-xs text-gray-400">({fmt(grandTotalMin / 60, 1)} h)</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">({fmt(grandTotalMin / 60, 1)} h)</span>
                   </span>
                   {grandTotalEur > 0 && (
-                    <span className="flex items-center gap-1 text-gray-500">
+                    <span className="flex items-center gap-1 text-gray-600 dark:text-gray-300">
                       <DollarSign size={14} /> <strong className="text-gray-800">{fmt(grandTotalEur, 2, ' EUR')}</strong>
                     </span>
                   )}
@@ -186,7 +186,7 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
           </div>
 
           {components.length === 0 ? (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
               <Clock size={32} className="mx-auto mb-2 opacity-40" />
               <p>{t('stripStudy.noEstimates')}</p>
               <p className="text-xs mt-1">{t('stripStudy.recalculateHint')}</p>
@@ -210,11 +210,11 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
                       onClick={() => setExpandedComp(isExpanded ? null : compId)}
                     >
                       <div className="flex items-center gap-3">
-                        {isExpanded ? <ChevronDown size={16} className="text-paver-blue" /> : <ChevronRight size={16} className="text-gray-400" />}
+                        {isExpanded ? <ChevronDown size={16} className="text-paver-blue" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />}
                         <span className="font-mono font-semibold text-gray-800">{String(comp.position_code || '-')}</span>
                         <Badge value={String(comp.component_category || 'other')} />
                       </div>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                      <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300">
                         <span>{phases.length} fases</span>
                         <span className="font-medium text-gray-700">{fmt(compTotal, 0)} min</span>
                         {compCost > 0 && <span className="font-medium text-gray-700">{fmt(compCost, 2)} EUR</span>}
@@ -226,7 +226,7 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
                       <div className="bg-white">
                         <table className="w-full text-xs">
                           <thead>
-                            <tr className="border-b border-gray-100 bg-gray-50/50 text-gray-500 uppercase tracking-wider">
+                            <tr className="border-b border-gray-100 bg-gray-50/50 text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                               <th className="text-left px-4 py-2">#</th>
                               <th className="text-left px-4 py-2">{t('stripStudy.phase')}</th>
                               <th className="text-left px-4 py-2">{t('stripStudy.machine')}</th>
@@ -241,20 +241,20 @@ export default function StripStudyPanel({ dieId }: StripStudyPanelProps) {
                           <tbody>
                             {phases.map((p, pi) => (
                               <tr key={pi} className="border-b border-gray-50 hover:bg-blue-50/30">
-                                <td className="px-4 py-2 text-gray-400">{String(p.phase_sequence || pi + 1)}</td>
+                                <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{String(p.phase_sequence || pi + 1)}</td>
                                 <td className="px-4 py-2 font-medium text-gray-700">
-                                  <span className="font-mono text-gray-400 mr-1">{String(p.phase_type_code || '')}</span>
+                                  <span className="font-mono text-gray-500 dark:text-gray-400 mr-1">{String(p.phase_type_code || '')}</span>
                                   {String(p.phase_name || '')}
                                 </td>
-                                <td className="px-4 py-2 text-gray-500">{String(p.machine_category || '-')}</td>
-                                <td className="px-4 py-2 text-right text-gray-500">{fmt(p.est_setup_min, 0)} min</td>
+                                <td className="px-4 py-2 text-gray-600 dark:text-gray-300">{String(p.machine_category || '-')}</td>
+                                <td className="px-4 py-2 text-right text-gray-600 dark:text-gray-300">{fmt(p.est_setup_min, 0)} min</td>
                                 <td className="px-4 py-2 text-right text-gray-700 font-medium">{fmt(p.est_machining_min, 0)} min</td>
                                 <td className="px-4 py-2 text-right font-semibold text-gray-800">{fmt(p.est_total_min, 0)} min</td>
                                 <td className="px-4 py-2 text-right text-gray-600">
                                   {Number(p.est_cost_eur) > 0 ? `${fmt(p.est_cost_eur, 2)} EUR` : '-'}
                                 </td>
                                 <td className="px-4 py-2 text-center">{confidenceBadge(String(p.confidence_level || 'low'), t)}</td>
-                                <td className="px-4 py-2 text-gray-400">{String(p.estimation_method || '-')}</td>
+                                <td className="px-4 py-2 text-gray-500 dark:text-gray-400">{String(p.estimation_method || '-')}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -321,9 +321,9 @@ function MetricCard({ icon, label, value, highlight, warn }: {
       highlight ? 'border-blue-200 bg-blue-50/50' :
       'border-gray-100 bg-white'
     }`}>
-      <span className={warn ? 'text-red-400' : highlight ? 'text-blue-500' : 'text-gray-400'}>{icon}</span>
+      <span className={warn ? 'text-red-400' : highlight ? 'text-blue-500' : 'text-gray-500 dark:text-gray-400'}>{icon}</span>
       <div>
-        <div className="text-[10px] text-gray-400 uppercase tracking-wider leading-none">{label}</div>
+        <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wider leading-none">{label}</div>
         <div className={`text-sm font-semibold ${warn ? 'text-red-700' : 'text-gray-800'}`}>{value}</div>
       </div>
     </div>

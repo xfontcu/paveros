@@ -87,7 +87,7 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
     return (
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 flex items-center justify-center">
         <Loader2 className="animate-spin text-[#c8a96e]" size={24} />
-        <span className="ml-2 text-sm text-gray-400">Cargando gates de calidad...</span>
+        <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">Cargando gates de calidad...</span>
       </div>
     )
   }
@@ -96,7 +96,7 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
     return (
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 text-center">
         <Shield size={40} className="mx-auto mb-3 text-gray-600" />
-        <p className="text-gray-500 text-sm">Sin gates de calidad configurados</p>
+        <p className="text-gray-600 dark:text-gray-300 text-sm">Sin gates de calidad configurados</p>
       </div>
     )
   }
@@ -119,7 +119,7 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
           <Shield size={20} className={overall === 'GO' ? 'text-green-400' : overall === 'NO-GO' ? 'text-red-400' : 'text-yellow-400'} />
           <div>
             <h3 className="text-sm font-semibold text-gray-200">Quality Gates</h3>
-            <p className="text-xs text-gray-400">{entityType.toUpperCase()} {entityId}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{entityType.toUpperCase()} {entityId}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -166,19 +166,19 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
                 {/* Status */}
                 <div className="space-y-1 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-gray-500">Estado</span>
+                    <span className="text-gray-600 dark:text-gray-300">Estado</span>
                     <span className={cfg.iconColor + ' font-medium'}>{gate.status}</span>
                   </div>
                   {gate.evaluated_at && (
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Evaluado</span>
-                      <span className="text-gray-400">{new Date(gate.evaluated_at).toLocaleDateString('es-ES')}</span>
+                      <span className="text-gray-600 dark:text-gray-300">Evaluado</span>
+                      <span className="text-gray-500 dark:text-gray-400">{new Date(gate.evaluated_at).toLocaleDateString('es-ES')}</span>
                     </div>
                   )}
                   {gate.evaluated_by_name && (
                     <div className="flex justify-between">
-                      <span className="text-gray-500">Por</span>
-                      <span className="text-gray-400 truncate ml-1">{gate.evaluated_by_name}</span>
+                      <span className="text-gray-600 dark:text-gray-300">Por</span>
+                      <span className="text-gray-500 dark:text-gray-400 truncate ml-1">{gate.evaluated_by_name}</span>
                     </div>
                   )}
                   {gate.override_reason && (
@@ -234,7 +234,7 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 max-w-md w-full mx-4 space-y-4">
             <h3 className="text-lg font-semibold text-gray-200">Anular Quality Gate</h3>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Esta acción requiere nivel de seguridad 4 o superior. Proporciona un motivo:
             </p>
             <textarea
@@ -247,7 +247,7 @@ export default function QualityGatesPanel({ entityType, entityId }: { entityType
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => { setOverrideGateId(null); setOverrideReason('') }}
-                className="px-4 py-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
+                className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors"
               >
                 Cancelar
               </button>

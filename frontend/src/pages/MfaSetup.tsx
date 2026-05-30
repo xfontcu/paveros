@@ -134,7 +134,7 @@ function StatusBadge({ enabled }: { enabled: boolean }) {
       {t('status.active')}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-500">
+    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-600 dark:text-gray-300">
       <ShieldOff size={14} />
       {t('status.inactive')}
     </span>
@@ -148,20 +148,20 @@ function QrPlaceholder({ qrUri, secret }: { qrUri: string; secret?: string }) {
     <div className="flex flex-col items-center gap-3 p-4 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50">
       <div className="w-40 h-40 bg-white border border-gray-200 rounded-lg flex items-center justify-center shadow-inner">
         <div className="text-center p-3">
-          <Smartphone size={32} className="mx-auto mb-2 text-gray-400" />
-          <p className="text-[10px] text-gray-500 leading-tight">{t('mfaSetup.scanWithApp')}</p>
-          <p className="text-[9px] text-gray-400 mt-1 break-all">(QR se mostrara cuando el backend este activo)</p>
+          <Smartphone size={32} className="mx-auto mb-2 text-gray-500 dark:text-gray-400" />
+          <p className="text-[10px] text-gray-600 dark:text-gray-300 leading-tight">{t('mfaSetup.scanWithApp')}</p>
+          <p className="text-[9px] text-gray-500 dark:text-gray-400 mt-1 break-all">(QR se mostrara cuando el backend este activo)</p>
         </div>
       </div>
       {secret && (
         <div className="text-center">
-          <p className="text-xs text-gray-500 mb-1">O introduce manualmente la clave:</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">O introduce manualmente la clave:</p>
           <code className="text-xs bg-gray-100 border border-gray-200 px-3 py-1 rounded font-mono tracking-wider">
             {secret}
           </code>
         </div>
       )}
-      <p className="text-[10px] text-gray-400 text-center max-w-xs break-all">
+      <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center max-w-xs break-all">
         URI: <span className="font-mono">{qrUri.slice(0, 60)}...</span>
       </p>
     </div>
@@ -285,21 +285,21 @@ export default function MfaSetup() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-white border border-gray-200 rounded-xl p-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('kpi.status')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1">{t('kpi.status')}</p>
             <StatusBadge enabled={status?.enabled ?? false} />
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('kpi.method')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1">{t('kpi.method')}</p>
             {status?.method ? (
               <MethodBadge method={status.method} />
             ) : (
-              <span className="text-sm text-gray-400">{t('kpi.notConfigured')}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">{t('kpi.notConfigured')}</span>
             )}
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-4">
-            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t('kpi.lastVerification')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-1">{t('kpi.lastVerification')}</p>
             <p className="text-sm font-medium text-gray-700 flex items-center gap-1">
-              <Clock size={14} className="text-gray-400" />
+              <Clock size={14} className="text-gray-500 dark:text-gray-400" />
               {formatDate(status?.last_verified_at ?? null)}
             </p>
           </div>
@@ -346,14 +346,14 @@ export default function MfaSetup() {
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <span className={`mt-0.5 ${selectedMethod === opt.value ? 'text-blue-600' : 'text-gray-400'}`}>
+                      <span className={`mt-0.5 ${selectedMethod === opt.value ? 'text-blue-600' : 'text-gray-500 dark:text-gray-400'}`}>
                         {opt.icon}
                       </span>
                       <div>
                         <p className={`text-sm font-medium ${selectedMethod === opt.value ? 'text-blue-700' : 'text-gray-700'}`}>
                           {opt.label}
                         </p>
-                        <p className="text-xs text-gray-500 mt-0.5">{opt.desc}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{opt.desc}</p>
                       </div>
                     </button>
                   ))}
@@ -442,10 +442,10 @@ export default function MfaSetup() {
                     {enrollError}
                   </div>
                 )}
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t('steps.testCodeHint')}
                 </p>
-                <button onClick={handleReset} className="text-sm text-gray-400 hover:text-gray-600 underline">
+                <button onClick={handleReset} className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-600 underline">
                   {t('steps.cancel')}
                 </button>
               </div>
@@ -471,7 +471,7 @@ export default function MfaSetup() {
           <h2 className="text-base font-semibold text-gray-800">{t('history.title')}</h2>
           <button
             onClick={loadData}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
             title={t('mfaSetup.refreshTitle')}
           >
             <RefreshCw size={15} />
@@ -485,17 +485,17 @@ export default function MfaSetup() {
             ))}
           </div>
         ) : logs.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-6">{t('history.empty')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-6">{t('history.empty')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
-                  <th className="text-left py-2 pr-4 text-xs text-gray-500 font-medium">{t('history.date')}</th>
-                  <th className="text-left py-2 pr-4 text-xs text-gray-500 font-medium">{t('history.method')}</th>
-                  <th className="text-left py-2 pr-4 text-xs text-gray-500 font-medium">{t('history.result')}</th>
-                  <th className="text-left py-2 pr-4 text-xs text-gray-500 font-medium">{t('history.ip')}</th>
-                  <th className="text-left py-2 text-xs text-gray-500 font-medium">{t('history.detail')}</th>
+                  <th className="text-left py-2 pr-4 text-xs text-gray-600 dark:text-gray-300 font-medium">{t('history.date')}</th>
+                  <th className="text-left py-2 pr-4 text-xs text-gray-600 dark:text-gray-300 font-medium">{t('history.method')}</th>
+                  <th className="text-left py-2 pr-4 text-xs text-gray-600 dark:text-gray-300 font-medium">{t('history.result')}</th>
+                  <th className="text-left py-2 pr-4 text-xs text-gray-600 dark:text-gray-300 font-medium">{t('history.ip')}</th>
+                  <th className="text-left py-2 text-xs text-gray-600 dark:text-gray-300 font-medium">{t('history.detail')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
@@ -520,10 +520,10 @@ export default function MfaSetup() {
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 pr-4 text-gray-500 font-mono text-xs">
+                    <td className="py-2.5 pr-4 text-gray-600 dark:text-gray-300 font-mono text-xs">
                       {log.ip_address ?? '—'}
                     </td>
-                    <td className="py-2.5 text-gray-400 text-xs">
+                    <td className="py-2.5 text-gray-500 dark:text-gray-400 text-xs">
                       {log.failure_reason ?? '—'}
                     </td>
                   </tr>

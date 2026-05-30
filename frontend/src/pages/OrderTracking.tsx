@@ -116,7 +116,7 @@ export default function OrderTracking() {
         title={t('orderTracking.title')}
         actions={<div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-400" />
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-gray-500 dark:text-gray-400" />
             <input
               type="text"
               placeholder={t('orderTracking.searchPlaceholder')}
@@ -139,7 +139,7 @@ export default function OrderTracking() {
 
       {/* Kanban Board */}
       {isLoading ? (
-        <div className="text-gray-400 text-sm text-center py-12">{t('orderTracking.loading')}</div>
+        <div className="text-gray-500 dark:text-gray-400 text-sm text-center py-12">{t('orderTracking.loading')}</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {columns.map(col => {
@@ -167,7 +167,7 @@ export default function OrderTracking() {
                         </span>
                       </div>
                       <div className="text-sm font-medium text-gray-700 truncate">{order.customer_name}</div>
-                      <div className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-500">
+                      <div className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-600 dark:text-gray-300">
                         <div>{t('orderTracking.quantity')}: <span className="font-medium text-gray-700">{order.quantity?.toLocaleString()}</span></div>
                         <div>{t('orderTracking.total')}: <span className="font-medium text-gray-700">{fmtEur(order.total_eur)}</span></div>
                         <div>{t('orderTracking.delivery')}: <span className="font-medium text-gray-700">{fmtDate(order.delivery_date)}</span></div>
@@ -177,7 +177,7 @@ export default function OrderTracking() {
                       </div>
                       {order.total_delivered != null && order.total_delivered > 0 && (
                         <div className="mt-2">
-                          <div className="text-xs text-gray-500 mb-0.5">
+                          <div className="text-xs text-gray-600 dark:text-gray-300 mb-0.5">
                             {t('orderTracking.delivered')}: {order.total_delivered?.toLocaleString()} / {order.quantity?.toLocaleString()}
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-1.5">
@@ -206,7 +206,7 @@ export default function OrderTracking() {
                     </div>
                   ))}
                   {colOrders.length === 0 && (
-                    <div className="text-center text-xs text-gray-400 py-6">{t('orderTracking.noOrders')}</div>
+                    <div className="text-center text-xs text-gray-500 dark:text-gray-400 py-6">{t('orderTracking.noOrders')}</div>
                   )}
                 </div>
               </div>
@@ -229,7 +229,7 @@ export default function OrderTracking() {
                     <span className="font-mono text-xs font-bold">{order.order_code}</span>
                     <span className="text-sm text-gray-600 ml-2">{order.customer_name}</span>
                   </div>
-                  <div className="text-sm text-gray-500">{fmtEur(order.total_eur)}</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300">{fmtEur(order.total_eur)}</div>
                 </div>
               ))}
             </div>

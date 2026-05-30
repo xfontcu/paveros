@@ -43,7 +43,7 @@ export default function RrhhChrTab() {
 
   return (
     <Card title={t('rrhhTabs.chrTitle')}>
-      <p className="text-xs text-gray-400 mb-4">
+      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
         {t('rrhhTabs.chrDescription')}
       </p>
       {isLoading ? (
@@ -76,7 +76,7 @@ export default function RrhhChrTab() {
                   <tr key={row.gct_personal_id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{row.nombre_completo}</p>
-                      <p className="text-xs text-gray-400">{row.employee_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{row.employee_code}</p>
                     </td>
                     <td className="px-3 py-3 text-center">
                       <span className={clsx('px-2 py-0.5 rounded text-xs font-medium',
@@ -88,7 +88,7 @@ export default function RrhhChrTab() {
                     <td className="px-3 py-3 text-right font-mono text-gray-700">
                       {rbac ? <span className="text-gray-300 text-xs">***</span> : `${parseFloat(row.salario_bruto_anual).toLocaleString('es-ES', { minimumFractionDigits: 0 })} EUR`}
                     </td>
-                    <td className="px-3 py-3 text-right font-mono text-gray-500">
+                    <td className="px-3 py-3 text-right font-mono text-gray-600 dark:text-gray-300">
                       {rbac ? <span className="text-gray-300 text-xs">***</span> : `${parseFloat(row.seguridad_social_empresa).toLocaleString('es-ES', { minimumFractionDigits: 0 })} EUR`}
                     </td>
                     <td className="px-3 py-3 text-right">
@@ -113,7 +113,7 @@ export default function RrhhChrTab() {
                           </button>
                         </div>
                       ) : (
-                        <span className={clsx('font-mono', parseFloat(row.coste_formacion_anual) > 0 ? 'text-paver-blue font-semibold' : 'text-gray-400')}>
+                        <span className={clsx('font-mono', parseFloat(row.coste_formacion_anual) > 0 ? 'text-paver-blue font-semibold' : 'text-gray-500 dark:text-gray-400')}>
                           {parseFloat(row.coste_formacion_anual) > 0
                             ? `${parseFloat(row.coste_formacion_anual).toLocaleString('es-ES', { minimumFractionDigits: 0 })} EUR`
                             : '\u2014'}
@@ -134,7 +134,7 @@ export default function RrhhChrTab() {
                     </td>
                     <td className="px-3 py-3 text-center">
                       {!rbac && !isEditing && (
-                        <button onClick={() => startEdit(row)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-paver-blue">
+                        <button onClick={() => startEdit(row)} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 dark:text-gray-400 hover:text-paver-blue">
                           <Pencil size={14} />
                         </button>
                       )}

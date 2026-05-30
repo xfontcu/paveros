@@ -222,7 +222,7 @@ export default function MeetingRecorder({ meetingId, onRecordingComplete }: Prop
             <Mic size={36} />
             <span className="text-xs font-semibold">Grabar</span>
           </button>
-          <p className="text-sm text-gray-500">Pulsa para grabar la Reunión</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Pulsa para grabar la Reunión</p>
         </>
       )}
 
@@ -258,7 +258,7 @@ export default function MeetingRecorder({ meetingId, onRecordingComplete }: Prop
                 }}
               />
             </div>
-            <p className="text-[10px] text-gray-400 text-center mt-1">Nivel de audio</p>
+            <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center mt-1">Nivel de audio</p>
           </div>
 
           {/* Control buttons */}
@@ -321,7 +321,7 @@ export default function MeetingRecorder({ meetingId, onRecordingComplete }: Prop
       {status === 'uploading' && (
         <div className="flex flex-col items-center gap-3">
           <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-          <p className="text-sm text-gray-500">Subiendo grabación al servidor...</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Subiendo grabación al servidor...</p>
         </div>
       )}
 

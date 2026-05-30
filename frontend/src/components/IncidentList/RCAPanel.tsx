@@ -43,11 +43,11 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
           <GitBranch size={18} className="text-paver-blue" />
           <div>
             <h3 className="text-sm font-bold text-gray-800">Análisis Causa Raíz</h3>
-            <p className="text-[11px] text-gray-500 font-mono">{incident.incident_number}</p>
+            <p className="text-[11px] text-gray-600 dark:text-gray-300 font-mono">{incident.incident_number}</p>
           </div>
         </div>
         <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded transition-colors" aria-label="Cerrar">
-          <X size={16} className="text-gray-500" />
+          <X size={16} className="text-gray-600 dark:text-gray-300" />
         </button>
       </div>
 
@@ -60,7 +60,7 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
         {incident.description && (
           <p className="text-xs text-gray-600 line-clamp-2">{incident.description}</p>
         )}
-        <div className="flex items-center gap-3 text-[11px] text-gray-500">
+        <div className="flex items-center gap-3 text-[11px] text-gray-600 dark:text-gray-300">
           <span>Tipo: {incidentTypeLabels[incident.incident_type] || incident.incident_type}</span>
           {incident.downtime_minutes != null && <span>Downtime: {incident.downtime_minutes} min</span>}
         </div>
@@ -76,7 +76,7 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
             </svg>
           </div>
         ) : rcaList.length === 0 ? (
-          <div className="text-center py-6 text-gray-400">
+          <div className="text-center py-6 text-gray-500 dark:text-gray-400">
             <GitBranch size={32} className="mx-auto mb-2 opacity-40" />
             <p className="text-sm">Sin análisis RCA</p>
             <p className="text-[11px]">Cree un análisis para investigar la causa raíz</p>
@@ -99,7 +99,7 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
         {!showCreateRCA ? (
           <button
             onClick={() => setShowCreateRCA(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-dashed border-gray-200 rounded-lg text-sm text-gray-500 hover:border-paver-blue hover:text-paver-blue transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 border-2 border-dashed border-gray-200 rounded-lg text-sm text-gray-600 dark:text-gray-300 hover:border-paver-blue hover:text-paver-blue transition-colors"
           >
             <Plus size={16} />
             Nuevo Análisis RCA
@@ -108,7 +108,7 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
           <div className="border border-gray-200 rounded-lg p-3 space-y-3 bg-gray-50">
             <p className="text-sm font-medium text-gray-700">Nueva Investigación RCA</p>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Métodologia IATF 16949</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">Métodologia IATF 16949</label>
               <select
                 value={newMethodology}
                 onChange={e => setNewMethodology(e.target.value)}
@@ -122,7 +122,7 @@ export default function RCAPanel({ incident, onClose }: { incident: Incident; on
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowCreateRCA(false)}
-                className="px-3 py-1.5 text-xs text-gray-500 hover:bg-gray-200 rounded transition-colors"
+                className="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-300 hover:bg-gray-200 rounded transition-colors"
               >
                 Cancelar
               </button>

@@ -105,7 +105,7 @@ function Spinner() {
 
 function EmptyState({ icon: Icon, text }: { icon: React.ComponentType<Record<string, unknown>>; text: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-16 text-gray-400">
+    <div className="flex flex-col items-center gap-3 py-16 text-gray-500 dark:text-gray-400">
       <Icon size={40} className="opacity-40" />
       <p className="text-sm">{text}</p>
     </div>
@@ -117,7 +117,7 @@ function EmptyState({ icon: Icon, text }: { icon: React.ComponentType<Record<str
 function InfoRow({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 py-2.5 border-b border-gray-100 last:border-0">
-      <span className="w-44 shrink-0 text-xs font-medium text-gray-500 uppercase tracking-wide">{label}</span>
+      <span className="w-44 shrink-0 text-xs font-medium text-gray-600 dark:text-gray-300 uppercase tracking-wide">{label}</span>
       <span className={`text-sm text-gray-800 ${mono ? 'font-mono' : ''}`}>{value ?? '—'}</span>
     </div>
   )
@@ -132,7 +132,7 @@ function TabButton({ active, label, onClick }: { active: boolean; label: string;
         px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-colors whitespace-nowrap
         ${active
           ? 'border-paver-blue text-paver-blue bg-white'
-          : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+          : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700 hover:bg-gray-50'
         }
       `}
     >
@@ -204,7 +204,7 @@ function TabGeneral({ staff }: { staff: Record<string, unknown> }) {
               <div>
                 <p className="font-medium text-gray-800">{staff.group_name as string ?? gpCode}</p>
                 {(staff.convenio_name as string) && (
-                  <p className="text-xs text-gray-400">{staff.convenio_name as string}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{staff.convenio_name as string}</p>
                 )}
               </div>
             </div>
@@ -223,7 +223,7 @@ function TabGeneral({ staff }: { staff: Record<string, unknown> }) {
                   ? '***'
                   : `${parseFloat(String(staff.chr_individual)).toFixed(2)} €`}
               </span>
-              <span className="text-xs text-gray-400">{t('staffProfile.perHour', '/ hora')}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{t('staffProfile.perHour', '/ hora')}</span>
             </div>
           </Card>
         )}
@@ -289,14 +289,14 @@ function TabIluo({ staffId }: { staffId: string }) {
               <div className="space-y-4">
                 {Object.entries(byCategory).map(([cat, rows]) => (
                   <div key={cat}>
-                    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{cat}</h4>
+                    <h4 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2">{cat}</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                       {rows.map(row => (
                         <div key={row.id} className="flex items-center gap-2 p-2 rounded-lg bg-gray-50 border border-gray-100">
                           <IluoBadge level={row.iluo_level} active />
                           <div className="min-w-0">
                             <p className="text-xs font-medium text-gray-700 truncate">{row.skill_name}</p>
-                            <p className="text-[10px] text-gray-400">{row.skill_code}</p>
+                            <p className="text-[10px] text-gray-500 dark:text-gray-400">{row.skill_code}</p>
                             {row.certified_at && (
                               <p className="text-[10px] text-gray-300">{fmtDate(row.certified_at)}</p>
                             )}
@@ -329,13 +329,13 @@ function TabIluo({ staffId }: { staffId: string }) {
                       <tr key={q.phase_type_id} className="border-b border-gray-50 hover:bg-gray-50/30 transition-colors">
                         <td className="px-4 py-3">
                           <p className="font-medium text-gray-800 text-sm">{q.phase_name ?? q.phase_type_id}</p>
-                          <p className="text-[11px] text-gray-400">{q.phase_code}</p>
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400">{q.phase_code}</p>
                         </td>
                         <td className="px-3 py-3 text-center"><IluoBadge level={q.level} active /></td>
                         <td className="px-3 py-3 text-center">
                           {q.required_level
                             ? <IluoBadge level={q.required_level} active />
-                            : <span className="text-gray-400 text-xs">—</span>
+                            : <span className="text-gray-500 dark:text-gray-400 text-xs">—</span>
                           }
                         </td>
                         <td className="px-3 py-3 text-center">
@@ -344,7 +344,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                             : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-700"><AlertTriangle size={11} /> {t('staffProfile.insufficient', 'Insuficient')}</span>
                           }
                         </td>
-                        <td className="px-3 py-3 text-xs text-gray-500">{q.notes ?? '—'}</td>
+                        <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">{q.notes ?? '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -404,7 +404,7 @@ function TabSalari({ staffId }: { staffId: string }) {
         <SalaryLine label={t('staffProfile.totalAnnual', 'Total anual brut')} value={row.total_annual_eur} bold />
         <SalaryLine label={t('staffProfile.monthly', 'Mensual brut aprox.')} value={row.monthly_eur} bold />
         {row.effective_from && (
-          <div className="mt-3 text-xs text-gray-400">
+          <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             {t('staffProfile.convenioValid', 'Conveni vigent')}:&nbsp;
             {fmtDate(row.effective_from)}
             {row.effective_to ? ` – ${fmtDate(row.effective_to)}` : ` – ${t('staffProfile.present', 'actualitat')}`}
@@ -416,7 +416,7 @@ function TabSalari({ staffId }: { staffId: string }) {
         <Card title={t('staffProfile.salaryCalc', 'Càlcul personalitzat amb antiguitat')}>
           {Object.entries(calc as Record<string, unknown>).map(([k, v]) => (
             <div key={k} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-              <span className="text-xs text-gray-500 capitalize">{k.replace(/_/g, ' ')}</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300 capitalize">{k.replace(/_/g, ' ')}</span>
               <span className="text-sm text-gray-700">{typeof v === 'number' ? fmtEur(v) : String(v ?? '—')}</span>
             </div>
           ))}
@@ -489,10 +489,10 @@ function TabHistorial({ staffId }: { staffId: string }) {
                     <td className="px-3 py-3">
                       {h.manufacturing_order_id
                         ? <EntityLink type="manufacturing-order" id={h.manufacturing_order_id} label={h.of_number ?? h.manufacturing_order_id.slice(0, 8)} />
-                        : <span className="text-gray-400 text-xs">—</span>
+                        : <span className="text-gray-500 dark:text-gray-400 text-xs">—</span>
                       }
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500">{fmtDate(h.completed_at)}</td>
+                    <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">{fmtDate(h.completed_at)}</td>
                     <td className="px-3 py-3 text-right text-xs">
                       <span className="flex items-center justify-end gap-1 text-gray-600">
                         <Clock size={11} />
@@ -532,7 +532,7 @@ export default function StaffProfile() {
 
   if (isError || !staff) {
     return (
-      <div className="flex flex-col items-center gap-4 py-24 text-gray-400">
+      <div className="flex flex-col items-center gap-4 py-24 text-gray-500 dark:text-gray-400">
         <AlertTriangle size={40} className="opacity-50" />
         <p className="text-sm">{t('staffProfile.notFound', 'Col·laborador no trobat')}</p>
         <button

@@ -73,7 +73,7 @@ export function PageHeader({
       {showBack && (
         <button
           onClick={handleBack}
-          className="mt-2 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 transition-colors"
+          className="mt-2 inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-700 transition-colors"
           aria-label="Volver"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -100,7 +100,7 @@ export function PageHeader({
           {badges}
         </div>
         {subtitle && (
-          <div className="text-sm text-gray-500 mt-1 flex items-center gap-1 flex-wrap">
+          <div className="text-sm text-gray-600 dark:text-gray-300 mt-1 flex items-center gap-1 flex-wrap">
             {subtitle}
           </div>
         )}

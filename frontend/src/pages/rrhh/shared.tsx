@@ -12,7 +12,7 @@ export const iluoColors: Record<string, { bg: string; text: string; glow?: strin
 }
 
 export function IluoBadge({ level, active }: { level: string; active: boolean }) {
-  const style = active ? iluoColors[level] : { bg: 'bg-gray-700', text: 'text-gray-500' }
+  const style = active ? iluoColors[level] : { bg: 'bg-gray-700', text: 'text-gray-600 dark:text-gray-300' }
   return (
     <span className={clsx(
       'inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-bold',

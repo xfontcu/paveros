@@ -102,7 +102,7 @@ function getStatusColor(status: string): string {
     case 'WARNING': return 'text-amber-400 bg-amber-500/10'
     case 'FAILED': return 'text-red-400 bg-red-500/10'
     case 'PENDING': return 'text-blue-400 bg-blue-500/10'
-    default: return 'text-gray-400 bg-gray-500/10'
+    default: return 'text-gray-500 dark:text-gray-400 bg-gray-500/10'
   }
 }
 
@@ -112,7 +112,7 @@ function getStatusIcon(status: string) {
     case 'WARNING': return <AlertTriangle className="w-5 h-5 text-amber-400" />
     case 'FAILED': return <AlertCircle className="w-5 h-5 text-red-400" />
     case 'PENDING': return <Clock className="w-5 h-5 text-blue-400" />
-    default: return <Activity className="w-5 h-5 text-gray-400" />
+    default: return <Activity className="w-5 h-5 text-gray-500 dark:text-gray-400" />
   }
 }
 
@@ -122,7 +122,7 @@ function getSeverityColor(severity: string): string {
     case 'HIGH': return 'bg-orange-500/20 text-orange-400 border-orange-500/30'
     case 'MEDIUM': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
     case 'LOW': return 'bg-blue-500/20 text-blue-400 border-blue-500/30'
-    default: return 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+    default: return 'bg-gray-500/20 text-gray-500 dark:text-gray-400 border-gray-500/30'
   }
 }
 
@@ -186,7 +186,7 @@ export default function MaintenanceReports() {
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px',
                 isActive
                   ? 'border-[#c8a96e] text-[#c8a96e]'
-                  : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-600'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:border-gray-600'
               )}
             >
               <Icon className="w-4 h-4" />
@@ -232,7 +232,7 @@ function StatusTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-gray-400">Cargando estado...</div>
+        <div className="text-gray-500 dark:text-gray-400">Cargando estado...</div>
       </div>
     )
   }
@@ -263,7 +263,7 @@ function StatusTab() {
         }`}>
           <div className="flex items-center justify-between">
             <div className="space-y-2">
-              <div className="text-sm text-gray-400">Estado General</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">Estado General</div>
               <div className="flex items-center gap-3">
                 {getStatusIcon(data.overallStatus)}
                 <span className={`text-2xl font-bold ${getStatusColor(data.overallStatus)}`}>
@@ -271,7 +271,7 @@ function StatusTab() {
                 </span>
               </div>
             </div>
-            <div className="text-right text-xs text-gray-500">
+            <div className="text-right text-xs text-gray-600 dark:text-gray-300">
               <div>Última actualización:</div>
               <div>{formatDate(data.lastUpdate)}</div>
             </div>
@@ -281,19 +281,19 @@ function StatusTab() {
           <div className="grid grid-cols-4 gap-2 pt-4 border-t border-gray-700/50">
             <div className="text-center">
               <div className="text-2xl font-bold text-white">{data.totalTasks}</div>
-              <div className="text-xs text-gray-400">Total</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Total</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-400">{data.successTasks}</div>
-              <div className="text-xs text-gray-400">Exitosas</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Exitosas</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-amber-400">{data.warningTasks}</div>
-              <div className="text-xs text-gray-400">Advertencias</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Advertencias</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-red-400">{data.failedTasks}</div>
-              <div className="text-xs text-gray-400">Fallos</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Fallos</div>
             </div>
           </div>
         </div>
@@ -302,7 +302,7 @@ function StatusTab() {
         <div className="space-y-3">
           <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-400">% Éxito</span>
+              <span className="text-gray-500 dark:text-gray-400">% Éxito</span>
               <span className={`font-bold ${successPct >= 90 ? 'text-green-400' : successPct >= 70 ? 'text-amber-400' : 'text-red-400'}`}>
                 {successPct}%
               </span>
@@ -319,7 +319,7 @@ function StatusTab() {
 
           <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg p-4 space-y-2">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-gray-400">Duración Prom.</span>
+              <span className="text-gray-500 dark:text-gray-400">Duración Prom.</span>
               <span className="font-bold text-white">{formatDuration(data.avgDuration)}</span>
             </div>
           </div>
@@ -328,7 +328,7 @@ function StatusTab() {
             <div className="bg-gray-800/50 border border-gray-700/50 rounded-lg p-4 space-y-2">
               {data.tempdUse && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-400 flex items-center gap-2"><HardDrive className="w-3 h-3" /> TempDB</span>
+                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2"><HardDrive className="w-3 h-3" /> TempDB</span>
                   <span className={data.tempdUse > 80 ? 'text-red-400 font-bold' : 'text-white'}>
                     {Math.round(data.tempdUse)}%
                   </span>
@@ -336,7 +336,7 @@ function StatusTab() {
               )}
               {data.logUse && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-400 flex items-center gap-2"><Zap className="w-3 h-3" /> Log</span>
+                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-2"><Zap className="w-3 h-3" /> Log</span>
                   <span className={data.logUse > 80 ? 'text-red-400 font-bold' : 'text-white'}>
                     {Math.round(data.logUse)}%
                   </span>
@@ -359,7 +359,7 @@ function StatusTab() {
             { label: 'TempDB', value: data.tempdbStatus },
           ].map(task => (
             <div key={task.label} className="flex items-center justify-between text-sm">
-              <span className="text-gray-400">{task.label}</span>
+              <span className="text-gray-500 dark:text-gray-400">{task.label}</span>
               <div className="flex items-center gap-2">
                 {getStatusIcon(task.value)}
                 <span className={getStatusColor(task.value)}>{task.value}</span>
@@ -402,7 +402,7 @@ function HistoryTab() {
   })
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-400">Cargando histórico...</div>
+    return <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">Cargando histórico...</div>
   }
 
   if (error || !data) {
@@ -484,7 +484,7 @@ function HistoryTab() {
                   </span>
                 </div>
               </div>
-              <div className="grid grid-cols-4 gap-2 text-xs text-gray-400">
+              <div className="grid grid-cols-4 gap-2 text-xs text-gray-500 dark:text-gray-400">
                 <div>Total: {report.totalTasks}</div>
                 <div className="text-green-400">✓ {report.successTasks}</div>
                 <div className="text-amber-400">⚠ {report.warningTasks}</div>
@@ -513,7 +513,7 @@ function IncidentsTab() {
   })
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-400">Cargando incidencias...</div>
+    return <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">Cargando incidencias...</div>
   }
 
   if (error || !data) {
@@ -551,7 +551,7 @@ function IncidentsTab() {
             </div>
             <div className="text-right text-xs">
               <div className="font-mono">{formatDate(incident.date)}</div>
-              <div className="text-gray-400">{incident.daysOpen} días abierta</div>
+              <div className="text-gray-500 dark:text-gray-400">{incident.daysOpen} días abierta</div>
             </div>
           </div>
 
@@ -561,7 +561,7 @@ function IncidentsTab() {
 
           {incident.actionTaken && (
             <div className="bg-black/20 rounded p-2 text-xs">
-              <div className="text-gray-400 font-semibold mb-1">Acción tomada:</div>
+              <div className="text-gray-500 dark:text-gray-400 font-semibold mb-1">Acción tomada:</div>
               <div className="text-gray-300">{incident.actionTaken}</div>
             </div>
           )}

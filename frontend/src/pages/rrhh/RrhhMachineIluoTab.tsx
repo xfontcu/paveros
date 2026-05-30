@@ -47,13 +47,13 @@ export default function RrhhMachineIluoTab() {
                   <td className="px-4 py-3 font-medium text-gray-800">{r.press_line_name}</td>
                   <td className="px-3 py-3">
                     <p className="text-gray-700">{r.skill_name}</p>
-                    <p className="text-xs text-gray-400">{r.skill_code}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{r.skill_code}</p>
                   </td>
                   <td className="px-3 py-3 text-center">
                     <IluoBadge level={r.required_iluo_level} active={true} />
                   </td>
                   <td className="px-3 py-3 text-sm text-gray-600">{r.die_number || <span className="text-gray-300">{t('rrhhTabs.entireMachine')}</span>}</td>
-                  <td className="px-3 py-3 text-xs text-gray-500 max-w-[200px] truncate">{r.restriction_reason || '-'}</td>
+                  <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300 max-w-[200px] truncate">{r.restriction_reason || '-'}</td>
                   <td className="px-3 py-3 text-center text-xs text-gray-600">
                     {r.valid_from}{r.valid_to ? ` - ${r.valid_to}` : ` (${t('rrhhTabs.noEnd')})`}
                   </td>

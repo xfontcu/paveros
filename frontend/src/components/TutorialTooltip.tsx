@@ -78,7 +78,7 @@ export default function TutorialTooltip({
               title="Cerrar"
               aria-label="Cerrar"
             >
-              <X size={14} className="text-gray-400" />
+              <X size={14} className="text-gray-500 dark:text-gray-400" />
             </button>
           </div>
 

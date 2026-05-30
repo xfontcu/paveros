@@ -46,7 +46,7 @@ export default function SqlSandboxPanel({ sqlData, onUpdate, onClose }: Props) {
 
   if (!sqlData) {
     return (
-      <div className="h-full flex flex-col items-center justify-center text-gray-500 p-6">
+      <div className="h-full flex flex-col items-center justify-center text-gray-600 dark:text-gray-300 p-6">
         <Database size={40} className="mb-3 opacity-30" />
         <p className="text-sm text-center">Seleccióna un mensaje con SQL o genera una consulta para abrir el sandbox.</p>
       </div>
@@ -82,7 +82,7 @@ export default function SqlSandboxPanel({ sqlData, onUpdate, onClose }: Props) {
           <span className="text-sm font-semibold text-white">SQL Sandbox</span>
         </div>
         {onClose && (
-          <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors" aria-label="Cerrar">
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-white transition-colors" aria-label="Cerrar">
             <X size={16} />
           </button>
         )}
@@ -97,14 +97,14 @@ export default function SqlSandboxPanel({ sqlData, onUpdate, onClose }: Props) {
 
         {/* Explanation */}
         {sqlData.explanation && (
-          <p className="text-xs text-gray-400 leading-relaxed">{sqlData.explanation}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{sqlData.explanation}</p>
         )}
 
         {/* SQL code */}
         <div className="relative">
           <button
             onClick={handleCopy}
-            className="absolute top-2 right-2 text-gray-500 hover:text-gray-300 transition-colors"
+            className="absolute top-2 right-2 text-gray-600 dark:text-gray-300 hover:text-gray-300 transition-colors"
             title="Copiar SQL"
           >
             {copied ? <CheckCheck size={14} className="text-green-400" /> : <Copy size={14} />}
@@ -252,7 +252,7 @@ export default function SqlSandboxPanel({ sqlData, onUpdate, onClose }: Props) {
 
         {/* Permission note */}
         {securityLevel < 4 && !sqlData.approved && !sqlData.executed && (
-          <p className="text-[10px] text-gray-500 text-center mt-2">
+          <p className="text-[10px] text-gray-600 dark:text-gray-300 text-center mt-2">
             Se requiere nivel 4+ para aprobar y nivel 5 para ejecutar.
           </p>
         )}

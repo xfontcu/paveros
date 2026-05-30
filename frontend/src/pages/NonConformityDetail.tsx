@@ -31,7 +31,7 @@ function Badge({ text, className }: { text: string; className: string }) {
 function InfoRow({ label, value }: { label: string; value: string | number | null | undefined }) {
   return (
     <div className="flex justify-between py-2 border-b border-gray-700/50">
-      <span className="text-sm text-gray-400">{label}</span>
+      <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       <span className="text-sm text-gray-200 font-medium">{value ?? '-'}</span>
     </div>
   )
@@ -114,7 +114,7 @@ export default function NonConformityDetail() {
     return (
       <div className="text-center py-16">
         <ShieldAlert size={48} className="mx-auto text-gray-600 mb-4" />
-        <p className="text-gray-400">{t('nonConformity.notFound', 'No conformidad no encontrada')}</p>
+        <p className="text-gray-500 dark:text-gray-400">{t('nonConformity.notFound', 'No conformidad no encontrada')}</p>
         <button onClick={() => navigate(-1)} className="mt-4 text-sm text-[#c8a96e] hover:underline">{t('nonConformity.back', 'Volver')}</button>
       </div>
     )
@@ -126,7 +126,7 @@ export default function NonConformityDetail() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-gray-200">
+        <button onClick={() => navigate(-1)} className="text-gray-500 dark:text-gray-400 hover:text-gray-200">
           <ArrowLeft size={20} />
         </button>
         <ShieldAlert className="text-[#c8a96e]" size={24} />
@@ -135,7 +135,7 @@ export default function NonConformityDetail() {
             {nc.nc_code}
             <Badge text={nc.severity} className={SEVERITY_COLORS[nc.severity] || ''} />
           </h1>
-          <p className="text-sm text-gray-400">{nc.title}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{nc.title}</p>
         </div>
       </div>
 
@@ -147,7 +147,7 @@ export default function NonConformityDetail() {
               <div className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${
                 i <= currentStepIdx
                   ? 'bg-[#c8a96e]/20 text-[#c8a96e] border border-[#c8a96e]/30'
-                  : 'bg-gray-700/30 text-gray-500 border border-gray-700/30'
+                  : 'bg-gray-700/30 text-gray-600 dark:text-gray-300 border border-gray-700/30'
               }`}>
                 {step.replace('_', ' ')}
               </div>
@@ -172,10 +172,10 @@ export default function NonConformityDetail() {
             <div className="grid grid-cols-2 gap-x-6">
               <InfoRow label={t('nonConformityDetail.sourceType')} value={nc.source_type} />
               <InfoRow label={t('nonConformityDetail.defectType')} value={nc.defect_type} />
-              <div className="py-1"><span className="text-sm text-gray-400">{t('nonConformityDetail.of')}</span><div><EntityLink type="manufacturing-order" id={nc.source_of_id as string} label={nc.source_of_number as string || (nc.source_of_id ? String(nc.source_of_id).slice(0, 8) + '...' : null)} className="text-purple-400 hover:text-purple-300" /></div></div>
+              <div className="py-1"><span className="text-sm text-gray-500 dark:text-gray-400">{t('nonConformityDetail.of')}</span><div><EntityLink type="manufacturing-order" id={nc.source_of_id as string} label={nc.source_of_number as string || (nc.source_of_id ? String(nc.source_of_id).slice(0, 8) + '...' : null)} className="text-purple-400 hover:text-purple-300" /></div></div>
               <InfoRow label={t('nonConformityDetail.stroke')} value={nc.stroke_number} />
-              <div className="py-1"><span className="text-sm text-gray-400">{t('nonConformityDetail.die')}</span><div><EntityLink type="die" id={nc.die_id as string} label={nc.die_number as string || (nc.die_id ? String(nc.die_id).slice(0, 8) + '...' : null)} className="text-blue-400 hover:text-blue-300" /></div></div>
-              <div className="py-1"><span className="text-sm text-gray-400">{t('nonConformityDetail.product')}</span><div><EntityLink type="product" id={nc.product_id as string} label={nc.product_name as string || (nc.product_id ? String(nc.product_id).slice(0, 8) + '...' : null)} className="text-green-400 hover:text-green-300" /></div></div>
+              <div className="py-1"><span className="text-sm text-gray-500 dark:text-gray-400">{t('nonConformityDetail.die')}</span><div><EntityLink type="die" id={nc.die_id as string} label={nc.die_number as string || (nc.die_id ? String(nc.die_id).slice(0, 8) + '...' : null)} className="text-blue-400 hover:text-blue-300" /></div></div>
+              <div className="py-1"><span className="text-sm text-gray-500 dark:text-gray-400">{t('nonConformityDetail.product')}</span><div><EntityLink type="product" id={nc.product_id as string} label={nc.product_name as string || (nc.product_id ? String(nc.product_id).slice(0, 8) + '...' : null)} className="text-green-400 hover:text-green-300" /></div></div>
             </div>
           </div>
 
@@ -199,7 +199,7 @@ export default function NonConformityDetail() {
             {nc.containment_action ? (
               <div className="p-3 bg-orange-500/10 rounded-lg border border-orange-500/20">
                 <p className="text-sm text-gray-200">{nc.containment_action}</p>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                   {nc.containment_at ? new Date(nc.containment_at).toLocaleString() : ''}
                 </p>
               </div>
@@ -221,7 +221,7 @@ export default function NonConformityDetail() {
                 </button>
               </div>
             ) : (
-              <p className="text-sm text-gray-500">{t('nonConformityDetail.noContainmentAction')}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{t('nonConformityDetail.noContainmentAction')}</p>
             )}
           </div>
         </div>

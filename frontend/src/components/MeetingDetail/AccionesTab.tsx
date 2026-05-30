@@ -62,7 +62,7 @@ export default function AccionesTab({ meetingId }: { meetingId: string }) {
     <Card title={`Acciónes (${actions.length})`} icon={<CheckCircle size={18} />}>
       <div className="space-y-3">
         {actions.length === 0 && !showForm && (
-          <p className="text-sm text-gray-400 text-center py-4">Sin acciónes registradas</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">Sin acciónes registradas</p>
         )}
 
         {actions.map((action, idx) => {
@@ -84,7 +84,7 @@ export default function AccionesTab({ meetingId }: { meetingId: string }) {
                   </span>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-2">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-300 mb-2">
                 {Boolean(action.responsable || action.responsible_name) && (
                   <span className="flex items-center gap-1"><User size={10} /> {String(action.responsable || action.responsible_name)}</span>
                 )}

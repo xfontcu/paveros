@@ -44,7 +44,7 @@ function getSpecIcon(fieldName: string) {
     return <Ruler size={12} className="text-emerald-400" />
   if (fieldName.includes('power') || fieldName.includes('kva') || fieldName.includes('force') || fieldName.includes('tonnage'))
     return <Zap size={12} className="text-amber-400" />
-  return <Settings2 size={12} className="text-gray-400" />
+  return <Settings2 size={12} className="text-gray-500 dark:text-gray-400" />
 }
 
 export default function MachineSpecsTab({ machineId, machineCategory, machineName }: Props) {
@@ -78,14 +78,14 @@ export default function MachineSpecsTab({ machineId, machineCategory, machineNam
               <div key={s.field_name}
                 className="flex items-center gap-1.5 bg-white rounded-md px-2.5 py-1.5 border border-gray-150 shadow-sm">
                 {getSpecIcon(s.field_name)}
-                <span className="text-[10px] text-gray-400 uppercase tracking-wide">
+                <span className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                   {s.field_label.replace(/\s*\([^)]*\)\s*$/, '')}
                 </span>
                 <span className="text-sm font-bold text-gray-800 ml-1">
                   {s.field_value}
                 </span>
                 {s.field_label.match(/\(([^)]+)\)/) && (
-                  <span className="text-[10px] text-gray-400 font-mono">
+                  <span className="text-[10px] text-gray-500 dark:text-gray-400 font-mono">
                     {s.field_label.match(/\(([^)]+)\)/)?.[1]}
                   </span>
                 )}
@@ -97,7 +97,7 @@ export default function MachineSpecsTab({ machineId, machineCategory, machineNam
 
       {/* Last updated */}
       {lastUpdated && (
-        <div className="flex items-center gap-1.5 text-[10px] text-gray-400">
+        <div className="flex items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400">
           <Clock size={10} />
           Ultima actualización: {lastUpdated.toLocaleString('es-ES', {
             day: '2-digit', month: '2-digit', year: 'numeric',

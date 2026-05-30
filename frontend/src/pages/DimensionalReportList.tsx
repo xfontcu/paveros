@@ -200,7 +200,7 @@ export default function DimensionalReportList() {
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1 relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 pointer-events-none" />
           <Input
             placeholder={t('dimensionalReports.searchSmartCode')}
             value={filters.smart_code}
@@ -253,7 +253,7 @@ export default function DimensionalReportList() {
         >
           {t('common.previous')}
         </Button>
-        <span className="text-sm text-gray-400 self-center">
+        <span className="text-sm text-gray-500 dark:text-gray-400 self-center">
           {t('dimensionalReports.page')} {page}
         </span>
         <Button

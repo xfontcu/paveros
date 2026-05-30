@@ -116,7 +116,7 @@ export default function TutorialsPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('tutorials.title')}</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('tutorials.subtitle')}
             </p>
           </div>
@@ -130,7 +130,7 @@ export default function TutorialsPage() {
               style={{ width: tutorials.length > 0 ? `${(completedCount / tutorials.length) * 100}%` : '0%' }}
             />
           </div>
-          <span className="text-sm text-gray-500 font-medium whitespace-nowrap">
+          <span className="text-sm text-gray-600 dark:text-gray-300 font-medium whitespace-nowrap">
             {completedCount} / {tutorials.length} {t('tutorials.completed')}
           </span>
         </div>
@@ -140,7 +140,7 @@ export default function TutorialsPage() {
       {tutorials.length === 0 ? (
         <div className="text-center py-16 bg-gray-50 rounded-2xl border border-gray-100">
           <BookOpen size={40} className="text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-400">{t('tutorials.noTutorials')}</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('tutorials.noTutorials')}</p>
           <p className="text-xs text-gray-300 mt-1">{t('tutorials.runMigration')}</p>
         </div>
       ) : (
@@ -192,12 +192,12 @@ export default function TutorialsPage() {
                 {/* Expandable body */}
                 {isOpen && (
                   <div className="px-5 py-4">
-                    <p className="text-sm text-gray-500 mb-4">{tutorial.description}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{tutorial.description}</p>
 
                     {/* Progress bar */}
                     {tutorial.started_at && !tutorial.is_completed && (
                       <div className="mb-4">
-                        <div className="flex items-center justify-between text-[10px] text-gray-400 mb-1">
+                        <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400 mb-1">
                           <span>{t('tutorials.progress')}</span>
                           <span>{progress}%</span>
                         </div>
@@ -215,10 +215,10 @@ export default function TutorialsPage() {
                       <div className="mb-4 space-y-1">
                         {tutorial.steps.map((step, idx) => (
                           <div key={idx} className={`flex items-start gap-2 text-xs py-1 ${
-                            idx < tutorial.current_step ? 'text-green-500' : idx === tutorial.current_step ? 'text-[#c8a96e] font-medium' : 'text-gray-400'
+                            idx < tutorial.current_step ? 'text-green-500' : idx === tutorial.current_step ? 'text-[#c8a96e] font-medium' : 'text-gray-500 dark:text-gray-400'
                           }`}>
                             <span className={`w-5 h-5 flex-shrink-0 flex items-center justify-center rounded-full text-[10px] font-bold ${
-                              idx < tutorial.current_step ? 'bg-green-100 text-green-600' : idx === tutorial.current_step ? 'bg-[#c8a96e]/15 text-[#c8a96e]' : 'bg-gray-100 text-gray-400'
+                              idx < tutorial.current_step ? 'bg-green-100 text-green-600' : idx === tutorial.current_step ? 'bg-[#c8a96e]/15 text-[#c8a96e]' : 'bg-gray-100 text-gray-500 dark:text-gray-400'
                             }`}>
                               {idx < tutorial.current_step ? <CheckCircle size={10} /> : idx + 1}
                             </span>
@@ -230,7 +230,7 @@ export default function TutorialsPage() {
 
                     {/* Role badge */}
                     {tutorial.target_role && (
-                      <span className="inline-block text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full mb-3">
+                      <span className="inline-block text-[10px] bg-gray-100 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-full mb-3">
                         {tutorial.target_role}
                       </span>
                     )}
@@ -257,7 +257,7 @@ export default function TutorialsPage() {
                       {tutorial.started_at && (
                         <button
                           onClick={() => handleReset(tutorial)}
-                          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                          className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                           title={t('tutorials.resetProgress')}
                         >
                           <RotateCcw size={14} />

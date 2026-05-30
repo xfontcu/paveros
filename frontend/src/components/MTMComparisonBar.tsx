@@ -20,7 +20,7 @@ export default function MTMComparisonBar({
 }: Props) {
   if (!standardMinutes) {
     return compact ? null : (
-      <div className="flex items-center gap-1.5 text-xs text-gray-500">
+      <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
         <Clock className="w-3 h-3" />
         <span>Sin estándar MTM</span>
       </div>
@@ -29,7 +29,7 @@ export default function MTMComparisonBar({
 
   if (actualMinutes === null || actualMinutes === undefined) {
     return compact ? null : (
-      <div className="flex items-center gap-1.5 text-xs text-gray-500">
+      <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
         <Clock className="w-3 h-3" />
         <span>MTM: {standardMinutes} min (±{tolerancePct}%)</span>
       </div>
@@ -120,9 +120,9 @@ export default function MTMComparisonBar({
       </div>
 
       {/* Leyenda */}
-      <div className="flex items-center justify-between text-[10px] text-gray-500">
+      <div className="flex items-center justify-between text-[10px] text-gray-600 dark:text-gray-300">
         <span>{Math.round(lowerBound)} min</span>
-        <span className="text-gray-400 font-bold">{standardMinutes} min MTM</span>
+        <span className="text-gray-500 dark:text-gray-400 font-bold">{standardMinutes} min MTM</span>
         <span>{Math.round(upperBound)} min</span>
       </div>
     </div>

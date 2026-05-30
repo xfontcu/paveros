@@ -41,7 +41,7 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
       <Card title={t('rrhhTabs.iluoByPhaseTitle')}>
         <div className="flex flex-wrap items-end gap-4 mb-5">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.collaborator')}</label>
+            <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.collaborator')}</label>
             <select
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
               value={selectedStaff}
@@ -66,7 +66,7 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
         {showForm && (
           <div className="bg-gray-50 rounded-xl p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.phaseTypeIdLabel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.phaseTypeIdLabel')}</label>
               <input
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 placeholder={t('rrhhTabs.phaseTypeIdPlaceholder')}
@@ -75,7 +75,7 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.currentLevel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.currentLevel')}</label>
               <select
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 value={formData.level}
@@ -85,7 +85,7 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('rrhhTabs.requiredLevel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('rrhhTabs.requiredLevel')}</label>
               <select
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 value={formData.required_level}
@@ -95,7 +95,7 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">{t('common.notes')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('common.notes')}</label>
               <input
                 className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/30"
                 placeholder={t('common.optional')}
@@ -148,13 +148,13 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
                   <tr key={q.phase_type_id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{q.phase_name ?? q.phase_type_id}</p>
-                      <p className="text-xs text-gray-400">{q.phase_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{q.phase_code}</p>
                     </td>
                     <td className="px-3 py-3 text-center">
                       <IluoBadge level={q.level} active />
                     </td>
                     <td className="px-3 py-3 text-center">
-                      {q.required_level ? <IluoBadge level={q.required_level} active /> : <span className="text-gray-400 text-xs">{'\u2014'}</span>}
+                      {q.required_level ? <IluoBadge level={q.required_level} active /> : <span className="text-gray-500 dark:text-gray-400 text-xs">{'\u2014'}</span>}
                     </td>
                     <td className="px-3 py-3 text-center">
                       {q.is_sufficient
@@ -162,12 +162,12 @@ export default function RrhhIluoFaseTab({ staff }: RrhhIluoFaseTabProps) {
                         : <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-700"><AlertTriangle size={12} /> {t('rrhhTabs.insufficient')}</span>
                       }
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500">{q.notes ?? '\u2014'}</td>
+                    <td className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300">{q.notes ?? '\u2014'}</td>
                     <td className="px-3 py-3 text-right">
                       <button
                         onClick={() => deleteMut.mutate({ staffId: selectedStaff, phaseTypeId: q.phase_type_id })}
                         disabled={deleteMut.isPending}
-                        className="text-gray-400 hover:text-red-500 transition-colors"
+                        className="text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
                         title={t('common.delete')}
                       >
                         <Trash2 size={15} />

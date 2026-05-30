@@ -118,7 +118,7 @@ export default function PhaseTypeManagement() {
             <Factory size={24} className="text-paver-blue" />
             {t('phaseTypeManagement.title')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             {t('phaseTypes.subtitle', 'Tipos de fase maestros · Las fases marcadas como solapables pueden iniciarse mientras la fase anterior sigue en produccion')}
           </p>
         </div>
@@ -137,7 +137,7 @@ export default function PhaseTypeManagement() {
                 value={createForm.code} placeholder={t('phaseTypes.codePlaceholder', 'ej: prog_lathe')}
                 onChange={e => setCreateForm({ ...createForm, code: e.target.value })}
               />
-              <p className="text-xs text-gray-400 mt-0.5">{t('phaseTypes.codeHelp', 'Unico, sin espacios. Se convierte a minusculas.')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('phaseTypes.codeHelp', 'Unico, sin espacios. Se convierte a minusculas.')}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('phaseTypes.name', 'Nombre')} *</label>
@@ -159,14 +159,14 @@ export default function PhaseTypeManagement() {
                 value={createForm.default_sequence}
                 onChange={e => setCreateForm({ ...createForm, default_sequence: e.target.value })}
               />
-              <p className="text-xs text-gray-400 mt-0.5">{t('phaseTypes.sequenceHelp', 'Orden en plantillas (10, 20, 30...)')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('phaseTypes.sequenceHelp', 'Orden en plantillas (10, 20, 30...)')}</p>
             </div>
           </div>
 
           {/* Segunda fila: % máquina + checkboxes */}
           <div className="mt-3 flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2">
-              <Gauge size={14} className="text-gray-500" />
+              <Gauge size={14} className="text-gray-600 dark:text-gray-300" />
               <label className="text-sm font-medium text-gray-700">{t('phaseTypes.machineTimePct', '% Tiempo máquina')}</label>
               <input
                 type="number" min="0" max="100" step="5"
@@ -174,7 +174,7 @@ export default function PhaseTypeManagement() {
                 value={createForm.machine_time_pct}
                 onChange={e => setCreateForm({ ...createForm, machine_time_pct: e.target.value })}
               />
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {t('phaseTypes.machineTimeHelp', '0 = sin máquina · 50 = preparacion · 100 = produccion')}
               </span>
             </div>
@@ -221,14 +221,14 @@ export default function PhaseTypeManagement() {
         {isLoading ? (
           <div className="animate-pulse h-32 bg-gray-50 rounded" />
         ) : types.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
             {t('phaseTypes.noTypes', 'No hay tipos de fase definidos. Crea el primero con "Nueva Fase".')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                   <th className="py-2 pr-3 flex items-center gap-1"><ArrowUpDown size={12} /> Seq</th>
                   <th className="py-2 pr-3">{t('phaseTypeManagement.codeCol')}</th>
                   <th className="py-2 pr-3">{t('phaseTypeManagement.nameCol')}</th>
@@ -260,7 +260,7 @@ export default function PhaseTypeManagement() {
                           onChange={e => setEditForm({ ...editForm, code: e.target.value })}
                           placeholder="ej: prog_lathe"
                         />
-                        <p className="text-xs text-gray-400 mt-0.5">{t('phaseTypeManagement.convertedToLowercase')}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('phaseTypeManagement.convertedToLowercase')}</p>
                       </td>
                       <td className="py-2 pr-3">
                         <input type="text" maxLength={100} className="w-full border rounded p-1 text-sm"
@@ -299,7 +299,7 @@ export default function PhaseTypeManagement() {
                             <Check size={16} />
                           </button>
                           <button onClick={() => setEditingId(null)}
-                            className="p-1 hover:bg-gray-100 rounded text-gray-500" title={t('phaseTypeManagement.cancelar')} aria-label={t('phaseTypeManagement.cancelar')}>
+                            className="p-1 hover:bg-gray-100 rounded text-gray-600 dark:text-gray-300" title={t('phaseTypeManagement.cancelar')} aria-label={t('phaseTypeManagement.cancelar')}>
                             <X size={16} />
                           </button>
                         </div>
@@ -308,14 +308,14 @@ export default function PhaseTypeManagement() {
                   ) : (
                     /* ── Fila normal ── */
                     <tr key={pt.id} className="border-b last:border-0 hover:bg-gray-50">
-                      <td className="py-2 pr-3 text-center text-gray-400 font-mono">{pt.default_sequence}</td>
+                      <td className="py-2 pr-3 text-center text-gray-500 dark:text-gray-400 font-mono">{pt.default_sequence}</td>
                       <td className="py-2 pr-3">
                         <span className="font-mono font-medium bg-gray-100 px-2 py-0.5 rounded text-xs">
                           {pt.code}
                         </span>
                       </td>
                       <td className="py-2 pr-3 font-medium">{pt.name}</td>
-                      <td className="py-2 pr-3 text-gray-500 text-xs max-w-[180px] truncate">
+                      <td className="py-2 pr-3 text-gray-600 dark:text-gray-300 text-xs max-w-[180px] truncate">
                         {pt.description || '—'}
                       </td>
                       <td className="py-2 pr-3 text-center">
@@ -360,7 +360,7 @@ export default function PhaseTypeManagement() {
                                 <Check size={14} />
                               </button>
                               <button onClick={() => setDeleteConfirm(null)}
-                                className="p-1 hover:bg-gray-100 rounded text-gray-500" title={t('phaseTypeManagement.cancelar')}>
+                                className="p-1 hover:bg-gray-100 rounded text-gray-600 dark:text-gray-300" title={t('phaseTypeManagement.cancelar')}>
                                 <X size={14} />
                               </button>
                             </>

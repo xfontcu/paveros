@@ -153,7 +153,7 @@ export default function TripleCheckPanel() {
           <h1 className="text-3xl font-black uppercase tracking-widest text-white">
             TRIPLE CHECK — PRE-ARRANQUE
           </h1>
-          <p className="text-gray-400 text-sm uppercase tracking-wide">
+          <p className="text-gray-500 dark:text-gray-400 text-sm uppercase tracking-wide">
             Verificación obligatoria antes de arrancar la prensa
           </p>
         </div>
@@ -166,7 +166,7 @@ export default function TripleCheckPanel() {
         </h2>
 
         {loadingOfs ? (
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Loader2 className="animate-spin w-5 h-5" />
             <span>CARGANDO OFs…</span>
           </div>
@@ -195,15 +195,15 @@ export default function TripleCheckPanel() {
         {selectedOf && (
           <div className="grid grid-cols-3 gap-4 text-center mt-2">
             <div className="bg-gray-800 rounded-xl p-3">
-              <p className="text-gray-500 text-xs uppercase">OF</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs uppercase">OF</p>
               <p className="text-white font-bold text-lg">{selectedOf.order_number}</p>
             </div>
             <div className="bg-gray-800 rounded-xl p-3">
-              <p className="text-gray-500 text-xs uppercase">TROQUEL</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs uppercase">TROQUEL</p>
               <p className="text-white font-bold text-lg">{selectedOf.die_code ?? '—'}</p>
             </div>
             <div className="bg-gray-800 rounded-xl p-3">
-              <p className="text-gray-500 text-xs uppercase">MÁQUINA</p>
+              <p className="text-gray-600 dark:text-gray-300 text-xs uppercase">MÁQUINA</p>
               <p className="text-white font-bold text-lg">{selectedOf.machine_name ?? '—'}</p>
             </div>
           </div>
@@ -306,7 +306,7 @@ export default function TripleCheckPanel() {
           {/* Auditoría notario */}
           {checkState.notary_summary && (
             <div className="bg-gray-800 rounded-xl p-4 text-center">
-              <p className="text-xs uppercase text-gray-500 mb-1">ÚLTIMA VALIDACIÓN NOTARIO</p>
+              <p className="text-xs uppercase text-gray-600 dark:text-gray-300 mb-1">ÚLTIMA VALIDACIÓN NOTARIO</p>
               <p className="text-gray-300 text-sm">{checkState.notary_summary}</p>
               {checkState.evaluated_at && (
                 <p className="text-gray-600 text-xs mt-1">
@@ -327,7 +327,7 @@ export default function TripleCheckPanel() {
             PRENSA AUTORIZADA
           </h2>
           {armToken && (
-            <p className="text-gray-400 text-sm font-mono">
+            <p className="text-gray-500 dark:text-gray-400 text-sm font-mono">
               TOKEN: <span className="text-green-300">{armToken}</span>
             </p>
           )}

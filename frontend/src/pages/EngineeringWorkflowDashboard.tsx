@@ -56,7 +56,7 @@ export default function EngineeringWorkflowDashboard() {
       </div>
       <p className="text-2xl font-bold text-gray-900">{value}</p>
       <p className="text-sm font-medium text-gray-700 mt-1">{title}</p>
-      <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{subtitle}</p>
     </div>
   )
 
@@ -81,7 +81,7 @@ export default function EngineeringWorkflowDashboard() {
           <h1 className="text-2xl font-bold text-gray-900">
             {t('engineeringWorkflow.title')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             {t('engineeringWorkflow.subtitle')}
           </p>
         </div>
@@ -145,7 +145,7 @@ export default function EngineeringWorkflowDashboard() {
             <FileSearch className="w-5 h-5 text-blue-500 flex-shrink-0" />
             <div>
               <p className="text-sm font-medium text-gray-800">{t('engineeringWorkflow.newFeasibility')}</p>
-              <p className="text-xs text-gray-400">{t('engineeringWorkflow.newFeasibilityDesc')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engineeringWorkflow.newFeasibilityDesc')}</p>
             </div>
           </button>
           <button
@@ -155,7 +155,7 @@ export default function EngineeringWorkflowDashboard() {
             <Image className="w-5 h-5 text-purple-500 flex-shrink-0" />
             <div>
               <p className="text-sm font-medium text-gray-800">{t('engineeringWorkflow.manageDrawings')}</p>
-              <p className="text-xs text-gray-400">{t('engineeringWorkflow.manageDrawingsDesc')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engineeringWorkflow.manageDrawingsDesc')}</p>
             </div>
           </button>
           <button
@@ -165,7 +165,7 @@ export default function EngineeringWorkflowDashboard() {
             <Calculator className="w-5 h-5 text-emerald-500 flex-shrink-0" />
             <div>
               <p className="text-sm font-medium text-gray-800">{t('engineeringWorkflow.autoBudget')}</p>
-              <p className="text-xs text-gray-400">{t('engineeringWorkflow.autoBudgetDesc')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engineeringWorkflow.autoBudgetDesc')}</p>
             </div>
           </button>
           <button
@@ -175,7 +175,7 @@ export default function EngineeringWorkflowDashboard() {
             <Package className="w-5 h-5 text-orange-500 flex-shrink-0" />
             <div>
               <p className="text-sm font-medium text-gray-800">{t('engineeringWorkflow.bomToWo')}</p>
-              <p className="text-xs text-gray-400">{t('engineeringWorkflow.bomToWoDesc')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('engineeringWorkflow.bomToWoDesc')}</p>
             </div>
           </button>
         </div>

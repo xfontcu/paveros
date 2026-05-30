@@ -473,11 +473,11 @@ export default function KioskProductionPanel() {
           <Hammer className="w-7 h-7 text-orange-400" />
           {t('kioskProduction.title')}
         </h1>
-        <div className="flex items-center gap-4 text-sm text-gray-400">
+        <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
           <span>{user?.full_name}</span>
           <span className="bg-gray-800 px-3 py-1 rounded">{t('kioskProductionPanel.shift')}: {shift}</span>
           {phase !== 'setup' && (
-            <button onClick={handleReset} className="text-gray-400 hover:text-white flex items-center gap-1">
+            <button onClick={handleReset} className="text-gray-500 dark:text-gray-400 hover:text-white flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" /> {t('kioskProductionPanel.back')}
             </button>
           )}
@@ -555,7 +555,7 @@ export default function KioskProductionPanel() {
                   className={`flex-1 py-3 rounded-lg text-xl font-bold border-2 transition-colors
                     ${shift === s
                       ? 'bg-blue-600 border-blue-400 text-white'
-                      : 'bg-gray-800 border-gray-600 text-gray-400 hover:border-gray-400'}`}
+                      : 'bg-gray-800 border-gray-600 text-gray-500 dark:text-gray-400 hover:border-gray-400'}`}
                   onClick={() => setShift(s)}
                   title={s === 'M' ? t('kioskProductionPanel.morningShift') : s === 'T' ? t('kioskProductionPanel.afternoonShift') : t('kioskProductionPanel.nightShift')}
                 >
@@ -599,9 +599,9 @@ export default function KioskProductionPanel() {
                   <div className="flex items-center justify-between mb-3">
                     <div>
                       <span className="text-lg font-bold text-blue-300">{item.characteristic}</span>
-                      <span className="ml-3 text-gray-400">{item.specification}</span>
+                      <span className="ml-3 text-gray-500 dark:text-gray-400">{item.specification}</span>
                     </div>
-                    <div className="text-sm text-gray-400">
+                    <div className="text-sm text-gray-500 dark:text-gray-400">
                       {t('kioskProductionPanel.tolerance')}: [{item.lower_tolerance ?? '-'} , {item.upper_tolerance ?? '-'}]
                     </div>
                   </div>
@@ -611,7 +611,7 @@ export default function KioskProductionPanel() {
                       const ok = val === 0 || isValueOk(val, item.upper_tolerance, item.lower_tolerance)
                       return (
                         <div key={i} className="text-center">
-                          <label className="block text-xs text-gray-400 mb-1">{t('kioskProductionPanel.pieceNum', { num: i + 1 })}</label>
+                          <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('kioskProductionPanel.pieceNum', { num: i + 1 })}</label>
                           <input
                             type="number"
                             step="0.001"
@@ -646,7 +646,7 @@ export default function KioskProductionPanel() {
                   <div className="flex items-center gap-2 mb-2">
                     {item.all_ok ? <CheckCircle className="w-6 h-6 text-green-400" /> : <XCircle className="w-6 h-6 text-red-400" />}
                     <span className="text-lg font-bold">{item.characteristic}</span>
-                    <span className="text-gray-400">{item.specification}</span>
+                    <span className="text-gray-500 dark:text-gray-400">{item.specification}</span>
                   </div>
                   <div className="grid grid-cols-5 gap-2">
                     {item.pieces.map(p => (
@@ -718,18 +718,18 @@ export default function KioskProductionPanel() {
         {/* Cadence and time */}
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-gray-900 rounded-xl p-4 border border-gray-700 text-center">
-            <p className="text-gray-400 text-sm">{t('kioskProductionPanel.rateLabel')}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">{t('kioskProductionPanel.rateLabel')}</p>
             <p className="text-2xl font-bold text-orange-400">{rs?.cadence?.toFixed(1) ?? '-'} {t('kioskProductionPanel.gpm')}</p>
           </div>
           <div className="bg-gray-900 rounded-xl p-4 border border-gray-700 text-center">
-            <p className="text-gray-400 text-sm">{t('kioskProductionPanel.elapsedTime')}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">{t('kioskProductionPanel.elapsedTime')}</p>
             <p className="text-2xl font-bold text-blue-300">
               <Clock className="w-5 h-5 inline mr-1" />
               {rs?.time_running_minutes ?? 0} {t('kioskProductionPanel.minutes')}
             </p>
           </div>
           <div className="bg-gray-900 rounded-xl p-4 border border-gray-700 text-center">
-            <p className="text-gray-400 text-sm">{t('kioskProductionPanel.nextCheckAt')}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">{t('kioskProductionPanel.nextCheckAt')}</p>
             <p className="text-2xl font-bold text-yellow-300">
               {t('kioskProductionPanel.strokeNum')} {rs?.next_control_at_stroke ?? '-'}
             </p>
@@ -747,7 +747,7 @@ export default function KioskProductionPanel() {
               {controlItems.map(ci => (
                 <div key={ci.item_id} className="flex items-center gap-3 bg-gray-800 rounded-lg p-3">
                   <span className="text-lg font-bold text-blue-300 w-48">{ci.characteristic}</span>
-                  <span className="text-gray-400 w-32">[{ci.lower_tolerance ?? '-'}, {ci.upper_tolerance ?? '-'}]</span>
+                  <span className="text-gray-500 dark:text-gray-400 w-32">[{ci.lower_tolerance ?? '-'}, {ci.upper_tolerance ?? '-'}]</span>
                   <input
                     type="number"
                     step="0.001"
@@ -788,7 +788,7 @@ export default function KioskProductionPanel() {
             </div>
             <button
               onClick={() => setControlResults([])}
-              className="mt-2 text-gray-400 hover:text-white text-sm"
+              className="mt-2 text-gray-500 dark:text-gray-400 hover:text-white text-sm"
             >
               {t('kioskProductionPanel.closeResults')}
             </button>
@@ -805,7 +805,7 @@ export default function KioskProductionPanel() {
             </h3>
             <div className="flex gap-2">
               <div className="flex-1">
-                <label className="block text-sm text-gray-400 mb-1">{t('kioskProductionPanel.strokesCount')}</label>
+                <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">{t('kioskProductionPanel.strokesCount')}</label>
                 <input
                   type="number"
                   className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-3 text-xl font-bold text-center text-white"
@@ -815,7 +815,7 @@ export default function KioskProductionPanel() {
                 />
               </div>
               <div className="w-28">
-                <label className="block text-sm text-gray-400 mb-1">{t('kioskProductionPanel.bad')}</label>
+                <label className="block text-sm text-gray-500 dark:text-gray-400 mb-1">{t('kioskProductionPanel.bad')}</label>
                 <input
                   type="number"
                   className="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-3 text-xl font-bold text-center text-white"
@@ -915,7 +915,7 @@ export default function KioskProductionPanel() {
                 <div key={s.id} className="flex items-center justify-between bg-gray-800 rounded-lg px-3 py-2 text-sm">
                   <span className="font-bold text-yellow-300">{s.stop_type}</span>
                   <span className="text-gray-300">{s.stop_reason || '-'}</span>
-                  <span className="text-gray-400">{s.duration_minutes} min</span>
+                  <span className="text-gray-500 dark:text-gray-400">{s.duration_minutes} min</span>
                 </div>
               ))}
             </div>
@@ -978,7 +978,7 @@ export default function KioskProductionPanel() {
   function renderReport() {
     if (!report) {
       return (
-        <div className="text-center py-12 text-gray-400 text-xl">
+        <div className="text-center py-12 text-gray-500 dark:text-gray-400 text-xl">
           {t('kioskProductionPanel.loadingReport')}
         </div>
       )
@@ -1000,12 +1000,12 @@ export default function KioskProductionPanel() {
         <div className="bg-gray-900 print:bg-white print:border rounded-xl p-6 border border-gray-700">
           <h2 className="text-2xl font-bold mb-4">{t('kioskProductionPanel.shiftReport')}</h2>
           <div className="grid grid-cols-2 gap-4 text-lg">
-            <div><span className="text-gray-400">{t('kioskProductionPanel.of')}:</span> <span className="font-bold">{report.of_number}</span></div>
-            <div><span className="text-gray-400">{t('kioskProductionPanel.die')}:</span> <span className="font-bold">{report.die_name}</span></div>
-            <div><span className="text-gray-400">{t('kioskProductionPanel.machine')}:</span> <span className="font-bold">{report.machine_name}</span></div>
-            <div><span className="text-gray-400">{t('kioskProductionPanel.shift')}:</span> <span className="font-bold">{report.shift}</span></div>
-            <div><span className="text-gray-400">{t('kioskProductionPanel.operator')}:</span> <span className="font-bold">{report.operator_name}</span></div>
-            <div><span className="text-gray-400">{t('kioskProductionPanel.totalTime')}:</span> <span className="font-bold">{report.total_minutes} min</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.of')}:</span> <span className="font-bold">{report.of_number}</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.die')}:</span> <span className="font-bold">{report.die_name}</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.machine')}:</span> <span className="font-bold">{report.machine_name}</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.shift')}:</span> <span className="font-bold">{report.shift}</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.operator')}:</span> <span className="font-bold">{report.operator_name}</span></div>
+            <div><span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.totalTime')}:</span> <span className="font-bold">{report.total_minutes} min</span></div>
           </div>
         </div>
 
@@ -1023,11 +1023,11 @@ export default function KioskProductionPanel() {
           <h3 className="text-lg font-bold mb-2">{t('kioskProductionPanel.controls')}</h3>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <span className="text-gray-400">{t('kioskProductionPanel.performed')}:</span>{' '}
+              <span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.performed')}:</span>{' '}
               <span className="font-bold text-lg">{report.controls_done}</span>
             </div>
             <div>
-              <span className="text-gray-400">{t('kioskProductionPanel.nok')}:</span>{' '}
+              <span className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.nok')}:</span>{' '}
               <span className={`font-bold text-lg ${report.controls_nok > 0 ? 'text-red-400' : 'text-green-400'}`}>
                 {report.controls_nok}
               </span>
@@ -1037,15 +1037,15 @@ export default function KioskProductionPanel() {
           {/* Timeline */}
           {report.controls_timeline && report.controls_timeline.length > 0 && (
             <div className="mt-3">
-              <h4 className="text-sm font-bold text-gray-400 mb-1">{t('kioskProductionPanel.timeline')}</h4>
+              <h4 className="text-sm font-bold text-gray-500 dark:text-gray-400 mb-1">{t('kioskProductionPanel.timeline')}</h4>
               <div className="space-y-1 max-h-48 overflow-y-auto">
                 {report.controls_timeline.map((c, i) => (
                   <div key={i} className="flex items-center justify-between text-sm bg-gray-800 print:bg-gray-100 rounded px-3 py-1">
-                    <span className="text-gray-400">{new Date(c.measured_at).toLocaleTimeString()}</span>
+                    <span className="text-gray-500 dark:text-gray-400">{new Date(c.measured_at).toLocaleTimeString()}</span>
                     <span className="font-bold">{c.characteristic}</span>
                     <span>{c.measured_value}</span>
                     <span className={c.result === 'OK' ? 'text-green-400' : 'text-red-400'}>{c.result}</span>
-                    <span className="text-gray-500">@{c.stroke_number}</span>
+                    <span className="text-gray-600 dark:text-gray-300">@{c.stroke_number}</span>
                   </div>
                 ))}
               </div>
@@ -1064,12 +1064,12 @@ export default function KioskProductionPanel() {
                 <div key={i} className="flex items-center justify-between bg-gray-800 print:bg-gray-100 rounded px-3 py-2 text-sm">
                   <span className="font-bold text-yellow-300 print:text-yellow-700">{s.stop_type}</span>
                   <span>{s.stop_reason || '-'}</span>
-                  <span className="text-gray-400">{s.duration_minutes} min</span>
+                  <span className="text-gray-500 dark:text-gray-400">{s.duration_minutes} min</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-gray-400">{t('kioskProductionPanel.noStopsRecorded')}</p>
+            <p className="text-gray-500 dark:text-gray-400">{t('kioskProductionPanel.noStopsRecorded')}</p>
           )}
         </div>
 
@@ -1099,7 +1099,7 @@ function CounterCard({ label, value, icon, color }: {
     <div className="bg-gray-900 rounded-xl p-4 border border-gray-700 text-center">
       <div className={`flex items-center justify-center gap-1 ${color} mb-1`}>{icon}</div>
       <p className={`text-3xl font-black ${color}`}>{typeof value === 'number' ? value.toLocaleString() : value}</p>
-      <p className="text-sm text-gray-400">{label}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     </div>
   )
 }
@@ -1112,7 +1112,7 @@ function ReportCard({ label, value, color = 'text-white' }: {
   return (
     <div className="bg-gray-900 print:bg-white print:border rounded-xl p-4 border border-gray-700 text-center">
       <p className={`text-2xl font-black ${color}`}>{typeof value === 'number' ? value.toLocaleString() : value}</p>
-      <p className="text-sm text-gray-400">{label}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
     </div>
   )
 }

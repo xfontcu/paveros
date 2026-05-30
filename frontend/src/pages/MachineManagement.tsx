@@ -66,7 +66,7 @@ function CategorySpecsHint({ category }: { category: string }) {
   const count = Array.isArray(data) ? data.length : 0
   if (count === 0) return null
   return (
-    <p className="text-[10px] text-gray-400 mt-1 flex items-center gap-1">
+    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1">
       <Settings2 size={9} />
       {count} campos de especificación disponibles — se completarán tras crear la máquina
     </p>
@@ -129,8 +129,8 @@ export default function MachineManagement() {
     { value: 'in_use', label: t('machineManagement.in_use'), color: 'bg-blue-100 text-blue-700' },
     { value: 'maintenance', label: t('machineManagement.maintenance'), color: 'bg-amber-100 text-amber-700' },
     { value: 'breakdown', label: t('machineManagement.breakdown'), color: 'bg-red-100 text-red-700' },
-    { value: 'retired', label: t('machineManagement.retired'), color: 'bg-gray-100 text-gray-500' },
-    { value: 'decommissioned', label: t('machineManagement.decommissioned'), color: 'bg-gray-200 text-gray-400' },
+    { value: 'retired', label: t('machineManagement.retired'), color: 'bg-gray-100 text-gray-600 dark:text-gray-300' },
+    { value: 'decommissioned', label: t('machineManagement.decommissioned'), color: 'bg-gray-200 text-gray-500 dark:text-gray-400' },
   ]
 
   const getCategoryLabel = (val: string) => {
@@ -143,7 +143,7 @@ export default function MachineManagement() {
       <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${s.color}`}>
         {s.label}
       </span>
-    ) : <span className="text-xs text-gray-400">{status}</span>
+    ) : <span className="text-xs text-gray-500 dark:text-gray-400">{status}</span>
   }
 
   const getAlertBadge = (alert: string | null, type: 'maint' | 'calib') => {
@@ -528,14 +528,14 @@ export default function MachineManagement() {
         {isLoading ? (
           <div className="animate-pulse h-32 bg-gray-50 rounded" />
         ) : items.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-8">
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">
             No hay maquinas registradas. Crea la primera con "Nueva Maquina".
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                   <th className="py-2 pr-2 w-8"></th>
                   <th className="py-2 pr-3">{t('machineManagement.code')}</th>
                   <th className="py-2 pr-3">{t('machineManagement.name2')}</th>
@@ -619,7 +619,7 @@ export default function MachineManagement() {
                             <Check size={16} />
                           </button>
                           <button onClick={() => setEditingId(null)}
-                            className="p-1 hover:bg-gray-100 rounded text-gray-500" title={t('machineManagement.cancelar')} aria-label={t('machineManagement.cancelar')}>
+                            className="p-1 hover:bg-gray-100 rounded text-gray-600 dark:text-gray-300" title={t('machineManagement.cancelar')} aria-label={t('machineManagement.cancelar')}>
                             <X size={16} />
                           </button>
                         </div>
@@ -651,7 +651,7 @@ export default function MachineManagement() {
                     <Fragment key={m.id}>
                     <tr className="border-b last:border-0 hover:bg-gray-50 cursor-pointer"
                       onClick={() => setExpandedId(expandedId === m.id ? null : m.id)}>
-                      <td className="py-2 pr-2 text-gray-400">
+                      <td className="py-2 pr-2 text-gray-500 dark:text-gray-400">
                         {expandedId === m.id ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                       </td>
                       <td className="py-2 pr-3">
@@ -660,10 +660,10 @@ export default function MachineManagement() {
                         </span>
                       </td>
                       <td className="py-2 pr-3 font-medium">{m.name}</td>
-                      <td className="py-2 pr-3 text-xs text-gray-500">{m.company_name || '—'}</td>
-                      <td className="py-2 pr-3 text-xs text-gray-500">{m.department_name || '—'}</td>
-                      <td className="py-2 pr-3 text-xs text-gray-500">{getCategoryLabel(m.machine_category)}</td>
-                      <td className="py-2 pr-3 text-xs text-gray-500">
+                      <td className="py-2 pr-3 text-xs text-gray-600 dark:text-gray-300">{m.company_name || '—'}</td>
+                      <td className="py-2 pr-3 text-xs text-gray-600 dark:text-gray-300">{m.department_name || '—'}</td>
+                      <td className="py-2 pr-3 text-xs text-gray-600 dark:text-gray-300">{getCategoryLabel(m.machine_category)}</td>
+                      <td className="py-2 pr-3 text-xs text-gray-600 dark:text-gray-300">
                         {m.manufacturer && m.model ? `${m.manufacturer} ${m.model}` : m.manufacturer || m.model || '—'}
                       </td>
                       <td className="py-2 pr-3 text-center">{getStatusBadge(m.status)}</td>
@@ -676,7 +676,7 @@ export default function MachineManagement() {
                           {getAlertBadge(m.calibration_alert, 'calib')}
                         </div>
                       </td>
-                      <td className="py-2 pr-3 text-xs text-gray-500 max-w-[120px] truncate" title={m.assigned_phases || ''}>
+                      <td className="py-2 pr-3 text-xs text-gray-600 dark:text-gray-300 max-w-[120px] truncate" title={m.assigned_phases || ''}>
                         {m.assigned_phases || '—'}
                       </td>
                       <td className="py-2" onClick={e => e.stopPropagation()}>
@@ -692,7 +692,7 @@ export default function MachineManagement() {
                                 <Check size={14} />
                               </button>
                               <button onClick={() => setDeleteConfirm(null)}
-                                className="p-1 hover:bg-gray-100 rounded text-gray-500" title={t('machineManagement.cancelar')}>
+                                className="p-1 hover:bg-gray-100 rounded text-gray-600 dark:text-gray-300" title={t('machineManagement.cancelar')}>
                                 <X size={14} />
                               </button>
                             </>
@@ -716,78 +716,78 @@ export default function MachineManagement() {
                         <td colSpan={12} className="px-4 py-3">
                           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 text-xs">
                             <div>
-                              <span className="text-gray-400 block">Num. Serie</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">Num. Serie</span>
                               <span className="font-medium">{m.serial_number || '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.locationLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.locationLabel')}</span>
                               <span className="font-medium">{m.location_name || '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.cellLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.cellLabel')}</span>
                               <span className="font-medium">{m.work_cell_name || '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.axesLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.axesLabel')}</span>
                               <span className="font-medium">{m.num_axes ?? '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">Recorridos (X/Y/Z)</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">Recorridos (X/Y/Z)</span>
                               <span className="font-medium">
                                 {m.max_dim_x_mm ?? '?'} x {m.max_dim_y_mm ?? '?'} x {m.max_dim_z_mm ?? '?'} mm
                               </span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">RPM husillo</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">RPM husillo</span>
                               <span className="font-medium">{m.max_spindle_rpm ? m.max_spindle_rpm.toLocaleString() : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.positioningPrecision')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.positioningPrecision')}</span>
                               <span className="font-medium">{m.positioning_accuracy_mm ? `${m.positioning_accuracy_mm} mm` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.repeatabilityLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.repeatabilityLabel')}</span>
                               <span className="font-medium">{m.repeatability_mm ? `${m.repeatability_mm} mm` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.operatedHours')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.operatedHours')}</span>
                               <span className="font-medium">{m.total_hours_operated?.toLocaleString() ?? '0'} h</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.powerLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.powerLabel')}</span>
                               <span className="font-medium">{m.rated_power_kw ? `${m.rated_power_kw} kW` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">OEE objetivo</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">OEE objetivo</span>
                               <span className="font-medium">{m.target_oee_pct != null ? `${m.target_oee_pct}%` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.energyClassLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.energyClassLabel')}</span>
                               <span className="font-medium">{m.energy_class || '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.purchaseCost')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.purchaseCost')}</span>
                               <span className="font-medium">{m.purchase_cost_eur ? `${m.purchase_cost_eur.toLocaleString()} EUR` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block">{t('machineManagement.annualDepreciationLabel')}</span>
+                              <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.annualDepreciationLabel')}</span>
                               <span className="font-medium">{m.annual_depreciation_eur ? `${m.annual_depreciation_eur.toLocaleString()} EUR/ano` : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block flex items-center gap-1"><Activity size={10} /> IoT</span>
+                              <span className="text-gray-500 dark:text-gray-400 block flex items-center gap-1"><Activity size={10} /> IoT</span>
                               <span className="font-medium">{m.is_iot_connected ? 'Conectada' : 'No'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block flex items-center gap-1"><Wrench size={10} /> Mto. dias</span>
+                              <span className="text-gray-500 dark:text-gray-400 block flex items-center gap-1"><Wrench size={10} /> Mto. dias</span>
                               <span className="font-medium">{m.days_to_maintenance != null ? m.days_to_maintenance : '—'}</span>
                             </div>
                             <div>
-                              <span className="text-gray-400 block flex items-center gap-1"><Shield size={10} /> Cal. dias</span>
+                              <span className="text-gray-500 dark:text-gray-400 block flex items-center gap-1"><Shield size={10} /> Cal. dias</span>
                               <span className="font-medium">{m.days_to_calibration != null ? m.days_to_calibration : '—'}</span>
                             </div>
                             {m.notes && (
                               <div className="col-span-full">
-                                <span className="text-gray-400 block">{t('machineManagement.notesLabel')}</span>
+                                <span className="text-gray-500 dark:text-gray-400 block">{t('machineManagement.notesLabel')}</span>
                                 <span className="font-medium">{m.notes}</span>
                               </div>
                             )}

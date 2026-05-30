@@ -106,7 +106,7 @@ export default function GDPRConsentPanel({ staffId }: Props) {
           </div>
           <div>
             <h2 className="text-lg font-bold text-gray-900">Consentimientos GDPR</h2>
-            <p className="text-xs text-gray-500">Gestión de permisos de datos personales (RGPD)</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">Gestión de permisos de datos personales (RGPD)</p>
           </div>
         </div>
         <button
@@ -149,9 +149,9 @@ export default function GDPRConsentPanel({ staffId }: Props) {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500">{cfg.desc}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{cfg.desc}</p>
                   {consent?.fecha_otorgamiento && (
-                    <p className="text-[10px] text-gray-400 mt-1">
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
                       Otorgado: {new Date(consent.fecha_otorgamiento).toLocaleDateString('es-ES')}
                     </p>
                   )}
@@ -192,10 +192,10 @@ export default function GDPRConsentPanel({ staffId }: Props) {
       {/* Historial de consentimientos revocados */}
       {consents.filter(c => !c.is_active).length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-500 mb-2">Historial revocados</h3>
+          <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-300 mb-2">Historial revocados</h3>
           <div className="space-y-1">
             {consents.filter(c => !c.is_active).map(c => (
-              <div key={c.id} className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg text-xs text-gray-500">
+              <div key={c.id} className="flex items-center gap-3 px-3 py-2 bg-gray-50 rounded-lg text-xs text-gray-600 dark:text-gray-300">
                 <XCircle size={13} className="text-red-300" />
                 <span className="font-medium">{CONSENT_LABELS[c.consent_type as ConsentType]?.label ?? c.consent_type}</span>
                 <span className="ml-auto">
@@ -217,7 +217,7 @@ export default function GDPRConsentPanel({ staffId }: Props) {
               </div>
               <div>
                 <h3 className="font-bold text-gray-900">Solicitar borrado de mis datos</h3>
-                <p className="text-xs text-gray-500">Derecho al olvido — RGPD Art. 17</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">Derecho al olvido — RGPD Art. 17</p>
               </div>
             </div>
             <p className="text-sm text-gray-600 mb-4">

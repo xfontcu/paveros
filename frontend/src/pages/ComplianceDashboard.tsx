@@ -151,7 +151,7 @@ export default function ComplianceDashboard() {
           ) : (
             <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
               <Info size={40} className="mx-auto text-gray-300 mb-3" />
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 {t('complianceDashboard.selectNormToSee')}
               </p>
             </div>
@@ -189,7 +189,7 @@ function GlobalScoreCard({ summary }: { summary: ComplianceSummary }) {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className={`text-3xl font-black ${color}`}>{pct}%</span>
-            <span className="text-[10px] uppercase text-gray-500 font-semibold tracking-wider">{t('complianceDashboard.globalLabel')}</span>
+            <span className="text-[10px] uppercase text-gray-600 dark:text-gray-300 font-semibold tracking-wider">{t('complianceDashboard.globalLabel')}</span>
           </div>
         </div>
 
@@ -227,14 +227,14 @@ function GlobalScoreCard({ summary }: { summary: ComplianceSummary }) {
 
         {/* Progress bar */}
         <div className="flex-shrink-0 w-full md:w-48">
-          <div className="text-xs text-gray-500 mb-1 text-center">{t('complianceDashboard.globalProgress')}</div>
+          <div className="text-xs text-gray-600 dark:text-gray-300 mb-1 text-center">{t('complianceDashboard.globalProgress')}</div>
           <div className="h-3 bg-white/50 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full bg-gradient-to-r ${ringColor} transition-all duration-1000`}
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="flex justify-between text-[10px] text-gray-500 mt-0.5">
+          <div className="flex justify-between text-[10px] text-gray-600 dark:text-gray-300 mt-0.5">
             <span>{summary.total_conformes} {t('complianceDashboard.compliant')}</span>
             <span>{summary.total_clausulas} {t('complianceDashboard.total')}</span>
           </div>
@@ -253,7 +253,7 @@ function StatCard({ icon: Icon, label, value, color, bg }: {
         <Icon size={18} className={color} />
       </div>
       <div className={`text-2xl font-black ${color}`}>{value}</div>
-      <div className="text-[10px] uppercase text-gray-500 font-semibold tracking-wider">{label}</div>
+      <div className="text-[10px] uppercase text-gray-600 dark:text-gray-300 font-semibold tracking-wider">{label}</div>
     </div>
   )
 }
@@ -284,7 +284,7 @@ function StandardGroup({ group, standards, isExpanded, onToggle, selectedStandar
           <group.icon size={22} className={group.color} />
           <div className="text-left">
             <h3 className={`font-bold ${group.color}`}>{group.titleEs}</h3>
-            <p className="text-xs text-gray-500">{standards.length} normas</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{standards.length} normas</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -299,7 +299,7 @@ function StandardGroup({ group, standards, isExpanded, onToggle, selectedStandar
               'bg-red-100 text-red-700'
             }`}>{groupPct}%</span>
           )}
-          {isExpanded ? <ChevronDown size={18} className="text-gray-400" /> : <ChevronRight size={18} className="text-gray-400" />}
+          {isExpanded ? <ChevronDown size={18} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={18} className="text-gray-500 dark:text-gray-400" />}
         </div>
       </button>
 
@@ -355,11 +355,11 @@ function StandardRow({ standard: s, isSelected, onSelect }: {
           <span className="font-semibold text-sm text-gray-800 truncate">
             {s.standard_code.replace('-', ' ')}
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded font-mono">
+          <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 dark:text-gray-300 rounded font-mono">
             v{s.version}
           </span>
         </div>
-        <div className="text-xs text-gray-500 truncate">{s.standard_name}</div>
+        <div className="text-xs text-gray-600 dark:text-gray-300 truncate">{s.standard_name}</div>
       </div>
 
       {/* Compliance bar */}
@@ -371,7 +371,7 @@ function StandardRow({ standard: s, isSelected, onSelect }: {
             pct >= 70 ? 'text-amber-600' :
             'text-red-600'
           }`}>{pct}%</span>
-          <span className="text-[10px] text-gray-400">{s.conformes}/{s.total_clausulas}</span>
+          <span className="text-[10px] text-gray-500 dark:text-gray-400">{s.conformes}/{s.total_clausulas}</span>
         </div>
         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
           <div
@@ -445,9 +445,9 @@ function StandardDetailPanel({ code, onClose, t }: { code: string; onClose: () =
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-bold text-gray-800">
             {standard.standard_code.replace('-', ' ')}
-            <span className="ml-2 text-xs font-mono text-gray-500">v{standard.version}</span>
+            <span className="ml-2 text-xs font-mono text-gray-600 dark:text-gray-300">v{standard.version}</span>
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+          <button onClick={onClose} className="text-gray-500 dark:text-gray-400 hover:text-gray-600">
             <ShieldX size={18} />
           </button>
         </div>
@@ -473,7 +473,7 @@ function StandardDetailPanel({ code, onClose, t }: { code: string; onClose: () =
                 style={{ width: `${pct}%` }}
               />
             </div>
-            <div className="flex justify-between text-[10px] text-gray-500 mt-0.5">
+            <div className="flex justify-between text-[10px] text-gray-600 dark:text-gray-300 mt-0.5">
               <span>{standard.conformes} {t('complianceDashboard.compliant')}</span>
               <span>{standard.parciales || 0} {t('complianceDashboard.partial')}</span>
               <span>{standard.no_conformes} {t('complianceDashboard.nonCompliant')}</span>
@@ -483,10 +483,10 @@ function StandardDetailPanel({ code, onClose, t }: { code: string; onClose: () =
 
         {/* Metadata */}
         <div className="grid grid-cols-2 gap-2 mt-3 text-[11px] text-gray-600">
-          <div><span className="text-gray-400">{t('complianceDashboard.issuer')}:</span> {standard.issuing_body}</div>
-          <div><span className="text-gray-400">{t('complianceDashboard.frequency')}:</span> {standard.audit_frequency_months}m</div>
+          <div><span className="text-gray-500 dark:text-gray-400">{t('complianceDashboard.issuer')}:</span> {standard.issuing_body}</div>
+          <div><span className="text-gray-500 dark:text-gray-400">{t('complianceDashboard.frequency')}:</span> {standard.audit_frequency_months}m</div>
           {standard.certification_body && (
-            <div className="col-span-2"><span className="text-gray-400">{t('complianceDashboard.certificationBody')}:</span> {standard.certification_body}</div>
+            <div className="col-span-2"><span className="text-gray-500 dark:text-gray-400">{t('complianceDashboard.certificationBody')}:</span> {standard.certification_body}</div>
           )}
         </div>
       </div>
@@ -513,8 +513,8 @@ function StandardDetailPanel({ code, onClose, t }: { code: string; onClose: () =
                   <span className="text-xs font-mono font-bold text-gray-700">{c.clause_number}</span>
                   <span className="text-xs text-gray-800">{c.clause_title}</span>
                 </div>
-                <div className="text-[10px] text-gray-500 mt-0.5">{c.evidence_description}</div>
-                <div className="text-[10px] text-gray-400 mt-0.5">
+                <div className="text-[10px] text-gray-600 dark:text-gray-300 mt-0.5">{c.evidence_description}</div>
+                <div className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
                   {c.responsible_role} {c.last_review_date ? `| ${c.last_review_date}` : ''}
                 </div>
               </div>
@@ -553,7 +553,7 @@ function StandardDetailPanel({ code, onClose, t }: { code: string; onClose: () =
                   </div>
                 </div>
                 <p className="text-[11px] text-gray-700">{tc.requirement}</p>
-                <p className="text-[10px] text-gray-400">{tc.chapter} | {tc.responsible_role}</p>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">{tc.chapter} | {tc.responsible_role}</p>
               </div>
             ))}
           </div>

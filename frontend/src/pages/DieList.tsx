@@ -71,7 +71,7 @@ export default function DieList() {
           <div className="w-20 bg-gray-100 rounded-full h-2">
             <div className="bg-paver-blue h-2 rounded-full" style={{ width: `${Math.min((d.current_strokes / Math.max(d.total_strokes_lifetime, 1)) * 100, 100)}%` }} />
           </div>
-          <span className="text-xs text-gray-500">{(d.current_strokes || 0).toLocaleString()}</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">{(d.current_strokes || 0).toLocaleString()}</span>
         </div>
       ),
     },
@@ -91,7 +91,7 @@ export default function DieList() {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             data-tutorial="die-search"
             data-tour="search-input"

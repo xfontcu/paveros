@@ -42,14 +42,14 @@ export default function OrdenDiaTab({ meetingId }: { meetingId: string }) {
       <div className="space-y-3">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="animate-spin text-gray-400" size={24} />
+            <Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={24} />
           </div>
         ) : items.length === 0 && !showForm ? (
-          <p className="text-sm text-gray-400 text-center py-4">Sin puntos en el orden del dia</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">Sin puntos en el orden del dia</p>
         ) : (
           <>
             {totalMin > 0 && (
-              <div className="text-xs text-gray-500 text-right">
+              <div className="text-xs text-gray-600 dark:text-gray-300 text-right">
                 Duracion estimada: {totalMin} min ({Math.floor(totalMin / 60)}h {totalMin % 60}m)
               </div>
             )}
@@ -69,9 +69,9 @@ export default function OrdenDiaTab({ meetingId }: { meetingId: string }) {
                       </span>
                     </div>
                     {Boolean(item.description) && (
-                      <p className="text-xs text-gray-500">{String(item.description)}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">{String(item.description)}</p>
                     )}
-                    <div className="flex gap-3 mt-1 text-xs text-gray-400">
+                    <div className="flex gap-3 mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {Boolean(item.duration_min) && (
                         <span className="flex items-center gap-1"><Clock size={10} /> {Number(item.duration_min)} min</span>
                       )}

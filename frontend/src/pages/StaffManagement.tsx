@@ -176,22 +176,22 @@ function GdprModal({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="text-gray-500">{t('staffManagement.employeeNumber', 'N° Empleado')}</p>
+                <p className="text-gray-600 dark:text-gray-300">{t('staffManagement.employeeNumber', 'N° Empleado')}</p>
                 <p className="font-medium font-mono">{gdpr.employee_number}</p>
               </div>
               <div>
-                <p className="text-gray-500">{t('staffManagement.status', 'Estado')}</p>
+                <p className="text-gray-600 dark:text-gray-300">{t('staffManagement.status', 'Estado')}</p>
                 <span className={`px-2 py-0.5 text-xs rounded-full font-medium ${gdpr.is_active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
                   {gdpr.is_active ? t('staffManagement.active', 'Activo') : t('staffManagement.inactive', 'Inactivo')}
                 </span>
               </div>
               <div>
-                <p className="text-gray-500">{t('staffManagement.currentRetention', 'Retención actual')}</p>
+                <p className="text-gray-600 dark:text-gray-300">{t('staffManagement.currentRetention', 'Retención actual')}</p>
                 <p className="font-medium">{gdpr.data_retention_years ?? 5} {t('staffManagement.years', 'años')}</p>
               </div>
               <div>
-                <p className="text-gray-500">{t('staffManagement.canAnonymize', 'Anonimizable')}</p>
-                <span className={`px-2 py-0.5 text-xs rounded-full font-medium ${gdpr.eligible_for_anonymization ? 'bg-amber-50 text-amber-700' : 'bg-gray-50 text-gray-500'}`}>
+                <p className="text-gray-600 dark:text-gray-300">{t('staffManagement.canAnonymize', 'Anonimizable')}</p>
+                <span className={`px-2 py-0.5 text-xs rounded-full font-medium ${gdpr.eligible_for_anonymization ? 'bg-amber-50 text-amber-700' : 'bg-gray-50 text-gray-600 dark:text-gray-300'}`}>
                   {gdpr.eligible_for_anonymization ? t('staffManagement.yesPending', 'Sí — pendiente') : t('staffManagement.no', 'No')}
                 </span>
               </div>
@@ -216,7 +216,7 @@ function GdprModal({
                   onChange={e => setRetentionYears(Number(e.target.value))}
                   className="w-20 border rounded px-2 py-1 text-sm"
                 />
-                <span className="text-sm text-gray-500">{t('staffManagement.years', 'años')}</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300">{t('staffManagement.years', 'años')}</span>
                 <button
                   onClick={() => retentionMut.mutate(retentionYears)}
                   disabled={retentionMut.isPending}
@@ -289,7 +289,7 @@ function DirectorioTab() {
     <div className="space-y-4">
       {/* Search bar */}
       <div className="relative max-w-sm">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         <input
           type="text"
           placeholder={t('staffManagement.searchEmployee', 'Buscar empleado, empresa, departamento...')}
@@ -298,7 +298,7 @@ function DirectorioTab() {
           className="w-full pl-9 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue"
         />
         {search && (
-          <button onClick={() => updateSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+          <button onClick={() => updateSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-600">
             <X size={14} />
           </button>
         )}
@@ -322,7 +322,7 @@ function DirectorioTab() {
             <tbody className="divide-y divide-gray-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                     {search ? t('staffManagement.noResults', 'Sin resultados para la búsqueda') : t('staffManagement.noEmployees', 'No hay empleados registrados')}
                   </td>
                 </tr>
@@ -333,7 +333,7 @@ function DirectorioTab() {
                     className="hover:bg-blue-50 cursor-pointer transition-colors"
                     onClick={() => setGdprStaffId(s.id)}
                   >
-                    <td className="px-4 py-3 font-mono text-gray-500">{s.employee_number}</td>
+                    <td className="px-4 py-3 font-mono text-gray-600 dark:text-gray-300">{s.employee_number}</td>
                     <td className="px-4 py-3 font-medium text-gray-800">{s.full_name}</td>
                     <td className="px-4 py-3 text-gray-600">{s.email}</td>
                     <td className="px-4 py-3 text-gray-600">{s.company_name}</td>
@@ -348,7 +348,7 @@ function DirectorioTab() {
                       ) : s.eligible_for_anonymization ? (
                         <span className="px-2 py-0.5 text-xs rounded-full bg-amber-50 text-amber-700 font-medium">{t('staffManagement.pending')}</span>
                       ) : (
-                        <span className="px-2 py-0.5 text-xs rounded-full bg-gray-50 text-gray-500 font-medium">{t('staffManagement.ok')}</span>
+                        <span className="px-2 py-0.5 text-xs rounded-full bg-gray-50 text-gray-600 dark:text-gray-300 font-medium">{t('staffManagement.ok')}</span>
                       )}
                     </td>
                   </tr>
@@ -359,7 +359,7 @@ function DirectorioTab() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-gray-500 dark:text-gray-400">
         {t('staffManagement.employeeCount', `${filtered.length} de ${staff.length} empleados`)} — {t('staffManagement.clickToSeeGdpr', 'Clic en fila para ver estado RGPD')}
       </p>
 
@@ -414,7 +414,7 @@ function AssignComputerModal({
 
         <div className="p-3 bg-gray-50 rounded-lg text-sm space-y-1">
           <p className="font-medium text-gray-800">{computer.machine_name}</p>
-          <p className="text-gray-500">{computer.machine_code} · {computer.serial_number ?? '—'}</p>
+          <p className="text-gray-600 dark:text-gray-300">{computer.machine_code} · {computer.serial_number ?? '—'}</p>
         </div>
 
         <div className="space-y-3">
@@ -496,7 +496,7 @@ function EquiposTab() {
           { label: t('staffManagement.monthlyAmort', 'Amort. mensual'), value: `${totalMonthly.toFixed(0)} €`, color: 'text-orange-600' },
         ].map(kpi => (
           <div key={kpi.label} className="bg-white border rounded-lg p-3">
-            <p className="text-xs text-gray-500">{kpi.label}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{kpi.label}</p>
             <p className={clsx('text-xl font-bold mt-1', kpi.color)}>{kpi.value}</p>
           </div>
         ))}
@@ -520,12 +520,12 @@ function EquiposTab() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {computers.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-400">{t('staffManagement.noEquipment', 'Sin equipos registrados')}</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('staffManagement.noEquipment', 'Sin equipos registrados')}</td></tr>
               ) : (
                 computers.map(c => (
                   <tr key={c.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium"><EntityLink type="machine" id={c.id} label={c.machine_name} /></td>
-                    <td className="px-4 py-3 font-mono text-gray-500 text-xs">{c.machine_code}</td>
+                    <td className="px-4 py-3 font-mono text-gray-600 dark:text-gray-300 text-xs">{c.machine_code}</td>
                     <td className="px-4 py-3 text-gray-600 text-xs">{c.serial_number ?? '—'}</td>
                     <td className="px-4 py-3 text-gray-700">{c.purchase_price_eur?.toFixed(0) ?? '—'} €</td>
                     <td className="px-4 py-3 text-gray-700">{c.monthly_amortization_eur?.toFixed(2) ?? '—'} €</td>
@@ -533,7 +533,7 @@ function EquiposTab() {
                       <span className={clsx('px-2 py-0.5 text-xs rounded-full font-medium',
                         c.status === 'available' ? 'bg-green-50 text-green-700' :
                         c.status === 'in_use' ? 'bg-blue-50 text-blue-700' :
-                        'bg-gray-50 text-gray-500'
+                        'bg-gray-50 text-gray-600 dark:text-gray-300'
                       )}>
                         {c.status === 'available' ? t('staffManagement.available') : c.status === 'in_use' ? t('staffManagement.inUse') : c.status}
                       </span>
@@ -556,7 +556,7 @@ function EquiposTab() {
         </div>
       )}
 
-      <p className="text-xs text-gray-400">{t('staffManagement.totalInventoryValue', `Valor total inventario: ${totalCost.toLocaleString('es-ES')} €`)}</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400">{t('staffManagement.totalInventoryValue', `Valor total inventario: ${totalCost.toLocaleString('es-ES')} €`)}</p>
 
       {assignTarget && (
         <AssignComputerModal
@@ -616,7 +616,7 @@ function AsignacionesTab() {
           { label: t('staffManagement.totalAssignedCost', 'Coste total asignado'), value: `${active.reduce((s, a) => s + (a.cost_eur ?? 0), 0).toLocaleString('es-ES')} €`, color: 'text-paver-blue' },
         ].map(k => (
           <div key={k.label} className="bg-white border rounded-lg p-3">
-            <p className="text-xs text-gray-500">{k.label}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{k.label}</p>
             <p className={clsx('text-xl font-bold mt-1', k.color)}>{k.value}</p>
           </div>
         ))}
@@ -641,19 +641,19 @@ function AsignacionesTab() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {active.length === 0 ? (
-                  <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">{t('staffManagement.noActiveAssignments', 'Sin asignaciones activas')}</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('staffManagement.noActiveAssignments', 'Sin asignaciones activas')}</td></tr>
                 ) : (
                   active.map(a => (
                     <tr key={a.id} className="hover:bg-gray-50">
                       <td className="px-4 py-3">
                         <EntityLink type="staff" id={a.staff_id} label={a.staff_name} />
-                        <p className="text-xs text-gray-400">{a.employee_number}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{a.employee_number}</p>
                       </td>
                       <td className="px-4 py-3"><EntityLink type="machine" id={a.equipment_id} label={a.equipment_name} /></td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded">{getTypeLabel(a.equipment_type)}</span>
                       </td>
-                      <td className="px-4 py-3 text-gray-500 text-xs">{a.assigned_date?.slice(0, 10) ?? '—'}</td>
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300 text-xs">{a.assigned_date?.slice(0, 10) ?? '—'}</td>
                       <td className="px-4 py-3 text-gray-700">{a.cost_eur?.toFixed(0) ?? '—'} €</td>
                       <td className="px-4 py-3">
                         <button
@@ -677,7 +677,7 @@ function AsignacionesTab() {
 
           {returned.length > 0 && (
             <>
-              <h3 className="text-sm font-semibold text-gray-500 mt-4">{t('staffManagement.returnHistory', 'Histórico devoluciones')}</h3>
+              <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-300 mt-4">{t('staffManagement.returnHistory', 'Histórico devoluciones')}</h3>
               <div className="overflow-x-auto rounded-lg border border-gray-200">
                 <table className="w-full text-sm">
                   <thead className="bg-gray-50 text-gray-600">
@@ -690,7 +690,7 @@ function AsignacionesTab() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {returned.map(a => (
-                      <tr key={a.id} className="text-gray-500">
+                      <tr key={a.id} className="text-gray-600 dark:text-gray-300">
                         <td className="px-4 py-2"><EntityLink type="staff" id={a.staff_id} label={a.staff_name} /></td>
                         <td className="px-4 py-2"><EntityLink type="machine" id={a.equipment_id} label={a.equipment_name} /></td>
                         <td className="px-4 py-2 text-xs">{a.assigned_date?.slice(0, 10)}</td>
@@ -784,7 +784,7 @@ function CosteHoraTab() {
       {/* Selector */}
       <div className="flex flex-wrap items-center gap-3">
         <div>
-          <label className="block text-xs text-gray-500 mb-1">{t('staffManagement.employee')}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('staffManagement.employee')}</label>
           <select
             value={selectedStaffId}
             onChange={e => setSelectedStaffId(e.target.value)}
@@ -799,7 +799,7 @@ function CosteHoraTab() {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-gray-500 mb-1">{t('staffManagement.year')}</label>
+          <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('staffManagement.year')}</label>
           <input
             type="number"
             value={year}
@@ -812,7 +812,7 @@ function CosteHoraTab() {
       </div>
 
       {!selectedStaffId && (
-        <div className="flex items-center gap-2 p-6 bg-gray-50 rounded-lg text-gray-400 text-sm">
+        <div className="flex items-center gap-2 p-6 bg-gray-50 rounded-lg text-gray-500 dark:text-gray-400 text-sm">
           <Users size={20} />
           {t('staffManagement.selectEmployeeForCost', 'Selecciona un empleado para ver su desglose de coste hora')}
         </div>
@@ -950,7 +950,7 @@ function CosteHoraTab() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {costs.length === 0 ? (
-                    <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-400">{t('staffManagement.noCostItems')} {year}</td></tr>
+                    <tr><td colSpan={5} className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">{t('staffManagement.noCostItems')} {year}</td></tr>
                   ) : (
                     costs.map(c => {
                       const hph = hourly?.billable_hours_per_year
@@ -965,8 +965,8 @@ function CosteHoraTab() {
                             </span>
                           </td>
                           <td className="px-4 py-3 font-medium text-gray-800">{c.amount_eur?.toLocaleString('es-ES')} €</td>
-                          <td className="px-4 py-3 text-gray-500">{hph} €/h</td>
-                          <td className="px-4 py-3 text-gray-400 text-xs">{c.notes ?? '—'}</td>
+                          <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{hph} €/h</td>
+                          <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{c.notes ?? '—'}</td>
                         </tr>
                       )
                     })
@@ -1036,7 +1036,7 @@ export default function StaffManagement() {
                 'flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === tab.id
                   ? 'border-paver-blue text-paver-blue'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300',
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700 hover:border-gray-300',
               )}
             >
               <Icon size={16} />

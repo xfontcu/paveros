@@ -64,7 +64,7 @@ export default function WorkcenterList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="col-span-full flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <Gauge size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('workcenterList.noWorkcenters')}</p>
           </div>
@@ -83,11 +83,11 @@ export default function WorkcenterList() {
                   <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', st.cls)}>{st.label}</span>
                 </div>
                 <h3 className="text-sm font-semibold text-gray-200 mb-2">{wc.workcenter_name as string}</h3>
-                <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
-                  <span>{t('workcenterList.labelType')} <span className="text-gray-400">{typeLabels[wc.workcenter_type as string] || String(wc.workcenter_type)}</span></span>
-                  <span>{t('workcenterList.labelMachine')} <span className="text-gray-400">{String(wc.machine_name || '-')}</span></span>
+                <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-300">
+                  <span>{t('workcenterList.labelType')} <span className="text-gray-500 dark:text-gray-400">{typeLabels[wc.workcenter_type as string] || String(wc.workcenter_type)}</span></span>
+                  <span>{t('workcenterList.labelMachine')} <span className="text-gray-500 dark:text-gray-400">{String(wc.machine_name || '-')}</span></span>
                   <span>{t('workcenterList.labelOeeTarget')} <span className="text-[#c8a96e] font-medium">{wc.target_oee_pct ? `${wc.target_oee_pct}%` : '-'}</span></span>
-                  <span>{t('workcenterList.labelCostPerHour')} <span className="text-gray-400">{wc.cost_per_hour_eur ? `${(wc.cost_per_hour_eur as number).toFixed(2)} EUR` : '-'}</span></span>
+                  <span>{t('workcenterList.labelCostPerHour')} <span className="text-gray-500 dark:text-gray-400">{wc.cost_per_hour_eur ? `${(wc.cost_per_hour_eur as number).toFixed(2)} EUR` : '-'}</span></span>
                 </div>
                 {activeOrders > 0 && (
                   <div className="mt-3 flex items-center gap-1.5 text-xs text-green-400">

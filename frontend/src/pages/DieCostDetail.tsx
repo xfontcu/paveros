@@ -38,7 +38,7 @@ function fmtEur(v: number | undefined | null): string {
 function BreakdownBar({ items }: { items: { label: string; value: number; color: string }[] }) {
   const { t } = useTranslation()
   const total = items.reduce((s, i) => s + Math.max(i.value, 0), 0)
-  if (total <= 0) return <p className="text-sm text-gray-500">{t('dieCostDetail.noCostData')}</p>
+  if (total <= 0) return <p className="text-sm text-gray-600 dark:text-gray-300">{t('dieCostDetail.noCostData')}</p>
   return (
     <div className="space-y-2">
       <div className="flex h-8 rounded-lg overflow-hidden">
@@ -57,7 +57,7 @@ function BreakdownBar({ items }: { items: { label: string; value: number; color:
         {items.filter(i => i.value > 0).map(item => (
           <div key={item.label} className="flex items-center gap-2">
             <div className={clsx('w-3 h-3 rounded-sm', item.color)} />
-            <span className="text-xs text-gray-400">{item.label}: <span className="text-gray-200 font-medium">{fmtEur(item.value)}</span></span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{item.label}: <span className="text-gray-200 font-medium">{fmtEur(item.value)}</span></span>
           </div>
         ))}
       </div>
@@ -94,7 +94,7 @@ export default function DieCostDetail() {
   if (error || !data) {
     return (
       <div className="space-y-4">
-        <button onClick={() => navigate('/costing')} className="flex items-center gap-2 text-gray-400 hover:text-gray-200">
+        <button onClick={() => navigate('/costing')} className="flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-200">
           <ArrowLeft size={18} /> {t('dieCostDetail.backToHermes')}
         </button>
         <div className="bg-red-900/20 border border-red-700/50 rounded-xl p-6 text-center">
@@ -117,28 +117,28 @@ export default function DieCostDetail() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3 flex-wrap">
-        <button onClick={() => navigate('/costing')} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors">
+        <button onClick={() => navigate('/costing')} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors">
           <ArrowLeft size={18} />
         </button>
         <Wrench className="text-[#c8a96e]" size={24} />
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('dieCostDetail.dieCost')} <EntityLink type="die" id={data.die_id} label={data.die_number} className="text-[#c8a96e] hover:text-[#d4b97a] underline decoration-dotted" /></h1>
-          <p className="text-xs text-gray-500">{t('dieCostDetail.fullBreakdownHermes')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('dieCostDetail.fullBreakdownHermes')}</p>
         </div>
       </div>
 
       {/* Coste total central */}
       <div className="bg-gradient-to-br from-gray-800/80 to-gray-900/80 rounded-2xl border border-gray-700/50 p-8 text-center">
-        <p className="text-sm text-gray-400 mb-2">{t('dieCostDetail.totalRealCost')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{t('dieCostDetail.totalRealCost')}</p>
         <p className="text-5xl font-black text-[#c8a96e]">{fmtEur(data.coste_total_real)}</p>
         {data.precio_oferta_original && (
           <div className="mt-4 flex items-center justify-center gap-6">
             <div>
-              <p className="text-xs text-gray-500">{t('dieCostDetail.quotePrice')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('dieCostDetail.quotePrice')}</p>
               <p className="text-lg font-semibold text-gray-300">{fmtEur(data.precio_oferta_original)}</p>
             </div>
             <div className={clsx('px-4 py-2 rounded-xl', margenPositive ? 'bg-green-900/30 border border-green-700/50' : 'bg-red-900/30 border border-red-700/50')}>
-              <p className="text-xs text-gray-500">{t('dieCostDetail.realMargin')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{t('dieCostDetail.realMargin')}</p>
               <p className={clsx('text-xl font-bold', margenPositive ? 'text-green-400' : 'text-red-400')}>
                 {data.margen_real_pct?.toFixed(1)}%
               </p>
@@ -163,7 +163,7 @@ export default function DieCostDetail() {
             <Clock size={18} /> <span className="text-sm font-semibold">{t('dieCostDetail.totalHours')}</span>
           </div>
           <p className="text-2xl font-bold text-gray-100">{data.horas_total.toFixed(1)}h</p>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
             {t('dieCostDetail.design')}: {data.horas_diseno.toFixed(1)}h | {t('dieCostDetail.machining')}: {data.horas_mecanizado.toFixed(1)}h
           </p>
         </div>
@@ -173,7 +173,7 @@ export default function DieCostDetail() {
             <DollarSign size={18} /> <span className="text-sm font-semibold">{t('dieCostDetail.hourlyRate')}</span>
           </div>
           <p className="text-2xl font-bold text-gray-100">{fmtEur(data.tasa_hora_eur)}</p>
-          <p className="text-xs text-gray-500 mt-1">{t('dieCostDetail.hermesCalculated')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('dieCostDetail.hermesCalculated')}</p>
         </div>
 
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
@@ -181,7 +181,7 @@ export default function DieCostDetail() {
             <DollarSign size={18} /> <span className="text-sm font-semibold">{t('dieCostDetail.phasesCostEst')}</span>
           </div>
           <p className="text-2xl font-bold text-gray-100">{fmtEur(data.coste_fases_estimado)}</p>
-          <p className="text-xs text-gray-500 mt-1">{t('dieCostDetail.estimatedInQuotes')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('dieCostDetail.estimatedInQuotes')}</p>
         </div>
 
         <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 p-5">
@@ -189,7 +189,7 @@ export default function DieCostDetail() {
             <TrendingUp size={18} /> <span className="text-sm font-semibold">{t('dieCostDetail.laborCost')}</span>
           </div>
           <p className="text-2xl font-bold text-gray-100">{fmtEur(data.coste_horas_real)}</p>
-          <p className="text-xs text-gray-500 mt-1">{data.horas_total.toFixed(1)}h x {fmtEur(data.tasa_hora_eur)}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{data.horas_total.toFixed(1)}h x {fmtEur(data.tasa_hora_eur)}</p>
         </div>
       </div>
     </div>

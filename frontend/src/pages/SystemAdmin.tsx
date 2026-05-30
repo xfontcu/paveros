@@ -106,7 +106,7 @@ export function SystemAdmin() {
         {activeTab === 'database' && (
           <div>
             <Card title="Base de Datos" subtitle="Gestión de base de datos y respaldos">
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-gray-600 dark:text-gray-300">
                 <p>Sección en desarrollo</p>
               </div>
             </Card>
@@ -116,7 +116,7 @@ export function SystemAdmin() {
         {activeTab === 'security' && (
           <div>
             <Card title="Configuración de Seguridad" subtitle="Gestión de permisos, roles y políticas">
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-gray-600 dark:text-gray-300">
                 <p>Sección en desarrollo</p>
               </div>
             </Card>
@@ -126,7 +126,7 @@ export function SystemAdmin() {
         {activeTab === 'settings' && (
           <div>
             <Card title="Configuración del Sistema" subtitle="Parámetros globales e integraciones">
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-gray-600 dark:text-gray-300">
                 <p>Sección en desarrollo</p>
               </div>
             </Card>

@@ -154,7 +154,7 @@ export function EntityImageUpload({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="w-full flex flex-col items-center justify-center gap-2 py-6 border-2 border-dashed border-gray-600 hover:border-gray-500 rounded-lg text-gray-400 hover:text-gray-300 transition-colors disabled:opacity-50"
+          className="w-full flex flex-col items-center justify-center gap-2 py-6 border-2 border-dashed border-gray-600 hover:border-gray-500 rounded-lg text-gray-500 dark:text-gray-400 hover:text-gray-300 transition-colors disabled:opacity-50"
         >
           {uploading ? <Loader2 size={20} className="animate-spin" /> : <ImagePlus size={20} />}
           <span className="text-xs">{uploading ? 'Subiendo...' : 'Pulsa para seleccionar imagen'}</span>

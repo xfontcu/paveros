@@ -78,7 +78,7 @@ export default function PgoWidget() {
           <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wider">
             Reconocimiento PGO
           </h2>
-          <p className="text-[10px] text-gray-400">Último mes</p>
+          <p className="text-[10px] text-gray-500 dark:text-gray-400">Último mes</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@ export default function PgoWidget() {
                 <p className="text-sm font-semibold text-gray-800 truncate">
                   {bestOperator.full_name}
                 </p>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   {bestOperator.total_hours?.toFixed(1)}h sin NCR
                 </p>
               </div>
@@ -130,7 +130,7 @@ export default function PgoWidget() {
                 <p className="text-sm font-semibold text-gray-800 truncate">
                   {bestQuality.full_name}
                 </p>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   {bestQuality.flag_count} flags calidad
                 </p>
               </div>
@@ -157,7 +157,7 @@ export default function PgoWidget() {
                 <p className="text-sm font-semibold text-gray-800 truncate">
                   {bestKnowhow.full_name}
                 </p>
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[10px] text-gray-500 dark:text-gray-400">
                   {bestKnowhow.entries_count} aportaciones
                 </p>
               </div>
@@ -169,7 +169,7 @@ export default function PgoWidget() {
       {/* Badges recientes */}
       {recentBadges.length > 0 && (
         <div>
-          <h3 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+          <h3 className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
             Badges Recientes
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -183,7 +183,7 @@ export default function PgoWidget() {
                 <span className="text-[11px] font-medium text-gray-700 truncate max-w-[120px]">
                   {badge.full_name}
                 </span>
-                <span className="text-[10px] text-gray-400">
+                <span className="text-[10px] text-gray-500 dark:text-gray-400">
                   {badge.badge_name}
                 </span>
               </div>

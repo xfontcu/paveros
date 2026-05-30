@@ -51,7 +51,7 @@ export default function RrhhIFCTab() {
                   <tr key={r.staff_id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{r.staff_name}</p>
-                      <p className="text-xs text-gray-400">{r.employee_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{r.employee_code}</p>
                     </td>
                     <td className="px-3 py-3 text-center text-sm text-gray-600">
                       {typeof r.hours_7d === 'number' ? r.hours_7d.toFixed(1) : r.hours_7d}h
@@ -139,7 +139,7 @@ export default function RrhhIFCTab() {
                   <tr key={r.id} className="border-b border-gray-50 hover:bg-gray-50/50">
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-800">{r.nombre_completo}</p>
-                      <p className="text-xs text-gray-400">{r.employee_code}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{r.employee_code}</p>
                     </td>
                     <td className="px-3 py-3 text-center text-xs text-gray-600">{r.record_date}</td>
                     <td className="px-3 py-3 text-center">
@@ -155,7 +155,7 @@ export default function RrhhIFCTab() {
                     <td className="px-3 py-3 text-center text-sm text-gray-600">{r.cognitive_load}/10</td>
                     <td className="px-3 py-3 text-center text-sm text-gray-600">{r.physical_load}/10</td>
                     <td className="px-3 py-3 text-center text-sm text-gray-600">{r.hours_worked}h</td>
-                    <td className="px-3 py-3 text-center text-sm text-gray-500">{r.sensors_active}/4</td>
+                    <td className="px-3 py-3 text-center text-sm text-gray-600 dark:text-gray-300">{r.sensors_active}/4</td>
                   </tr>
                 ))}
               </tbody>

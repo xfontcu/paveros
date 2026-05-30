@@ -111,8 +111,8 @@ export default function VisionInspectPanel({ modelId }: Props) {
             />
           ) : (
             <div className="py-6">
-              <Upload size={32} className="mx-auto text-gray-500 mb-2" />
-              <p className="text-xs text-gray-400">Arrastra una imagen o haz clic para selecciónar</p>
+              <Upload size={32} className="mx-auto text-gray-600 dark:text-gray-300 mb-2" />
+              <p className="text-xs text-gray-500 dark:text-gray-400">Arrastra una imagen o haz clic para selecciónar</p>
               <p className="text-[10px] text-gray-600 mt-1">PNG, JPG, BMP, TIFF</p>
             </div>
           )}
@@ -120,7 +120,7 @@ export default function VisionInspectPanel({ modelId }: Props) {
 
         {/* Inspection type selector */}
         <div>
-          <label className="block text-xs text-gray-400 mb-1">Tipo de Inspección</label>
+          <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Tipo de Inspección</label>
           <div className="relative">
             <select
               value={inspectionType}
@@ -131,7 +131,7 @@ export default function VisionInspectPanel({ modelId }: Props) {
                 <option key={t.value} value={t.value}>{t.label}</option>
               ))}
             </select>
-            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+            <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300 pointer-events-none" />
           </div>
         </div>
 
@@ -179,19 +179,19 @@ export default function VisionInspectPanel({ modelId }: Props) {
             {/* Defects list */}
             {result.defects.length > 0 && (
               <div>
-                <h4 className="text-xs font-semibold text-gray-400 mb-2">Defectos detectados</h4>
+                <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">Defectos detectados</h4>
                 <div className="space-y-1.5">
                   {result.defects.map((d, i) => (
                     <div key={i} className="flex items-center justify-between px-3 py-1.5 bg-gray-800 rounded-lg text-xs">
                       <span className="text-gray-200">{d.name}</span>
                       <div className="flex items-center gap-2">
                         {d.location && (
-                          <span className="text-gray-500">{d.location}</span>
+                          <span className="text-gray-600 dark:text-gray-300">{d.location}</span>
                         )}
                         <span className={
                           d.severity === 'critical' ? 'text-red-400' :
                           d.severity === 'major' ? 'text-orange-400' :
-                          d.severity === 'minor' ? 'text-yellow-400' : 'text-gray-400'
+                          d.severity === 'minor' ? 'text-yellow-400' : 'text-gray-500 dark:text-gray-400'
                         }>
                           {d.severity}
                         </span>
@@ -207,7 +207,7 @@ export default function VisionInspectPanel({ modelId }: Props) {
         {/* Recent inspections */}
         {recentInspections && recentInspections.length > 0 && (
           <div>
-            <h4 className="text-xs font-semibold text-gray-400 mb-2 mt-4">Inspecciónes recientes</h4>
+            <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 mt-4">Inspecciónes recientes</h4>
             <div className="space-y-1.5 max-h-48 overflow-y-auto">
               {recentInspections.map(insp => {
                 const v = verdictConfig[insp.verdict] || verdictConfig.OK
@@ -219,7 +219,7 @@ export default function VisionInspectPanel({ modelId }: Props) {
                       <span className="text-gray-300 truncate block">
                         {inspectionTypes.find(t => t.value === insp.inspection_type)?.label || insp.inspection_type}
                       </span>
-                      <span className="text-[10px] text-gray-500">
+                      <span className="text-[10px] text-gray-600 dark:text-gray-300">
                         {new Date(insp.created_at).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>

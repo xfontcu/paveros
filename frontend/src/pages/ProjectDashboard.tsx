@@ -222,7 +222,7 @@ export default function ProjectDashboard() {
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
         </select>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-gray-600 dark:text-gray-300">
           {t('projectCount', { count: projects.length })}
         </span>
       </div>
@@ -236,7 +236,7 @@ export default function ProjectDashboard() {
 
       {/* Project cards grid */}
       {!loading && projects.length === 0 && (
-        <div className="text-center py-16 text-gray-500">{t('noProjects')}</div>
+        <div className="text-center py-16 text-gray-600 dark:text-gray-300">{t('noProjects')}</div>
       )}
 
       {!loading && projects.length > 0 && (
@@ -254,7 +254,7 @@ export default function ProjectDashboard() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-gray-100 truncate">{project.name}</h3>
-                    <p className="text-xs text-gray-400 truncate">{project.customer_name}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{project.customer_name}</p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className={`text-[10px] px-2 py-0.5 rounded-full border font-medium ${STATUS_COLORS[project.status] || STATUS_COLORS.rfq_received}`}>
@@ -270,7 +270,7 @@ export default function ProjectDashboard() {
 
                 {/* Progress bar */}
                 <div className="mb-3">
-                  <div className="flex items-center justify-between text-[10px] text-gray-500 mb-1">
+                  <div className="flex items-center justify-between text-[10px] text-gray-600 dark:text-gray-300 mb-1">
                     <span>{t('milestones')}</span>
                     <span>
                       {project.milestones_completed}/{project.milestones_total}
@@ -293,11 +293,11 @@ export default function ProjectDashboard() {
 
                 {/* Key dates */}
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs mb-3">
-                  <div className="flex items-center gap-1.5 text-gray-400">
+                  <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                     <Calendar size={12} className="shrink-0" />
                     <span>{t('dates.sop')}: <span className="text-gray-200">{fmtDate(project.sop_date)}</span></span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-gray-400">
+                  <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                     <Target size={12} className="shrink-0" />
                     <span className="truncate">
                       {project.next_milestone_name
@@ -309,15 +309,15 @@ export default function ProjectDashboard() {
 
                 {/* Investment & Revenue */}
                 <div className="flex items-center justify-between text-xs border-t border-gray-700/50 pt-2">
-                  <div className="flex items-center gap-1.5 text-gray-400">
+                  <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                     <DollarSign size={12} />
                     <span>{t('financial.inv')}: <span className="text-gray-200">{fmtCurrency(project.investment_eur)}</span></span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-gray-400">
+                  <div className="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
                     <DollarSign size={12} />
                     <span>{t('financial.rev')}: <span className="text-green-400">{fmtCurrency(project.expected_revenue_eur)}</span></span>
                   </div>
-                  {expandedId === project.id ? <ChevronUp size={14} className="text-gray-500" /> : <ChevronDown size={14} className="text-gray-500" />}
+                  {expandedId === project.id ? <ChevronUp size={14} className="text-gray-600 dark:text-gray-300" /> : <ChevronDown size={14} className="text-gray-600 dark:text-gray-300" />}
                 </div>
               </div>
 
@@ -329,7 +329,7 @@ export default function ProjectDashboard() {
                       <Loader2 size={20} className="animate-spin text-[#c8a96e]" />
                     </div>
                   ) : milestones.length === 0 ? (
-                    <p className="text-xs text-gray-500 text-center py-4">{t('noMilestones')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 text-center py-4">{t('noMilestones')}</p>
                   ) : (
                     <div className="space-y-0">
                       {milestones.map((ms, idx) => (
@@ -352,13 +352,13 @@ export default function ProjectDashboard() {
                           {/* Content */}
                           <div className="pb-4 min-w-0">
                             <p className="text-sm font-medium text-gray-200 leading-tight">{ms.name}</p>
-                            <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-gray-500">
+                            <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-[11px] text-gray-600 dark:text-gray-300">
                               <span>{t('dates.planned')}: {fmtDate(ms.planned_date)}</span>
                               {ms.actual_date && (
                                 <span className="text-green-400">{t('dates.actual')}: {fmtDate(ms.actual_date)}</span>
                               )}
                               {ms.responsible && (
-                                <span className="text-gray-400">{ms.responsible}</span>
+                                <span className="text-gray-500 dark:text-gray-400">{ms.responsible}</span>
                               )}
                             </div>
                           </div>
@@ -393,7 +393,7 @@ function StatCard({ label, value, icon: Icon, color, loading }: StatCardProps) {
       <div className="flex items-center gap-3">
         <Icon size={22} className={color} />
         <div>
-          <p className="text-xs text-gray-500">{label}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
           {loading ? (
             <div className="h-6 w-10 bg-gray-700 rounded animate-pulse mt-0.5" />
           ) : (

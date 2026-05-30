@@ -34,7 +34,7 @@ const countryFlags: Record<string, string> = {
 }
 
 function RatingStars({ score, t }: { score: number | null; t: (key: string) => string }) {
-  if (!score) return <span className="text-gray-400 text-xs">{t('suppliers.unrated')}</span>
+  if (!score) return <span className="text-gray-500 dark:text-gray-400 text-xs">{t('suppliers.unrated')}</span>
   const full = Math.floor(score)
   const half = score - full >= 0.5
   return (
@@ -97,7 +97,7 @@ export default function SupplierList() {
           <Building2 className="text-blue-600" size={28} />
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{t('suppliers.title')}</h1>
-            <p className="text-sm text-gray-500">{t('suppliers.subtitle')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('suppliers.subtitle')}</p>
           </div>
         </div>
         <button
@@ -112,25 +112,25 @@ export default function SupplierList() {
       {dashboard && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <Users size={14} /> {t('suppliers.totalSuppliers')}
             </div>
             <div className="text-2xl font-bold text-gray-900">{dashboard.total_suppliers}</div>
           </div>
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <Shield size={14} /> {t('suppliers.homologated')}
             </div>
             <div className="text-2xl font-bold text-green-600">{dashboard.homologated_count}</div>
           </div>
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <Package size={14} /> {t('suppliers.services')}
             </div>
             <div className="text-2xl font-bold text-blue-600">{dashboard.services_count}</div>
           </div>
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <TrendingUp size={14} /> {t('suppliers.avgRating')}
             </div>
             <div className="text-2xl font-bold text-yellow-600">
@@ -140,13 +140,13 @@ export default function SupplierList() {
             </div>
           </div>
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <AlertTriangle size={14} /> {t('suppliers.openIncidents')}
             </div>
             <div className="text-2xl font-bold text-red-600">{dashboard.incidents_open}</div>
           </div>
           <div className="bg-white rounded-lg border p-3">
-            <div className="flex items-center gap-2 text-gray-500 text-xs mb-1">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300 text-xs mb-1">
               <Filter size={14} /> {t('suppliers.byType')}
             </div>
             <div className="text-xs space-y-0.5">
@@ -164,7 +164,7 @@ export default function SupplierList() {
       {/* Filters */}
       <div className="bg-white rounded-lg border p-3 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             placeholder={t('suppliers.searchPlaceholder')}
@@ -205,9 +205,9 @@ export default function SupplierList() {
       {/* Table */}
       <div className="bg-white rounded-lg border overflow-x-auto">
         {isLoading ? (
-          <div className="p-8 text-center text-gray-400">{t('suppliers.loading')}</div>
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">{t('suppliers.loading')}</div>
         ) : suppliers.length === 0 ? (
-          <div className="p-8 text-center text-gray-400">{t('suppliers.notFound')}</div>
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">{t('suppliers.notFound')}</div>
         ) : (
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-600 text-xs uppercase">

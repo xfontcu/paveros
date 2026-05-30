@@ -217,7 +217,7 @@ export default function MeetingCreate() {
       {templates.length > 0 && (
         <Card title={t('meetingCreate.plantillaDeReunion')} icon={<FileText size={18} />}>
           <div className="space-y-3">
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('meetingCreate.seleccionaPlantilla')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -233,7 +233,7 @@ export default function MeetingCreate() {
                   }`}
                 >
                   <p className="text-sm font-medium text-gray-800">{tpl.template_name}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                     {meetingTypes.find(t => t.value === tpl.meeting_type)?.label || tpl.meeting_type}
                     {tpl.agenda_items_count > 0 && ` - ${tpl.agenda_items_count} puntos`}
                     {tpl.recurrence && ` - ${tpl.recurrence}`}
@@ -343,13 +343,13 @@ export default function MeetingCreate() {
               </button>
             </div>
             {agendaItems.length === 0 ? (
-              <p className="text-xs text-gray-400 py-2">{t('meetingCreate.sinPuntos')}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 py-2">{t('meetingCreate.sinPuntos')}</p>
             ) : (
               <div className="space-y-2">
                 {agendaItems.map((item, idx) => (
                   <div key={idx} className="flex items-start gap-2 p-3 bg-gray-50 rounded-lg">
                     <GripVertical size={16} className="text-gray-300 mt-2 flex-shrink-0" />
-                    <span className="text-xs font-bold text-gray-400 mt-2.5 flex-shrink-0 w-5">{idx + 1}.</span>
+                    <span className="text-xs font-bold text-gray-500 dark:text-gray-400 mt-2.5 flex-shrink-0 w-5">{idx + 1}.</span>
                     <div className="flex-1 space-y-2">
                       <input
                         type="text"
@@ -378,7 +378,7 @@ export default function MeetingCreate() {
                     <button
                       type="button"
                       onClick={() => handleRemoveAgendaItem(idx)}
-                      className="text-gray-400 hover:text-red-500 mt-2 flex-shrink-0"
+                      className="text-gray-500 dark:text-gray-400 hover:text-red-500 mt-2 flex-shrink-0"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -452,7 +452,7 @@ export default function MeetingCreate() {
                 className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue disabled:opacity-50"
               />
             </div>
-            <p className="text-xs text-gray-400 mt-1">{t('meetingCreate.opcional')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('meetingCreate.opcional')}</p>
           </div>
 
           {/* Error */}

@@ -99,7 +99,7 @@ function CreateModal({ open, onClose, onCreated, categories, manufacturers }: Cr
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Plus size={20} className="text-blue-400" /> {t('normalizedComponents.nuevoComponente')}
           </h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-800 rounded-lg text-gray-400">&times;</button>
+          <button onClick={onClose} className="p-1 hover:bg-gray-800 rounded-lg text-gray-500 dark:text-gray-400">&times;</button>
         </div>
         <div className="p-6 space-y-4">
           {error && <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300 text-sm">{error}</div>}
@@ -180,7 +180,7 @@ function CreateModal({ open, onClose, onCreated, categories, manufacturers }: Cr
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button onClick={onClose} className="px-4 py-2 text-sm text-gray-400 hover:bg-gray-800 rounded-lg">{t('normalizedComponents.cancelar')}</button>
+            <button onClick={onClose} className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-800 rounded-lg">{t('normalizedComponents.cancelar')}</button>
             <button onClick={handleSave} disabled={saving}
               className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
               {saving ? <RefreshCw size={14} className="animate-spin" /> : <Plus size={14} />}
@@ -244,7 +244,7 @@ export default function NormalizedComponents() {
             <Package className="text-blue-400" />
             {t('normalizedComponents.title', 'Componentes Normalizados')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">{t('normalizedComponents.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('normalizedComponents.subtitle')}</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setShowCreate(true)}
@@ -264,28 +264,28 @@ export default function NormalizedComponents() {
         <div className="rounded-xl border bg-gradient-to-br from-blue-500/20 to-blue-600/5 border-blue-500/30 p-4">
           <div className="flex items-center gap-3">
             <Package size={20} className="text-blue-400" />
-            <span className="text-sm text-gray-400">{t('normalizedComponents.totalReferencias')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('normalizedComponents.totalReferencias')}</span>
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{items.length}</div>
         </div>
         <div className="rounded-xl border bg-gradient-to-br from-red-500/20 to-red-600/5 border-red-500/30 p-4">
           <div className="flex items-center gap-3">
             <TrendingDown size={20} className="text-red-400" />
-            <span className="text-sm text-gray-400">{t('normalizedComponents.bajoStock')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('normalizedComponents.bajoStock')}</span>
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{lowStockCount}</div>
         </div>
         <div className="rounded-xl border bg-gradient-to-br from-purple-500/20 to-purple-600/5 border-purple-500/30 p-4">
           <div className="flex items-center gap-3">
             <BarChart3 size={20} className="text-purple-400" />
-            <span className="text-sm text-gray-400">{t('normalizedComponents.valorStock')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('normalizedComponents.valorStock')}</span>
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{formatEur(totalValue)} EUR</div>
         </div>
         <div className="rounded-xl border bg-gradient-to-br from-green-500/20 to-green-600/5 border-green-500/30 p-4">
           <div className="flex items-center gap-3">
             <ShoppingCart size={20} className="text-green-400" />
-            <span className="text-sm text-gray-400">{t('normalizedComponents.fabricantes')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('normalizedComponents.fabricantes')}</span>
           </div>
           <div className="mt-2 text-2xl font-bold text-white">{manufacturers.length}</div>
         </div>
@@ -294,7 +294,7 @@ export default function NormalizedComponents() {
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
           <input type="text" placeholder={t('normalizedComponents.buscarPorCodigoNombreCatalogo')}
             value={search} onChange={e => setSearch(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none" />
@@ -309,7 +309,7 @@ export default function NormalizedComponents() {
           <option value="">{t('normalizedComponents.todosFabricantes')}</option>
           {manufacturers.map(m => <option key={m} value={m}>{m}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 cursor-pointer select-none">
           <input type="checkbox" checked={lowStockOnly} onChange={e => setLowStockOnly(e.target.checked)}
             className="rounded border-gray-600 bg-gray-800" />
           <Filter size={14} /> {t('normalizedComponents.soloBajoStock')}
@@ -335,7 +335,7 @@ export default function NormalizedComponents() {
       <div className="bg-gray-900/50 border border-gray-800 rounded-xl overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-gray-800 text-gray-400">
+            <tr className="border-b border-gray-800 text-gray-500 dark:text-gray-400">
               <th className="text-left px-4 py-3 font-medium">{t('normalizedComponents.codigo')}</th>
               <th className="text-left px-4 py-3 font-medium">{t('normalizedComponents.nombre')}</th>
               <th className="text-left px-4 py-3 font-medium">{t('normalizedComponents.categoria')}</th>
@@ -353,9 +353,9 @@ export default function NormalizedComponents() {
               <tr key={item.id} className="border-b border-gray-800/50 hover:bg-gray-800/30 transition-colors">
                 <td className="px-4 py-3 font-mono text-xs text-blue-300 font-semibold">{item.internal_code}</td>
                 <td className="px-4 py-3 text-white">{item.name}</td>
-                <td className="px-4 py-3 text-gray-400">{CATEGORY_LABELS[item.component_category] || item.component_category}</td>
+                <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{CATEGORY_LABELS[item.component_category] || item.component_category}</td>
                 <td className="px-4 py-3 text-gray-300">{item.manufacturer || '-'}</td>
-                <td className="px-4 py-3 text-gray-400 text-xs">{item.dimensions || '-'}</td>
+                <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{item.dimensions || '-'}</td>
                 <td className="px-3 py-3 text-center">
                   {item.color_code ? (
                     <span className={`inline-block w-4 h-4 rounded-full ${COLOR_DOT[item.color_code] || 'bg-gray-500'}`}
@@ -366,7 +366,7 @@ export default function NormalizedComponents() {
                   {item.unit_price_eur != null ? formatEur(item.unit_price_eur) + ' EUR' : '-'}
                 </td>
                 <td className="px-4 py-3 text-center font-semibold text-white">{item.current_stock ?? 0}</td>
-                <td className="px-4 py-3 text-center text-gray-500">{item.min_stock_global ?? 0}</td>
+                <td className="px-4 py-3 text-center text-gray-600 dark:text-gray-300">{item.min_stock_global ?? 0}</td>
                 <td className="px-4 py-3 text-center">
                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STOCK_STATUS_STYLES[item.stock_status] || STOCK_STATUS_STYLES.ok}`}>
                     {STOCK_STATUS_LABELS[item.stock_status] || 'OK'}
@@ -376,7 +376,7 @@ export default function NormalizedComponents() {
             ))}
             {items.length === 0 && !loading && (
               <tr>
-                <td colSpan={10} className="text-center py-12 text-gray-500">
+                <td colSpan={10} className="text-center py-12 text-gray-600 dark:text-gray-300">
                   {t('normalizedComponents.noEncontrados')}
                 </td>
               </tr>
@@ -386,7 +386,7 @@ export default function NormalizedComponents() {
       </div>
 
       {loading && (
-        <div className="text-center py-8 text-gray-500">{t('normalizedComponents.cargando')}</div>
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">{t('normalizedComponents.cargando')}</div>
       )}
 
       <CreateModal

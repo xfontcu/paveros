@@ -95,7 +95,7 @@ export default function DomePanel() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-gray-800">{t('domePanel.title')}</h1>
-          <p className="text-sm text-gray-500">{t('domePanel.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('domePanel.subtitle')}</p>
         </div>
       </div>
 
@@ -108,7 +108,7 @@ export default function DomePanel() {
               <h2 className={`text-xl font-bold ${mc.color}`}>{t('domePanel.mode')}: {currentMode}</h2>
               <p className={`text-sm ${mc.color} opacity-75`}>{mc.desc}</p>
               {state?.activated_by_name && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
                   {t('domePanel.activatedBy')} {state.activated_by_name} {' '}
                   {new Date(state.activated_at).toLocaleString('es-ES')}
                 </p>
@@ -145,7 +145,7 @@ export default function DomePanel() {
                       {cfg.icon}
                       <span className={`font-medium ${cfg.color}`}>{m}</span>
                     </div>
-                    <p className="text-xs text-gray-500 mt-1">{cfg.desc}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{cfg.desc}</p>
                   </button>
                 )
               })}
@@ -182,7 +182,7 @@ export default function DomePanel() {
               </div>
               <div>
                 <p className="font-semibold text-gray-800">{levelNames[securityLevel] || 'Nivel ' + securityLevel}</p>
-                <p className="text-xs text-gray-500">{roleCode} — {roleName}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{roleCode} — {roleName}</p>
               </div>
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -192,7 +192,7 @@ export default function DomePanel() {
             </div>
           </div>
           <div className="md:col-span-2">
-            <p className="text-xs text-gray-500 mb-2">{t('domePanel.activePermissions')} ({permissions.length})</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300 mb-2">{t('domePanel.activePermissions')} ({permissions.length})</p>
             <div className="flex flex-wrap gap-1.5">
               {permissions.map(p => (
                 <span key={p} className="px-2 py-0.5 rounded text-[11px] bg-paver-blue/10 text-paver-blue font-mono">
@@ -217,9 +217,9 @@ export default function DomePanel() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-800 flex items-center gap-2">
                       {r.role_name}
-                      <span className="text-xs text-gray-400 font-mono">{r.role_code}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">{r.role_code}</span>
                     </p>
-                    <p className="text-[11px] text-gray-500 truncate">
+                    <p className="text-[11px] text-gray-600 dark:text-gray-300 truncate">
                       {r.permissions || t('domePanel.noPermissions')}
                     </p>
                   </div>
@@ -244,16 +244,16 @@ export default function DomePanel() {
                   <div className="flex-1 min-w-0">
                     <p className="text-gray-700">
                       <span className="font-medium">{a.action}</span> en{' '}
-                      <span className="font-mono text-gray-500">{a.table_name}</span>
+                      <span className="font-mono text-gray-600 dark:text-gray-300">{a.table_name}</span>
                     </p>
-                    <p className="text-gray-400">
+                    <p className="text-gray-500 dark:text-gray-400">
                       {a.performed_by_name} — {new Date(a.performed_at).toLocaleString('es-ES')}
                       {a.ip_address && <span className="ml-1">({a.ip_address})</span>}
                     </p>
                   </div>
                 </div>
               )) : (
-                <p className="text-center py-6 text-gray-400">{t('domePanel.noAuditRecords')}</p>
+                <p className="text-center py-6 text-gray-500 dark:text-gray-400">{t('domePanel.noAuditRecords')}</p>
               )}
             </div>
           </Card>

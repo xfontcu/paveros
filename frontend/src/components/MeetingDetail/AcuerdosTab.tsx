@@ -32,12 +32,12 @@ export default function AcuerdosTab({ meetingId }: { meetingId: string }) {
       <div className="space-y-3">
         {isLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="animate-spin text-gray-400" size={24} />
+            <Loader2 className="animate-spin text-gray-500 dark:text-gray-400" size={24} />
           </div>
         ) : agreements.length === 0 ? (
           <div className="text-center py-6">
             <Handshake size={32} className="mx-auto text-gray-300 mb-2" />
-            <p className="text-sm text-gray-400">Sin acuerdos registrados</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Sin acuerdos registrados</p>
             <p className="text-xs text-gray-300 mt-1">Los acuerdos se generan automaticamente al crear el acta con IA</p>
           </div>
         ) : (
@@ -66,7 +66,7 @@ export default function AcuerdosTab({ meetingId }: { meetingId: string }) {
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 dark:text-gray-300">
                   {Boolean(agr.responsible_full_name || agr.responsible_name) && (
                     <span className="flex items-center gap-1">
                       <User size={10} /> {String(agr.responsible_full_name || agr.responsible_name)}

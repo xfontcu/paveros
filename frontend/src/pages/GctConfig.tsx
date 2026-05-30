@@ -357,7 +357,7 @@ export default function GctConfig() {
               <Settings className="w-6 h-6 text-orange-400" />
               {t('gctConfig.title')}
             </h1>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
               {t('gctConfig.edicionCostes')}
             </p>
           </div>
@@ -366,7 +366,7 @@ export default function GctConfig() {
         {/* Live rate */}
         {liveRate && (
           <div className="bg-gradient-to-r from-gray-800 to-gray-900 border border-orange-500/50 rounded-xl px-6 py-3 text-center">
-            <p className="text-xs text-gray-400 uppercase tracking-wider">{t('gctConfig.precioHoraActual')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{t('gctConfig.precioHoraActual')}</p>
             <p className="text-3xl font-black text-orange-400">{liveRate.hourly_rate_eur?.toFixed(2)} <span className="text-sm text-orange-300">EUR/h</span></p>
           </div>
         )}
@@ -409,7 +409,7 @@ export default function GctConfig() {
               'flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all',
               tab === tabItem.key
                 ? 'bg-orange-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                : 'text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-800'
             )}
           >
             <tabItem.icon className="w-4 h-4" /> {t(tabItem.i18nKey)}
@@ -440,7 +440,7 @@ export default function GctConfig() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-gray-400 uppercase border-b border-gray-700">
+                    <tr className="text-xs text-gray-500 dark:text-gray-400 uppercase border-b border-gray-700">
                       <th className="text-left px-4 py-2">{t('gctConfig.nombre')}</th>
                       <th className="text-center px-4 py-2">{t('gctConfig.tipo')}</th>
                       <th className="text-right px-4 py-2">{t('gctConfig.sueldoBruto')}</th>
@@ -460,7 +460,7 @@ export default function GctConfig() {
                       />
                     ))}
                     {staff.length === 0 && (
-                      <tr><td colSpan={7} className="text-center text-gray-500 py-8">{t('gctConfig.sinPersonal')}</td></tr>
+                      <tr><td colSpan={7} className="text-center text-gray-600 dark:text-gray-300 py-8">{t('gctConfig.sinPersonal')}</td></tr>
                     )}
                   </tbody>
                   <tfoot>
@@ -502,7 +502,7 @@ export default function GctConfig() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-gray-400 uppercase border-b border-gray-700">
+                    <tr className="text-xs text-gray-500 dark:text-gray-400 uppercase border-b border-gray-700">
                       <th className="text-left px-4 py-2">{t('gctConfig.activo')}</th>
                       <th className="text-right px-4 py-2">{t('gctConfig.precioCompra')}</th>
                       <th className="text-right px-4 py-2">{t('gctConfig.aniosAmortizacion')}</th>
@@ -515,7 +515,7 @@ export default function GctConfig() {
                       <AssetRow key={a.id} data={a} onSave={handleSaveAsset} onDelete={handleDeleteAsset} />
                     ))}
                     {assets.length === 0 && (
-                      <tr><td colSpan={5} className="text-center text-gray-500 py-8">{t('gctConfig.sinActivos')}</td></tr>
+                      <tr><td colSpan={5} className="text-center text-gray-600 dark:text-gray-300 py-8">{t('gctConfig.sinActivos')}</td></tr>
                     )}
                   </tbody>
                   <tfoot>
@@ -553,7 +553,7 @@ export default function GctConfig() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-xs text-gray-400 uppercase border-b border-gray-700">
+                    <tr className="text-xs text-gray-500 dark:text-gray-400 uppercase border-b border-gray-700">
                       <th className="text-left px-4 py-2">{t('gctConfig.concepto')}</th>
                       <th className="text-left px-4 py-2">{t('gctConfig.tipo')}</th>
                       <th className="text-center px-4 py-2">{t('gctConfig.dirIndir')}</th>
@@ -573,7 +573,7 @@ export default function GctConfig() {
                       />
                     ))}
                     {expenses.length === 0 && (
-                      <tr><td colSpan={6} className="text-center text-gray-500 py-8">{t('gctConfig.sinGastos')}</td></tr>
+                      <tr><td colSpan={6} className="text-center text-gray-600 dark:text-gray-300 py-8">{t('gctConfig.sinGastos')}</td></tr>
                     )}
                   </tbody>
                   <tfoot>
@@ -637,9 +637,9 @@ export default function GctConfig() {
 
               {/* Cálculo en vivo */}
               <div className="mt-6 p-4 bg-gray-900/50 rounded-lg border border-gray-600">
-                <p className="text-xs text-gray-400 uppercase tracking-wider mb-2">{t('gctConfig.calculoTiempoReal')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{t('gctConfig.calculoTiempoReal')}</p>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="text-gray-400">{t('gctConfig.horasFacturables')}:</div>
+                  <div className="text-gray-500 dark:text-gray-400">{t('gctConfig.horasFacturables')}:</div>
                   <div className="text-white font-mono font-bold text-right">
                     {(config.direct_staff_count * config.working_days * config.hours_per_day * config.efficiency_factor).toFixed(1)} h
                   </div>
@@ -711,7 +711,7 @@ function StaffRow({ data, onSave, onDelete }: {
           step={0.5}
         />
       </td>
-      <td className="text-right px-4 py-2 font-mono text-gray-400 text-xs">{fmtEur(data.social_security_eur)}</td>
+      <td className="text-right px-4 py-2 font-mono text-gray-500 dark:text-gray-400 text-xs">{fmtEur(data.social_security_eur)}</td>
       <td className="text-right px-4 py-2 font-mono text-orange-300 text-xs font-medium">{fmtEur(data.total_cost_eur)}</td>
       <td className="text-center px-4 py-2">
         <div className="flex items-center justify-center gap-1">
@@ -866,7 +866,7 @@ function ConfigField({ label, value, onChange, step = 1 }: {
 }) {
   return (
     <div>
-      <label className="block text-xs text-gray-400 mb-1">{label}</label>
+      <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{label}</label>
       <input
         type="number"
         value={value}

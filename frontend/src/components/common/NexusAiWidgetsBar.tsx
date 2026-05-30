@@ -61,7 +61,7 @@ function WidgetCard({ widget }: { widget: AiWidgetContext }) {
       </div>
       <div className="text-[10px] text-gray-500 dark:text-dark-muted">
         {widget.data_source}
-        <span className="ml-2 text-gray-400">
+        <span className="ml-2 text-gray-500 dark:text-gray-400">
           {t('nexus_widget.refresh_every', 'refresh')} {widget.refresh_seconds}s
         </span>
       </div>

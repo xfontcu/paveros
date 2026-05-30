@@ -59,7 +59,7 @@ export default function BiometricLogin() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-white">Acceso Biométrico</h1>
-              <p className="text-xs text-gray-400">WebAuthn sin contraseña</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">WebAuthn sin contraseña</p>
             </div>
           </div>
 
@@ -73,7 +73,7 @@ export default function BiometricLogin() {
 
           {/* ID operario (opcional si el autenticador tiene Resident Key) */}
           <div className="mb-5">
-            <label className="block text-xs font-medium text-gray-400 mb-1.5">
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
               ID / Código de operario <span className="text-gray-600">(opcional)</span>
             </label>
             <input
@@ -121,7 +121,7 @@ export default function BiometricLogin() {
           {/* Enlace a login con contraseña */}
           <button
             onClick={() => navigate('/login')}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-white/5 border border-white/10 px-4 py-2.5 text-sm text-gray-400 hover:bg-white/10 transition"
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-white/5 border border-white/10 px-4 py-2.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-white/10 transition"
           >
             <LogIn size={16} />
             Iniciar sesión con contraseña

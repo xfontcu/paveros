@@ -60,7 +60,7 @@ export default function SecurityDashboard() {
         <Shield className="text-red-600" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('security.title')}</h1>
-          <p className="text-sm text-gray-500">{t('security.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('security.subtitle')}</p>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ export default function SecurityDashboard() {
         {tabs.map(tb => (
           <button key={tb.key} onClick={() => setTab(tb.key)}
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              tab === tb.key ? 'bg-red-50 text-red-700 border-b-2 border-red-600' : 'text-gray-500 hover:text-gray-700'
+              tab === tb.key ? 'bg-red-50 text-red-700 border-b-2 border-red-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}>
             {tb.icon} {tb.label}
           </button>
@@ -84,7 +84,7 @@ export default function SecurityDashboard() {
               <input type="checkbox" checked={showResolved} onChange={e => setShowResolved(e.target.checked)} className="rounded" />
               {t('securityDashboard.showResolved')}
             </label>
-            <span className="text-sm text-gray-500">{aegis.data?.count ?? 0} {t('securityDashboard.alerts')}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-300">{aegis.data?.count ?? 0} {t('securityDashboard.alerts')}</span>
           </div>
 
           {/* Threat patterns summary */}
@@ -151,7 +151,7 @@ export default function SecurityDashboard() {
                 {verifyMut.data.tampered_objects === 0 ? t('securityDashboard.integrityOk') : t('securityDashboard.tamperedObjects', { count: verifyMut.data.tampered_objects })}
               </span>
             )}
-            <span className="text-sm text-gray-500 ml-auto">{sentry.data?.count ?? 0} {t('securityDashboard.registeredObjects')}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-300 ml-auto">{sentry.data?.count ?? 0} {t('securityDashboard.registeredObjects')}</span>
           </div>
           <div className="overflow-x-auto max-h-[60vh] overflow-y-auto">
             <table className="w-full text-xs border-collapse">
@@ -168,7 +168,7 @@ export default function SecurityDashboard() {
                     <td className="px-3 py-1.5 font-mono">{String(o.schema_name)}</td>
                     <td className="px-3 py-1.5 font-mono">{String(o.object_name)}</td>
                     <td className="px-3 py-1.5">{String(o.object_type)}</td>
-                    <td className="px-3 py-1.5 font-mono text-gray-500 max-w-[200px] truncate">{String(o.hash_hex ?? '')}</td>
+                    <td className="px-3 py-1.5 font-mono text-gray-600 dark:text-gray-300 max-w-[200px] truncate">{String(o.hash_hex ?? '')}</td>
                     <td className="px-3 py-1.5">{o.is_trusted ? <CheckCircle2 size={14} className="text-green-500" /> : <XCircle size={14} className="text-red-500" />}</td>
                   </tr>
                 ))}
@@ -209,7 +209,7 @@ export default function SecurityDashboard() {
                   </tr>
                 ))}
                 {(quorum.data?.requests ?? []).length === 0 && (
-                  <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-400">{t('securityDashboard.noQuorumRequests')}</td></tr>
+                  <tr><td colSpan={7} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('securityDashboard.noQuorumRequests')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -240,7 +240,7 @@ export default function SecurityDashboard() {
                 </tr>
               ))}
               {(anomalies.data?.anomalies ?? []).length === 0 && (
-                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-400">{t('securityDashboard.noAnomaliesDetected')}</td></tr>
+                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('securityDashboard.noAnomaliesDetected')}</td></tr>
               )}
             </tbody>
           </table>
@@ -274,11 +274,11 @@ export default function SecurityDashboard() {
                     <td className="px-3 py-2 text-xs">{String(e.login_name ?? '')}</td>
                     <td className="px-3 py-2">{e.was_blocked ? <XCircle size={14} className="text-red-500" /> : <CheckCircle2 size={14} className="text-green-500" />}</td>
                     <td className="px-3 py-2 text-xs">{String(e.event_date ?? '').slice(0, 19)}</td>
-                    <td className="px-3 py-2 text-xs font-mono max-w-xs truncate text-gray-500">{String(e.tsql_command ?? '').slice(0, 80)}</td>
+                    <td className="px-3 py-2 text-xs font-mono max-w-xs truncate text-gray-600 dark:text-gray-300">{String(e.tsql_command ?? '').slice(0, 80)}</td>
                   </tr>
                 ))}
                 {(ddl.data?.events ?? []).length === 0 && (
-                  <tr><td colSpan={6} className="px-3 py-8 text-center text-gray-400">{t('securityDashboard.noDdlEvents')}</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('securityDashboard.noDdlEvents')}</td></tr>
                 )}
               </tbody>
             </table>

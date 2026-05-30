@@ -44,7 +44,7 @@ export default function RdiProjectDetail() {
     if (id) loadProject()
   }, [id, loadProject])
 
-  if (loading) return <div className="p-6 text-center text-gray-400">{t('rdiProject.loading')}</div>
+  if (loading) return <div className="p-6 text-center text-gray-500 dark:text-gray-400">{t('rdiProject.loading')}</div>
   if (!data) return <div className="p-6 text-center text-red-500">{t('rdiProject.notFound')}</div>
 
   const project = data.project as Record<string, unknown>
@@ -74,7 +74,7 @@ export default function RdiProjectDetail() {
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-sm text-gray-500">{project.project_code as string}</span>
+            <span className="font-mono text-sm text-gray-600 dark:text-gray-300">{project.project_code as string}</span>
             <span className={`px-2 py-0.5 rounded text-xs font-bold ${
               trl >= 7 ? 'bg-green-200 text-green-800' :
               trl >= 4 ? 'bg-yellow-200 text-yellow-800' :
@@ -101,13 +101,13 @@ export default function RdiProjectDetail() {
               <div className={`w-full h-3 rounded-full ${
                 t <= trl ? (t <= 3 ? 'bg-blue-400' : t <= 6 ? 'bg-yellow-400' : 'bg-green-400') : 'bg-gray-200'
               }`} />
-              <span className={`text-[10px] ${t === trl ? 'font-bold text-gray-800' : 'text-gray-400'}`}>
+              <span className={`text-[10px] ${t === trl ? 'font-bold text-gray-800' : 'text-gray-500 dark:text-gray-400'}`}>
                 {t}
               </span>
             </div>
           ))}
         </div>
-        <p className="text-xs text-gray-500 mt-2 text-center">{TRL_LABELS[trl]}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 text-center">{TRL_LABELS[trl]}</p>
       </div>
 
       {/* Tabs */}
@@ -120,7 +120,7 @@ export default function RdiProjectDetail() {
               className={`pb-2 px-1 text-sm font-medium border-b-2 transition ${
                 tab === t.key
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-gray-600 dark:text-gray-300 hover:text-gray-700'
               }`}
             >
               {t.label}
@@ -167,19 +167,19 @@ export default function RdiProjectDetail() {
                 <div className="text-2xl font-bold text-green-600">
                   {project.expected_co2_reduction_pct ? `${project.expected_co2_reduction_pct}%` : '-'}
                 </div>
-                <div className="text-xs text-gray-500">{t('rdiProject.co2Reduction')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('rdiProject.co2Reduction')}</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-blue-600">
                   {project.expected_scrap_reduction_pct ? `${project.expected_scrap_reduction_pct}%` : '-'}
                 </div>
-                <div className="text-xs text-gray-500">{t('rdiProject.scrapReduction')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('rdiProject.scrapReduction')}</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-yellow-600">
                   {project.expected_energy_saving_pct ? `${project.expected_energy_saving_pct}%` : '-'}
                 </div>
-                <div className="text-xs text-gray-500">{t('rdiProject.energySaving')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('rdiProject.energySaving')}</div>
               </div>
             </div>
           </div>
@@ -204,7 +204,7 @@ export default function RdiProjectDetail() {
                 <tr key={i} className="hover:bg-blue-50">
                   <td className="px-4 py-3">
                     <span className="font-medium">{m.first_name as string} {m.last_name as string}</span>
-                    <span className="text-xs text-gray-400 ml-2">{m.employee_code as string}</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">{m.employee_code as string}</span>
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span className={`px-2 py-0.5 rounded text-xs ${
@@ -222,7 +222,7 @@ export default function RdiProjectDetail() {
             </tbody>
           </table>
           {team.length === 0 && (
-            <div className="text-center py-8 text-gray-400">{t('rdiProject.noTeamMembers')}</div>
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiProject.noTeamMembers')}</div>
           )}
         </div>
       )}
@@ -270,7 +270,7 @@ export default function RdiProjectDetail() {
             </tbody>
           </table>
           {budget.length === 0 && (
-            <div className="text-center py-8 text-gray-400">{t('rdiProject.noBudgetLines')}</div>
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiProject.noBudgetLines')}</div>
           )}
         </div>
       )}
@@ -303,7 +303,7 @@ export default function RdiProjectDetail() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     {e.hypothesis_confirmed === null ? (
-                      <span className="text-gray-400">-</span>
+                      <span className="text-gray-500 dark:text-gray-400">-</span>
                     ) : e.hypothesis_confirmed ? (
                       <span className="text-green-600 font-bold">{t('rdiProject.confirmed')}</span>
                     ) : (
@@ -327,7 +327,7 @@ export default function RdiProjectDetail() {
             </tbody>
           </table>
           {experiments.length === 0 && (
-            <div className="text-center py-8 text-gray-400">{t('rdiProject.noExperiments')}</div>
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiProject.noExperiments')}</div>
           )}
         </div>
       )}
@@ -357,7 +357,7 @@ export default function RdiProjectDetail() {
             </tbody>
           </table>
           {ipAssets.length === 0 && (
-            <div className="text-center py-8 text-gray-400">{t('rdiProject.noIp')}</div>
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiProject.noIp')}</div>
           )}
         </div>
       )}
@@ -367,7 +367,7 @@ export default function RdiProjectDetail() {
           {lessons.map((l, i) => (
             <div key={i} className="bg-white rounded-lg shadow p-6">
               <div className="flex items-center gap-2 mb-3">
-                <span className="font-mono text-xs text-gray-500">{l.lesson_code as string}</span>
+                <span className="font-mono text-xs text-gray-600 dark:text-gray-300">{l.lesson_code as string}</span>
                 <span className={`px-2 py-0.5 rounded text-xs ${
                   l.impact_level === 'critical' ? 'bg-red-100 text-red-700' :
                   l.impact_level === 'high' ? 'bg-orange-100 text-orange-700' :
@@ -386,7 +386,7 @@ export default function RdiProjectDetail() {
             </div>
           ))}
           {lessons.length === 0 && (
-            <div className="text-center py-8 text-gray-400">{t('rdiProject.noLessons')}</div>
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">{t('rdiProject.noLessons')}</div>
           )}
         </div>
       )}
@@ -397,7 +397,7 @@ export default function RdiProjectDetail() {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between">
-      <span className="text-xs text-gray-500">{label}</span>
+      <span className="text-xs text-gray-600 dark:text-gray-300">{label}</span>
       <span className="text-sm font-medium text-gray-700">{value}</span>
     </div>
   )

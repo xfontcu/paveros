@@ -128,7 +128,7 @@ export default function IncidentList() {
 
       {/* Filter bar */}
       <div className="flex flex-col sm:flex-row gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex items-center gap-2 text-gray-500">
+        <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
           <Filter size={16} />
           <span className="text-sm font-medium">{t('incidentList.filters')}</span>
         </div>
@@ -158,7 +158,7 @@ export default function IncidentList() {
         </select>
 
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
           <input
             type="text"
             value={searchQuery}
@@ -181,7 +181,7 @@ export default function IncidentList() {
               </svg>
             </div>
           ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
               <AlertOctagon size={40} className="mb-3 opacity-50" />
               <p className="text-sm">{t('incidentList.noIncidents')}</p>
             </div>
@@ -237,7 +237,7 @@ export default function IncidentList() {
                             'p-1.5 rounded-lg transition-colors',
                             inc.id === selectedIncidentId
                               ? 'bg-paver-blue/10 text-paver-blue'
-                              : 'hover:bg-gray-100 text-gray-500 hover:text-paver-blue'
+                              : 'hover:bg-gray-100 text-gray-600 dark:text-gray-300 hover:text-paver-blue'
                           )}
                         >
                           <Eye size={16} />
@@ -247,7 +247,7 @@ export default function IncidentList() {
                             title={t('incidentList.resolve')}
                             onClick={() => { setShowResolveModal(inc.id); setResolveNotes(''); setResolveRootCause('') }}
                             disabled={resolveIncident.isPending}
-                            className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-500 hover:text-green-600"
+                            className="p-1.5 hover:bg-green-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-green-600"
                           >
                             <CheckCircle size={16} />
                           </button>
@@ -257,7 +257,7 @@ export default function IncidentList() {
                             title={t('incidentList.close')}
                             onClick={() => handleClose(inc.id)}
                             disabled={closeIncident.isPending}
-                            className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-500 hover:text-blue-600"
+                            className="p-1.5 hover:bg-blue-50 rounded-lg transition-colors text-gray-600 dark:text-gray-300 hover:text-blue-600"
                           >
                             <XCircle size={16} />
                           </button>
@@ -290,7 +290,7 @@ export default function IncidentList() {
                 <h2 className="text-lg font-bold text-gray-800">{t('incidentList.resolveModal')}</h2>
               </div>
               <button onClick={() => setShowResolveModal(null)} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-                <X size={18} className="text-gray-500" />
+                <X size={18} className="text-gray-600 dark:text-gray-300" />
               </button>
             </div>
             <div className="p-6 space-y-4">

@@ -53,7 +53,7 @@ export default function QuotationDetail() {
   }
 
   const q = quotation as Record<string, unknown> | undefined
-  if (!q) return <div className="text-center py-12 text-gray-500">{t('quotationDetail.notFound')}</div>
+  if (!q) return <div className="text-center py-12 text-gray-600 dark:text-gray-300">{t('quotationDetail.notFound')}</div>
 
   const status = String(q.status || 'borrador')
   const stCfg = statusConfig[status] || statusConfig.borrador
@@ -99,7 +99,7 @@ export default function QuotationDetail() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === tb.key
                   ? 'bg-gray-700 text-[#c8a96e] shadow-sm'
-                  : 'text-gray-500 hover:text-gray-300'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-300'
               )}
             >
               <Icon size={14} />
@@ -163,7 +163,7 @@ function QuotationActions({ quotationId, status }: { quotationId: string; status
           <div className="bg-gray-800 rounded-xl border border-gray-700 p-6 max-w-md w-full space-y-4">
             <h3 className="text-lg font-semibold text-gray-100">{t('quotationDetail.resultLostModal')}</h3>
             <div>
-              <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.reason')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.reason')}</label>
               <textarea
                 value={loseReason}
                 onChange={e => setLoseReason(e.target.value)}
@@ -172,7 +172,7 @@ function QuotationActions({ quotationId, status }: { quotationId: string; status
               />
             </div>
             <div>
-              <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.competitor')}</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.competitor')}</label>
               <input
                 value={competitorName}
                 onChange={e => setCompetitorName(e.target.value)}
@@ -222,7 +222,7 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
             [t('quotationDetail.createdBy'), q.creado_por || '-'],
           ] as [string, unknown][]).map(([k, v]) => (
             <div key={String(k)}>
-              <dt className="text-gray-500 text-xs">{String(k)}</dt>
+              <dt className="text-gray-600 dark:text-gray-300 text-xs">{String(k)}</dt>
               <dd className="font-medium text-gray-200">{String(v ?? '-')}</dd>
             </div>
           ))}
@@ -231,13 +231,13 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
 
       <Card title={t('quotationDetail.clienteYPieza')} icon={<FileText size={18} />}>
         <dl className="space-y-3 text-sm">
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.cliente')}</dt><dd className="font-medium text-gray-200">{`${q.customer_name || '-'} (${q.customer_code || '-'})`}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.countryLabel')}</dt><dd className="font-medium text-gray-200">{String(q.customer_country || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.descriptionPart')}</dt><dd className="font-medium text-gray-200">{String(q.part_description || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.material')}</dt><dd className="font-medium text-gray-200">{String(q.material_spec || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.volumenAnual')}</dt><dd className="font-medium text-gray-200">{q.annual_volume ? Number(q.annual_volume).toLocaleString('es-ES') : '-'}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.referencia')}</dt><dd className="font-medium text-gray-200">{String(q.part_drawing_ref || '-')}</dd></div>
-          <div><dt className="text-gray-500 text-xs">{t('quotationDetail.productLabel')}</dt><dd><EntityLink type="product" id={q.product_id as string} label={q.product_name ? `${q.product_name} (${q.product_code})` : null} fallback="-" className="text-green-400 hover:text-green-300" /></dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.cliente')}</dt><dd className="font-medium text-gray-200">{`${q.customer_name || '-'} (${q.customer_code || '-'})`}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.countryLabel')}</dt><dd className="font-medium text-gray-200">{String(q.customer_country || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.descriptionPart')}</dt><dd className="font-medium text-gray-200">{String(q.part_description || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.material')}</dt><dd className="font-medium text-gray-200">{String(q.material_spec || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.volumenAnual')}</dt><dd className="font-medium text-gray-200">{q.annual_volume ? Number(q.annual_volume).toLocaleString('es-ES') : '-'}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.referencia')}</dt><dd className="font-medium text-gray-200">{String(q.part_drawing_ref || '-')}</dd></div>
+          <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.productLabel')}</dt><dd><EntityLink type="product" id={q.product_id as string} label={q.product_name ? `${q.product_name} (${q.product_code})` : null} fallback="-" className="text-green-400 hover:text-green-300" /></dd></div>
         </dl>
       </Card>
 
@@ -245,25 +245,25 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
       <Card title={t('quotationDetail.resumenEconomico')} icon={<DollarSign size={18} />} className="md:col-span-2">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
           <div>
-            <p className="text-xs text-gray-500">{t('quotationDetail.horasEst')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.horasEst')}</p>
             <p className="text-xl font-bold text-gray-200">{q.estimated_hours_total ? Number(q.estimated_hours_total).toFixed(1) : '-'}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">{t('quotationDetail.costeEstimado')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.costeEstimado')}</p>
             <p className="text-xl font-bold text-gray-200">{cost > 0 ? cost.toLocaleString('es-ES', { minimumFractionDigits: 2 }) : '-'} EUR</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">{t('quotationDetail.precioVenta')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.precioVenta')}</p>
             <p className="text-xl font-bold text-[#c8a96e]">{price > 0 ? price.toLocaleString('es-ES', { minimumFractionDigits: 2 }) : '-'} EUR</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">{t('quotationDetail.margen')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.margen')}</p>
             <p className={clsx('text-xl font-bold', margin >= 25 ? 'text-green-400' : margin >= 10 ? 'text-yellow-400' : 'text-red-400')}>
               {margin ? `${margin.toFixed(1)}%` : '-'}
             </p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">{t('quotationDetail.dnaMatch')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.dnaMatch')}</p>
             {dnaScore != null ? (
               <div className="flex items-center justify-center gap-1">
                 <Dna size={16} className={clsx(dnaScore >= 70 ? 'text-green-400' : dnaScore >= 40 ? 'text-yellow-400' : 'text-orange-400')} />
@@ -275,7 +275,7 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
               <p className="text-xl font-bold text-gray-600">-</p>
             )}
             {Boolean(q.dna_match_die_number) && (
-              <p className="text-xs text-gray-500 mt-0.5">{t('quotationDetail.dieNumber')}: {String(q.dna_match_die_number)}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{t('quotationDetail.dieNumber')}: {String(q.dna_match_die_number)}</p>
             )}
           </div>
         </div>
@@ -294,7 +294,7 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
         <Card title={t('quotationDetail.notas')} icon={<FileText size={18} />} className="md:col-span-2">
           {Boolean(q.notes) && (
             <div className="mb-3">
-              <p className="text-xs text-gray-500 mb-1">{t('quotationDetail.notas')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('quotationDetail.notas')}</p>
               <p className="text-sm text-gray-300">{String(q.notes)}</p>
             </div>
           )}
@@ -312,24 +312,24 @@ function TabGeneral({ q }: { q: Record<string, unknown> }) {
         <Card title={t('quotationDetail.resultado')} icon={String(q.status) === 'ganada' ? <CheckCircle size={18} className="text-green-400" /> : <XCircle size={18} className="text-red-400" />} className="md:col-span-2">
           <dl className="space-y-2 text-sm">
             <div>
-              <dt className="text-gray-500 text-xs">{t('quotationDetail.fechaResultado')}</dt>
+              <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.fechaResultado')}</dt>
               <dd className="text-gray-200">{q.won_lost_date ? new Date(String(q.won_lost_date)).toLocaleDateString('es-ES') : '-'}</dd>
             </div>
             {Boolean(q.won_lost_reason) && (
               <div>
-                <dt className="text-gray-500 text-xs">{t('quotationDetail.reason')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.reason')}</dt>
                 <dd className="text-gray-200">{String(q.won_lost_reason)}</dd>
               </div>
             )}
             {Boolean(q.competitor_name) && (
               <div>
-                <dt className="text-gray-500 text-xs">{t('quotationDetail.competitor')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.competitor')}</dt>
                 <dd className="text-gray-200">{String(q.competitor_name)}</dd>
               </div>
             )}
             {Boolean(q.competitor_price_eur) && (
               <div>
-                <dt className="text-gray-500 text-xs">{t('quotationDetail.competitorPrice')}</dt>
+                <dt className="text-gray-600 dark:text-gray-300 text-xs">{t('quotationDetail.competitorPrice')}</dt>
                 <dd className="text-gray-200">{Number(q.competitor_price_eur).toLocaleString('es-ES', { minimumFractionDigits: 2 })} EUR</dd>
               </div>
             )}
@@ -387,7 +387,7 @@ function TabLineas({ quotationId, status }: { quotationId: string; status: strin
     <div className="space-y-4">
       <Card title={`${t('quotationDetail.addLine')} (${lines.length})`} icon={<DollarSign size={18} />}>
         {lines.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-600 dark:text-gray-300">
             <DollarSign size={32} className="mx-auto mb-2 opacity-50" />
             <p className="text-sm">{t('quotationDetail.emptyLines')}</p>
           </div>
@@ -396,25 +396,25 @@ function TabLineas({ quotationId, status }: { quotationId: string; status: strin
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnIndex')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnConcept')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnDescription')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnHours')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnEur')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnMaterial')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnTotalCost')}</th>
-                  <th className="text-right px-3 py-2 text-gray-500 font-medium text-xs">{t('quotationDetail.tableColumnPrice')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnIndex')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnConcept')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnDescription')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnHours')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnEur')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnMaterial')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnTotalCost')}</th>
+                  <th className="text-right px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('quotationDetail.tableColumnPrice')}</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((l, idx) => (
                   <tr key={idx} className="border-b border-gray-700/20 hover:bg-gray-700/20 transition-colors">
-                    <td className="px-3 py-2 text-gray-500 text-xs">{Number(l.line_number)}</td>
+                    <td className="px-3 py-2 text-gray-600 dark:text-gray-300 text-xs">{Number(l.line_number)}</td>
                     <td className="px-3 py-2 text-gray-300 text-xs capitalize">{String(l.concept).replace(/_/g, ' ')}</td>
                     <td className="px-3 py-2 text-gray-200">{String(l.description || '-')}</td>
-                    <td className="px-3 py-2 text-right font-mono text-gray-400">{l.estimated_hours ? Number(l.estimated_hours).toFixed(1) : '-'}</td>
-                    <td className="px-3 py-2 text-right font-mono text-gray-400">{l.cost_per_hour_eur ? Number(l.cost_per_hour_eur).toFixed(2) : '-'}</td>
-                    <td className="px-3 py-2 text-right font-mono text-gray-400">{l.material_cost_eur ? Number(l.material_cost_eur).toLocaleString('es-ES') : '-'}</td>
+                    <td className="px-3 py-2 text-right font-mono text-gray-500 dark:text-gray-400">{l.estimated_hours ? Number(l.estimated_hours).toFixed(1) : '-'}</td>
+                    <td className="px-3 py-2 text-right font-mono text-gray-500 dark:text-gray-400">{l.cost_per_hour_eur ? Number(l.cost_per_hour_eur).toFixed(2) : '-'}</td>
+                    <td className="px-3 py-2 text-right font-mono text-gray-500 dark:text-gray-400">{l.material_cost_eur ? Number(l.material_cost_eur).toLocaleString('es-ES') : '-'}</td>
                     <td className="px-3 py-2 text-right font-mono text-gray-200 font-semibold">{l.total_cost_eur ? Number(l.total_cost_eur).toLocaleString('es-ES', { minimumFractionDigits: 2 }) : '-'}</td>
                     <td className="px-3 py-2 text-right font-mono text-[#c8a96e]">{l.selling_price_eur ? Number(l.selling_price_eur).toLocaleString('es-ES', { minimumFractionDigits: 2 }) : '-'}</td>
                   </tr>
@@ -445,7 +445,7 @@ function TabLineas({ quotationId, status }: { quotationId: string; status: strin
               <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/50 space-y-3">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.concepto')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.concepto')}</label>
                     <select
                       value={newLine.concept}
                       onChange={e => setNewLine(p => ({ ...p, concept: e.target.value }))}
@@ -457,7 +457,7 @@ function TabLineas({ quotationId, status }: { quotationId: string; status: strin
                     </select>
                   </div>
                   <div className="col-span-2">
-                    <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.description')} *</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.description')} *</label>
                     <input
                       value={newLine.description}
                       onChange={e => setNewLine(p => ({ ...p, description: e.target.value }))}
@@ -465,19 +465,19 @@ function TabLineas({ quotationId, status }: { quotationId: string; status: strin
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.horas')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.horas')}</label>
                     <input type="number" step="0.5" value={newLine.estimated_hours}
                       onChange={e => setNewLine(p => ({ ...p, estimated_hours: e.target.value }))}
                       className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.costePerHour')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.costePerHour')}</label>
                     <input type="number" step="0.01" value={newLine.cost_per_hour_eur}
                       onChange={e => setNewLine(p => ({ ...p, cost_per_hour_eur: e.target.value }))}
                       className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.costeTotal')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.costeTotal')}</label>
                     <input type="number" step="0.01" value={newLine.total_cost_eur}
                       onChange={e => setNewLine(p => ({ ...p, total_cost_eur: e.target.value }))}
                       className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
@@ -534,7 +534,7 @@ function TabDnaMatch({ quotationId }: { quotationId: string }) {
       <Card title={t('quotationDetail.criteriosDeBusquedaDna')} icon={<Dna size={18} />}>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.procesoTipo')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.procesoTipo')}</label>
             <select
               value={criteria.process_type}
               onChange={e => setCriteria(p => ({ ...p, process_type: e.target.value }))}
@@ -547,31 +547,31 @@ function TabDnaMatch({ quotationId }: { quotationId: string }) {
             </select>
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.etapasMin')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.etapasMin')}</label>
             <input type="number" value={criteria.num_stages_min}
               onChange={e => setCriteria(p => ({ ...p, num_stages_min: e.target.value }))}
               className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.etapasMax')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.etapasMax')}</label>
             <input type="number" value={criteria.num_stages_max}
               onChange={e => setCriteria(p => ({ ...p, num_stages_max: e.target.value }))}
               className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.anchoArtesanalMin')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.anchoArtesanalMin')}</label>
             <input type="number" step="0.1" value={criteria.strip_width_min_mm}
               onChange={e => setCriteria(p => ({ ...p, strip_width_min_mm: e.target.value }))}
               className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.anchoArtesanalMax')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.anchoArtesanalMax')}</label>
             <input type="number" step="0.1" value={criteria.strip_width_max_mm}
               onChange={e => setCriteria(p => ({ ...p, strip_width_max_mm: e.target.value }))}
               className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
           </div>
           <div>
-            <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.complejidad')}</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.complejidad')}</label>
             <select
               value={criteria.part_complexity}
               onChange={e => setCriteria(p => ({ ...p, part_complexity: e.target.value }))}
@@ -597,7 +597,7 @@ function TabDnaMatch({ quotationId }: { quotationId: string }) {
       {searched && (
         <Card title={`${t('quotationDetail.results')} (${results.length})`} icon={<TrendingUp size={18} />}>
           {results.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-gray-600 dark:text-gray-300">
               <Dna size={32} className="mx-auto mb-2 opacity-50" />
               <p className="text-sm">{t('quotationDetail.emptyResults')}</p>
             </div>
@@ -612,14 +612,14 @@ function TabDnaMatch({ quotationId }: { quotationId: string }) {
                     <div className="flex items-center justify-between mb-2">
                       <div>
                         <span className="font-mono text-sm font-semibold text-gray-200">{String(r.die_number || '-')}</span>
-                        <span className="ml-2 text-xs text-gray-500">{String(r.process_type || '-')}</span>
+                        <span className="ml-2 text-xs text-gray-600 dark:text-gray-300">{String(r.process_type || '-')}</span>
                       </div>
                       <span className={clsx('text-2xl font-bold', scoreCls)}>{score.toFixed(0)}%</span>
                     </div>
                     <div className="h-2 bg-gray-700 rounded-full overflow-hidden mb-2">
                       <div className={clsx('h-full rounded-full', barCls)} style={{ width: `${score}%` }} />
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-xs text-gray-500">
+                    <div className="grid grid-cols-3 gap-2 text-xs text-gray-600 dark:text-gray-300">
                       <span>{t('quotationDetail.etapas')}: {r.num_stages != null ? String(r.num_stages) : '-'}</span>
                       <span>{t('quotationDetail.ancho')}: {r.strip_width_mm != null ? `${Number(r.strip_width_mm).toFixed(1)} mm` : '-'}</span>
                       <span>{String(r.description || '').substring(0, 50)}</span>
@@ -681,7 +681,7 @@ function TabActividad({ quotationId }: { quotationId: string }) {
   return (
     <Card title={`${t('quotationDetail.activityCommercial')} (${activities.length})`} icon={<Activity size={18} />}>
       {activities.length === 0 && !showAdd ? (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <Activity size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('quotationDetail.emptyActivity')}</p>
         </div>
@@ -697,7 +697,7 @@ function TabActividad({ quotationId }: { quotationId: string }) {
                 <div className="flex items-start justify-between mb-1">
                   <div>
                     <span className="text-xs font-semibold text-[#c8a96e] uppercase">{activityTypeLabelsMap[String(a.activity_type)] || String(a.activity_type)}</span>
-                    <span className="ml-2 text-xs text-gray-500">{String(a.performed_by_name || '-')}</span>
+                    <span className="ml-2 text-xs text-gray-600 dark:text-gray-300">{String(a.performed_by_name || '-')}</span>
                   </div>
                   <span className="text-xs text-gray-600">
                     {a.activity_date ? new Date(String(a.activity_date)).toLocaleString('es-ES') : '-'}
@@ -706,8 +706,8 @@ function TabActividad({ quotationId }: { quotationId: string }) {
                 <p className="text-sm text-gray-300">{String(a.description || '-')}</p>
                 {Boolean(a.next_action) && (
                   <div className="mt-2 bg-gray-700/30 rounded p-2">
-                    <p className="text-xs text-gray-500">{t('quotationDetail.nextActionDateLabel')} <span className="text-gray-400">{String(a.next_action)}</span></p>
-                    {Boolean(a.next_action_date) && <p className="text-xs text-gray-500">{t('quotationDetail.nextActionDate')}: {new Date(String(a.next_action_date)).toLocaleDateString('es-ES')}</p>}
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.nextActionDateLabel')} <span className="text-gray-500 dark:text-gray-400">{String(a.next_action)}</span></p>
+                    {Boolean(a.next_action_date) && <p className="text-xs text-gray-600 dark:text-gray-300">{t('quotationDetail.nextActionDate')}: {new Date(String(a.next_action_date)).toLocaleDateString('es-ES')}</p>}
                   </div>
                 )}
               </div>
@@ -727,7 +727,7 @@ function TabActividad({ quotationId }: { quotationId: string }) {
             <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-700/50 space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.tipoActividad')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.tipoActividad')}</label>
                   <select
                     value={newAct.activity_type}
                     onChange={e => setNewAct(p => ({ ...p, activity_type: e.target.value }))}
@@ -739,14 +739,14 @@ function TabActividad({ quotationId }: { quotationId: string }) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.nextAction')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.nextAction')}</label>
                   <input value={newAct.next_action}
                     onChange={e => setNewAct(p => ({ ...p, next_action: e.target.value }))}
                     className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded-lg text-sm text-gray-200" />
                 </div>
               </div>
               <div>
-                <label className="text-xs text-gray-400 block mb-1">{t('quotationDetail.description')} *</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('quotationDetail.description')} *</label>
                 <textarea value={newAct.description}
                   onChange={e => setNewAct(p => ({ ...p, description: e.target.value }))}
                   rows={2}

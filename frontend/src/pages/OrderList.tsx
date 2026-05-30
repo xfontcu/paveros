@@ -117,7 +117,7 @@ export default function OrderList() {
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
-        <div className="flex items-center gap-2 text-gray-400">
+        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
           <Filter size={16} />
           <span className="text-sm font-medium">{t('common.filters')}</span>
         </div>
@@ -133,7 +133,7 @@ export default function OrderList() {
         </select>
 
         <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             value={searchQuery}
@@ -154,7 +154,7 @@ export default function OrderList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
             <ShoppingCart size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('orderList.noOrders')}</p>
           </div>
@@ -165,13 +165,13 @@ export default function OrderList() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('orderList.orderNo')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('orderList.customer')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('orderList.quotation')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('orderList.value')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('orderList.status')}</th>
-                    <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('orderList.delivery')}</th>
-                    <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('orderList.days')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.orderNo')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.customer')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.quotation')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.value')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.status')}</th>
+                    <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.delivery')}</th>
+                    <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('orderList.days')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,7 +185,7 @@ export default function OrderList() {
                       >
                         <td className="px-4 py-3 font-mono font-semibold text-gray-200">{o.order_number}</td>
                         <td className="px-4 py-3 text-gray-300">{o.customer_name || '-'}</td>
-                        <td className="px-4 py-3 text-gray-400 font-mono text-xs">{o.quotation_number || '-'}</td>
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400 font-mono text-xs">{o.quotation_number || '-'}</td>
                         <td className="px-4 py-3 text-right font-mono text-[#c8a96e]">
                           {Number(o.order_value_eur).toLocaleString('es-ES', { minimumFractionDigits: 0 })}
                         </td>
@@ -194,10 +194,10 @@ export default function OrderList() {
                             {stCfg.label}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-gray-400 text-xs">
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                           {o.confirmed_delivery ? new Date(o.confirmed_delivery).toLocaleDateString('es-ES') : o.requested_delivery ? new Date(o.requested_delivery).toLocaleDateString('es-ES') : '-'}
                         </td>
-                        <td className="px-4 py-3 text-right text-gray-500 text-xs">{o.dias_transcurridos ?? '-'}</td>
+                        <td className="px-4 py-3 text-right text-gray-600 dark:text-gray-300 text-xs">{o.dias_transcurridos ?? '-'}</td>
                       </tr>
                     )
                   })}
@@ -218,7 +218,7 @@ export default function OrderList() {
                       </span>
                     </div>
                     <p className="text-sm text-gray-300">{o.customer_name || '-'}</p>
-                    <div className="flex items-center justify-between mt-1 text-xs text-gray-500">
+                    <div className="flex items-center justify-between mt-1 text-xs text-gray-600 dark:text-gray-300">
                       <span className="font-mono text-[#c8a96e]">{Number(o.order_value_eur).toLocaleString('es-ES')} EUR</span>
                       <span>{o.quotation_number || '-'}</span>
                     </div>
@@ -235,15 +235,15 @@ export default function OrderList() {
         <button
           onClick={() => setPage(p => Math.max(1, p - 1))}
           disabled={page <= 1}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ChevronLeft size={16} /> {t('common.previous')}
         </button>
-        <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">Página {page}</span>
+        <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">Página {page}</span>
         <button
           onClick={() => setPage(p => p + 1)}
           disabled={items.length < PAGE_SIZE}
-          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {t('common.next')} <ChevronRight size={16} />
         </button>
@@ -265,7 +265,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: typeof ShoppingCa
       </div>
       <div>
         <p className="text-xl font-bold text-gray-100">{value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

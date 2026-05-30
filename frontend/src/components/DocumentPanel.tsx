@@ -45,7 +45,7 @@ function getFileIcon(ext: string) {
   if (videoExts.includes(ext)) return <Video className="w-4 h-4 text-purple-500" />
   if (spreadExts.includes(ext)) return <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
   if (ext === '.pdf') return <FileText className="w-4 h-4 text-red-500" />
-  return <File className="w-4 h-4 text-gray-400" />
+  return <File className="w-4 h-4 text-gray-500 dark:text-gray-400" />
 }
 
 function formatSize(bytes: number) {
@@ -174,7 +174,7 @@ export default function DocumentPanel({ entityType, entityId, compact }: Props) 
                 >
                   {uploadMut.isPending ? 'Subiendo...' : 'Subir archivo'}
                 </button>
-                <button onClick={() => setShowUpload(false)} className="text-xs text-gray-500 px-3 py-1">
+                <button onClick={() => setShowUpload(false)} className="text-xs text-gray-600 dark:text-gray-300 px-3 py-1">
                   {t('common.cancel')}
                 </button>
               </div>
@@ -183,9 +183,9 @@ export default function DocumentPanel({ entityType, entityId, compact }: Props) 
 
           {/* Document list */}
           {isLoading ? (
-            <div className="text-xs text-gray-400">Cargando...</div>
+            <div className="text-xs text-gray-500 dark:text-gray-400">Cargando...</div>
           ) : docs.length === 0 ? (
-            <p className="text-xs text-gray-400 italic">Sin documentos adjuntos</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 italic">Sin documentos adjuntos</p>
           ) : (
             <div className="space-y-1">
               {docs.map((doc) => (
@@ -196,11 +196,11 @@ export default function DocumentPanel({ entityType, entityId, compact }: Props) 
                     {DOC_TYPE_LABELS[doc.document_type] || doc.document_type}
                   </span>
                   {doc.tags && (
-                    <span className="text-xs text-gray-400 flex items-center gap-0.5">
+                    <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-0.5">
                       <Tag className="w-3 h-3" /> {doc.tags}
                     </span>
                   )}
-                  <span className="text-xs text-gray-400">{formatSize(doc.file_size_bytes)}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{formatSize(doc.file_size_bytes)}</span>
                   {(doc.version ?? 0) > 1 && (
                     <span className="text-xs text-blue-500 flex items-center gap-0.5" title="Versiones">
                       <History className="w-3 h-3" /> v{doc.version}

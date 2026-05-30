@@ -79,7 +79,7 @@ export default function EntityLink({
   const userLevel = user?.security_level ?? 0
 
   if (!id || !label) {
-    return <span className={`text-gray-400 ${className}`}>{label || fallback}</span>
+    return <span className={`text-gray-500 dark:text-gray-400 ${className}`}>{label || fallback}</span>
   }
 
   // Sin permiso o modo texto forzado: texto plano sin link
@@ -87,7 +87,7 @@ export default function EntityLink({
     const Icon = config.icon
     return (
       <span
-        className={`text-gray-500 ${className}`}
+        className={`text-gray-600 dark:text-gray-300 ${className}`}
         title={forceText ? undefined : `Nivel ${config.minLevel} requerido`}
       >
         {showIcon && <Icon size={12} className="inline mr-1 flex-shrink-0 opacity-40" />}

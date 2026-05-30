@@ -162,8 +162,8 @@ function SectionCard({ title, children, className }: { title: string; children: 
 function InfoRow({ label, value, icon: Icon }: { label: string; value: React.ReactNode; icon?: React.ComponentType<{ className?: string }> }) {
   return (
     <div className="flex items-center gap-3 py-2 border-b border-gray-700/30 last:border-0">
-      {Icon && <Icon className="w-4 h-4 text-gray-400 flex-shrink-0" />}
-      <span className="text-sm text-gray-400 w-36 flex-shrink-0">{label}</span>
+      {Icon && <Icon className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />}
+      <span className="text-sm text-gray-500 dark:text-gray-400 w-36 flex-shrink-0">{label}</span>
       <span className="text-sm text-gray-200">{value ?? '-'}</span>
     </div>
   )
@@ -171,7 +171,7 @@ function InfoRow({ label, value, icon: Icon }: { label: string; value: React.Rea
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="text-center py-12 text-gray-500">
+    <div className="text-center py-12 text-gray-600 dark:text-gray-300">
       <p className="text-sm">{text}</p>
     </div>
   )
@@ -189,7 +189,7 @@ function TabGeneral({ staff }: { staff: StaffDetail }) {
           </div>
           <div>
             <h2 className="text-lg font-semibold text-white">{staff.nombre_completo}</h2>
-            <p className="text-sm text-gray-400">{staff.job_title || '-'}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{staff.job_title || '-'}</p>
           </div>
         </div>
         <InfoRow icon={Mail} label={t('rrhhProfile.email', 'Email')} value={staff.email} />
@@ -337,7 +337,7 @@ function TabIluo({ staffId }: { staffId: string }) {
               <div className="flex justify-center mt-2">
                 <IluoBadge level={lvl} active />
               </div>
-              <p className="text-xs mt-1 text-gray-500 uppercase tracking-wider">
+              <p className="text-xs mt-1 text-gray-600 dark:text-gray-300 uppercase tracking-wider">
                 {ILUO_LEVEL_LABELS[lvl]?.split(' — ')[1] ?? lvl}
               </p>
             </div>
@@ -363,7 +363,7 @@ function TabIluo({ staffId }: { staffId: string }) {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.phaseTypeId', 'ID Tipo Fase')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.phaseTypeId', 'ID Tipo Fase')}</label>
                 <input
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                   placeholder="UUID del tipo de fase"
@@ -372,7 +372,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                 />
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.level', 'Nivel alcanzado')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.level', 'Nivel alcanzado')}</label>
                 <select
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                   value={addData.level}
@@ -382,7 +382,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.requiredLevel', 'Nivel requerido')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.requiredLevel', 'Nivel requerido')}</label>
                 <select
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                   value={addData.required_level}
@@ -392,7 +392,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('common.notes', 'Notas')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('common.notes', 'Notas')}</label>
                 <input
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
                   placeholder={t('common.optional', 'Opcional')}
@@ -432,14 +432,14 @@ function TabIluo({ staffId }: { staffId: string }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700">
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.phaseType', 'Fase')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.progress', 'Progreso')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.level', 'Nivel')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.required', 'Requerido')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.status', 'Estado')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.certified', 'Cert.')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.expiry', 'Caducidad')}</th>
-                  <th className="text-right py-2 px-3 text-gray-400 font-medium" />
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.phaseType', 'Fase')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.progress', 'Progreso')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.level', 'Nivel')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.required', 'Requerido')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.status', 'Estado')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.certified', 'Cert.')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.expiry', 'Caducidad')}</th>
+                  <th className="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium" />
                 </tr>
               </thead>
               <tbody>
@@ -447,7 +447,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                   <tr key={q.phase_type_id} className="border-b border-gray-700/30 hover:bg-gray-700/20">
                     <td className="py-2 px-3">
                       <p className="text-gray-200 font-medium">{q.phase_name ?? q.phase_type_id}</p>
-                      <p className="text-xs text-gray-500">{q.phase_code}</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-300">{q.phase_code}</p>
                     </td>
                     <td className="py-2 px-3">
                       <IluoGauge level={q.iluo_level} />
@@ -479,10 +479,10 @@ function TabIluo({ staffId }: { staffId: string }) {
                         </span>
                       )}
                     </td>
-                    <td className="py-2 px-3 text-gray-400 text-xs">{fmtDate(q.certified_at)}</td>
+                    <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs">{fmtDate(q.certified_at)}</td>
                     <td className="py-2 px-3 text-xs">
                       {q.expiry_date ? (
-                        <span className={clsx(q.is_expired ? 'text-red-400' : 'text-gray-400')}>
+                        <span className={clsx(q.is_expired ? 'text-red-400' : 'text-gray-500 dark:text-gray-400')}>
                           {fmtDate(q.expiry_date)}
                           {Boolean(q.is_expired) && (
                             <span className="ml-1 text-[10px] bg-red-500/20 text-red-300 px-1 rounded">EXP</span>
@@ -511,7 +511,7 @@ function TabIluo({ staffId }: { staffId: string }) {
                           </button>
                           <button
                             onClick={() => setEditingId(null)}
-                            className="p-1 text-gray-400 hover:text-white hover:bg-gray-700 rounded"
+                            className="p-1 text-gray-500 dark:text-gray-400 hover:text-white hover:bg-gray-700 rounded"
                             title={t('common.cancel', 'Cancelar')}
                           >
                             <XIcon className="w-4 h-4" />
@@ -580,14 +580,14 @@ function TabBadges({ staffId }: { staffId: string }) {
                 {b.badge_category}
               </span>
               {b.badge_description && (
-                <p className="text-xs text-gray-400 mt-2 line-clamp-2">{b.badge_description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 line-clamp-2">{b.badge_description}</p>
               )}
-              <div className="mt-2 text-xs text-gray-500">
+              <div className="mt-2 text-xs text-gray-600 dark:text-gray-300">
                 {fmtDate(b.awarded_at)}
                 {b.awarded_by_name && <span> &middot; {t('rrhhProfile.awardedBy', 'por')} {b.awarded_by_name}</span>}
               </div>
               {b.reason && (
-                <p className="mt-1 text-xs text-gray-400 italic">"{b.reason}"</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 italic">"{b.reason}"</p>
               )}
             </div>
           </div>
@@ -652,7 +652,7 @@ function TabFatiga({ staffId }: { staffId: string }) {
         <>
           <div className={clsx('border rounded-xl p-6', riskLevelBg(fatigue.risk_level))}>
             <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-gray-400">{t('rrhhProfile.cognitiveIndex', 'Indice de Fatiga Cognitiva (IFC)')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('rrhhProfile.cognitiveIndex', 'Indice de Fatiga Cognitiva (IFC)')}</p>
               <span className={clsx('px-3 py-1 rounded-full text-xs font-bold uppercase', riskLabelBg(fatigue.risk_level))}>
                 {fatigue.risk_level}
               </span>
@@ -661,7 +661,7 @@ function TabFatiga({ staffId }: { staffId: string }) {
               <p className={clsx('text-6xl font-bold', riskLevelColor(fatigue.risk_level))}>
                 {typeof fatigue.fatigue_index === 'number' ? fatigue.fatigue_index.toFixed(0) : '-'}
               </p>
-              <p className="text-gray-500 text-sm mb-2">/ 100</p>
+              <p className="text-gray-600 dark:text-gray-300 text-sm mb-2">/ 100</p>
             </div>
             <IfcGaugeBar score={typeof fatigue.fatigue_index === 'number' ? fatigue.fatigue_index : 0} />
             <div className="flex justify-between mt-1 text-xs text-gray-600">
@@ -676,13 +676,13 @@ function TabFatiga({ staffId }: { staffId: string }) {
             <SectionCard title={t('rrhhProfile.hoursToday', 'Horas hoy')}>
               <p className="text-2xl font-bold text-white">
                 {typeof fatigue.hours_today === 'number' ? fatigue.hours_today.toFixed(1) : '-'}
-                <span className="text-base text-gray-500">h</span>
+                <span className="text-base text-gray-600 dark:text-gray-300">h</span>
               </p>
             </SectionCard>
             <SectionCard title={t('rrhhProfile.hoursWeek', 'Horas semana')}>
               <p className="text-2xl font-bold text-white">
                 {typeof fatigue.hours_week === 'number' ? fatigue.hours_week.toFixed(1) : '-'}
-                <span className="text-base text-gray-500">h</span>
+                <span className="text-base text-gray-600 dark:text-gray-300">h</span>
               </p>
             </SectionCard>
             <SectionCard title={t('rrhhProfile.consecutiveDays', 'Días consecutivos')}>
@@ -691,7 +691,7 @@ function TabFatiga({ staffId }: { staffId: string }) {
             <SectionCard title={t('rrhhProfile.lastBreak', 'Último descanso')}>
               <p className="text-2xl font-bold text-white">
                 {fatigue.last_break_minutes != null ? fatigue.last_break_minutes : '-'}
-                {fatigue.last_break_minutes != null && <span className="text-base text-gray-500"> min</span>}
+                {fatigue.last_break_minutes != null && <span className="text-base text-gray-600 dark:text-gray-300"> min</span>}
               </p>
             </SectionCard>
           </div>
@@ -712,7 +712,7 @@ function TabFatiga({ staffId }: { staffId: string }) {
       ) : (
         <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-8 text-center">
           <Activity className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-          <p className="text-gray-400 text-sm">{t('rrhhProfile.noFatigueData', 'Sin datos de fatiga en tiempo real')}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">{t('rrhhProfile.noFatigueData', 'Sin datos de fatiga en tiempo real')}</p>
         </div>
       )}
 
@@ -731,7 +731,7 @@ function TabFatiga({ staffId }: { staffId: string }) {
               const delta = prev ? rec.ifc_score - prev.ifc_score : 0
               return (
                 <div key={`${rec.record_date}-${idx}`} className="flex items-center gap-3 py-2 border-b border-gray-700/30 last:border-0">
-                  <span className="text-xs text-gray-500 w-20 flex-shrink-0">{fmtDate(rec.record_date)}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300 w-20 flex-shrink-0">{fmtDate(rec.record_date)}</span>
                   <div className="flex-1">
                     <IfcGaugeBar score={rec.ifc_score} />
                   </div>
@@ -837,21 +837,21 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
         </div>
 
         {assignments.length === 0 ? (
-          <p className="text-gray-400 text-sm text-center py-4">{t('rrhhProfile.noAssignmentsRegistered', 'Sin asignaciones inter-empresa registradas')}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-4">{t('rrhhProfile.noAssignmentsRegistered', 'Sin asignaciones inter-empresa registradas')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700">
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.homeCompany', 'Empresa Origen')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">→</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.workCompany', 'Empresa Destino')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.type', 'Tipo')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.from', 'Desde')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.to', 'Hasta')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.approvedBy', 'Aprobado por')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.active', 'Activa')}</th>
-                  <th className="text-center py-2 px-3 text-gray-400 font-medium" />
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.homeCompany', 'Empresa Origen')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">→</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.workCompany', 'Empresa Destino')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.type', 'Tipo')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.from', 'Desde')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.to', 'Hasta')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.approvedBy', 'Aprobado por')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.active', 'Activa')}</th>
+                  <th className="text-center py-2 px-3 text-gray-500 dark:text-gray-400 font-medium" />
                 </tr>
               </thead>
               <tbody>
@@ -863,11 +863,11 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                     <tr key={a.id} className="border-b border-gray-700/30 hover:bg-gray-700/20">
                       <td className="py-2 px-3">
                         <span className="flex items-center gap-1 text-gray-200">
-                          <Building2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                          <Building2 className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 shrink-0" />
                           {homeName}
                         </span>
                       </td>
-                      <td className="py-2 px-3 text-center text-gray-500"><ChevronRight className="w-4 h-4 inline" /></td>
+                      <td className="py-2 px-3 text-center text-gray-600 dark:text-gray-300"><ChevronRight className="w-4 h-4 inline" /></td>
                       <td className="py-2 px-3">
                         <span className="flex items-center gap-1 text-gray-200">
                           <Building2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
@@ -879,11 +879,11 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                       <td className="py-2 px-3 text-gray-300">
                         {a.end_date ? fmtDate(a.end_date) : <span className="text-green-400 text-xs">{t('rrhhProfile.activeAssignment')}</span>}
                       </td>
-                      <td className="py-2 px-3 text-gray-400 text-xs">{a.approved_by_name ?? '-'}</td>
+                      <td className="py-2 px-3 text-gray-500 dark:text-gray-400 text-xs">{a.approved_by_name ?? '-'}</td>
                       <td className="py-2 px-3 text-center">
                         {isActive
                           ? <CheckCircle className="w-4 h-4 text-green-400 inline" />
-                          : <XIcon className="w-4 h-4 text-gray-500 inline" />
+                          : <XIcon className="w-4 h-4 text-gray-600 dark:text-gray-300 inline" />
                         }
                       </td>
                       <td className="py-2 px-3 text-center">
@@ -916,7 +916,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                 <ArrowRightLeft className="w-5 h-5 text-blue-400" />
                 {t('rrhhProfile.newAssignment', 'Nueva Asignación')} — {staffName}
               </h3>
-              <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-white">
+              <button onClick={() => setShowModal(false)} className="text-gray-500 dark:text-gray-400 hover:text-white">
                 <XIcon className="w-5 h-5" />
               </button>
             </div>
@@ -924,7 +924,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center gap-1 mb-1">
-                    <label className="text-xs text-gray-400">{t('rrhhProfile.homeCompanyId', 'Empresa Origen')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400">{t('rrhhProfile.homeCompanyId', 'Empresa Origen')}</label>
                     <GoToMaster path="/master-data" title="Empresas" />
                   </div>
                   <select
@@ -940,7 +940,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                 </div>
                 <div>
                   <div className="flex items-center gap-1 mb-1">
-                    <label className="text-xs text-gray-400">{t('rrhhProfile.workCompanyId', 'Empresa Destino')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400">{t('rrhhProfile.workCompanyId', 'Empresa Destino')}</label>
                     <GoToMaster path="/master-data" title="Empresas" />
                   </div>
                   <select
@@ -956,7 +956,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.assignmentType', 'Tipo de asignación')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.assignmentType', 'Tipo de asignación')}</label>
                 <select
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                   value={form.assignment_type}
@@ -970,7 +970,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.startDate', 'Fecha inicio')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.startDate', 'Fecha inicio')}</label>
                   <input
                     type="date"
                     className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none"
@@ -979,7 +979,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.endDate', 'Fecha fin (opcional)')}</label>
+                  <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.endDate', 'Fecha fin (opcional)')}</label>
                   <input
                     type="date"
                     className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none"
@@ -989,7 +989,7 @@ function TabAsignaciones({ staffId, staffName }: { staffId: string; staffName: s
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('rrhhProfile.reason', 'Motivo')}</label>
+                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">{t('rrhhProfile.reason', 'Motivo')}</label>
                 <textarea
                   rows={2}
                   className="w-full bg-gray-700 border border-gray-600 rounded px-2 py-1.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
@@ -1048,17 +1048,17 @@ function TabFormacion({ staffId }: { staffId: string }) {
       {/* Formaciones */}
       <SectionCard title={t('rrhhProfile.trainingsCapabilities', 'Formaciones y capacitaciones')}>
         {trainings.length === 0 ? (
-          <p className="text-sm text-gray-500">{t('rrhhProfile.noTrainingsRegistered', 'Sin formaciones registradas')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('rrhhProfile.noTrainingsRegistered', 'Sin formaciones registradas')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700">
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.title', 'Titulo')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.type', 'Tipo')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.status', 'Estado')}</th>
-                  <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.date', 'Fecha')}</th>
-                  <th className="text-right py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.hours', 'Horas')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.title', 'Titulo')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.type', 'Tipo')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.status', 'Estado')}</th>
+                  <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.date', 'Fecha')}</th>
+                  <th className="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.hours', 'Horas')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1099,13 +1099,13 @@ function TabFormacion({ staffId }: { staffId: string }) {
                   {completed ? (
                     <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
                   ) : (
-                    <Clock className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <Clock className="w-4 h-4 text-gray-600 dark:text-gray-300 flex-shrink-0" />
                   )}
-                  <span className={clsx('text-sm', completed ? 'text-gray-300' : 'text-gray-400')}>
+                  <span className={clsx('text-sm', completed ? 'text-gray-300' : 'text-gray-500 dark:text-gray-400')}>
                     {taskTypeLabels[taskType] || taskType}
                   </span>
                   {completed && typeof task.completed_at === 'string' && (
-                    <span className="ml-auto text-xs text-gray-500">{fmtDate(task.completed_at)}</span>
+                    <span className="ml-auto text-xs text-gray-600 dark:text-gray-300">{fmtDate(task.completed_at)}</span>
                   )}
                 </div>
               )
@@ -1190,7 +1190,7 @@ function TabChr({ staffId }: { staffId: string }) {
             <DollarSign className="w-6 h-6 text-[#c8a96e]" />
           </div>
           <div>
-            <p className="text-xs text-gray-400">{t('rrhhProfile.chrIndividual', 'CHR Individual')}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('rrhhProfile.chrIndividual', 'CHR Individual')}</p>
             {isRestricted(record.chr_individual) ? (
               <p className="text-sm text-yellow-400">{t('rrhhProfile.restricted', 'Restringido (requiere nivel 5)')}</p>
             ) : (
@@ -1236,14 +1236,14 @@ function TabChr({ staffId }: { staffId: string }) {
           } />
           <InfoRow label={t('rrhhProfile.baseSalaryAnnual', 'Salario base anual')} value={`${Number(salaryData.base_salary_annual_eur ?? 0).toLocaleString('es-ES')} EUR`} />
           <InfoRow label={t('rrhhProfile.voluntaryMonthly', 'Mejora voluntaria mensual')} value={
-            <span className={clsx("text-sm font-semibold", salaryData.voluntary_monthly_eur > 0 ? "text-green-400" : "text-gray-500")}>
+            <span className={clsx("text-sm font-semibold", salaryData.voluntary_monthly_eur > 0 ? "text-green-400" : "text-gray-600 dark:text-gray-300")}>
               {salaryData.voluntary_monthly_eur > 0
                 ? `+${Number(salaryData.voluntary_monthly_eur).toLocaleString('es-ES')} EUR/mes`
                 : t('rrhhProfile.noImprovement', 'Sin mejora')}
             </span>
           } />
           <InfoRow label={t('rrhhProfile.voluntaryAnnual', 'Mejora voluntaria anual')} value={
-            <span className={clsx("text-sm font-semibold", salaryData.voluntary_annual_eur > 0 ? "text-green-400" : "text-gray-500")}>
+            <span className={clsx("text-sm font-semibold", salaryData.voluntary_annual_eur > 0 ? "text-green-400" : "text-gray-600 dark:text-gray-300")}>
               {salaryData.voluntary_annual_eur > 0
                 ? `+${Number(salaryData.voluntary_annual_eur).toLocaleString('es-ES')} EUR/año`
                 : '—'}
@@ -1289,7 +1289,7 @@ function TabHistorial({ staffId }: { staffId: string }) {
   if (isError || !history) {
     return (
       <SectionCard title={t('rrhhProfile.phaseHistory', 'Historial de Fases')}>
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-600 dark:text-gray-300">
           <CalendarDays className="w-8 h-8 mx-auto mb-3 text-gray-600" />
           <p className="text-sm">{t('rrhhProfile.errorLoadingHistory', 'Error al cargar el historial de fases')}</p>
         </div>
@@ -1311,13 +1311,13 @@ function TabHistorial({ staffId }: { staffId: string }) {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-700">
-              <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.workOrder', 'OF')}</th>
-              <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.phase', 'Fase')}</th>
-              <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.start', 'Inicio')}</th>
-              <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.end', 'Fin')}</th>
-              <th className="text-right py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.duration', 'Duración')}</th>
-              <th className="text-right py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.cost', 'Coste €')}</th>
-              <th className="text-left py-2 px-3 text-gray-400 font-medium">{t('rrhhProfile.reason', 'Motivo')}</th>
+              <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.workOrder', 'OF')}</th>
+              <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.phase', 'Fase')}</th>
+              <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.start', 'Inicio')}</th>
+              <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.end', 'Fin')}</th>
+              <th className="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.duration', 'Duración')}</th>
+              <th className="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.cost', 'Coste €')}</th>
+              <th className="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">{t('rrhhProfile.reason', 'Motivo')}</th>
             </tr>
           </thead>
           <tbody>
@@ -1426,7 +1426,7 @@ export default function RrhhOperatorProfile() {
                   'flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap rounded-t-lg transition-colors',
                   isActive
                     ? 'text-[#c8a96e] border-b-2 border-[#c8a96e] bg-gray-800/30'
-                    : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/20'
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:bg-gray-800/20'
                 )}
               >
                 <Icon className="w-4 h-4" />

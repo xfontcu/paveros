@@ -51,8 +51,8 @@ function StatCard({
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colorsMap[color] ?? colorsMap.blue} ${alerta ? 'ring-1 ring-red-500/50' : ''}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
         {alerta && <AlertTriangle size={14} className="text-red-400 ml-auto" />}
       </div>
       <div className="mt-2 text-2xl font-bold text-white">{value}</div>
@@ -115,7 +115,7 @@ export default function UtillajeControlKPIs() {
             <h2 className="text-lg font-bold text-white">
               {t('paveros.utillaje.titulo', 'Utillaje de Control')}
             </h2>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {t('paveros.utillaje.subtitulo',
                 'Vida útil = vida de la pieza vinculada — ADR-004 §3, §4, §10')}
             </p>
@@ -184,8 +184,8 @@ export default function UtillajeControlKPIs() {
               {eopDetectados.map(f => (
                 <div key={f.id} className="flex items-center gap-2 text-sm">
                   <span className="font-mono text-red-300">{f.codigo}</span>
-                  <span className="text-gray-500">—</span>
-                  <span className="text-gray-400">{f.descripcion}</span>
+                  <span className="text-gray-600 dark:text-gray-300">—</span>
+                  <span className="text-gray-500 dark:text-gray-400">{f.descripcion}</span>
                   <EmpresaBadge empresa={f.empresa} />
                   {f.eop_date && (
                     <span className="text-red-500 text-xs ml-auto">
@@ -220,7 +220,7 @@ export default function UtillajeControlKPIs() {
             <h3 className="text-sm font-medium text-gray-300">
               {t('paveros.utillaje.tablaVinculados', 'Utillajes vinculados a pieza')}
             </h3>
-            <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer ml-auto">
+            <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 cursor-pointer ml-auto">
               <input
                 type="checkbox"
                 checked={mostrarEop}
@@ -242,19 +242,19 @@ export default function UtillajeControlKPIs() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-900/70">
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.utillaje.colCodigo', 'Código')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.utillaje.colCliente', 'Cliente')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.utillaje.colEmpresa', 'Empresa')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.utillaje.colEstado', 'Estado')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.utillaje.colCalibracion', 'Prox. calibración')}
                     </th>
                   </tr>
@@ -272,9 +272,9 @@ export default function UtillajeControlKPIs() {
                       >
                         <td className="px-4 py-3">
                           <span className="font-mono text-xs text-gray-300">{f.codigo}</span>
-                          <div className="text-xs text-gray-500 mt-0.5 hidden md:block">{f.pieza_vinculada}</div>
+                          <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5 hidden md:block">{f.pieza_vinculada}</div>
                         </td>
-                        <td className="px-4 py-3 text-xs text-gray-400 hidden md:table-cell">
+                        <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400 hidden md:table-cell">
                           {f.cliente}
                         </td>
                         <td className="px-4 py-3 hidden md:table-cell">
@@ -314,7 +314,7 @@ export default function UtillajeControlKPIs() {
                               {t('paveros.utillaje.enCalibracionAhora', 'En calibración')}
                             </span>
                           ) : (
-                            <span className={`text-xs ${calibracionUrgente ? 'text-orange-400 font-medium' : 'text-gray-400'}`}>
+                            <span className={`text-xs ${calibracionUrgente ? 'text-orange-400 font-medium' : 'text-gray-500 dark:text-gray-400'}`}>
                               {calibracionUrgente ? `${diasCalibracion}d` : f.fecha_proxima_calibracion}
                             </span>
                           )}
@@ -324,7 +324,7 @@ export default function UtillajeControlKPIs() {
                   })}
                   {fixturesMostrados.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="text-center py-8 text-gray-500">
+                      <td colSpan={5} className="text-center py-8 text-gray-600 dark:text-gray-300">
                         {t('paveros.utillaje.sinResultados', 'No hay utillajes')}
                       </td>
                     </tr>

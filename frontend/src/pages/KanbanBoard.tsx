@@ -128,7 +128,7 @@ export default function KanbanBoard() {
               'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors',
               viewMode === 'machine'
                 ? 'bg-paver-gold text-black'
-                : 'text-gray-400 hover:text-white'
+                : 'text-gray-500 dark:text-gray-400 hover:text-white'
             )}
           >
             <Monitor size={13} /> {t('kanbanBoard.porMaquina')}
@@ -139,7 +139,7 @@ export default function KanbanBoard() {
               'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors',
               viewMode === 'operator'
                 ? 'bg-paver-gold text-black'
-                : 'text-gray-400 hover:text-white'
+                : 'text-gray-500 dark:text-gray-400 hover:text-white'
             )}
           >
             <User size={13} /> {t('kanbanBoard.porOperario')}
@@ -148,7 +148,7 @@ export default function KanbanBoard() {
 
         {/* Filters */}
         <div className="flex items-center gap-2 ml-auto">
-          <Filter size={14} className="text-gray-500" />
+          <Filter size={14} className="text-gray-600 dark:text-gray-300" />
           <select
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
@@ -181,14 +181,14 @@ export default function KanbanBoard() {
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <div className="animate-spin h-8 w-8 border-3 border-paver-gold border-t-transparent rounded-full mx-auto mb-3" />
-              <p className="text-sm text-gray-500">{t('kanbanBoard.cargando')}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{t('kanbanBoard.cargando')}</p>
             </div>
           </div>
         ) : columns.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
               <LayoutDashboard size={40} className="text-gray-700 mx-auto mb-3" />
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 {t('kanbanBoard.sinDatos')}
               </p>
             </div>

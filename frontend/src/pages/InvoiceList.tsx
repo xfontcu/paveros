@@ -40,7 +40,7 @@ const STATUS_CONFIG: Record<string, { labelKey: string; color: string }> = {
   cobrada_parcial: { labelKey: 'invoiceList.status.cobrada_parcial', color: 'bg-yellow-600 text-white' },
   cobrada:         { labelKey: 'invoiceList.status.cobrada',         color: 'bg-green-600 text-white' },
   vencida:         { labelKey: 'invoiceList.status.vencida',         color: 'bg-red-600 text-white' },
-  anulada:         { labelKey: 'invoiceList.status.anulada',         color: 'bg-gray-800 text-gray-400' },
+  anulada:         { labelKey: 'invoiceList.status.anulada',         color: 'bg-gray-800 text-gray-500 dark:text-gray-400' },
 }
 
 function fmtEur(v: number | undefined | null): string {
@@ -97,7 +97,7 @@ export default function InvoiceList() {
           <h1 className="text-2xl font-bold text-gray-100">{t('invoices.title')}</h1>
         </div>
         <button onClick={fetch} disabled={loading}
-          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('invoiceList.refreshLabel')}>
+          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('invoiceList.refreshLabel')}>
           <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
@@ -107,21 +107,21 @@ export default function InvoiceList() {
         <div className="rounded-2xl border p-4 bg-blue-900/30 border-blue-700/50">
           <div className="flex items-center gap-2 mb-1">
             <DollarSign size={18} className="text-blue-400" />
-            <span className="text-xs text-gray-400">Facturado (página)</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">Facturado (página)</span>
           </div>
           <p className="text-xl font-bold text-blue-400">{fmtEur(totalFacturado)}</p>
         </div>
         <div className="rounded-2xl border p-4 bg-yellow-900/30 border-yellow-700/50">
           <div className="flex items-center gap-2 mb-1">
             <Clock size={18} className="text-yellow-400" />
-            <span className="text-xs text-gray-400">Pendiente Cobro</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">Pendiente Cobro</span>
           </div>
           <p className="text-xl font-bold text-yellow-400">{fmtEur(totalPendiente)}</p>
         </div>
         <div className="rounded-2xl border p-4 bg-red-900/30 border-red-700/50">
           <div className="flex items-center gap-2 mb-1">
             <AlertTriangle size={18} className="text-red-400" />
-            <span className="text-xs text-gray-400">{t('invoiceList.overdueLabel')}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{t('invoiceList.overdueLabel')}</span>
           </div>
           <p className="text-xl font-bold text-red-400">{fmtEur(totalVencido)}</p>
         </div>
@@ -129,11 +129,11 @@ export default function InvoiceList() {
 
       {/* Filtros */}
       <div className="flex items-center gap-3 flex-wrap">
-        <Filter size={16} className="text-gray-500" />
+        <Filter size={16} className="text-gray-600 dark:text-gray-300" />
         <button
           onClick={() => { setStatusFilter(''); setPage(1) }}
           className={clsx('px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-            !statusFilter ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+            !statusFilter ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
           )}
         >
           Todos
@@ -143,7 +143,7 @@ export default function InvoiceList() {
             key={key}
             onClick={() => { setStatusFilter(key); setPage(1) }}
             className={clsx('px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
-              statusFilter === key ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+              statusFilter === key ? 'bg-[#c8a96e] text-gray-900' : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             )}
           >
             {t(cfg.labelKey)}
@@ -154,12 +154,12 @@ export default function InvoiceList() {
       {/* Tabla */}
       <div className="bg-gray-800/50 rounded-2xl border border-gray-700/50 overflow-hidden">
         {invoices.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-12">{t('invoiceList.noInvoices')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-12">{t('invoiceList.noInvoices')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-500 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
+                <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
                   <th className="py-3 px-4 text-left">{t('invoiceList.invoiceCol')}</th>
                   <th className="py-3 px-4 text-left">{t('invoiceList.clientCol')}</th>
                   <th className="py-3 px-4 text-center">{t('invoiceList.statusCol')}</th>
@@ -184,14 +184,14 @@ export default function InvoiceList() {
                           {t(cfg.labelKey)}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-gray-400">{fmtDate(inv.invoice_date)}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400">{fmtDate(inv.invoice_date)}</td>
                       <td className="py-3 px-4">
-                        <span className={clsx('text-sm', vencida ? 'text-red-400 font-medium' : 'text-gray-400')}>
+                        <span className={clsx('text-sm', vencida ? 'text-red-400 font-medium' : 'text-gray-500 dark:text-gray-400')}>
                           {fmtDate(inv.due_date)}
                         </span>
                         {inv.dias_hasta_vencimiento != null && !inv.is_fully_paid && (
                           <span className={clsx('ml-1 text-xs',
-                            inv.dias_hasta_vencimiento < 0 ? 'text-red-400' : inv.dias_hasta_vencimiento < 15 ? 'text-yellow-400' : 'text-gray-500'
+                            inv.dias_hasta_vencimiento < 0 ? 'text-red-400' : inv.dias_hasta_vencimiento < 15 ? 'text-yellow-400' : 'text-gray-600 dark:text-gray-300'
                           )}>
                             ({inv.dias_hasta_vencimiento}d)
                           </span>
@@ -204,7 +204,7 @@ export default function InvoiceList() {
                           {fmtEur(inv.amount_pending_eur)}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-gray-400 text-xs">{inv.delivery_note_number ?? '-'}</td>
+                      <td className="py-3 px-4 text-gray-500 dark:text-gray-400 text-xs">{inv.delivery_note_number ?? '-'}</td>
                     </tr>
                   )
                 })}
@@ -217,12 +217,12 @@ export default function InvoiceList() {
       {/* Páginacion */}
       <div className="flex justify-center gap-2">
         <button disabled={page <= 1} onClick={() => setPage(p => p - 1)}
-          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
+          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
           Anterior
         </button>
-        <span className="px-4 py-2 text-sm text-gray-500">Página {page}</span>
+        <span className="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">Página {page}</span>
         <button disabled={invoices.length < 30} onClick={() => setPage(p => p + 1)}
-          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
+          className="px-4 py-2 rounded-lg bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 disabled:opacity-50 text-sm">
           Siguiente
         </button>
       </div>

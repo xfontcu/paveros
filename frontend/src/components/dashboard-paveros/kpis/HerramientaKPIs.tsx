@@ -58,8 +58,8 @@ function StatCard({
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colorsMap[color] ?? colorsMap.blue} ${alerta ? 'ring-1 ring-yellow-500/50' : ''}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
         {alerta && <AlertTriangle size={14} className="text-yellow-400 ml-auto" />}
       </div>
       <div className="mt-2 text-2xl font-bold text-white">{value}</div>
@@ -91,7 +91,7 @@ function BarraVidaUtil({ acumulados, maximo }: { acumulados: number; maximo: num
       <div className="flex-1 bg-gray-700 rounded-full h-1.5 min-w-12">
         <div className={`h-1.5 rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-gray-400 whitespace-nowrap">
+      <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
         {acumulados}/{maximo}
       </span>
     </div>
@@ -138,7 +138,7 @@ export default function HerramientaKPIs() {
             <h2 className="text-lg font-bold text-white">
               {t('paveros.herramienta.titulo', 'Herramientas')}
             </h2>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {t('paveros.herramienta.subtitulo',
                 '3 estados: comprado / afilado / desechado — ADR-004 §6, §7')}
             </p>
@@ -185,7 +185,7 @@ export default function HerramientaKPIs() {
         {/* Desechadas este mes */}
         {desechadasMes > 0 && (
           <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-3 flex items-center gap-3">
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300">
               {desechadasMes} {t('paveros.herramienta.desechadasMes', 'herramientas desechadas este mes')}
             </span>
           </div>
@@ -201,16 +201,16 @@ export default function HerramientaKPIs() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-900/70">
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.herramienta.colHerramienta', 'Herramienta')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.herramienta.colEstado', 'Estado')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.herramienta.colVidaUtil', 'Vida útil')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.herramienta.colUbicacion', 'Ubicación')}
                     </th>
                   </tr>
@@ -220,7 +220,7 @@ export default function HerramientaKPIs() {
                     <tr key={h.id} className="hover:bg-gray-800/30 transition-colors">
                       <td className="px-4 py-3">
                         <span className="font-mono text-xs text-gray-300">{h.codigo}</span>
-                        <div className="text-xs text-gray-500 mt-0.5">{h.descripcion}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{h.descripcion}</div>
                       </td>
                       <td className="px-4 py-3">
                         <EstadoBadge estado={h.estado} />
@@ -236,7 +236,7 @@ export default function HerramientaKPIs() {
                           maximo={h.afilados_max_esperados}
                         />
                       </td>
-                      <td className="px-4 py-3 text-right text-xs text-gray-500 hidden md:table-cell">
+                      <td className="px-4 py-3 text-right text-xs text-gray-600 dark:text-gray-300 hidden md:table-cell">
                         {h.ubicacion}
                       </td>
                     </tr>
@@ -276,16 +276,16 @@ export default function HerramientaKPIs() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-900/70">
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.herramienta.colCodigo', 'Código')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.herramienta.colEstado', 'Estado')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.herramienta.colAfilados', 'Afilados')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.herramienta.colCosteAfilado', 'Coste/afilado')}
                     </th>
                   </tr>
@@ -298,14 +298,14 @@ export default function HerramientaKPIs() {
                     >
                       <td className="px-4 py-3">
                         <span className="font-mono text-xs text-gray-300">{h.codigo}</span>
-                        <div className="text-xs text-gray-500">{h.descripcion}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300">{h.descripcion}</div>
                       </td>
                       <td className="px-4 py-3">
                         <EstadoBadge estado={h.estado} />
                       </td>
                       <td className="px-4 py-3 text-right hidden md:table-cell">
                         {h.afilados_max_esperados > 0 ? (
-                          <span className="text-xs text-gray-400">
+                          <span className="text-xs text-gray-500 dark:text-gray-400">
                             {h.afilados_acumulados}/{h.afilados_max_esperados}
                           </span>
                         ) : (
@@ -314,7 +314,7 @@ export default function HerramientaKPIs() {
                       </td>
                       <td className="px-4 py-3 text-right hidden md:table-cell">
                         {h.coste_afilado_eur > 0 ? (
-                          <span className="text-xs text-gray-400">{h.coste_afilado_eur.toFixed(2)} EUR</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400">{h.coste_afilado_eur.toFixed(2)} EUR</span>
                         ) : (
                           <span className="text-xs text-gray-600">—</span>
                         )}
@@ -323,7 +323,7 @@ export default function HerramientaKPIs() {
                   ))}
                   {herramientasFiltradas.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-8 text-gray-500">
+                      <td colSpan={4} className="text-center py-8 text-gray-600 dark:text-gray-300">
                         {t('paveros.herramienta.sinResultados', 'No hay herramientas con este filtro')}
                       </td>
                     </tr>

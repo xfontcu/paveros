@@ -57,7 +57,7 @@ export default function ActaTab({ meetingId, m }: { meetingId: string; m: Record
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-500">Estado:</span>
+            <span className="text-sm text-gray-600 dark:text-gray-300">Estado:</span>
             <span className={clsx('inline-flex px-2.5 py-1 rounded-full text-xs font-medium', stCfg.bg, stCfg.text)}>
               {stCfg.label}
             </span>
@@ -115,7 +115,7 @@ export default function ActaTab({ meetingId, m }: { meetingId: string; m: Record
             <summary className="text-sm font-medium text-gray-600 cursor-pointer">
               Transcripcion ({String(m.transcript_status || 'pendiente')}) - {String(m.transcript_model || '')}
             </summary>
-            <pre className="mt-2 text-xs text-gray-500 whitespace-pre-wrap max-h-48 overflow-y-auto">
+            <pre className="mt-2 text-xs text-gray-600 dark:text-gray-300 whitespace-pre-wrap max-h-48 overflow-y-auto">
               {String(m.transcript_text).slice(0, 3000)}
               {String(m.transcript_text).length > 3000 && '...'}
             </pre>
@@ -131,7 +131,7 @@ export default function ActaTab({ meetingId, m }: { meetingId: string; m: Record
                 setCopiedActa(true)
                 setTimeout(() => setCopiedActa(false), 2000)
               }}
-              className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100"
+              className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100"
             >
               <Copy size={12} />
               {copiedActa ? 'Copiado!' : 'Copiar acta'}

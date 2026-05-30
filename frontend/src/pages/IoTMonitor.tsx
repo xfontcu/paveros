@@ -121,15 +121,15 @@ export default function IoTMonitor() {
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500" />
         </span>
-        <span className="text-xs text-gray-400">Auto-refresh 10s</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400">Auto-refresh 10s</span>
       </div>
 
       {/* Device Cards Grid */}
       {devices.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm p-12 text-center">
           <WifiOff size={48} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-gray-500 text-lg font-medium">{t('iotMonitor.noDevices')}</p>
-          <p className="text-gray-400 text-sm mt-1">{t('iotMonitor.noDevicesDesc')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-lg font-medium">{t('iotMonitor.noDevices')}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{t('iotMonitor.noDevicesDesc')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -149,11 +149,11 @@ export default function IoTMonitor() {
                     {statusIndicator(d.status)}
                     <span className="text-sm font-semibold text-gray-800">{d.press_line_name}</span>
                   </div>
-                  <span className="text-[10px] font-mono text-gray-400">{d.device_id}</span>
+                  <span className="text-[10px] font-mono text-gray-500 dark:text-gray-400">{d.device_id}</span>
                 </div>
 
                 {/* Last heartbeat */}
-                <div className="flex items-center gap-1 text-xs text-gray-500 mb-3">
+                <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 mb-3">
                   <Clock size={12} />
                   <span>{relativeTime(d.last_heartbeat)}</span>
                 </div>
@@ -163,19 +163,19 @@ export default function IoTMonitor() {
                   <div className="grid grid-cols-3 gap-2 text-center">
                     {d.spindle_power !== undefined && (
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <p className="text-[10px] text-gray-400">{t('iotMonitor.spindle')}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('iotMonitor.spindle')}</p>
                         <p className="text-sm font-semibold text-gray-700">{d.spindle_power.toFixed(1)}%</p>
                       </div>
                     )}
                     {d.vibration !== undefined && (
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <p className="text-[10px] text-gray-400">{t('iotMonitor.vibration')}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('iotMonitor.vibration')}</p>
                         <p className="text-sm font-semibold text-gray-700">{d.vibration.toFixed(2)}</p>
                       </div>
                     )}
                     {d.temperature !== undefined && (
                       <div className="bg-gray-50 rounded-lg p-2">
-                        <p className="text-[10px] text-gray-400">{t('iotMonitor.temperature')}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-gray-400">{t('iotMonitor.temperature')}</p>
                         <p className="text-sm font-semibold text-gray-700">{d.temperature.toFixed(1)}C</p>
                       </div>
                     )}
@@ -195,13 +195,13 @@ export default function IoTMonitor() {
         {anomalies.length === 0 ? (
           <div className="text-center py-8">
             <Wifi size={32} className="mx-auto text-green-400 mb-2" />
-            <p className="text-gray-400 text-sm">{t('iotMonitor.noAnomalies')}</p>
+            <p className="text-gray-500 dark:text-gray-400 text-sm">{t('iotMonitor.noAnomalies')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto max-h-80">
             <table className="w-full text-sm">
               <thead className="sticky top-0 bg-white">
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                   <th className="py-2 pr-3">{t('iotMonitor.date')}</th>
                   <th className="py-2 pr-3">{t('iotMonitor.device')}</th>
                   <th className="py-2 pr-3">{t('iotMonitor.type')}</th>
@@ -245,7 +245,7 @@ export default function IoTMonitor() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                   <th className="py-2 pr-3">{t('iotMonitor.device')}</th>
                   <th className="py-2 pr-3">{t('iotMonitor.pressLine')}</th>
                   <th className="py-2 pr-3">{t('iotMonitor.start')}</th>

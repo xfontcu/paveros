@@ -172,7 +172,7 @@ export default function RagPermissions() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">{t('ragPermissions.title')}</h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               {t('ragPermissions.subtitle')}
             </p>
           </div>
@@ -193,7 +193,7 @@ export default function RagPermissions() {
       {/* Selector de usuario */}
       <div className="bg-white rounded-xl border border-gray-200 p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Users size={16} className="text-gray-500" />
+          <Users size={16} className="text-gray-600 dark:text-gray-300" />
           <h2 className="text-sm font-semibold text-gray-700">{t('ragPermissions.selectUser')}</h2>
           {staffLoading && <Loader2 size={14} className="animate-spin text-paver-blue" />}
         </div>
@@ -204,7 +204,7 @@ export default function RagPermissions() {
                        hover:border-paver-blue/40 transition-colors bg-white"
             onClick={() => setStaffDropdownOpen(!staffDropdownOpen)}
           >
-            <Search size={16} className="text-gray-400" />
+            <Search size={16} className="text-gray-500 dark:text-gray-400" />
             <input
               type="text"
               value={staffDropdownOpen ? staffSearch : (selectedStaffData?.full_name ?? '')}
@@ -213,7 +213,7 @@ export default function RagPermissions() {
               placeholder={staffLoading ? t('ragPermissions.loadingUsers') : t('ragPermissions.searchPlaceholder')}
               className="flex-1 text-sm outline-none bg-transparent placeholder:text-gray-300"
             />
-            <ChevronDown size={16} className="text-gray-400" />
+            <ChevronDown size={16} className="text-gray-500 dark:text-gray-400" />
           </div>
 
           {staffDropdownOpen && (
@@ -221,7 +221,7 @@ export default function RagPermissions() {
               <div className="fixed inset-0 z-10" onClick={() => setStaffDropdownOpen(false)} />
               <div className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                 {filteredStaff.length === 0 ? (
-                  <div className="px-4 py-3 text-sm text-gray-400">{t('ragPermissions.noResults')}</div>
+                  <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">{t('ragPermissions.noResults')}</div>
                 ) : (
                   filteredStaff.map(s => (
                     <button
@@ -235,7 +235,7 @@ export default function RagPermissions() {
                     >
                       <div>
                         <div className="text-sm font-medium text-gray-700">{s.full_name}</div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
                           {s.employee_code} — {s.email}
                         </div>
                       </div>
@@ -251,13 +251,13 @@ export default function RagPermissions() {
         </div>
 
         {selectedStaffData && (
-          <div className="mt-3 flex items-center gap-3 text-sm text-gray-500">
+          <div className="mt-3 flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300">
             <span className="px-2 py-0.5 bg-paver-blue/10 text-paver-blue rounded text-xs font-medium">
               {selectedStaffData.employee_code}
             </span>
             <span>{selectedStaffData.email}</span>
             {selectedStaffData.job_title && (
-              <span className="text-gray-400">| {selectedStaffData.job_title}</span>
+              <span className="text-gray-500 dark:text-gray-400">| {selectedStaffData.job_title}</span>
             )}
           </div>
         )}
@@ -279,7 +279,7 @@ export default function RagPermissions() {
       {permLoading ? (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
           <div className="animate-spin h-6 w-6 border-2 border-paver-blue border-t-transparent rounded-full mx-auto" />
-          <p className="text-sm text-gray-400 mt-3">{t('ragPermissions.loadingPermissions')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">{t('ragPermissions.loadingPermissions')}</p>
         </div>
       ) : permData ? (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -340,7 +340,7 @@ export default function RagPermissions() {
                       )}
                     </div>
                     {topic.description && (
-                      <p className="text-xs text-gray-400 mt-0.5 truncate">{topic.description}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{topic.description}</p>
                     )}
                   </div>
 
@@ -357,23 +357,23 @@ export default function RagPermissions() {
 
           {/* Info footer */}
           <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex items-start gap-2">
-            <Info size={14} className="text-gray-400 mt-0.5 flex-shrink-0" />
-            <p className="text-[11px] text-gray-400">
+            <Info size={14} className="text-gray-500 dark:text-gray-400 mt-0.5 flex-shrink-0" />
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">
               {t('ragPermissions.infoPublic')} {t('ragPermissions.infoRestricted')}
             </p>
           </div>
         </div>
       ) : selectedStaff ? (
         <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
-          <p className="text-sm text-gray-400">{t('ragPermissions.errorLoadingPermissions')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('ragPermissions.errorLoadingPermissions')}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
           <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Shield size={28} className="text-gray-300" />
           </div>
-          <h3 className="text-sm font-semibold text-gray-500 mb-1">{t('ragPermissions.selectUser')}</h3>
-          <p className="text-xs text-gray-400 max-w-xs mx-auto">
+          <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-300 mb-1">{t('ragPermissions.selectUser')}</h3>
+          <p className="text-xs text-gray-500 dark:text-gray-400 max-w-xs mx-auto">
             {t('ragPermissions.emptyStateText')}
           </p>
         </div>

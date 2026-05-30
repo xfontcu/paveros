@@ -83,7 +83,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
         ) : !report ? (
           <div className="text-center py-8">
             <Ruler size={48} className="mx-auto text-gray-300 mb-3" />
-            <p className="text-gray-400 mb-4">{t('manufacturingDetail.noInspectionReport')}</p>
+            <p className="text-gray-500 dark:text-gray-400 mb-4">{t('manufacturingDetail.noInspectionReport')}</p>
             <Button onClick={handleCreateReport} loading={createMut.isPending}>
               <Plus size={14} /> {t('manufacturingDetail.createReport')}
             </Button>
@@ -96,7 +96,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
               <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${inspStatusColors[String(report.status)] || 'bg-gray-100'}`}>
                 {inspStatusLabels[String(report.status)] || String(report.status)}
               </span>
-              {report.inspector_name && <span className="text-gray-500">{t('manufacturingDetail.inspector')}: {String(report.inspector_name)}</span>}
+              {report.inspector_name && <span className="text-gray-600 dark:text-gray-300">{t('manufacturingDetail.inspector')}: {String(report.inspector_name)}</span>}
               {report.overall_result && (
                 <span className={`ml-auto font-bold ${report.overall_result === 'pass' ? 'text-green-600' : 'text-red-600'}`}>
                   {report.overall_result === 'pass' ? t('manufacturingDetail.approved') : t('manufacturingDetail.rejected')}
@@ -108,7 +108,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
+                  <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                     <th className="py-2 pr-2">#</th>
                     <th className="py-2 pr-2">{t('manufacturingDetail.dimension')}</th>
                     <th className="py-2 pr-2 text-right">{t('manufacturingDetail.nominalMm')}</th>
@@ -122,11 +122,11 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
                 <tbody>
                   {measurements.map((m) => (
                     <tr key={String(m.id)} className="border-b last:border-0 hover:bg-gray-50">
-                      <td className="py-2 pr-2 text-gray-400">{Number(m.sequence_number)}</td>
+                      <td className="py-2 pr-2 text-gray-500 dark:text-gray-400">{Number(m.sequence_number)}</td>
                       <td className="py-2 pr-2 font-medium">{String(m.dimension_name)}</td>
                       <td className="py-2 pr-2 text-right font-mono">{Number(m.nominal_value).toFixed(4)}</td>
-                      <td className="py-2 pr-2 text-right font-mono text-gray-500">+{Number(m.tolerance_plus).toFixed(4)}</td>
-                      <td className="py-2 pr-2 text-right font-mono text-gray-500">-{Number(m.tolerance_minus).toFixed(4)}</td>
+                      <td className="py-2 pr-2 text-right font-mono text-gray-600 dark:text-gray-300">+{Number(m.tolerance_plus).toFixed(4)}</td>
+                      <td className="py-2 pr-2 text-right font-mono text-gray-600 dark:text-gray-300">-{Number(m.tolerance_minus).toFixed(4)}</td>
                       <td className="py-2 pr-2 text-right font-mono">
                         {editingMeasId === String(m.id) ? (
                           <input
@@ -178,7 +178,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
                   {/* New measurement rows */}
                   {newMeas.map((nm, idx) => (
                     <tr key={`new-${idx}`} className="border-b bg-amber-50/50">
-                      <td className="py-2 pr-2 text-gray-400">+</td>
+                      <td className="py-2 pr-2 text-gray-500 dark:text-gray-400">+</td>
                       <td className="py-2 pr-2">
                         <input type="text" className="w-full border rounded p-1 text-sm" placeholder={t('manufacturingDetail.dimensionName')}
                           value={nm.dimension_name}
@@ -203,7 +203,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
                           onChange={e => { const u = [...newMeas]; u[idx].tolerance_minus = e.target.value; setNewMeas(u) }}
                         />
                       </td>
-                      <td colSpan={3} className="py-2 text-xs text-gray-400">{t('manufacturingDetail.willMeasureLater')}</td>
+                      <td colSpan={3} className="py-2 text-xs text-gray-500 dark:text-gray-400">{t('manufacturingDetail.willMeasureLater')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -221,7 +221,7 @@ export default function OrderInspectionModal({ ofId, lineId, onClose }: OrderIns
                 </Button>
               )}
               <div className="flex-1" />
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {measurements.filter((m) => m.measured_value != null).length}/{measurements.length} {t('manufacturingDetail.measurements')}
               </span>
             </div>

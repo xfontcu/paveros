@@ -49,11 +49,11 @@ function StatCard({ icon: Icon, label, value, suffix, color }: {
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colors[color] || colors.blue}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColors[color] || 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColors[color] || 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
       </div>
       <p className="text-2xl font-bold text-white mt-2">
-        {value}{suffix && <span className="text-sm text-gray-400 ml-1">{suffix}</span>}
+        {value}{suffix && <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">{suffix}</span>}
       </p>
     </div>
   )
@@ -131,7 +131,7 @@ export default function IncomingQuality() {
             <ShieldCheck className="text-green-400" size={28} />
             {t('incomingQuality.title', 'Control Calidad Entrada')}
           </h1>
-          <p className="text-gray-500 text-sm mt-1">{t('incomingQuality.subtitle')}</p>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{t('incomingQuality.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 transition-colors" aria-label={t('incomingQuality.refreshLabel')}>
@@ -166,7 +166,7 @@ export default function IncomingQuality() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 p-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <span className="text-gray-500 text-xs">{detail.inspection_code}</span>
+                <span className="text-gray-600 dark:text-gray-300 text-xs">{detail.inspection_code}</span>
                 <h2 className="text-xl font-bold">{detail.material_type || 'Material'} — Lote {detail.lot_number || '—'}</h2>
               </div>
               {detail.result && (
@@ -176,14 +176,14 @@ export default function IncomingQuality() {
               )}
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
-              <div><span className="text-gray-500">{t('incomingQuality.supplier')}:</span> {detail.supplier_name || '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.inspectionType')}:</span> {TYPE_LABELS[detail.inspection_type] || detail.inspection_type}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.received')}:</span> {detail.quantity_received ?? '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.inspected')}:</span> {detail.quantity_inspected ?? '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.accepted')}:</span> {detail.quantity_accepted ?? '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.rejected')}:</span> {detail.quantity_rejected ?? '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.inspector')}:</span> {detail.inspector_name || '—'}</div>
-              <div><span className="text-gray-500">{t('incomingQuality.acceptanceRate')}:</span> {detail.acceptance_rate_pct ? Number(detail.acceptance_rate_pct).toFixed(1) + '%' : '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.supplier')}:</span> {detail.supplier_name || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.inspectionType')}:</span> {TYPE_LABELS[detail.inspection_type] || detail.inspection_type}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.received')}:</span> {detail.quantity_received ?? '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.inspected')}:</span> {detail.quantity_inspected ?? '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.accepted')}:</span> {detail.quantity_accepted ?? '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.rejected')}:</span> {detail.quantity_rejected ?? '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.inspector')}:</span> {detail.inspector_name || '—'}</div>
+              <div><span className="text-gray-600 dark:text-gray-300">{t('incomingQuality.acceptanceRate')}:</span> {detail.acceptance_rate_pct ? Number(detail.acceptance_rate_pct).toFixed(1) + '%' : '—'}</div>
             </div>
             <div className="flex gap-4 text-sm mb-4">
               <span>{t('incomingQuality.certificate')}: {detail.certificate_ok ? <CheckCircle size={14} className="inline text-green-400" /> : <XCircle size={14} className="inline text-red-400" />}</span>
@@ -197,7 +197,7 @@ export default function IncomingQuality() {
               <>
                 <h3 className="text-sm font-semibold mb-2">{t('incomingQuality.measuredParameters', { count: detailParams.length })}</h3>
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-gray-800 text-gray-500 text-xs">
+                  <thead><tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs">
                     <th className="text-left p-2">{t('incomingQuality.parameter')}</th><th className="p-2">{t('incomingQuality.nominal')}</th><th className="p-2">{t('incomingQuality.tolPlus')}</th><th className="p-2">{t('incomingQuality.tolMinus')}</th><th className="p-2">{t('incomingQuality.measured')}</th><th className="p-2">{t('incomingQuality.result')}</th>
                   </tr></thead>
                   <tbody>
@@ -222,7 +222,7 @@ export default function IncomingQuality() {
           {/* Filters */}
           <div className="flex flex-wrap gap-3">
             <div className="relative flex-1 min-w-[200px]">
-              <Search size={16} className="absolute left-3 top-2.5 text-gray-500" />
+              <Search size={16} className="absolute left-3 top-2.5 text-gray-600 dark:text-gray-300" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -244,7 +244,7 @@ export default function IncomingQuality() {
           <div className="bg-gray-900/50 rounded-xl border border-gray-800 overflow-hidden">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-500 text-xs uppercase">
+                <tr className="border-b border-gray-800 text-gray-600 dark:text-gray-300 text-xs uppercase">
                   <th className="text-left p-3">{t('incomingQuality.code')}</th>
                   <th className="text-left p-3">{t('incomingQuality.material')}</th>
                   <th className="text-left p-3">{t('incomingQuality.lot')}</th>
@@ -261,17 +261,17 @@ export default function IncomingQuality() {
                   <tr key={item.id} onClick={() => openDetail(item)} className="border-b border-gray-800/50 hover:bg-gray-800/30 cursor-pointer transition-colors">
                     <td className="p-3 font-mono text-green-400 text-xs">{item.inspection_code}</td>
                     <td className="p-3">{item.material_type || '—'}</td>
-                    <td className="p-3 text-gray-400">{item.lot_number || '—'}</td>
-                    <td className="p-3 text-gray-400">{item.supplier_name || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400">{item.lot_number || '—'}</td>
+                    <td className="p-3 text-gray-500 dark:text-gray-400">{item.supplier_name || '—'}</td>
                     <td className="p-3">{TYPE_LABELS[item.inspection_type] || item.inspection_type}</td>
                     <td className="p-3 text-center">{item.quantity_received ?? '—'}</td>
                     <td className="p-3 text-center">{item.quantity_rejected ?? 0}</td>
-                    <td className="p-3">{item.result ? <span className={`px-2 py-0.5 rounded-full text-xs border ${RESULT_COLORS[item.result] || ''}`}>{RESULT_LABELS[item.result]}</span> : <span className="text-gray-500 text-xs">{t('incomingQuality.pending')}</span>}</td>
-                    <td className="p-3 text-gray-500 text-xs">{item.inspected_at ? new Date(item.inspected_at).toLocaleDateString() : '—'}</td>
+                    <td className="p-3">{item.result ? <span className={`px-2 py-0.5 rounded-full text-xs border ${RESULT_COLORS[item.result] || ''}`}>{RESULT_LABELS[item.result]}</span> : <span className="text-gray-600 dark:text-gray-300 text-xs">{t('incomingQuality.pending')}</span>}</td>
+                    <td className="p-3 text-gray-600 dark:text-gray-300 text-xs">{item.inspected_at ? new Date(item.inspected_at).toLocaleDateString() : '—'}</td>
                   </tr>
                 ))}
                 {!items.length && !loading && (
-                  <tr><td colSpan={9} className="p-8 text-center text-gray-500">{t('incomingQuality.noInspections')}</td></tr>
+                  <tr><td colSpan={9} className="p-8 text-center text-gray-600 dark:text-gray-300">{t('incomingQuality.noInspections')}</td></tr>
                 )}
               </tbody>
             </table>

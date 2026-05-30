@@ -72,7 +72,7 @@ export default function QualityDashboard() {
             </button>
           </div>
           {isLoading ? <LoadingSpinner /> : topNcrs.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('qualityDashboard.noOpenNcrs')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('qualityDashboard.noOpenNcrs')}</p>
           ) : (
             <div className="space-y-2">
               {topNcrs.map((n: Record<string, unknown>) => (
@@ -86,9 +86,9 @@ export default function QualityDashboard() {
                       <span className="font-mono text-sm font-semibold text-gray-200">{n.ncr_number as string}</span>
                       <SeverityBadge severity={n.severity_level as string} t={t} />
                     </div>
-                    <p className="text-xs text-gray-500 truncate mt-0.5">{n.description as string}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 truncate mt-0.5">{n.description as string}</p>
                   </div>
-                  <span className="text-xs text-gray-500 ml-2 flex-shrink-0">{n.dias_abierta as number}d</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300 ml-2 flex-shrink-0">{n.dias_abierta as number}d</span>
                 </div>
               ))}
             </div>
@@ -107,7 +107,7 @@ export default function QualityDashboard() {
             </button>
           </div>
           {isLoading ? <LoadingSpinner /> : topAmfes.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-6">{t('qualityDashboard.noHighRpn')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('qualityDashboard.noHighRpn')}</p>
           ) : (
             <div className="space-y-2">
               {topAmfes.map((a: Record<string, unknown>) => (
@@ -117,7 +117,7 @@ export default function QualityDashboard() {
                 >
                   <div className="min-w-0 flex-1">
                     <span className="font-mono text-sm font-semibold text-gray-200">{a.amfe_code as string}</span>
-                    <p className="text-xs text-gray-500 truncate">{a.title as string}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 truncate">{a.title as string}</p>
                   </div>
                   <RpnBadge rpn={a.max_rpn as number} />
                 </div>
@@ -147,7 +147,7 @@ function StatCard({ icon: Icon, label, value, color, loading }: {
       </div>
       <div>
         <p className="text-2xl font-bold text-gray-100">{loading ? '-' : value}</p>
-        <p className="text-xs text-gray-500">{label}</p>
+        <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       </div>
     </div>
   )

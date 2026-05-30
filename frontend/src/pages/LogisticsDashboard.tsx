@@ -172,13 +172,13 @@ export default function LogisticsDashboard() {
           </h2>
         </div>
         {data.pending_shipments.length === 0 ? (
-          <div className="p-8 text-center text-gray-400">
+          <div className="p-8 text-center text-gray-500 dark:text-gray-400">
             {t('logisticsDashboard.noPending', 'Sin entregas pendientes')}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-[#1a1a2e] text-gray-400">
+              <thead className="bg-[#1a1a2e] text-gray-500 dark:text-gray-400">
                 <tr>
                   <th className="text-left px-4 py-3">{t('logisticsDashboard.shipmentNumber', 'N. Envio')}</th>
                   <th className="text-left px-4 py-3">{t('logisticsDashboard.customer', 'Cliente')}</th>
@@ -198,7 +198,7 @@ export default function LogisticsDashboard() {
                       <td className="px-4 py-3 font-mono text-[#c8a96e]">{s.shipment_number}</td>
                       <td className="px-4 py-3">
                         <span className="font-medium">{s.customer_name}</span>
-                        <span className="ml-2 text-gray-500 text-xs">{s.customer_code}</span>
+                        <span className="ml-2 text-gray-600 dark:text-gray-300 text-xs">{s.customer_code}</span>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`px-2 py-1 rounded text-xs font-medium text-white ${STATUS_COLORS[s.status] || 'bg-gray-600'}`}>
@@ -212,7 +212,7 @@ export default function LogisticsDashboard() {
                         </span>
                         {isUrgent && <AlertTriangle className="inline w-4 h-4 ml-1 text-red-400" />}
                       </td>
-                      <td className="px-4 py-3 text-gray-400">{fmtDate(s.created_at)}</td>
+                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{fmtDate(s.created_at)}</td>
                       <td className="px-4 py-3">
                         <a href={`/logistics/shipments`} className="text-[#c8a96e] hover:text-[#c8a96e]/80">
                           <ArrowRight className="w-4 h-4" />

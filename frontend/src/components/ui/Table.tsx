@@ -33,7 +33,7 @@ export default function Table<T = Record<string, unknown>>({
   if (loading) {
     return (
       <div className="overflow-x-auto rounded-lg border border-corp-pale dark:border-dark-border">
-        <div className="flex items-center justify-center py-12 text-gray-400 text-sm">
+        <div className="flex items-center justify-center py-12 text-gray-500 dark:text-gray-400 text-sm">
           Cargando...
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function Table<T = Record<string, unknown>>({
         <tbody>
           {data.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="text-center py-12 text-gray-400 text-sm">
+              <td colSpan={columns.length} className="text-center py-12 text-gray-500 dark:text-gray-400 text-sm">
                 {emptyMessage}
               </td>
             </tr>

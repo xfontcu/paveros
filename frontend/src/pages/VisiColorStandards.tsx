@@ -118,7 +118,7 @@ export default function VisiColorStandards() {
         ].map(s => (
           <div key={s.label} className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 text-center">
             <div className={clsx('text-2xl font-bold', s.color)}>{s.value}</div>
-            <div className="text-xs text-gray-500 mt-1">{s.label}</div>
+            <div className="text-xs text-gray-600 dark:text-gray-300 mt-1">{s.label}</div>
           </div>
         ))}
       </div>
@@ -133,7 +133,7 @@ export default function VisiColorStandards() {
               'px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
               filter === opt.value
                 ? 'bg-[#c8a96e] text-gray-900'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700 hover:text-gray-200'
             )}
           >
             {opt.label}
@@ -146,7 +146,7 @@ export default function VisiColorStandards() {
               'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
               showVdwfOnly
                 ? 'bg-purple-900/60 text-purple-300'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             )}
           >
             {showVdwfOnly ? <Eye size={12} /> : <EyeOff size={12} />}
@@ -165,22 +165,22 @@ export default function VisiColorStandards() {
             </svg>
           </div>
         ) : colors.length === 0 ? (
-          <p className="text-sm text-gray-500 text-center py-6">{t('visiColors.noColorsToShow')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300 text-center py-6">{t('visiColors.noColorsToShow')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnId')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnColor')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnRgb')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnTolerance')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnInner')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnOuter')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnSurfaceFinish')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnType')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnVdwf')}</th>
-                  <th className="text-left px-3 py-2 text-gray-500 font-medium text-xs">{t('visiColorStandards.columnDescription')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnId')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnColor')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnRgb')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnTolerance')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnInner')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnOuter')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnSurfaceFinish')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnType')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnVdwf')}</th>
+                  <th className="text-left px-3 py-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('visiColorStandards.columnDescription')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -192,7 +192,7 @@ export default function VisiColorStandards() {
                       key={c.color_id}
                       className="border-b border-gray-700/20 hover:bg-gray-700/20 transition-colors"
                     >
-                      <td className="px-3 py-2 font-mono text-gray-400 text-xs">{c.color_id}</td>
+                      <td className="px-3 py-2 font-mono text-gray-500 dark:text-gray-400 text-xs">{c.color_id}</td>
                       <td className="px-3 py-2">
                         <div
                           className="w-8 h-8 rounded-md border border-gray-600 shadow-inner"
@@ -206,13 +206,13 @@ export default function VisiColorStandards() {
                       <td className="px-3 py-2 font-mono text-gray-200 text-xs font-semibold">
                         {c.tolerance_type}
                       </td>
-                      <td className="px-3 py-2 font-mono text-gray-400 text-xs">
+                      <td className="px-3 py-2 font-mono text-gray-500 dark:text-gray-400 text-xs">
                         {c.tolerance_inner || '-'}
                       </td>
-                      <td className="px-3 py-2 font-mono text-gray-400 text-xs">
+                      <td className="px-3 py-2 font-mono text-gray-500 dark:text-gray-400 text-xs">
                         {c.tolerance_outer || '-'}
                       </td>
-                      <td className="px-3 py-2 text-gray-400 text-xs">
+                      <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs">
                         {c.surface_finish || '-'}
                       </td>
                       <td className="px-3 py-2">
@@ -231,7 +231,7 @@ export default function VisiColorStandards() {
                           <span className="text-gray-600 text-xs">-</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 text-gray-400 text-xs max-w-[200px] truncate" title={c.description_es || ''}>
+                      <td className="px-3 py-2 text-gray-500 dark:text-gray-400 text-xs max-w-[200px] truncate" title={c.description_es || ''}>
                         {c.description_es || '-'}
                       </td>
                     </tr>
@@ -260,7 +260,7 @@ export default function VisiColorStandards() {
                   <BadgeIcon size={10} />
                   {badge.label}
                 </span>
-                <span className="text-xs text-gray-500">{key}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{key}</span>
               </div>
             )
           })}

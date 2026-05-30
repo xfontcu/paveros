@@ -196,7 +196,7 @@ export default function ControlPlanEditor() {
         badges={
           <>
             <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${sc.bg} ${sc.text}`}>{sc.label}</span>
-            <span className="text-sm text-gray-500">Rev {plan.revisión}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-300">Rev {plan.revisión}</span>
           </>
         }
         actions={
@@ -233,19 +233,19 @@ export default function ControlPlanEditor() {
       {/* Plan info cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanEditor.initialSeries')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanEditor.initialSeries')}</p>
           <p className="text-xl font-bold">{plan.initial_series_count}</p>
         </div>
         <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanEditor.supervisorRequired')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanEditor.supervisorRequired')}</p>
           <p className="text-xl font-bold">{plan.requires_supervisor_approval ? t('common.yes') : t('common.no')}</p>
         </div>
         <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanEditor.items')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanEditor.items')}</p>
           <p className="text-xl font-bold">{plan.items?.length || 0}</p>
         </div>
         <div className="bg-gray-900 rounded-xl border border-gray-800 p-4">
-          <p className="text-xs text-gray-500 mb-1">{t('controlPlanEditor.critical')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{t('controlPlanEditor.critical')}</p>
           <p className="text-xl font-bold text-red-400">
             {plan.items?.filter(i => i.is_critical).length || 0}
           </p>
@@ -255,7 +255,7 @@ export default function ControlPlanEditor() {
       {/* Items table */}
       <div className="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
-          <h2 className="text-sm font-semibold text-gray-400">{t('controlPlanEditor.controlPoints')}</h2>
+          <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400">{t('controlPlanEditor.controlPoints')}</h2>
           {isEditable && (
             <button
               onClick={() => setShowAddItem(true)}
@@ -269,7 +269,7 @@ export default function ControlPlanEditor() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-800/50 text-gray-400 text-xs">
+              <tr className="bg-gray-800/50 text-gray-500 dark:text-gray-400 text-xs">
                 <th className="py-2 px-3 text-left w-8">#</th>
                 <th className="py-2 px-3 text-left">{t('controlPlanEditor.type')}</th>
                 <th className="py-2 px-3 text-left">{t('controlPlanEditor.characteristic')}</th>
@@ -284,7 +284,7 @@ export default function ControlPlanEditor() {
             <tbody>
               {(plan.items || []).map((item) => (
                 <tr key={item.cpi_id} className="border-t border-gray-800 hover:bg-gray-800/30">
-                  <td className="py-2 px-3 text-gray-500 flex items-center gap-1">
+                  <td className="py-2 px-3 text-gray-600 dark:text-gray-300 flex items-center gap-1">
                     {isEditable && <GripVertical size={12} className="text-gray-600" />}
                     {item.item_number}
                   </td>
@@ -298,10 +298,10 @@ export default function ControlPlanEditor() {
                     </span>
                   </td>
                   <td className="py-2 px-3 text-gray-200">{item.characteristic}</td>
-                  <td className="py-2 px-3 text-gray-400">{item.specification || '-'}</td>
-                  <td className="py-2 px-3 text-gray-400">{item.tolerance || '-'}</td>
-                  <td className="py-2 px-3 text-gray-400">{item.measurement_method || '-'}</td>
-                  <td className="py-2 px-3 text-gray-400">{item.sample_frequency || '-'}</td>
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">{item.specification || '-'}</td>
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">{item.tolerance || '-'}</td>
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">{item.measurement_method || '-'}</td>
+                  <td className="py-2 px-3 text-gray-500 dark:text-gray-400">{item.sample_frequency || '-'}</td>
                   <td className="py-2 px-3 text-center">
                     {item.is_critical && <Star size={14} className="text-red-400 fill-red-400 mx-auto" />}
                   </td>
@@ -319,7 +319,7 @@ export default function ControlPlanEditor() {
               ))}
               {(!plan.items || plan.items.length === 0) && (
                 <tr>
-                  <td colSpan={isEditable ? 9 : 8} className="py-8 text-center text-gray-500">
+                  <td colSpan={isEditable ? 9 : 8} className="py-8 text-center text-gray-600 dark:text-gray-300">
                     {t('controlPlanEditor.noPoints')}
                   </td>
                 </tr>
@@ -338,7 +338,7 @@ export default function ControlPlanEditor() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-gray-400">{t('controlPlanEditor.itemNumber')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.itemNumber')}</label>
                   <input
                     type="number"
                     value={newItem.item_number}
@@ -347,7 +347,7 @@ export default function ControlPlanEditor() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400">{t('controlPlanEditor.typeLabel')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.typeLabel')}</label>
                   <select
                     value={newItem.char_type}
                     onChange={e => setNewItem({ ...newItem, char_type: e.target.value })}
@@ -359,7 +359,7 @@ export default function ControlPlanEditor() {
               </div>
 
               <div>
-                <label className="text-xs text-gray-400">{t('controlPlanEditor.characteristicRequired')}</label>
+                <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.characteristicRequired')}</label>
                 <input
                   type="text"
                   value={newItem.characteristic}
@@ -372,7 +372,7 @@ export default function ControlPlanEditor() {
               {newItem.char_type === 'dimensional' && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-400">{t('controlPlanEditor.specificationNominal')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.specificationNominal')}</label>
                     <input
                       type="text"
                       value={newItem.specification}
@@ -382,7 +382,7 @@ export default function ControlPlanEditor() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-400">{t('controlPlanEditor.toleranceLabel')}</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.toleranceLabel')}</label>
                     <input
                       type="text"
                       value={newItem.tolerance}
@@ -396,7 +396,7 @@ export default function ControlPlanEditor() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-gray-400">{t('controlPlanEditor.measurementMethodLabel')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.measurementMethodLabel')}</label>
                   <input
                     type="text"
                     value={newItem.measurement_method}
@@ -406,7 +406,7 @@ export default function ControlPlanEditor() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-400">{t('controlPlanEditor.frequencyLabel')}</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400">{t('controlPlanEditor.frequencyLabel')}</label>
                   <select
                     value={newItem.sample_frequency}
                     onChange={e => setNewItem({ ...newItem, sample_frequency: e.target.value })}
@@ -435,7 +435,7 @@ export default function ControlPlanEditor() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setShowAddItem(false)}
-                className="px-4 py-2 text-gray-400 hover:text-gray-200 text-sm"
+                className="px-4 py-2 text-gray-500 dark:text-gray-400 hover:text-gray-200 text-sm"
               >
                 {t('common.cancel')}
               </button>

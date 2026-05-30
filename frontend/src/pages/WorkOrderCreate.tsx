@@ -111,9 +111,9 @@ function PhasePreviewRow({ dieId, componentDefId, componentName }: {
         className="w-full flex items-center justify-between px-3 py-2 bg-white/5 hover:bg-white/10 transition-colors"
       >
         <div className="flex items-center gap-2">
-          {expanded ? <ChevronDown size={14} className="text-gray-400" /> : <ChevronRight size={14} className="text-gray-400" />}
+          {expanded ? <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={14} className="text-gray-500 dark:text-gray-400" />}
           <span className="text-sm font-medium text-gray-200">{componentName}</span>
-          <span className="text-xs text-gray-500">({phases.length} fases)</span>
+          <span className="text-xs text-gray-600 dark:text-gray-300">({phases.length} fases)</span>
         </div>
         {totalMinutes > 0 && (
           <span className="flex items-center gap-1 text-xs text-paver-gold">
@@ -128,22 +128,22 @@ function PhasePreviewRow({ dieId, componentDefId, componentName }: {
               <div className="animate-spin h-5 w-5 border-2 border-paver-gold border-t-transparent rounded-full mx-auto" />
             </div>
           ) : phases.length === 0 ? (
-            <p className="px-3 py-3 text-xs text-gray-500 text-center">{t('workOrderCreate.noPhasesAvailable')}</p>
+            <p className="px-3 py-3 text-xs text-gray-600 dark:text-gray-300 text-center">{t('workOrderCreate.noPhasesAvailable')}</p>
           ) : (
             phases.map((phase, idx) => (
               <div key={idx} className="px-3 py-2 flex items-center gap-4 text-sm">
-                <span className="text-gray-400 w-6 text-right font-mono text-xs">{idx + 1}</span>
+                <span className="text-gray-500 dark:text-gray-400 w-6 text-right font-mono text-xs">{idx + 1}</span>
                 <span className="text-gray-200 flex-1">{phase.phase_name}</span>
-                <span className="flex items-center gap-1 text-xs text-gray-400">
+                <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                   <Clock size={11} /> {phase.estimated_minutes} min
                 </span>
                 {phase.suggested_machine && (
-                  <span className="flex items-center gap-1 text-xs text-gray-400">
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                     <Cpu size={11} /> {phase.suggested_machine}
                   </span>
                 )}
                 {phase.suggested_operator && (
-                  <span className="flex items-center gap-1 text-xs text-gray-400">
+                  <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                     <User size={11} /> {phase.suggested_operator}
                   </span>
                 )}
@@ -458,7 +458,7 @@ export default function WorkOrderCreate() {
                 <Wrench size={14} className="text-paver-gold" />
                 <span className="font-mono text-sm font-medium text-white">{selectedDie.die_number}</span>
                 {selectedDie.description && (
-                  <span className="text-xs text-gray-400">- {selectedDie.description}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">- {selectedDie.description}</span>
                 )}
                 <button
                   type="button"
@@ -471,7 +471,7 @@ export default function WorkOrderCreate() {
             ) : (
               <div className="space-y-2">
                 <div className="relative">
-                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
                   <input
                     type="text"
                     value={dieSearch}
@@ -482,7 +482,7 @@ export default function WorkOrderCreate() {
                 </div>
                 <div className="max-h-40 overflow-y-auto border border-white/10 rounded-lg divide-y divide-white/5">
                   {filteredDies.length === 0 ? (
-                    <p className="text-xs text-gray-500 text-center py-3">{t('workOrderCreate.noResults')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 text-center py-3">{t('workOrderCreate.noResults')}</p>
                   ) : (
                     filteredDies.map(d => (
                       <button
@@ -493,10 +493,10 @@ export default function WorkOrderCreate() {
                       >
                         <span className="font-mono font-medium text-white">{d.die_number}</span>
                         {d.description && (
-                          <span className="text-gray-400 ml-2 text-xs">{d.description}</span>
+                          <span className="text-gray-500 dark:text-gray-400 ml-2 text-xs">{d.description}</span>
                         )}
                         {d.status && (
-                          <span className="text-gray-500 ml-2 text-xs">({d.status})</span>
+                          <span className="text-gray-600 dark:text-gray-300 ml-2 text-xs">({d.status})</span>
                         )}
                       </button>
                     ))
@@ -555,12 +555,12 @@ export default function WorkOrderCreate() {
               </div>
 
               {!bomLoading && bomItems.length === 0 ? (
-                <p className="text-xs text-gray-500 py-2">{t('workOrderCreate.noBomDefined')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 py-2">{t('workOrderCreate.noBomDefined')}</p>
               ) : selectedComponents.length > 0 && (
                 <div className="border border-white/10 rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-white/5 text-gray-400 text-xs uppercase">
+                      <tr className="bg-white/5 text-gray-500 dark:text-gray-400 text-xs uppercase">
                         <th className="px-3 py-2 text-left w-10">{t('workOrderCreate.columnSelection')}</th>
                         <th className="px-3 py-2 text-left">{t('workOrderCreate.columnPosition')}</th>
                         <th className="px-3 py-2 text-left">{t('workOrderCreate.columnCategory')}</th>
@@ -649,7 +649,7 @@ export default function WorkOrderCreate() {
               <div className="border border-[#c8a96e]/20 bg-[#c8a96e]/5 rounded-lg overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-white/5 text-gray-400 text-xs uppercase">
+                    <tr className="bg-white/5 text-gray-500 dark:text-gray-400 text-xs uppercase">
                       <th className="px-3 py-2 text-left">{t('workOrderCreate.phaseTypeCol')}</th>
                       <th className="px-3 py-2 text-right w-32">{t('workOrderCreate.estimatedTimeCol')}</th>
                       <th className="px-3 py-2 text-left">{t('workOrderCreate.suggestedMachineCol')}</th>
@@ -673,12 +673,12 @@ export default function WorkOrderCreate() {
                               }}
                               className="w-20 px-2 py-1 bg-white/5 border border-white/10 rounded text-center text-xs text-white focus:outline-none focus:ring-1 focus:ring-[#c8a96e]/30"
                             />
-                            <span className="text-xs text-gray-500">min</span>
+                            <span className="text-xs text-gray-600 dark:text-gray-300">min</span>
                           </div>
                         </td>
                         <td className="px-3 py-2">
                           <span className="flex items-center gap-1 text-xs text-gray-300">
-                            <Cpu size={11} className="text-gray-500" /> {phase.machine_name}
+                            <Cpu size={11} className="text-gray-600 dark:text-gray-300" /> {phase.machine_name}
                           </span>
                         </td>
                       </tr>
@@ -686,7 +686,7 @@ export default function WorkOrderCreate() {
                   </tbody>
                   <tfoot>
                     <tr className="border-t border-white/10 bg-white/5">
-                      <td className="px-3 py-2 text-right text-gray-400 text-xs" colSpan={2}>
+                      <td className="px-3 py-2 text-right text-gray-500 dark:text-gray-400 text-xs" colSpan={2}>
                         Total estimado:
                       </td>
                       <td className="px-3 py-2 text-right">
@@ -708,7 +708,7 @@ export default function WorkOrderCreate() {
             <div className="flex items-center gap-2">
               <FileStack size={16} className="text-paver-gold" />
               <h3 className="text-sm font-semibold text-gray-200">{t('workOrderCreate.templateLabel')}</h3>
-              <span className="text-xs text-gray-500">{t('workOrderCreate.templateHint')}</span>
+              <span className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderCreate.templateHint')}</span>
             </div>
             <div className="flex gap-2">
               <select
@@ -747,7 +747,7 @@ export default function WorkOrderCreate() {
                   className="w-full flex items-center justify-between px-3 py-2 bg-white/5 hover:bg-white/10 transition-colors"
                 >
                   <div className="flex items-center gap-2">
-                    {templatePhasesExpanded ? <ChevronDown size={14} className="text-gray-400" /> : <ChevronRight size={14} className="text-gray-400" />}
+                    {templatePhasesExpanded ? <ChevronDown size={14} className="text-gray-500 dark:text-gray-400" /> : <ChevronRight size={14} className="text-gray-500 dark:text-gray-400" />}
                     <span className="text-sm font-medium text-gray-200">{t('workOrderCreate.templatePhases')}</span>
                     <span className="px-2 py-0.5 rounded-full bg-paver-gold/20 text-paver-gold text-xs font-medium">
                       {templatePhases.length} {t('workOrderCreate.phases')}
@@ -762,7 +762,7 @@ export default function WorkOrderCreate() {
                   <div className="divide-y divide-white/5">
                     {templatePhases.map((phase, idx) => (
                       <div key={idx} className="px-3 py-2 flex items-center gap-3 text-sm">
-                        <span className="text-gray-500 w-6 text-right font-mono text-xs">{phase.phase_order}</span>
+                        <span className="text-gray-600 dark:text-gray-300 w-6 text-right font-mono text-xs">{phase.phase_order}</span>
                         <span className="text-gray-200 flex-1">{phase.phase_name}</span>
                         {phase.is_mandatory && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-300 font-medium">
@@ -774,7 +774,7 @@ export default function WorkOrderCreate() {
                             {t('workOrderCreate.subcontracted')}
                           </span>
                         )}
-                        <span className="flex items-center gap-1 text-xs text-gray-400">
+                        <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                           <Clock size={11} /> {phase.estimated_minutes} min
                         </span>
                       </div>
@@ -786,7 +786,7 @@ export default function WorkOrderCreate() {
 
             {/* EntityLink to template */}
             {selectedTemplateId && (
-              <div className="flex items-center gap-1.5 text-xs text-gray-400">
+              <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                 <span>{t('workOrderCreate.selectedTemplate')}:</span>
                 <EntityLink
                   type="machining-template"
@@ -840,7 +840,7 @@ export default function WorkOrderCreate() {
                 onChange={handleChange}
                 className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-paver-gold/30 focus:border-paver-gold"
               />
-              <p className="text-xs text-gray-500 mt-1">{t('workOrderCreate.scheduledDateHint')}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{t('workOrderCreate.scheduledDateHint')}</p>
             </div>
           </div>
 

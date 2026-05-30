@@ -123,7 +123,7 @@ export default function MeetingList() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-500">
+          <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('meetingList.filters')}</span>
           </div>
@@ -175,7 +175,7 @@ export default function MeetingList() {
           />
 
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
             <input
               type="text"
               value={searchQuery}
@@ -197,7 +197,7 @@ export default function MeetingList() {
             </svg>
           </div>
         ) : items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500 dark:text-gray-400">
             <Users size={40} className="mb-3 opacity-50" />
             <p className="text-sm">{t('meetingList.noMeetings')}</p>
           </div>
@@ -244,7 +244,7 @@ export default function MeetingList() {
                               {m.pending_actions_count}
                             </span>
                           ) : (
-                            <span className="text-gray-400 text-xs">0</span>
+                            <span className="text-gray-500 dark:text-gray-400 text-xs">0</span>
                           )}
                         </td>
                       </tr>
@@ -272,7 +272,7 @@ export default function MeetingList() {
                         {msCfg.label}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-500">
+                    <div className="grid grid-cols-2 gap-1 text-xs text-gray-600 dark:text-gray-300">
                       <span className="flex items-center gap-1"><Calendar size={10} /> {m.meeting_date ? new Date(m.meeting_date).toLocaleDateString('es-ES') : '-'}</span>
                       <span>{t('meetingList.tipo')}: {typeLabel}</span>
                       <span>{t('meetingList.convocante')}: {m.convener_name || '-'}</span>

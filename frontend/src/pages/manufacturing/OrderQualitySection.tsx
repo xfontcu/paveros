@@ -59,12 +59,12 @@ export default function OrderQualitySection({ qfData, ackFlagMut }: OrderQuality
           <h2 className="font-bold text-gray-800 text-sm uppercase tracking-wide">
             Quality Flags
           </h2>
-          <span className="text-xs text-gray-400">({sorted.length} total)</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">({sorted.length} total)</span>
         </div>
         <div className="flex items-center gap-3 text-xs">
           {criticals > 0 && <span className="text-red-600 font-bold">{criticals} {t('manufacturingDetail.criticalCount')}</span>}
           {warnings > 0 && <span className="text-yellow-600 font-bold">{warnings} {t('manufacturingDetail.warningCount')}</span>}
-          {unacked > 0 && <span className="text-gray-400">{unacked} {t('manufacturingDetail.pendingReview')}</span>}
+          {unacked > 0 && <span className="text-gray-500 dark:text-gray-400">{unacked} {t('manufacturingDetail.pendingReview')}</span>}
           {unacked === 0 && (
             <span className="flex items-center gap-1 text-green-600">
               <ShieldCheck size={13} /> {t('manufacturingDetail.allReviewed')}
@@ -83,7 +83,7 @@ export default function OrderQualitySection({ qfData, ackFlagMut }: OrderQuality
           >
             <AlertCircle
               size={15}
-              className={`flex-shrink-0 mt-0.5 ${severityIcon[flag.severity] || 'text-gray-400'}`}
+              className={`flex-shrink-0 mt-0.5 ${severityIcon[flag.severity] || 'text-gray-500 dark:text-gray-400'}`}
             />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -91,28 +91,28 @@ export default function OrderQualitySection({ qfData, ackFlagMut }: OrderQuality
                   {flag.title}
                 </span>
                 {flag.phase_name && (
-                  <span className="text-xs text-gray-500">· {flag.phase_name}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">· {flag.phase_name}</span>
                 )}
               </div>
               {flag.detail && (
-                <p className="text-xs text-gray-500 mt-0.5">{flag.detail}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{flag.detail}</p>
               )}
               {(flag.metric_value != null || flag.metric_threshold != null) && (
-                <p className="text-xs text-gray-400 mt-0.5 font-mono">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-mono">
                   {flag.metric_value != null && `real: ${flag.metric_value}`}
                   {flag.metric_threshold != null && ` / umbral: ${flag.metric_threshold}`}
                 </p>
               )}
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-500 dark:text-gray-400">
                 {new Date(flag.flag_created_at).toLocaleDateString('es-ES')}
               </span>
               {!flag.is_acknowledged && (
                 <button
                   onClick={() => ackFlagMut.mutate(flag.flag_id)}
                   disabled={ackFlagMut.isPending}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:border-green-400 hover:text-green-600 text-xs text-gray-500 font-bold transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-white border border-gray-200 hover:border-green-400 hover:text-green-600 text-xs text-gray-600 dark:text-gray-300 font-bold transition-colors"
                 >
                   ACK
                 </button>

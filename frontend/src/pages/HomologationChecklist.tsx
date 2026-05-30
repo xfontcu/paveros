@@ -66,7 +66,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 const RESULT_CONFIG: Record<string, { icon: typeof CheckCircle2; color: string; labelKey: string }> = {
-  pendiente:   { icon: Clock,         color: 'text-gray-400',   labelKey: 'homologationChecklist.resultPending' },
+  pendiente:   { icon: Clock,         color: 'text-gray-500 dark:text-gray-400',   labelKey: 'homologationChecklist.resultPending' },
   aprobado:    { icon: CheckCircle2,  color: 'text-green-500',  labelKey: 'homologationChecklist.resultApproved' },
   rechazado:   { icon: XCircle,       color: 'text-red-500',    labelKey: 'homologationChecklist.resultRejected' },
   condiciónal: { icon: AlertTriangle, color: 'text-amber-500',  labelKey: 'homologationChecklist.resultConditional' },
@@ -78,7 +78,7 @@ const STATUS_BADGES: Record<string, { color: string; labelKey: string }> = {
   pendiente_aprobación:  { color: 'bg-amber-100 text-amber-700',  labelKey: 'homologationChecklist.statusPendingApproval' },
   aprobado:              { color: 'bg-green-100 text-green-700',  labelKey: 'homologationChecklist.statusApproved' },
   rechazado:             { color: 'bg-red-100 text-red-700',      labelKey: 'homologationChecklist.statusRejected' },
-  cancelado:             { color: 'bg-gray-100 text-gray-500',    labelKey: 'homologationChecklist.statusCanceled' },
+  cancelado:             { color: 'bg-gray-100 text-gray-600 dark:text-gray-300',    labelKey: 'homologationChecklist.statusCanceled' },
 }
 
 function ProgressBadge({ total, ok }: { total: number; ok: number }) {
@@ -89,7 +89,7 @@ function ProgressBadge({ total, ok }: { total: number; ok: number }) {
       <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
         <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-gray-500 font-medium">{ok}/{total} ({pct}%)</span>
+      <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">{ok}/{total} ({pct}%)</span>
     </div>
   )
 }
@@ -154,7 +154,7 @@ export default function HomologationChecklist() {
               <ClipboardCheck size={24} className="text-paver-blue" />
               {t('checklistTitle', { code: d.die_code || t('die') })}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
               {t('checklistMeta', { type: d.checklist_type, date: new Date(d.created_at).toLocaleDateString('es-ES'), creator: d.created_by_name })}
             </p>
           </div>
@@ -181,7 +181,7 @@ export default function HomologationChecklist() {
                   <span className={`text-xs font-bold px-2 py-0.5 rounded ${CATEGORY_COLORS[cat] || 'bg-gray-100'}`}>
                     {t(CATEGORY_LABELS[cat] || cat)}
                   </span>
-                  <span className="text-xs text-gray-400">{t('verifiedCount', { ok: catOk, total: catItems.length })}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">{t('verifiedCount', { ok: catOk, total: catItems.length })}</span>
                 </h3>
               </div>
               <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
@@ -201,12 +201,12 @@ export default function HomologationChecklist() {
                       const Icon = cfg.icon
                       return (
                         <tr key={item.id} className="border-b last:border-0 hover:bg-gray-50">
-                          <td className="px-4 py-2.5 text-gray-400 font-mono text-xs">{item.item_number}</td>
+                          <td className="px-4 py-2.5 text-gray-500 dark:text-gray-400 font-mono text-xs">{item.item_number}</td>
                           <td className="px-4 py-2.5">
                             <div className="font-medium text-gray-700">{item.description}</div>
-                            {item.notes && <div className="text-xs text-gray-400 mt-0.5">{item.notes}</div>}
+                            {item.notes && <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{item.notes}</div>}
                           </td>
-                          <td className="px-4 py-2.5 text-xs text-gray-500">{item.specification || '-'}</td>
+                          <td className="px-4 py-2.5 text-xs text-gray-600 dark:text-gray-300">{item.specification || '-'}</td>
                           <td className="px-4 py-2.5">
                             {d.status === 'en_curso' ? (
                               <select
@@ -227,10 +227,10 @@ export default function HomologationChecklist() {
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-2.5 text-xs text-gray-500">
+                          <td className="px-4 py-2.5 text-xs text-gray-600 dark:text-gray-300">
                             {item.verified_by_name || '-'}
                             {item.verified_at && (
-                              <div className="text-[10px] text-gray-400">
+                              <div className="text-[10px] text-gray-500 dark:text-gray-400">
                                 {new Date(item.verified_at).toLocaleDateString('es-ES')}
                               </div>
                             )}
@@ -293,7 +293,7 @@ export default function HomologationChecklist() {
             <ClipboardCheck size={24} className="text-paver-blue" />
             {t('homologation.title')}
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
             {t('subtitle')}
           </p>
         </div>
@@ -322,7 +322,7 @@ export default function HomologationChecklist() {
           <h3 className="font-semibold text-gray-700 mb-3">{t('createChecklistTitle')}</h3>
           <div className="flex items-end gap-3">
             <div className="flex-1">
-              <label className="block text-xs text-gray-500 mb-1">{t('dieIdLabel')}</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('dieIdLabel')}</label>
               <input
                 type="text"
                 value={newDieId}
@@ -356,8 +356,8 @@ export default function HomologationChecklist() {
       ) : list.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-xl border">
           <FileCheck size={48} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-gray-500">{t('noChecklists')}</p>
-          <p className="text-xs text-gray-400 mt-1">{t('noChecklistsHint')}</p>
+          <p className="text-gray-600 dark:text-gray-300">{t('noChecklists')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t('noChecklistsHint')}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -381,7 +381,7 @@ export default function HomologationChecklist() {
                       {t(statusBadge.labelKey)}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                     {cl.checklist_type} | {cl.created_by_name || 'N/A'} | {new Date(cl.created_at).toLocaleDateString('es-ES')}
                   </p>
                 </div>

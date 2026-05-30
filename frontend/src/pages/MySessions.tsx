@@ -88,7 +88,7 @@ export default function MySessions() {
         <PageHeader
           onBack={() => navigate(-1)}
           title={<span className="flex items-center gap-2 text-xl font-bold text-white"><Shield className="w-6 h-6 text-blue-400" /> Mis sesiones</span>}
-          subtitle={<span className="text-gray-400">Historial accesos · GDPR Art. 14 · TISAX L4 · {user?.email}</span>}
+          subtitle={<span className="text-gray-500 dark:text-gray-400">Historial accesos · GDPR Art. 14 · TISAX L4 · {user?.email}</span>}
           actions={
             <button
               onClick={fetchSessions}
@@ -120,13 +120,13 @@ export default function MySessions() {
         {/* Tabla de sesiones */}
         {data && (
           <>
-            <div className="mb-3 text-xs text-gray-500">
+            <div className="mb-3 text-xs text-gray-600 dark:text-gray-300">
               Mostrando {data.total} acceso{data.total !== 1 ? 's' : ''} (max. 30)
             </div>
             <div className="overflow-x-auto rounded-xl border border-gray-800">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-900 text-gray-400 text-xs uppercase tracking-wider">
+                  <tr className="bg-gray-900 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider">
                     <th className="px-4 py-3 text-left">Fecha y hora</th>
                     <th className="px-4 py-3 text-left">
                       <span className="flex items-center gap-1">
@@ -142,7 +142,7 @@ export default function MySessions() {
                 <tbody className="divide-y divide-gray-800">
                   {data.sessions.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-600 dark:text-gray-300">
                         No hay registros de acceso todavia
                       </td>
                     </tr>
@@ -160,7 +160,7 @@ export default function MySessions() {
                       <td className="px-4 py-3 text-gray-300 font-mono text-xs whitespace-nowrap">
                         {s.ip_address}
                       </td>
-                      <td className="px-4 py-3 text-gray-400 text-xs">
+                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                         {parseDevice(s.user_agent)}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -176,7 +176,7 @@ export default function MySessions() {
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-500 text-xs">
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300 text-xs">
                         {s.failure_reason || '—'}
                       </td>
                     </tr>

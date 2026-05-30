@@ -40,7 +40,7 @@ export default function ProcurementDashboard() {
         <ShoppingCart className="text-blue-600" size={28} />
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('procurement.title')}</h1>
-          <p className="text-sm text-gray-500">{t('procurement.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('procurement.subtitle')}</p>
         </div>
       </div>
 
@@ -49,7 +49,7 @@ export default function ProcurementDashboard() {
         {tabs.map(tb => (
           <button key={tb.key} onClick={() => setTab(tb.key)}
             className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              tab === tb.key ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
+              tab === tb.key ? 'bg-blue-50 text-blue-700 border-b-2 border-blue-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}>
             {tb.icon} {tb.label}
           </button>
@@ -166,7 +166,7 @@ export default function ProcurementDashboard() {
                 </tr>
               ))}
               {(receipts.data?.receipts ?? []).length === 0 && (
-                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-400">{t('procurement.noReceipts')}</td></tr>
+                <tr><td colSpan={5} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('procurement.noReceipts')}</td></tr>
               )}
             </tbody>
           </table>
@@ -201,7 +201,7 @@ export default function ProcurementDashboard() {
                 </tr>
               ))}
               {(formulas.data?.formulas ?? []).length === 0 && (
-                <tr><td colSpan={8} className="px-3 py-8 text-center text-gray-400">{t('procurement.noFormulas')}</td></tr>
+                <tr><td colSpan={8} className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">{t('procurement.noFormulas')}</td></tr>
               )}
             </tbody>
           </table>

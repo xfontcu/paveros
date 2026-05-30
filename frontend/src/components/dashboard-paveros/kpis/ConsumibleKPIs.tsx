@@ -63,8 +63,8 @@ function StatCard({
   return (
     <div className={`rounded-xl border bg-gradient-to-br p-4 ${colorsMap[color] ?? colorsMap.blue} ${alerta ? 'ring-1 ring-red-500/50' : ''}`}>
       <div className="flex items-center gap-3">
-        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-400'} />
-        <span className="text-sm text-gray-400">{label}</span>
+        <Icon size={20} className={iconColorsMap[color] ?? 'text-gray-500 dark:text-gray-400'} />
+        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
         {alerta && <AlertTriangle size={14} className="text-red-400 ml-auto" />}
       </div>
       <div className="mt-2 text-2xl font-bold text-white">{value}</div>
@@ -144,7 +144,7 @@ export default function ConsumibleKPIs() {
             <h2 className="text-lg font-bold text-white">
               {t('paveros.consumible.titulo', 'Consumibles')}
             </h2>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               {t('paveros.consumible.subtitulo',
                 'Directos (lote fabricante) + Indirectos (lote compra) — ADR-004 §5, §8')}
             </p>
@@ -214,7 +214,7 @@ export default function ConsumibleKPIs() {
             <p className="text-2xl font-bold text-white mt-1">
               {lotes.filter(l => l.subtipo === 'directo').length}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
               {t('paveros.consumible.directosDesc', 'Con trazabilidad lote certificado fabricante')}
             </p>
           </div>
@@ -225,7 +225,7 @@ export default function ConsumibleKPIs() {
             <p className="text-2xl font-bold text-white mt-1">
               {lotes.filter(l => l.subtipo === 'indirecto').length}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">
               {t('paveros.consumible.indirectosDesc', 'Referenciados por número de pedido interno')}
             </p>
           </div>
@@ -272,22 +272,22 @@ export default function ConsumibleKPIs() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-gray-800 bg-gray-900/70">
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.consumible.colCodigo', 'Código')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.consumible.colDescripcion', 'Descripción')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.consumible.colTipo', 'Tipo')}
                     </th>
-                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-left px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.consumible.colEstado', 'Estado')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase hidden md:table-cell">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase hidden md:table-cell">
                       {t('paveros.consumible.colStock', 'Stock')}
                     </th>
-                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-400 uppercase">
+                    <th className="text-right px-4 py-3 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                       {t('paveros.consumible.colCaducidad', 'Caducidad')}
                     </th>
                   </tr>
@@ -324,7 +324,7 @@ export default function ConsumibleKPIs() {
                             <span className={
                               esCaducado ? 'text-red-400 font-medium' :
                               esUrgente ? 'text-yellow-400 font-medium' :
-                              'text-gray-400'
+                              'text-gray-500 dark:text-gray-400'
                             }>
                               {esCaducado
                                 ? t('paveros.consumible.caducado', 'CADUCADO')
@@ -343,7 +343,7 @@ export default function ConsumibleKPIs() {
                   })}
                   {lotesFiltrados.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="text-center py-8 text-gray-500">
+                      <td colSpan={6} className="text-center py-8 text-gray-600 dark:text-gray-300">
                         {t('paveros.consumible.sinResultados', 'No hay lotes con estos filtros')}
                       </td>
                     </tr>

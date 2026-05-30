@@ -77,7 +77,7 @@ function DocStatusIcon({ status }: { status: string }) {
   if (status === 'approved') return <CheckCircle2 size={14} className="text-green-400" />
   if (status === 'rejected') return <AlertTriangle size={14} className="text-red-400" />
   if (status === 'pending') return <Clock size={14} className="text-yellow-400" />
-  return <FileText size={14} className="text-gray-500" />
+  return <FileText size={14} className="text-gray-600 dark:text-gray-300" />
 }
 
 function TreeNode({ doc, depth = 0 }: { doc: CascadeDocument; depth?: number }) {
@@ -96,7 +96,7 @@ function TreeNode({ doc, depth = 0 }: { doc: CascadeDocument; depth?: number }) 
         {/* Expand toggle */}
         <button
           onClick={() => setExpanded(!expanded)}
-          className="text-gray-400 hover:text-gray-200 flex-shrink-0"
+          className="text-gray-500 dark:text-gray-400 hover:text-gray-200 flex-shrink-0"
         >
           {hasChildren ? (
             expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />
@@ -121,7 +121,7 @@ function TreeNode({ doc, depth = 0 }: { doc: CascadeDocument; depth?: number }) 
         </button>
 
         {/* Level badge */}
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-700 text-gray-400 flex-shrink-0">
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-700 text-gray-500 dark:text-gray-400 flex-shrink-0">
           L{doc.cascade_level}
         </span>
 
@@ -132,7 +132,7 @@ function TreeNode({ doc, depth = 0 }: { doc: CascadeDocument; depth?: number }) 
 
         {/* Approved info */}
         {doc.approved_at && (
-          <span className="text-[10px] text-gray-500 flex-shrink-0">
+          <span className="text-[10px] text-gray-600 dark:text-gray-300 flex-shrink-0">
             {new Date(doc.approved_at).toLocaleDateString('es-ES')}
           </span>
         )}
@@ -141,7 +141,7 @@ function TreeNode({ doc, depth = 0 }: { doc: CascadeDocument; depth?: number }) 
       {/* Body data expansion */}
       {showBody && doc.body_data && (
         <div
-          className="bg-gray-900/60 border border-gray-700/40 rounded-lg p-3 mb-1 text-xs text-gray-400 font-mono overflow-x-auto"
+          className="bg-gray-900/60 border border-gray-700/40 rounded-lg p-3 mb-1 text-xs text-gray-500 dark:text-gray-400 font-mono overflow-x-auto"
           style={{ marginLeft: depth * 16 + 16 }}
         >
           <pre className="whitespace-pre-wrap">{JSON.stringify(doc.body_data, null, 2)}</pre>
@@ -161,7 +161,7 @@ function ProgressBar({ label, current, total }: { label: string; current: number
   return (
     <div className="flex-1">
       <div className="flex justify-between text-xs mb-1">
-        <span className="text-gray-400">{label}</span>
+        <span className="text-gray-500 dark:text-gray-400">{label}</span>
         <span className="text-gray-300 font-medium">{current}/{total} ({pct}%)</span>
       </div>
       <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
@@ -185,7 +185,7 @@ export default function CascadeTreeView({ entityType, entityId }: { entityType: 
     return (
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 flex items-center justify-center">
         <Loader2 className="animate-spin text-[#c8a96e]" size={24} />
-        <span className="ml-2 text-sm text-gray-400">Cargando cascada documental...</span>
+        <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">Cargando cascada documental...</span>
       </div>
     )
   }
@@ -194,7 +194,7 @@ export default function CascadeTreeView({ entityType, entityId }: { entityType: 
     return (
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 text-center">
         <GitBranch size={40} className="mx-auto mb-3 text-gray-600" />
-        <p className="text-gray-500 text-sm">Sin cadena documental para esta entidad</p>
+        <p className="text-gray-600 dark:text-gray-300 text-sm">Sin cadena documental para esta entidad</p>
       </div>
     )
   }
@@ -230,7 +230,7 @@ export default function CascadeTreeView({ entityType, entityId }: { entityType: 
         {Object.entries(LEVEL_LABELS).map(([lvl, label]) => (
           <span
             key={lvl}
-            className={`text-[10px] px-2 py-0.5 rounded border-l-2 ${LEVEL_COLORS[Number(lvl)]} bg-gray-800/50 border border-gray-700/50 text-gray-400`}
+            className={`text-[10px] px-2 py-0.5 rounded border-l-2 ${LEVEL_COLORS[Number(lvl)]} bg-gray-800/50 border border-gray-700/50 text-gray-500 dark:text-gray-400`}
           >
             L{lvl}: {label}
           </span>
@@ -240,7 +240,7 @@ export default function CascadeTreeView({ entityType, entityId }: { entityType: 
       {/* Tree */}
       <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4 space-y-1">
         {flatDocs.length === 0 ? (
-          <p className="text-center text-sm text-gray-500 py-4">Sin documentos en la cascada</p>
+          <p className="text-center text-sm text-gray-600 dark:text-gray-300 py-4">Sin documentos en la cascada</p>
         ) : (
           flatDocs.map(doc => <TreeNode key={doc.id} doc={doc} />)
         )}

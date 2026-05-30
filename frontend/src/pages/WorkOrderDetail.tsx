@@ -98,7 +98,7 @@ export default function WorkOrderDetail() {
   }
 
   const w = wo as Record<string, unknown> | undefined
-  if (!w) return <div className="text-center py-12 text-gray-400">{t('workOrder.notFound')}</div>
+  if (!w) return <div className="text-center py-12 text-gray-500 dark:text-gray-400">{t('workOrder.notFound')}</div>
 
   const status = String(w.status)
   const allowed = VALID_TRANSITIONS[status] || []
@@ -228,7 +228,7 @@ export default function WorkOrderDetail() {
                 'flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap',
                 activeTab === tb.key
                   ? 'bg-white text-paver-blue shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
               )}
             >
               <Icon size={14} />
@@ -291,15 +291,15 @@ function TabGeneral({ w, status }: { w: Record<string, unknown>; comps: Array<Re
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card title={t('workOrderDetail.orderInformation', 'Información de la Orden')} icon={<ClipboardList size={18} />}>
           <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.number', 'Número')}</dt><dd className="font-medium text-gray-800 font-mono">{String(w.wo_number)}</dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.type', 'Tipo')}</dt><dd className="font-medium text-gray-800">{getTypeLabel(String(w.maintenance_type))}</dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.priority', 'Prioridad')}</dt><dd className="font-medium text-gray-800">{String(w.priority)} - {getPriorityLabel(Number(w.priority))}</dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.die', 'Troquel')}</dt><dd><EntityLink type="die" id={String(w.die_id || '')} label={String(w.die_number || '')} fallback={t('workOrderDetail.noDie', 'Sin troquel')} /></dd></div>
-            {w.of_number ? <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.parentOf', 'OF Padre')}</dt><dd><EntityLink type="manufacturing-order" id={String(w.of_id || '')} label={String(w.of_number || '')} /></dd></div> : null}
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.assignedTo', 'Asignado a')}</dt><dd><EntityLink type="staff" id={w.assigned_to as string} label={w.assigned_to_name as string} fallback={t('workOrderDetail.unassigned', 'Sin asignar')} /></dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.scheduledDate', 'Fecha programada')}</dt><dd className="font-medium text-gray-800">{w.scheduled_date ? new Date(String(w.scheduled_date)).toLocaleDateString('es-ES') : '-'}</dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.start', 'Inicio')}</dt><dd className="font-medium text-gray-800">{w.started_at ? new Date(String(w.started_at)).toLocaleString('es-ES') : '-'}</dd></div>
-            <div><dt className="text-gray-500 text-xs">{t('workOrderDetail.end', 'Fin')}</dt><dd className="font-medium text-gray-800">{w.completed_at ? new Date(String(w.completed_at)).toLocaleString('es-ES') : '-'}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.number', 'Número')}</dt><dd className="font-medium text-gray-800 font-mono">{String(w.wo_number)}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.type', 'Tipo')}</dt><dd className="font-medium text-gray-800">{getTypeLabel(String(w.maintenance_type))}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.priority', 'Prioridad')}</dt><dd className="font-medium text-gray-800">{String(w.priority)} - {getPriorityLabel(Number(w.priority))}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.die', 'Troquel')}</dt><dd><EntityLink type="die" id={String(w.die_id || '')} label={String(w.die_number || '')} fallback={t('workOrderDetail.noDie', 'Sin troquel')} /></dd></div>
+            {w.of_number ? <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.parentOf', 'OF Padre')}</dt><dd><EntityLink type="manufacturing-order" id={String(w.of_id || '')} label={String(w.of_number || '')} /></dd></div> : null}
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.assignedTo', 'Asignado a')}</dt><dd><EntityLink type="staff" id={w.assigned_to as string} label={w.assigned_to_name as string} fallback={t('workOrderDetail.unassigned', 'Sin asignar')} /></dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.scheduledDate', 'Fecha programada')}</dt><dd className="font-medium text-gray-800">{w.scheduled_date ? new Date(String(w.scheduled_date)).toLocaleDateString('es-ES') : '-'}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.start', 'Inicio')}</dt><dd className="font-medium text-gray-800">{w.started_at ? new Date(String(w.started_at)).toLocaleString('es-ES') : '-'}</dd></div>
+            <div><dt className="text-gray-600 dark:text-gray-300 text-xs">{t('workOrderDetail.end', 'Fin')}</dt><dd className="font-medium text-gray-800">{w.completed_at ? new Date(String(w.completed_at)).toLocaleString('es-ES') : '-'}</dd></div>
           </dl>
         </Card>
 
@@ -330,7 +330,7 @@ function TabGeneral({ w, status }: { w: Record<string, unknown>; comps: Array<Re
                   isCancelled && isActive ? 'bg-red-100 text-red-700' :
                   isActive ? 'bg-paver-blue text-white' :
                   isPast ? 'bg-green-100 text-green-700' :
-                  'bg-gray-100 text-gray-400'
+                  'bg-gray-100 text-gray-500 dark:text-gray-400'
                 )}>
                   {statusLabelMap[s] || s}
                 </div>
@@ -561,7 +561,7 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
       {/* Operations table */}
       <Card title={`${t('workOrderDetail.phasesOperations', 'Fases / Operaciones')} (${ops.length})`} icon={<Cog size={18} />}>
         {ops.length === 0 ? (
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             <Cog size={32} className="mx-auto mb-2 opacity-50" />
             <p className="text-sm">{t('workOrderDetail.noPhases', 'Sin fases registradas')}</p>
             {isEditable && <p className="text-xs mt-1">{t('workOrderDetail.useTemplateHint', 'Usa "Aplicar Plantilla" para cargar fases automaticamente')}</p>}
@@ -571,13 +571,13 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-left">
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs w-10">#</th>
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs">{t('workOrderDetail.phase', 'Fase')}</th>
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs">{t('workOrderDetail.machine', 'Maquina')}</th>
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs text-right">{t('workOrderDetail.estimatedMin', 'Est. (min)')}</th>
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs text-right">{t('workOrderDetail.actualMin', 'Real (min)')}</th>
-                  <th className="py-2 px-2 text-gray-500 font-medium text-xs">{t('workOrderDetail.status', 'Estado')}</th>
-                  {isEditable && <th className="py-2 px-2 text-gray-500 font-medium text-xs w-32">{t('workOrderDetail.actions', 'Acciónes')}</th>}
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs w-10">#</th>
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('workOrderDetail.phase', 'Fase')}</th>
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('workOrderDetail.machine', 'Maquina')}</th>
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs text-right">{t('workOrderDetail.estimatedMin', 'Est. (min)')}</th>
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs text-right">{t('workOrderDetail.actualMin', 'Real (min)')}</th>
+                  <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs">{t('workOrderDetail.status', 'Estado')}</th>
+                  {isEditable && <th className="py-2 px-2 text-gray-600 dark:text-gray-300 font-medium text-xs w-32">{t('workOrderDetail.actions', 'Acciónes')}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -589,14 +589,14 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
 
                   return (
                     <tr key={opId} className="border-b border-gray-50 hover:bg-gray-50/50">
-                      <td className="py-2 px-2 text-gray-400 font-mono text-xs">{Number(op.sequence_order || idx + 1)}</td>
+                      <td className="py-2 px-2 text-gray-500 dark:text-gray-400 font-mono text-xs">{Number(op.sequence_order || idx + 1)}</td>
                       <td className="py-2 px-2">
                         <div>
                           <span className="font-medium text-gray-800">{opName}</span>
                           {isNonDeletable && (
                             <span className="ml-1.5 px-1.5 py-0.5 rounded text-[10px] bg-purple-50 text-purple-600 font-medium">{t('workOrderDetail.mandatory', 'Obligatoria')}</span>
                           )}
-                          {op.notes ? <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{String(op.notes)}</p> : null}
+                          {op.notes ? <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-[200px]">{String(op.notes)}</p> : null}
                         </div>
                       </td>
                       <td className="py-2 px-2 text-xs text-gray-600">{String(op.machine_name || '-')}</td>
@@ -633,10 +633,10 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
                             <button onClick={() => handleStartEdit(op)} className="p-1 hover:bg-blue-50 rounded text-blue-500" title={t('workOrderDetail.edit')}>
                               <Cog size={14} />
                             </button>
-                            <button onClick={() => handleMoveUp(idx)} disabled={idx === 0} className="p-1 hover:bg-gray-100 rounded text-gray-400 disabled:opacity-30" title={t('workOrderDetail.moveUp')}>
+                            <button onClick={() => handleMoveUp(idx)} disabled={idx === 0} className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400 disabled:opacity-30" title={t('workOrderDetail.moveUp')}>
                               <ArrowUp size={14} />
                             </button>
-                            <button onClick={() => handleMoveDown(idx)} disabled={idx === ops.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-400 disabled:opacity-30" title={t('workOrderDetail.moveDown')}>
+                            <button onClick={() => handleMoveDown(idx)} disabled={idx === ops.length - 1} className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400 disabled:opacity-30" title={t('workOrderDetail.moveDown')}>
                               <ArrowDown size={14} />
                             </button>
                             {!isNonDeletable && opStatus !== 'completada' && (
@@ -656,7 +656,7 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
                   <td colSpan={3} className="py-2 px-2 text-sm text-gray-700">{t('workOrderDetail.total', 'Total')}</td>
                   <td className="py-2 px-2 text-right font-mono text-sm">{totalEstimated.toFixed(0)}</td>
                   <td className="py-2 px-2 text-right font-mono text-sm">{totalActual > 0 ? totalActual.toFixed(0) : '-'}</td>
-                  <td colSpan={isEditable ? 2 : 1} className="py-2 px-2 text-xs text-gray-500">
+                  <td colSpan={isEditable ? 2 : 1} className="py-2 px-2 text-xs text-gray-600 dark:text-gray-300">
                     {totalEstimated > 0 && `${(totalEstimated / 60).toFixed(1)} h estimadas`}
                   </td>
                 </tr>
@@ -709,9 +709,9 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
             <div className="flex items-start justify-between mb-4">
               <div>
                 <h3 className="text-lg font-semibold text-gray-800">{t('workOrderDetail.applyTemplate', 'Aplicar Plantilla de Mecanizado')}</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{t('workOrderDetail.applyTemplateHint', 'Las fases de la plantilla se copiarán en esta OT y serán editables')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{t('workOrderDetail.applyTemplateHint', 'Las fases de la plantilla se copiarán en esta OT y serán editables')}</p>
               </div>
-              <button onClick={() => setShowTemplateModal(false)} className="p-1 hover:bg-gray-100 rounded text-gray-400">
+              <button onClick={() => setShowTemplateModal(false)} className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400">
                 <X size={20} />
               </button>
             </div>
@@ -735,7 +735,7 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
 
               {/* EntityLink to template */}
               {selectedTemplateId && (
-                <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
                   <span>{t('workOrderDetail.viewTemplate', 'Ver plantilla')}:</span>
                   <EntityLink
                     type="machining-template"
@@ -753,7 +753,7 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
                     <span className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
                       {t('workOrderDetail.templatePhasePreview', 'Fases que se copiarán')}
                     </span>
-                    <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
                       <Clock size={11} />
                       {((selectedTemplateDetail as Record<string, unknown>).phases as Array<Record<string, unknown>>)
                         .reduce((s, p) => s + Number(p.estimated_minutes || 0), 0)} min
@@ -762,14 +762,14 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
                   <div className="divide-y divide-gray-100 max-h-48 overflow-y-auto">
                     {((selectedTemplateDetail as Record<string, unknown>).phases as Array<Record<string, unknown>>).map((phase, idx) => (
                       <div key={idx} className="px-3 py-2 flex items-center gap-3 text-sm">
-                        <span className="text-gray-400 w-5 text-right font-mono text-xs">{String(phase.phase_order || idx + 1)}</span>
+                        <span className="text-gray-500 dark:text-gray-400 w-5 text-right font-mono text-xs">{String(phase.phase_order || idx + 1)}</span>
                         <span className="text-gray-800 flex-1">{String(phase.phase_name || '')}</span>
                         {!!phase.is_mandatory && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-50 text-purple-600 font-medium">
                             {t('workOrderDetail.mandatory', 'Obligatoria')}
                           </span>
                         )}
-                        <span className="text-xs text-gray-400 whitespace-nowrap">
+                        <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                           {String(phase.estimated_minutes || 0)} min
                         </span>
                       </div>
@@ -849,7 +849,7 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
   if (!s) {
     return (
       <Card title={t('workOrderDetail.maintenanceSheet', 'Hoja de Mantenimiento')} icon={<Wrench size={18} />}>
-        <p className="text-sm text-gray-400 text-center py-8">{t('workOrderDetail.failedLoadMaintenance', 'No se pudo cargar la hoja de mantenimiento')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-8">{t('workOrderDetail.failedLoadMaintenance', 'No se pudo cargar la hoja de mantenimiento')}</p>
       </Card>
     )
   }
@@ -940,30 +940,30 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
       <Card title={`${t('workOrderDetail.die', 'Troquel')} ${String(s.die_number)} — ${t('workOrderDetail.maintenanceSheet', 'Hoja de Mantenimiento')}`} icon={<Wrench size={18} />}>
         <div className="flex flex-wrap gap-4 mb-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">{t('workOrderDetail.woLabel', 'OT')}:</span>
+            <span className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.woLabel', 'OT')}:</span>
             <span className="text-sm font-mono font-medium text-gray-800">{String(s.wo_number)}</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">{t('workOrderDetail.status', 'Estado')}:</span>
+            <span className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.status', 'Estado')}:</span>
             <Badge value={status} type="wo-status" />
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3" data-tour="maint-summary">
           <div className="bg-gray-50 rounded-lg p-3 text-center">
             <p className="text-2xl font-bold text-gray-800">{totalComps}</p>
-            <p className="text-xs text-gray-500">{t('workOrderDetail.positions', 'Posiciónes')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.positions', 'Posiciónes')}</p>
           </div>
           <div className="bg-green-50 rounded-lg p-3 text-center">
             <p className="text-2xl font-bold text-green-700">{withInstance}</p>
-            <p className="text-xs text-gray-500">{t('workOrderDetail.withInstalledPiece', 'Con pieza montada')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.withInstalledPiece', 'Con pieza montada')}</p>
           </div>
           <div className={clsx('rounded-lg p-3 text-center', withoutInstance > 0 ? 'bg-red-50' : 'bg-gray-50')}>
-            <p className={clsx('text-2xl font-bold', withoutInstance > 0 ? 'text-red-700' : 'text-gray-400')}>{withoutInstance}</p>
-            <p className="text-xs text-gray-500">{t('workOrderDetail.withoutPiece', 'Sin pieza')}</p>
+            <p className={clsx('text-2xl font-bold', withoutInstance > 0 ? 'text-red-700' : 'text-gray-500 dark:text-gray-400')}>{withoutInstance}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.withoutPiece', 'Sin pieza')}</p>
           </div>
           <div className="bg-blue-50 rounded-lg p-3 text-center">
             <p className="text-2xl font-bold text-blue-700">{totalActions}</p>
-            <p className="text-xs text-gray-500">{t('workOrderDetail.actionsPerformed', 'Acciónes realizadas')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderDetail.actionsPerformed', 'Acciónes realizadas')}</p>
           </div>
         </div>
       </Card>
@@ -1023,18 +1023,18 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
                       {/* Identificacion */}
                       <div className="flex items-center gap-3 flex-wrap">
                         <div>
-                          <span className="text-[10px] uppercase tracking-wider text-gray-400">{t('workOrderDetail.barcode', 'Código barras')}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('workOrderDetail.barcode', 'Código barras')}</span>
                           <p className="text-sm font-mono font-bold text-gray-900">{String(comp.barcode_id)}</p>
                         </div>
                         {comp.manufacturing_batch != null && (
                           <div>
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400">{t('workOrderDetail.batch', 'Lote')}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('workOrderDetail.batch', 'Lote')}</span>
                             <p className="text-sm font-mono font-semibold text-indigo-700">{String(comp.manufacturing_batch)}</p>
                           </div>
                         )}
                         {comp.serial_number != null && (
                           <div>
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400">{t('workOrderDetail.serialNumber', 'N/S')}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400">{t('workOrderDetail.serialNumber', 'N/S')}</span>
                             <p className="text-sm font-mono text-gray-700">{String(comp.serial_number)}</p>
                           </div>
                         )}
@@ -1043,30 +1043,30 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {currentLen != null && (
                           <div className={clsx('rounded-md px-2 py-1.5', nearLengthLimit ? 'bg-red-50 border border-red-200' : 'bg-white border border-gray-200')}>
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400 block">{t('workOrderDetail.length', 'Longitud')}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 block">{t('workOrderDetail.length', 'Longitud')}</span>
                             <span className={clsx('text-sm font-bold', nearLengthLimit ? 'text-red-700' : 'text-gray-800')}>
                               {currentLen.toFixed(2)} mm
                             </span>
                             {minSafeLen != null && (
-                              <span className="text-[10px] text-gray-400 block">min: {minSafeLen.toFixed(2)}</span>
+                              <span className="text-[10px] text-gray-500 dark:text-gray-400 block">min: {minSafeLen.toFixed(2)}</span>
                             )}
                           </div>
                         )}
                         <div className={clsx('rounded-md px-2 py-1.5', nearRegrindLimit ? 'bg-red-50 border border-red-200' : 'bg-white border border-gray-200')}>
-                          <span className="text-[10px] uppercase tracking-wider text-gray-400 block">{t('workOrderDetail.sharpened', 'Afilados')}</span>
+                          <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 block">{t('workOrderDetail.sharpened', 'Afilados')}</span>
                           <span className={clsx('text-sm font-bold', nearRegrindLimit ? 'text-red-700' : 'text-gray-800')}>
                             {regrindCount}{maxRegrinds != null ? ` / ${maxRegrinds}` : ''}
                           </span>
                         </div>
                         {comp.total_strokes != null && (
                           <div className="bg-white border border-gray-200 rounded-md px-2 py-1.5">
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400 block">{t('workOrderDetail.strokes', 'Golpes')}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 block">{t('workOrderDetail.strokes', 'Golpes')}</span>
                             <span className="text-sm font-bold text-gray-800">{Number(comp.total_strokes).toLocaleString('es-ES')}</span>
                           </div>
                         )}
                         {comp.installed_at != null && (
                           <div className="bg-white border border-gray-200 rounded-md px-2 py-1.5">
-                            <span className="text-[10px] uppercase tracking-wider text-gray-400 block">{t('workOrderDetail.installed', 'Montado')}</span>
+                            <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 block">{t('workOrderDetail.installed', 'Montado')}</span>
                             <span className="text-xs text-gray-700">{new Date(String(comp.installed_at)).toLocaleDateString('es-ES')}</span>
                           </div>
                         )}
@@ -1115,11 +1115,11 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
                           {actionLabels[String(a.action_type)] || String(a.action_type)}
                         </span>
                         {a.notes != null && (
-                          <span className="text-xs text-gray-500 italic truncate max-w-[200px]" title={t('workOrderDetail.notes', String(a.notes) || 'Notas')}>
+                          <span className="text-xs text-gray-600 dark:text-gray-300 italic truncate max-w-[200px]" title={t('workOrderDetail.notes', String(a.notes) || 'Notas')}>
                             — {String(a.notes)}
                           </span>
                         )}
-                        <span className="ml-auto text-xs text-gray-400 whitespace-nowrap flex items-center gap-1">
+                        <span className="ml-auto text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap flex items-center gap-1">
                           {a.created_by_name != null && <EntityLink type="staff" id={a.created_by as string} label={String(a.created_by_name)} showIcon={false} className="text-xs" />}
                           {a.created_at != null && (
                             <span>· {new Date(String(a.created_at)).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
@@ -1150,7 +1150,7 @@ function TabMantenimiento({ woId, status }: { woId: string; status: string }) {
 
       {components.length === 0 && (
         <Card>
-          <div className="text-center py-8 text-gray-400">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             <Wrench size={32} className="mx-auto mb-2 opacity-50" />
             <p className="text-sm">{t('workOrderDetail.noDieComponents', 'Este troquel no tiene componentes definidos')}</p>
           </div>
@@ -1294,7 +1294,7 @@ function TabPersonal({ w, comps }: { w: Record<string, unknown>; comps: Array<Re
   return (
     <Card title={`${t('workOrderDetail.staff', 'Personal')} (${personnel.length})`} icon={<Users size={18} />}>
       {personnel.length === 0 ? (
-        <div className="text-center py-8 text-gray-400">
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">
           <Users size={32} className="mx-auto mb-2 opacity-50" />
           <p className="text-sm">{t('workOrderDetail.noStaffAssigned', 'Sin personal asignado')}</p>
         </div>
@@ -1307,9 +1307,9 @@ function TabPersonal({ w, comps }: { w: Record<string, unknown>; comps: Array<Re
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-800 truncate">{p.name}</p>
-                <p className="text-xs text-gray-500">{p.role}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300">{p.role}</p>
               </div>
-              <span className="text-xs text-gray-400">{p.source}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{p.source}</span>
             </div>
           ))}
         </div>
@@ -1319,7 +1319,7 @@ function TabPersonal({ w, comps }: { w: Record<string, unknown>; comps: Array<Re
       {personnel.length > 0 && (
         <div className="mt-4 pt-4 border-t border-gray-100">
           <div className="flex justify-between text-sm">
-            <span className="text-gray-500">{t('workOrderDetail.totalLaborHours', 'Horas trabajo total')}</span>
+            <span className="text-gray-600 dark:text-gray-300">{t('workOrderDetail.totalLaborHours', 'Horas trabajo total')}</span>
             <span className="font-semibold text-gray-800">{Number(w.total_labor_hours || 0).toFixed(1)} h</span>
           </div>
         </div>
@@ -1379,7 +1379,7 @@ function CostRow({ label, hours, cost, icon }: { label: string; hours?: number; 
       </div>
       <div className="text-right">
         {hours != null && hours > 0 && (
-          <span className="text-xs text-gray-400 mr-3">{hours.toFixed(1)} h</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 mr-3">{hours.toFixed(1)} h</span>
         )}
         <span className="text-sm font-medium text-gray-800">{cost.toFixed(2)} EUR</span>
       </div>
@@ -1451,7 +1451,7 @@ function TabTrazabilidad({ w, status }: { w: Record<string, unknown>; status: st
             </button>
           )}
           {!w.die_id && !w.of_id && (
-            <p className="text-sm text-gray-400">{t('workOrderDetail.noRelatedLinks', 'Sin enlaces relacionados')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('workOrderDetail.noRelatedLinks', 'Sin enlaces relacionados')}</p>
           )}
         </div>
       </Card>
@@ -1459,7 +1459,7 @@ function TabTrazabilidad({ w, status }: { w: Record<string, unknown>; status: st
       {/* Timeline */}
       <Card title={t('workOrderDetail.eventTimeline', 'Timeline de Eventos')} icon={<Calendar size={18} />}>
         {events.length === 0 ? (
-          <p className="text-sm text-gray-400 text-center py-4">{t('workOrderDetail.noEventsRecorded', 'Sin eventos registrados')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">{t('workOrderDetail.noEventsRecorded', 'Sin eventos registrados')}</p>
         ) : (
           <div className="relative">
             <div className="absolute left-3 top-2 bottom-2 w-0.5 bg-gray-200" />
@@ -1468,14 +1468,14 @@ function TabTrazabilidad({ w, status }: { w: Record<string, unknown>; status: st
                 <div key={idx} className="flex items-start gap-3 relative">
                   <div className={clsx(
                     'w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 z-10',
-                    idx === events.length - 1 ? 'bg-paver-blue text-white' : 'bg-gray-200 text-gray-500'
+                    idx === events.length - 1 ? 'bg-paver-blue text-white' : 'bg-gray-200 text-gray-600 dark:text-gray-300'
                   )}>
                     <div className="w-2 h-2 rounded-full bg-current" />
                   </div>
                   <div className="flex-1 min-w-0 pb-1">
                     <p className="text-sm font-medium text-gray-800">{ev.label}</p>
-                    {ev.detail && <p className="text-xs text-gray-500">{ev.detail}</p>}
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    {ev.detail && <p className="text-xs text-gray-600 dark:text-gray-300">{ev.detail}</p>}
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                       {new Date(ev.date).toLocaleString('es-ES', {
                         day: '2-digit', month: 'short', year: 'numeric',
                         hour: '2-digit', minute: '2-digit',
@@ -1527,9 +1527,9 @@ function EditOperationModal({
         <div className="flex items-start justify-between mb-6">
           <div>
             <h2 className="text-2xl font-semibold text-gray-800">{t('workOrderDetail.editPhaseTitle')}</h2>
-            <p className="text-sm text-gray-500 mt-1">{t('workOrderDetail.editPhaseSubtitle')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{t('workOrderDetail.editPhaseSubtitle')}</p>
           </div>
-          <button onClick={onCancel} className="p-1 hover:bg-gray-100 rounded text-gray-400">
+          <button onClick={onCancel} className="p-1 hover:bg-gray-100 rounded text-gray-500 dark:text-gray-400">
             <X size={24} />
           </button>
         </div>
@@ -1557,7 +1557,7 @@ function EditOperationModal({
                 placeholder="120"
               />
               {editForm.estimated_minutes ? (
-                <p className="text-xs text-gray-500 mt-1">{(Number(editForm.estimated_minutes) / 60).toFixed(1)}{t('workOrderDetail.hoursApprox')}</p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{(Number(editForm.estimated_minutes) / 60).toFixed(1)}{t('workOrderDetail.hoursApprox')}</p>
               ) : null}
             </div>
 
@@ -1627,7 +1627,7 @@ function EditOperationModal({
 
           {operation && operation.created_at ? (
             <div className="border-t pt-4">
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {`${t('workOrderDetail.createdAt')} ${new Date(String(operation.created_at)).toLocaleDateString('es-ES')} ${new Date(String(operation.created_at)).toLocaleTimeString('es-ES')}`}
               </p>
             </div>

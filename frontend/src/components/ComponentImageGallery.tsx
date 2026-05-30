@@ -131,7 +131,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
           <Image size={16} className="text-paver-blue" />
           <span className="text-sm font-semibold text-gray-700">
             {t('images.gallery', 'Imagenes')}
-            {entityLabel && <span className="ml-1 font-normal text-gray-500">({entityLabel})</span>}
+            {entityLabel && <span className="ml-1 font-normal text-gray-600 dark:text-gray-300">({entityLabel})</span>}
           </span>
           <Badge value={String(images.length)} />
         </div>
@@ -177,7 +177,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
             />
             {uploading && <span className="text-xs text-blue-600 animate-pulse">Subiendo...</span>}
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-600 dark:text-gray-300">
             JPG, PNG, GIF, WebP, SVG. Max 20MB. SHA-256 anti-duplicados.
           </p>
         </div>
@@ -185,7 +185,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
 
       {/* Loading */}
       {loading && (
-        <div className="text-center py-6 text-gray-400 text-sm">
+        <div className="text-center py-6 text-gray-500 dark:text-gray-400 text-sm">
           <div className="animate-spin w-5 h-5 border-2 border-gray-300 border-t-paver-blue rounded-full mx-auto mb-2" />
           {t('common.loading', 'Cargando...')}
         </div>
@@ -193,7 +193,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
 
       {/* Empty state */}
       {!loading && images.length === 0 && (
-        <div className="text-center py-8 text-gray-400">
+        <div className="text-center py-8 text-gray-500 dark:text-gray-400">
           <Camera size={32} className="mx-auto mb-2 opacity-40" />
           <p className="text-sm">{t('images.noImages', 'Sin imagenes')}</p>
           {!readOnly && (
@@ -315,7 +315,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-gray-800">{lightboxImage.file_name}</p>
-                  <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
+                  <div className="flex items-center gap-3 mt-1 text-xs text-gray-600 dark:text-gray-300">
                     <Badge value={imageTypeLabels[lightboxImage.image_type] || lightboxImage.image_type} />
                     <span>{(lightboxImage.file_size_bytes / 1024).toFixed(0)} KB</span>
                     <span>{lightboxImage.mime_type}</span>

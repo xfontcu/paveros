@@ -43,7 +43,7 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
         {kpis.map(k => (
           <div key={k.label} className="bg-gray-50 rounded-lg p-3 text-center">
-            <div className={`flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 ${k.color}`}>
+            <div className={`flex items-center justify-center gap-1 text-xs text-gray-600 dark:text-gray-300 mb-1 ${k.color}`}>
               {k.icon} {k.label}
             </div>
             <p className={`text-lg font-bold ${k.bold ? k.color : 'text-gray-800'}`}>
@@ -57,7 +57,7 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-gray-500 border-b">
+            <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
               <th className="py-2 pr-2">{t('manufacturingDetail.comp')}</th>
               <th className="py-2 pr-2">{t('manufacturingDetail.phase')}</th>
               <th className="py-2 pr-2">{t('common.status')}</th>
@@ -85,7 +85,7 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
                   </td>
                   <td className="py-2 pr-2">{p.phase_name}</td>
                   <td className="py-2 pr-2">
-                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ${phaseStatusColors[p.phase_status] || 'bg-gray-100 text-gray-500'}`}>
+                    <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ${phaseStatusColors[p.phase_status] || 'bg-gray-100 text-gray-600 dark:text-gray-300'}`}>
                       {p.phase_status === 'in_progress' ? t('manufacturingDetail.statusInProgress') :
                        p.phase_status === 'completed' ? t('manufacturingDetail.statusCompleted') :
                        p.phase_status === 'pending' ? t('manufacturingDetail.statusPending') :
@@ -93,10 +93,10 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
                       {hasActiveSessions && <span className="ml-1 w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse inline-block" />}
                     </span>
                   </td>
-                  <td className="py-2 pr-2 text-gray-500 max-w-[120px] truncate">
+                  <td className="py-2 pr-2 text-gray-600 dark:text-gray-300 max-w-[120px] truncate">
                     {p.operadores || '\u2014'}
                   </td>
-                  <td className="py-2 pr-2 text-right text-gray-500">{p.estimated_minutes ?? '\u2014'}</td>
+                  <td className="py-2 pr-2 text-right text-gray-600 dark:text-gray-300">{p.estimated_minutes ?? '\u2014'}</td>
                   <td className="py-2 pr-2 text-right">
                     <span className={varianceMin != null && varianceMin > 0 ? 'text-red-600 font-medium' : ''}>
                       {p.actual_minutes ?? '\u2014'}
@@ -123,7 +123,7 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
                       </button>
                     )}
                   </td>
-                  <td className="py-2 pr-2 text-right text-gray-500">
+                  <td className="py-2 pr-2 text-right text-gray-600 dark:text-gray-300">
                     {p.estimated_cost_eur != null && p.estimated_cost_eur > 0 ? p.estimated_cost_eur.toFixed(2) : '\u2014'}
                   </td>
                   <td className={`py-2 pr-2 text-right font-semibold ${
@@ -167,7 +167,7 @@ export default function OrderCostBreakdown({ ofId, costData, canWrite, checkinMu
           </tbody>
         </table>
         {phases.length === 0 && (
-          <p className="text-sm text-gray-400 text-center py-4">
+          <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">
             {t('manufacturingDetail.noPhaseCostData')}
           </p>
         )}

@@ -67,7 +67,7 @@ function CircularGauge({ value, target, label, size = 'sm' }: GaugeProps) {
           </span>
         </div>
       </div>
-      <span className={`text-gray-400 font-bold mt-1 ${isLarge ? 'text-xs' : 'text-[10px]'} uppercase tracking-wider`}>
+      <span className={`text-gray-500 dark:text-gray-400 font-bold mt-1 ${isLarge ? 'text-xs' : 'text-[10px]'} uppercase tracking-wider`}>
         {label}
       </span>
     </div>
@@ -98,7 +98,7 @@ export default function OEEGaugeCard({
 
   return (
     <div className="bg-gray-800 border border-gray-700 rounded-2xl p-5">
-      <h3 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-4">OEE</h3>
+      <h3 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">OEE</h3>
 
       <div className="flex items-center justify-center gap-6">
         {/* OEE Total (grande) */}
@@ -114,7 +114,7 @@ export default function OEEGaugeCard({
 
       {/* Sin datos */}
       {computedOEE === null && (
-        <p className="text-center text-xs text-gray-500 mt-3">Sin datos OEE disponibles</p>
+        <p className="text-center text-xs text-gray-600 dark:text-gray-300 mt-3">Sin datos OEE disponibles</p>
       )}
     </div>
   )

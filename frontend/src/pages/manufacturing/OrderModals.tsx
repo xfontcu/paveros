@@ -95,7 +95,7 @@ export function ConsumableModal({ form, setForm, onClose, onAdd, isPending }: Co
           </div>
         </div>
         {form.description && form.unit_cost_eur && (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
             Total: <strong>{(parseFloat(form.quantity || '0') * parseFloat(form.unit_cost_eur || '0')).toFixed(2)} EUR</strong>
           </p>
         )}
@@ -339,7 +339,7 @@ export function PreproductionModal({ data: ppData, onClose }: PreproductionModal
         {ppData.checks.length > 0 && (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-500 border-b">
+              <tr className="text-left text-gray-600 dark:text-gray-300 border-b">
                 <th className="py-2 pr-2">{t('manufacturingDetail.category')}</th>
                 <th className="py-2 pr-2">{t('manufacturingDetail.check')}</th>
                 <th className="py-2 pr-2">{t('common.status')}</th>
@@ -349,7 +349,7 @@ export function PreproductionModal({ data: ppData, onClose }: PreproductionModal
             <tbody>
               {ppData.checks.map((ck, i) => (
                 <tr key={i} className="border-b last:border-0">
-                  <td className="py-1.5 pr-2 text-gray-500">{catLabel[ck.category] || ck.category}</td>
+                  <td className="py-1.5 pr-2 text-gray-600 dark:text-gray-300">{catLabel[ck.category] || ck.category}</td>
                   <td className="py-1.5 pr-2 font-medium">{ck.item}</td>
                   <td className="py-1.5 pr-2">{statusIcon(ck.status)}</td>
                   <td className="py-1.5 text-gray-600">{ck.detail}</td>

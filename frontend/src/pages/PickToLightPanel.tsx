@@ -60,7 +60,7 @@ function PickOrderCard({
           <p className="text-white font-black text-xl uppercase tracking-wide">
             {order.order_number}
           </p>
-          <p className="text-gray-400 text-sm">{order.material_code}</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm">{order.material_code}</p>
         </div>
         <span
           className={`text-xs px-3 py-1.5 rounded-full font-bold uppercase ${
@@ -68,7 +68,7 @@ function PickOrderCard({
               ? 'bg-green-900 text-green-400'
               : isActive
               ? 'bg-yellow-900 text-yellow-300'
-              : 'bg-gray-800 text-gray-400'
+              : 'bg-gray-800 text-gray-500 dark:text-gray-400'
           }`}
         >
           {order.status === 'pending'   ? 'PENDIENTE' :
@@ -82,13 +82,13 @@ function PickOrderCard({
         <p className="text-white font-bold text-lg">{order.material_name}</p>
         <div className="flex gap-6 mt-2">
           <div>
-            <p className="text-gray-500 text-xs uppercase">CANTIDAD</p>
+            <p className="text-gray-600 dark:text-gray-300 text-xs uppercase">CANTIDAD</p>
             <p className="text-yellow-400 font-black text-2xl">
-              {order.quantity} <span className="text-sm text-gray-400">{order.unit}</span>
+              {order.quantity} <span className="text-sm text-gray-500 dark:text-gray-400">{order.unit}</span>
             </p>
           </div>
           <div>
-            <p className="text-gray-500 text-xs uppercase">UBICACIÓN</p>
+            <p className="text-gray-600 dark:text-gray-300 text-xs uppercase">UBICACIÓN</p>
             <p className="text-blue-400 font-black text-2xl font-mono">{order.location_code}</p>
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function PickToLightPanel() {
             <h1 className="text-3xl font-black uppercase tracking-widest text-white">
               PICK TO LIGHT
             </h1>
-            <p className="text-gray-400 text-sm uppercase tracking-wide">
+            <p className="text-gray-500 dark:text-gray-400 text-sm uppercase tracking-wide">
               Picking guiado por baliza LED
             </p>
           </div>
@@ -232,7 +232,7 @@ export default function PickToLightPanel() {
           <p className="text-yellow-400 text-4xl font-black">{active}</p>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 text-center">
-          <p className="text-gray-400 text-xs uppercase font-bold">PENDIENTES</p>
+          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase font-bold">PENDIENTES</p>
           <p className="text-gray-300 text-4xl font-black">{pending}</p>
         </div>
       </div>
@@ -246,7 +246,7 @@ export default function PickToLightPanel() {
             className={`px-4 py-2 rounded-xl text-sm font-bold uppercase transition-all ${
               statusFilter === f
                 ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
+                : 'bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-700'
             }`}
           >
             {f === 'active' ? 'ACTIVOS' : f === 'pending' ? 'PENDIENTES' : 'TODOS'}
@@ -279,7 +279,7 @@ export default function PickToLightPanel() {
       {!isLoading && !isError && orders.length === 0 && (
         <div className="flex-1 flex flex-col items-center justify-center text-center gap-4">
           <Zap className="w-16 h-16 text-gray-700" />
-          <p className="text-gray-500 text-2xl font-bold uppercase">SIN ÓRDENES</p>
+          <p className="text-gray-600 dark:text-gray-300 text-2xl font-bold uppercase">SIN ÓRDENES</p>
           <p className="text-gray-600 text-sm">No hay órdenes de picking en este estado.</p>
         </div>
       )}

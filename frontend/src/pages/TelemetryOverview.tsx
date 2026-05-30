@@ -78,7 +78,7 @@ export default function TelemetryOverview() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-gray-600 dark:text-gray-300" />
       </div>
     )
   }
@@ -89,7 +89,7 @@ export default function TelemetryOverview() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-white">{t('telemetry.title')}</h1>
-          <p className="text-sm text-gray-400 mt-1">{t('telemetry.subtitle')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{t('telemetry.subtitle')}</p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 px-3 py-1.5 bg-green-900/30 border border-green-700 rounded-lg">
@@ -103,8 +103,8 @@ export default function TelemetryOverview() {
             </div>
           )}
           <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-800 border border-gray-700 rounded-lg">
-            <Settings2 className="w-4 h-4 text-gray-400" />
-            <span className="text-sm text-gray-400">{iotConnected}/{list.length} {t('telemetryOverview.iot')}</span>
+            <Settings2 className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+            <span className="text-sm text-gray-500 dark:text-gray-400">{iotConnected}/{list.length} {t('telemetryOverview.iot')}</span>
           </div>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function TelemetryOverview() {
       {/* Filtros */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             placeholder={t('telemetryOverview.buscarMaquina')}
@@ -136,7 +136,7 @@ export default function TelemetryOverview() {
           className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-bold transition-colors ${
             iotOnly
               ? 'bg-blue-900/40 border-blue-600 text-blue-400'
-              : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'
+              : 'bg-gray-800 border-gray-700 text-gray-500 dark:text-gray-400 hover:text-white'
           }`}
         >
           <Filter className="w-4 h-4" />
@@ -148,7 +148,7 @@ export default function TelemetryOverview() {
       {filtered.length === 0 ? (
         <div className="text-center py-16">
           <WifiOff className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-          <p className="text-lg text-gray-500">{t('telemetryOverview.noMachinesWithTelemetry')}</p>
+          <p className="text-lg text-gray-600 dark:text-gray-300">{t('telemetryOverview.noMachinesWithTelemetry')}</p>
           <p className="text-sm text-gray-600 mt-1">
             {t('telemetryOverview.configureIoT')}
           </p>
@@ -167,7 +167,7 @@ export default function TelemetryOverview() {
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className={`w-3 h-3 rounded-full ${statusCfg.color} ${statusCfg.pulse ? 'animate-pulse' : ''}`} />
-                    <span className="text-xs font-mono text-gray-500">{m.asset_code}</span>
+                    <span className="text-xs font-mono text-gray-600 dark:text-gray-300">{m.asset_code}</span>
                   </div>
                   <span className="text-[10px] text-gray-600 uppercase font-bold">
                     {CATEGORY_LABELS[m.machine_category] || m.machine_category}
@@ -184,7 +184,7 @@ export default function TelemetryOverview() {
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {m.last_spindle_power_kw !== null && (
                       <div className="text-center">
-                        <span className="text-[10px] text-gray-500 block">{t('telemetryOverview.power')}</span>
+                        <span className="text-[10px] text-gray-600 dark:text-gray-300 block">{t('telemetryOverview.power')}</span>
                         <span className="text-xs font-mono font-bold text-gray-300">
                           {m.last_spindle_power_kw?.toFixed(1)} {t('telemetryOverview.kw')}
                         </span>
@@ -192,7 +192,7 @@ export default function TelemetryOverview() {
                     )}
                     {m.last_vibration_mm_s !== null && (
                       <div className="text-center">
-                        <span className="text-[10px] text-gray-500 block">{t('telemetryOverview.vibration')}</span>
+                        <span className="text-[10px] text-gray-600 dark:text-gray-300 block">{t('telemetryOverview.vibration')}</span>
                         <span className="text-xs font-mono font-bold text-gray-300">
                           {m.last_vibration_mm_s?.toFixed(1)} {t('telemetryOverview.mms')}
                         </span>
@@ -200,7 +200,7 @@ export default function TelemetryOverview() {
                     )}
                     {m.last_temperature_c !== null && (
                       <div className="text-center">
-                        <span className="text-[10px] text-gray-500 block">{t('telemetryOverview.temp')}</span>
+                        <span className="text-[10px] text-gray-600 dark:text-gray-300 block">{t('telemetryOverview.temp')}</span>
                         <span className="text-xs font-mono font-bold text-gray-300">
                           {m.last_temperature_c?.toFixed(0)}{t('telemetryOverview.celsius')}
                         </span>

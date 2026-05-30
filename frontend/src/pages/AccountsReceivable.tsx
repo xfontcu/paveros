@@ -93,11 +93,11 @@ export default function AccountsReceivable() {
           <Banknote className="text-[#c8a96e]" size={28} />
           <div>
             <h1 className="text-2xl font-bold text-gray-100">{t('accountsReceivable.title')}</h1>
-            <p className="text-xs text-gray-500">{t('accountsReceivable.subtitle')}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('accountsReceivable.subtitle')}</p>
           </div>
         </div>
         <button onClick={fetch} disabled={loading}
-          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('accountsReceivable.refreshLabel')}>
+          className="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-200 transition-colors" aria-label={t('accountsReceivable.refreshLabel')}>
           <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
@@ -107,21 +107,21 @@ export default function AccountsReceivable() {
         <div className="rounded-2xl border p-5 bg-[#c8a96e]/10 border-[#c8a96e]/30">
           <div className="flex items-center gap-2 mb-2">
             <DollarSign size={18} className="text-[#c8a96e]" />
-            <span className="text-sm text-gray-400">{t('accountsReceivable.totalPending')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('accountsReceivable.totalPending')}</span>
           </div>
           <p className="text-3xl font-bold text-[#c8a96e]">{fmtEur(totals.total_pendiente)}</p>
         </div>
         <div className="rounded-2xl border p-5 bg-red-900/30 border-red-700/50">
           <div className="flex items-center gap-2 mb-2">
             <AlertTriangle size={18} className="text-red-400" />
-            <span className="text-sm text-gray-400">{t('accountsReceivable.totalOverdue')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('accountsReceivable.totalOverdue')}</span>
           </div>
           <p className="text-3xl font-bold text-red-400">{fmtEur(totals.total_vencido)}</p>
         </div>
         <div className="rounded-2xl border p-5 bg-blue-900/30 border-blue-700/50">
           <div className="flex items-center gap-2 mb-2">
             <Users size={18} className="text-blue-400" />
-            <span className="text-sm text-gray-400">{t('accountsReceivable.clientsWithDebt')}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('accountsReceivable.clientsWithDebt')}</span>
           </div>
           <p className="text-3xl font-bold text-blue-400">{totals.clientes_con_deuda}</p>
         </div>
@@ -132,13 +132,13 @@ export default function AccountsReceivable() {
         {rows.length === 0 ? (
           <div className="text-center py-12">
             <DollarSign size={32} className="text-green-400 mx-auto mb-3" />
-            <p className="text-sm text-gray-500">{t('accountsReceivable.empty')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('accountsReceivable.empty')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-500 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
+                <tr className="text-gray-600 dark:text-gray-300 text-xs uppercase border-b border-gray-700 bg-gray-800/50">
                   <th className="py-3 px-4 text-left">{t('accountsReceivable.client')}</th>
                   <th className="py-3 px-4 text-center">{t('accountsReceivable.invoices')}</th>
                   <th className="py-3 px-4 text-right">{t('accountsReceivable.totalPend')}</th>
@@ -157,12 +157,12 @@ export default function AccountsReceivable() {
                   )}>
                     <td className="py-3 px-4">
                       <div className="text-gray-200 font-medium">{r.customer_name}</div>
-                      <div className="text-xs text-gray-500">{r.customer_code}</div>
+                      <div className="text-xs text-gray-600 dark:text-gray-300">{r.customer_code}</div>
                     </td>
-                    <td className="py-3 px-4 text-center text-gray-400">{r.facturas_pendientes}</td>
+                    <td className="py-3 px-4 text-center text-gray-500 dark:text-gray-400">{r.facturas_pendientes}</td>
                     <td className="py-3 px-4 text-right text-[#c8a96e] font-semibold">{fmtEur(r.total_pendiente)}</td>
                     <td className="py-3 px-4 text-right">
-                      <span className={clsx('font-medium', r.importe_vencido > 0 ? 'text-red-400' : 'text-gray-500')}>
+                      <span className={clsx('font-medium', r.importe_vencido > 0 ? 'text-red-400' : 'text-gray-600 dark:text-gray-300')}>
                         {fmtEur(r.importe_vencido)}
                       </span>
                     </td>
@@ -172,8 +172,8 @@ export default function AccountsReceivable() {
                     <td className="py-3 px-4 text-right text-red-400">{fmtEur(r.vence_90_plus)}</td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1">
-                        <Clock size={14} className="text-gray-500" />
-                        <span className="text-gray-400">{fmtDate(r.vencimiento_mas_Próximo)}</span>
+                        <Clock size={14} className="text-gray-600 dark:text-gray-300" />
+                        <span className="text-gray-500 dark:text-gray-400">{fmtDate(r.vencimiento_mas_Próximo)}</span>
                       </div>
                     </td>
                   </tr>

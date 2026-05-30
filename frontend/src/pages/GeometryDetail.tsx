@@ -70,7 +70,7 @@ const FEATURE_LABELS: Record<string, string> = {
 }
 
 function confidenceColor(c: number | null): string {
-  if (!c) return 'text-gray-400'
+  if (!c) return 'text-gray-500 dark:text-gray-400'
   if (c >= 0.85) return 'text-green-600'
   if (c >= 0.70) return 'text-yellow-600'
   return 'text-red-500'
@@ -134,7 +134,7 @@ function FeatureCard({ feature, onValidate, isValidating }: FeatureCardProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-xs text-gray-500">#{idx}</span>
+            <span className="font-mono text-xs text-gray-600 dark:text-gray-300">#{idx}</span>
             <span className="font-medium text-sm text-gray-900">{desc}</span>
             {statusBadge(status, t)}
           </div>
@@ -151,7 +151,7 @@ function FeatureCard({ feature, onValidate, isValidating }: FeatureCardProps) {
                 )}
               </span>
               {ruleName && (
-                <span className="text-xs text-gray-400 truncate max-w-[200px]" title={ruleName}>
+                <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]" title={ruleName}>
                   {t('geometryDetail.via')} {ruleName}
                 </span>
               )}
@@ -214,7 +214,7 @@ function FeatureCard({ feature, onValidate, isValidating }: FeatureCardProps) {
                   <option key={ft} value={ft}>{FEATURE_LABELS[ft] || ft}</option>
                 ))}
               </select>
-              <ChevronDown size={14} className="absolute right-2 top-2 text-gray-400 pointer-events-none" />
+              <ChevronDown size={14} className="absolute right-2 top-2 text-gray-500 dark:text-gray-400 pointer-events-none" />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -315,7 +315,7 @@ export default function GeometryDetail() {
           <h1 className="text-2xl font-bold text-gray-900">
             {t('geometryDetail.title')}
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
             {a.source_file_name || t('geometryDetail.loading')} &mdash; {t('geometryDetail.featureLearning')} (M-082)
           </p>
         </div>
@@ -326,7 +326,7 @@ export default function GeometryDetail() {
         {tabs.map(t => (
           <button key={t.key} onClick={() => setTab(t.key)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-t-lg transition-colors ${
-              tab === t.key ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' : 'text-gray-500 hover:text-gray-700'
+              tab === t.key ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' : 'text-gray-600 dark:text-gray-300 hover:text-gray-700'
             }`}
           >
             {t.icon} {t.label}
@@ -352,7 +352,7 @@ export default function GeometryDetail() {
             { label: t('geometryDetail.holes'), value: a.num_holes },
           ].map((item, i) => (
             <div key={i} className="bg-white rounded-lg border p-3">
-              <p className="text-xs text-gray-500">{item.label}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">{item.label}</p>
               <p className="text-sm font-semibold text-gray-900 mt-0.5">{item.value ?? '-'}</p>
             </div>
           ))}
@@ -368,9 +368,9 @@ export default function GeometryDetail() {
       {/* ── TAB: Features ── */}
       {tab === 'features' && (
         <div className="space-y-3">
-          {features.isLoading && <p className="text-sm text-gray-500">{t('geometryDetail.loadingFeatures')}</p>}
+          {features.isLoading && <p className="text-sm text-gray-600 dark:text-gray-300">{t('geometryDetail.loadingFeatures')}</p>}
           {features.data && features.data.total === 0 && (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-gray-500 dark:text-gray-400">
               <Layers size={40} className="mx-auto mb-2 opacity-40" />
               <p>{t('geometryDetail.noFeaturesDetected')}</p>
               <p className="text-xs mt-1">{t('geometryDetail.cadqueryHint')}</p>
@@ -383,19 +383,19 @@ export default function GeometryDetail() {
               <div className="flex items-center gap-4 bg-white rounded-lg border p-3">
                 <div className="text-center">
                   <p className="text-lg font-bold text-gray-900">{features.data.total}</p>
-                  <p className="text-xs text-gray-500">{t('geometryDetail.total')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('geometryDetail.total')}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-lg font-bold text-blue-600">{features.data.pending}</p>
-                  <p className="text-xs text-gray-500">{t('geometryDetail.pending')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('geometryDetail.pending')}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-lg font-bold text-green-600">{features.data.confirmed}</p>
-                  <p className="text-xs text-gray-500">{t('geometryDetail.confirmed')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('geometryDetail.confirmed')}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-lg font-bold text-orange-600">{features.data.corrected}</p>
-                  <p className="text-xs text-gray-500">{t('geometryDetail.corrected')}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300">{t('geometryDetail.corrected')}</p>
                 </div>
               </div>
 
@@ -418,12 +418,12 @@ export default function GeometryDetail() {
       {/* ── TAB: Rules ── */}
       {tab === 'rules' && (
         <div className="space-y-3">
-          {rules.isLoading && <p className="text-sm text-gray-500">{t('geometryDetail.loadingRules')}</p>}
+          {rules.isLoading && <p className="text-sm text-gray-600 dark:text-gray-300">{t('geometryDetail.loadingRules')}</p>}
           {rules.data && (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase">
+                  <tr className="bg-gray-50 text-left text-xs font-medium text-gray-600 dark:text-gray-300 uppercase">
                     <th className="px-3 py-2">{t('geometryDetail.priority')}</th>
                     <th className="px-3 py-2">{t('geometryDetail.rule')}</th>
                     <th className="px-3 py-2">{t('geometryDetail.type')}</th>
@@ -444,8 +444,8 @@ export default function GeometryDetail() {
                           {FEATURE_LABELS[r.feature_type as string] || (r.feature_type as string)}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-gray-500">{(r.surface_type as string) || '-'}</td>
-                      <td className="px-3 py-2 text-gray-500">
+                      <td className="px-3 py-2 text-gray-600 dark:text-gray-300">{(r.surface_type as string) || '-'}</td>
+                      <td className="px-3 py-2 text-gray-600 dark:text-gray-300">
                         {r.min_diameter_mm != null ? `${r.min_diameter_mm}-${r.max_diameter_mm}mm` : '-'}
                       </td>
                       <td className="px-3 py-2">{Math.round((r.confidence_threshold as number) * 100)}%</td>
@@ -453,7 +453,7 @@ export default function GeometryDetail() {
                       <td className="px-3 py-2">
                         <span className={`font-medium ${
                           (r.accuracy_pct as number) >= 90 ? 'text-green-600' :
-                          (r.accuracy_pct as number) >= 70 ? 'text-yellow-600' : 'text-gray-400'
+                          (r.accuracy_pct as number) >= 70 ? 'text-yellow-600' : 'text-gray-500 dark:text-gray-400'
                         }`}>
                           {r.times_matched as number > 0 ? `${r.accuracy_pct}%` : '-'}
                         </span>
@@ -470,7 +470,7 @@ export default function GeometryDetail() {
       {/* ── TAB: Learning ── */}
       {tab === 'learning' && (
         <div className="space-y-4">
-          {learning.isLoading && <p className="text-sm text-gray-500">{t('geometryDetail.loadingStats')}</p>}
+          {learning.isLoading && <p className="text-sm text-gray-600 dark:text-gray-300">{t('geometryDetail.loadingStats')}</p>}
           {learning.data && (
             <>
               {/* Overall stats */}
@@ -484,7 +484,7 @@ export default function GeometryDetail() {
                 ].map((s, i) => (
                   <div key={i} className="bg-white rounded-lg border p-3 text-center">
                     <p className={`text-2xl font-bold ${s.color}`}>{s.value ?? 0}</p>
-                    <p className="text-xs text-gray-500 mt-1">{s.label}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{s.label}</p>
                   </div>
                 ))}
               </div>
@@ -511,7 +511,7 @@ export default function GeometryDetail() {
                             />
                           </div>
                           <span className="text-xs font-mono w-12 text-right">{acc}%</span>
-                          <span className="text-xs text-gray-400 w-10 text-right">({row.total as number})</span>
+                          <span className="text-xs text-gray-500 dark:text-gray-400 w-10 text-right">({row.total as number})</span>
                         </div>
                       )
                     })}
@@ -528,7 +528,7 @@ export default function GeometryDetail() {
                       <div key={i} className="flex items-center gap-2 text-xs text-gray-600">
                         <span className="px-1.5 py-0.5 rounded bg-gray-100 font-mono">{e.event_type as string}</span>
                         <span className="flex-1 truncate">{(e.details as string)?.slice(0, 100) || '-'}</span>
-                        <span className="text-gray-400">{new Date(e.created_at as string).toLocaleString()}</span>
+                        <span className="text-gray-500 dark:text-gray-400">{new Date(e.created_at as string).toLocaleString()}</span>
                       </div>
                     ))}
                   </div>

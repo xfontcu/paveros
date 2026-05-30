@@ -115,7 +115,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
     }, { onSuccess: () => setEditingId(null) })
   }
 
-  if (isLoading) return <div className="text-sm text-gray-400">Cargando fases...</div>
+  if (isLoading) return <div className="text-sm text-gray-500 dark:text-gray-400">Cargando fases...</div>
 
   return (
     <div className="space-y-3">
@@ -184,7 +184,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
             >
               {addMut.isPending ? 'Guardando...' : 'Guardar'}
             </button>
-            <button onClick={() => setShowAdd(false)} className="text-xs text-gray-500 px-3 py-1">
+            <button onClick={() => setShowAdd(false)} className="text-xs text-gray-600 dark:text-gray-300 px-3 py-1">
               Cancelar
             </button>
           </div>
@@ -193,7 +193,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
 
       {/* Phase list */}
       {templateList.length === 0 ? (
-        <p className="text-xs text-gray-400 italic">Sin fases definidas. Añade fases para crear la ruta de Fabricación.</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400 italic">Sin fases definidas. Añade fases para crear la ruta de Fabricación.</p>
       ) : (
         <div className="space-y-1">
           {templateList.map((tpl, idx) => {
@@ -208,7 +208,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
                   <button
                     onClick={() => handleMove(tpl, 'up')}
                     disabled={idx === 0}
-                    className="text-gray-400 hover:text-gray-600 disabled:opacity-30"
+                    className="text-gray-500 dark:text-gray-400 hover:text-gray-600 disabled:opacity-30"
                   >
                     <ChevronUp className="w-3 h-3" />
                   </button>
@@ -216,14 +216,14 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
                   <button
                     onClick={() => handleMove(tpl, 'down')}
                     disabled={idx === templateList.length - 1}
-                    className="text-gray-400 hover:text-gray-600 disabled:opacity-30"
+                    className="text-gray-500 dark:text-gray-400 hover:text-gray-600 disabled:opacity-30"
                   >
                     <ChevronDown className="w-3 h-3" />
                   </button>
                 </div>
 
                 {/* Sequence number */}
-                <span className="w-6 text-center text-xs font-mono text-gray-400">{tpl.sequence_order}</span>
+                <span className="w-6 text-center text-xs font-mono text-gray-500 dark:text-gray-400">{tpl.sequence_order}</span>
 
                 {/* Phase name */}
                 <span className="flex-1 font-medium">{String(tpl.phase_name)}</span>
@@ -237,7 +237,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
                 ) : null}
 
                 {/* Estimated time */}
-                <div className="flex items-center gap-1 text-xs text-gray-500">
+                <div className="flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300">
                   <Clock className="w-3 h-3" />
                   {editingId === tpl.id ? (
                     <div className="flex items-center gap-1">
@@ -250,7 +250,7 @@ export default function PhaseTemplateEditor({ componentId }: Props) {
                         onKeyDown={e => e.key === 'Enter' && handleSaveMinutes(tpl.id)}
                       />
                       <button onClick={() => handleSaveMinutes(tpl.id)} className="text-green-600 text-xs">✓</button>
-                      <button onClick={() => setEditingId(null)} className="text-gray-400 text-xs">✗</button>
+                      <button onClick={() => setEditingId(null)} className="text-gray-500 dark:text-gray-400 text-xs">✗</button>
                     </div>
                   ) : (
                     <button

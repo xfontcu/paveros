@@ -52,7 +52,7 @@ export default function ClaimDetail() {
   const [sending, setSending] = useState(false)
 
   if (isLoading) {
-    return <div className="text-gray-400 text-center py-12">{t('claimDetail.loading')}</div>
+    return <div className="text-gray-500 dark:text-gray-400 text-center py-12">{t('claimDetail.loading')}</div>
   }
   if (!claim) {
     return <div className="text-red-500 text-center py-12">{t('claimDetail.notFound')}</div>
@@ -116,27 +116,27 @@ export default function ClaimDetail() {
           <h3 className="font-semibold text-gray-800 mb-3">{claim.claim_title}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div>
-              <span className="text-gray-500">{t('claimDetail.customer')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.customer')}:</span>
               <span className="ml-2 font-medium">{claim.customer_name} ({claim.customer_code})</span>
             </div>
             <div>
-              <span className="text-gray-500">{t('claimDetail.defectType')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.defectType')}:</span>
               <span className="ml-2 font-medium">{claim.defect_type || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500">{t('claimDetail.quantityAffected')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.quantityAffected')}:</span>
               <span className="ml-2 font-medium">{claim.quantity_affected?.toLocaleString() || '-'}</span>
             </div>
             <div>
-              <span className="text-gray-500">{t('claimDetail.totalCost')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.totalCost')}:</span>
               <span className="ml-2 font-medium text-red-600">{fmtEur(claim.claim_cost_eur)}</span>
             </div>
             <div>
-              <span className="text-gray-500">{t('claimDetail.date')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.date')}:</span>
               <span className="ml-2 font-medium">{fmtDate(claim.created_at)}</span>
             </div>
             <div>
-              <span className="text-gray-500">{t('claimDetail.response')}:</span>
+              <span className="text-gray-600 dark:text-gray-300">{t('claimDetail.response')}:</span>
               <span className="ml-2 font-medium">{fmtDate(claim.response_date)}</span>
             </div>
           </div>
@@ -155,20 +155,20 @@ export default function ClaimDetail() {
               <User className="w-4 h-4 text-blue-600" />
               <span className="text-xs font-medium">{claim.customer_name}</span>
             </div>
-            <span className="text-gray-400">→</span>
+            <span className="text-gray-500 dark:text-gray-400">→</span>
             {/* Order */}
             <div className="flex items-center gap-1 px-3 py-2 bg-indigo-50 rounded-lg border border-indigo-200">
               <Package className="w-4 h-4 text-indigo-600" />
               <span className="text-xs font-medium">{claim.order_code || t('claimDetail.noOrder')}</span>
             </div>
-            <span className="text-gray-400">→</span>
+            <span className="text-gray-500 dark:text-gray-400">→</span>
             {/* Delivery */}
             <div className="flex items-center gap-1 px-3 py-2 bg-yellow-50 rounded-lg border border-yellow-200">
               <FileText className="w-4 h-4 text-yellow-600" />
               <span className="text-xs font-medium">{claim.delivery_code || t('claimDetail.noDelivery')}</span>
-              {claim.lot_code && <span className="text-xs text-gray-500 ml-1">({t('claimDetail.lot')}: {claim.lot_code})</span>}
+              {claim.lot_code && <span className="text-xs text-gray-600 dark:text-gray-300 ml-1">({t('claimDetail.lot')}: {claim.lot_code})</span>}
             </div>
-            <span className="text-gray-400">→</span>
+            <span className="text-gray-500 dark:text-gray-400">→</span>
             {/* Manufacturing Order */}
             <div className="flex items-center gap-1 px-3 py-2 bg-green-50 rounded-lg border border-green-200">
               <Factory className="w-4 h-4 text-green-600" />
@@ -176,7 +176,7 @@ export default function ClaimDetail() {
             </div>
             {claim.die_id && (
               <>
-                <span className="text-gray-400">→</span>
+                <span className="text-gray-500 dark:text-gray-400">→</span>
                 <div className="flex items-center gap-1 px-3 py-2 bg-purple-50 rounded-lg border border-purple-200">
                   <Wrench className="w-4 h-4 text-purple-600" />
                   <EntityLink type="die" id={claim.die_id} label={claim.die_number || t('claimDetail.die')} className="text-xs font-medium text-purple-700" />
@@ -188,15 +188,15 @@ export default function ClaimDetail() {
           {claim.of_number && (
             <div className="mt-4 grid grid-cols-3 gap-4 text-sm">
               <div className="p-2 bg-gray-50 rounded">
-                <div className="text-xs text-gray-500">{t('claimDetail.partsProduced')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('claimDetail.partsProduced')}</div>
                 <div className="font-bold">{claim.parts_produced?.toLocaleString() || '-'}</div>
               </div>
               <div className="p-2 bg-gray-50 rounded">
-                <div className="text-xs text-gray-500">{t('claimDetail.partsOk')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('claimDetail.partsOk')}</div>
                 <div className="font-bold text-green-600">{claim.parts_ok?.toLocaleString() || '-'}</div>
               </div>
               <div className="p-2 bg-gray-50 rounded">
-                <div className="text-xs text-gray-500">{t('claimDetail.partsNok')}</div>
+                <div className="text-xs text-gray-600 dark:text-gray-300">{t('claimDetail.partsNok')}</div>
                 <div className="font-bold text-red-600">{claim.parts_nok?.toLocaleString() || '-'}</div>
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function ClaimDetail() {
                 </button>
               </div>
             ) : (
-              <div className="text-sm text-gray-400">{t('claimDetail.no8d')}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">{t('claimDetail.no8d')}</div>
             )}
           </div>
         </Card>

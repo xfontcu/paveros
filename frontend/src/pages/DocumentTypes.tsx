@@ -118,7 +118,7 @@ export default function DocumentTypes() {
           <Settings2 className="w-7 h-7 text-blue-400" />
           <div>
             <h1 className="text-2xl font-bold">{t('documentTypes.title')}</h1>
-            <p className="text-sm text-gray-400">{t('documentTypes.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('documentTypes.subtitle')}</p>
           </div>
         </div>
       </div>
@@ -127,26 +127,26 @@ export default function DocumentTypes() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-blue-400">{types.length}</p>
-          <p className="text-xs text-gray-500">{t('documentTypes.totalTypes')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('documentTypes.totalTypes')}</p>
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-green-400">{activeCount}</p>
-          <p className="text-xs text-gray-500">{t('documentTypes.activeCount')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('documentTypes.activeCount')}</p>
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-orange-400">{gateCount}</p>
-          <p className="text-xs text-gray-500">{t('documentTypes.gatesCount')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('documentTypes.gatesCount')}</p>
         </div>
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-purple-400">{rootCount}</p>
-          <p className="text-xs text-gray-500">{t('documentTypes.rootCount')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('documentTypes.rootCount')}</p>
         </div>
       </div>
 
       {/* Filters */}
       <div className="flex items-center gap-3 mb-6 flex-wrap">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-300" />
           <input
             type="text"
             placeholder={t('documentTypes.searchPlaceholder')}
@@ -165,7 +165,7 @@ export default function DocumentTypes() {
             <option key={key} value={key}>{cfg.label}</option>
           ))}
         </select>
-        <span className="text-xs text-gray-500">{filtered.length} {t('documentTypes.results')}</span>
+        <span className="text-xs text-gray-600 dark:text-gray-300">{filtered.length} {t('documentTypes.results')}</span>
       </div>
 
       {error && (
@@ -192,7 +192,7 @@ export default function DocumentTypes() {
                 <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
                   <table className="w-full">
                     <thead>
-                      <tr className="text-xs text-gray-500 border-b border-gray-800">
+                      <tr className="text-xs text-gray-600 dark:text-gray-300 border-b border-gray-800">
                         <th className="text-left px-4 py-2">{t('common.type')}</th>
                         <th className="text-left px-4 py-2">{t('common.name')}</th>
                         <th className="text-left px-4 py-2">{t('documentTypes.autoFrom')}</th>
@@ -222,12 +222,12 @@ export default function DocumentTypes() {
                                 {isExpanded ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
                               </button>
                               {isExpanded && dt.description && (
-                                <p className="text-[10px] text-gray-500 mt-1">{dt.description}</p>
+                                <p className="text-[10px] text-gray-600 dark:text-gray-300 mt-1">{dt.description}</p>
                               )}
                               {isExpanded && dt.header_fields && (
                                 <div className="mt-1 flex flex-wrap gap-1">
                                   {normalizeApiList<string>(dt.header_fields).map((f: string) => (
-                                    <span key={f} className="text-[9px] bg-gray-700 rounded px-1 py-0.5 text-gray-400">{f}</span>
+                                    <span key={f} className="text-[9px] bg-gray-700 rounded px-1 py-0.5 text-gray-500 dark:text-gray-400">{f}</span>
                                   ))}
                                 </div>
                               )}
@@ -235,7 +235,7 @@ export default function DocumentTypes() {
                             <td className="px-4 py-2 text-sm text-gray-200">{dt.display_name}</td>
                             <td className="px-4 py-2">
                               {dt.auto_generate_from ? (
-                                <span className="text-xs text-gray-400 flex items-center gap-1">
+                                <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
                                   <ArrowRight size={10} className="text-green-500" />
                                   {dt.auto_generate_from}
                                 </span>
@@ -243,7 +243,7 @@ export default function DocumentTypes() {
                                 <span className="text-xs text-gray-600">{t('documentTypes.root')}</span>
                               )}
                             </td>
-                            <td className="text-center px-2 py-2 text-xs text-gray-400">{dt.cascade_level}</td>
+                            <td className="text-center px-2 py-2 text-xs text-gray-500 dark:text-gray-400">{dt.cascade_level}</td>
                             <td className="text-center px-2 py-2">
                               <button
                                 onClick={(e) => { e.stopPropagation(); toggleFlag(dt.id, 'requires_approval', dt.requires_approval) }}

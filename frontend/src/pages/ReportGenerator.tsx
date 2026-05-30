@@ -188,7 +188,7 @@ export default function ReportGenerator() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">{t('reportGenerator.title', 'Generador de Reportes')}</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
           {t('reportGenerator.subtitle', 'Genera documentos DOCX a partir de datos del sistema. Introduce el ID de la entidad y pulsa Generar.')}
         </p>
       </div>
@@ -215,14 +215,14 @@ export default function ReportGenerator() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-gray-800 text-sm">{template.name}</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">{template.description}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">{template.description}</p>
                 </div>
               </div>
 
               {/* Entity ID Input */}
               <div className="flex gap-2">
                 <div className="flex-1 relative">
-                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
                   <input
                     type="text"
                     placeholder={ENTITY_LABELS[template.entity_type] || 'Entity ID'}

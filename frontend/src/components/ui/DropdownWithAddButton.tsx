@@ -202,7 +202,7 @@ function AddMasterModal({ isOpen, onClose, title, fields, onSubmit, backLabel }:
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-200 hover:bg-gray-700 rounded-lg transition-colors"
+            className="p-1 text-gray-500 dark:text-gray-400 hover:text-gray-200 hover:bg-gray-700 rounded-lg transition-colors"
             aria-label="Cerrar"
           >
             <X size={18} />

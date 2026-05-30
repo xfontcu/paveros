@@ -150,7 +150,7 @@ export default function GctDashboard() {
             <DollarSign className="w-7 h-7 text-orange-400" />
             {t('gctDashboard.title')}
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
             {t('gctDashboard.subtitle')}
           </p>
         </div>
@@ -206,12 +206,12 @@ export default function GctDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
               {/* KPI grande */}
               <div className="lg:col-span-1 bg-gradient-to-br from-gray-800 to-gray-900 border-2 border-orange-500 rounded-xl p-6 text-center flex flex-col justify-center">
-                <p className="text-xs uppercase tracking-widest text-gray-400 mb-2">{t('gctDashboard.hourlyPrice')}</p>
+                <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">{t('gctDashboard.hourlyPrice')}</p>
                 <p className="text-5xl font-black text-orange-400 leading-none">
                   {selectedDept.hourly_rate_eur?.toFixed(2) ?? '-'}
                 </p>
                 <p className="text-lg text-orange-300 mt-1">EUR/h</p>
-                <p className="text-xs text-gray-500 mt-3">
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-3">
                   {selectedDept.department_name} — {selectedDept.company_name}
                 </p>
               </div>
@@ -276,7 +276,7 @@ export default function GctDashboard() {
                 {breakdown.map((b, i) => (
                   <div key={i} className="flex items-center gap-1.5">
                     <div className="w-3 h-3 rounded-sm" style={{ backgroundColor: b.color }} />
-                    <span className="text-gray-400">{b.label}:</span>
+                    <span className="text-gray-500 dark:text-gray-400">{b.label}:</span>
                     <span className="text-white font-medium">{fmtEur(b.value)}</span>
                   </div>
                 ))}
@@ -314,7 +314,7 @@ export default function GctDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-xs text-gray-400 uppercase border-b border-gray-700">
+                  <tr className="text-xs text-gray-500 dark:text-gray-400 uppercase border-b border-gray-700">
                     <th className="text-left px-4 py-3">{t('gctDashboard.departmentCompany')}</th>
                     <th className="text-right px-4 py-3">{t('gctDashboard.salaries')}</th>
                     <th className="text-right px-4 py-3">{t('gctDashboard.depreciation')}</th>
@@ -337,7 +337,7 @@ export default function GctDashboard() {
                       onClick={() => setSelectedDeptId(d.department_id)}
                     >
                       <td className="px-4 py-3">
-                        <span className="text-gray-400 text-xs">{d.company_name}</span>
+                        <span className="text-gray-500 dark:text-gray-400 text-xs">{d.company_name}</span>
                         <span className="text-white ml-2 font-medium">{d.department_name}</span>
                       </td>
                       <td className="text-right px-4 py-3 text-sky-300 font-mono text-xs">{fmtEur(d.direct_staff_cost_eur)}</td>
@@ -415,10 +415,10 @@ function KpiCard({ icon: Icon, title, value, subtitle, color }: {
     <div className="bg-gray-800/50 border border-gray-700 rounded-xl p-4 hover:border-gray-600 transition-colors">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={clsx('w-4 h-4', color)} />
-        <span className="text-xs text-gray-400 uppercase tracking-wider">{title}</span>
+        <span className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">{title}</span>
       </div>
       <p className="text-xl font-bold text-white">{value}</p>
-      <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mt-1">{subtitle}</p>
     </div>
   )
 }
@@ -426,7 +426,7 @@ function KpiCard({ icon: Icon, title, value, subtitle, color }: {
 function ParamCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-gray-900/50 rounded-lg p-3 text-center">
-      <p className="text-xs text-gray-500 mb-1">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300 mb-1">{label}</p>
       <p className="text-base font-bold text-white">{value}</p>
     </div>
   )

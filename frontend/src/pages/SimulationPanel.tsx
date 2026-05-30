@@ -28,7 +28,7 @@ export default function SimulationPanel() {
   const secLevel = user?.security_level ?? 0
   if (secLevel < 3) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-gray-400">
+      <div className="flex flex-col items-center justify-center h-64 text-gray-500 dark:text-gray-400">
         <AlertTriangle size={48} className="mb-4 text-amber-400" />
         <p className="text-lg font-medium">{t('simulationPanel.restrictedAccess')}</p>
         <p className="text-sm mt-1">{t('simulationPanel.requiredSecurityLevel')}</p>
@@ -71,7 +71,7 @@ export default function SimulationPanel() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-gray-100">{t('simulationPanel.title')}</h1>
-            <p className="text-sm text-gray-400">{t('simulationPanel.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('simulationPanel.subtitle')}</p>
           </div>
         </div>
         <button
@@ -93,7 +93,7 @@ export default function SimulationPanel() {
         ].map(stat => (
           <div key={stat.label} className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-gray-100">{stat.value}</p>
-            <p className="text-xs text-gray-400 mt-1">{stat.label}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{stat.label}</p>
           </div>
         ))}
       </div>
@@ -150,7 +150,7 @@ export default function SimulationPanel() {
                   style={{ '--tw-ring-color': ACCENT } as React.CSSProperties}
                 />
               </div>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Se creará una copia (snapshot) de las OTs, stock y componentes actuales
                 para poder modificarlos sin afectar produccion.
               </p>
@@ -158,7 +158,7 @@ export default function SimulationPanel() {
             <div className="flex justify-end gap-3 mt-6">
               <button
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 text-sm text-gray-400 hover:bg-gray-700 rounded-lg"
+                className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700 rounded-lg"
               >
                 {t('simulationPanel.cancel')}
               </button>
@@ -189,7 +189,7 @@ export default function SimulationPanel() {
           <p>{t('simulationPanel.loading')}</p>
         </div>
       ) : scenarios.length === 0 ? (
-        <div className="text-center py-16 text-gray-500">
+        <div className="text-center py-16 text-gray-600 dark:text-gray-300">
           <FlaskConical size={48} className="mx-auto mb-4 opacity-50" />
           <p className="text-lg">{t('simulationPanel.noScenarios')}</p>
           <p className="text-sm mt-1">{t('simulationPanel.noScenariosHelp')}</p>
@@ -222,25 +222,25 @@ export default function SimulationPanel() {
                 </div>
 
                 {sc.description ? (
-                  <p className="text-xs text-gray-400 mb-3 line-clamp-2">{String(sc.description)}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{String(sc.description)}</p>
                 ) : null}
 
                 <div className="grid grid-cols-3 gap-2 mb-4">
                   <div className="text-center bg-gray-900/30 rounded-lg py-2">
                     <p className="text-lg font-bold text-gray-100">{sc.wo_count as number}</p>
-                    <p className="text-xs text-gray-500">OTs</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">OTs</p>
                   </div>
                   <div className="text-center bg-gray-900/30 rounded-lg py-2">
                     <p className="text-lg font-bold text-gray-100">{sc.stock_count as number}</p>
-                    <p className="text-xs text-gray-500">{t('simulationPanel.stockLabel')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{t('simulationPanel.stockLabel')}</p>
                   </div>
                   <div className="text-center bg-gray-900/30 rounded-lg py-2">
                     <p className="text-lg font-bold text-gray-100">{sc.ci_count as number}</p>
-                    <p className="text-xs text-gray-500">{t('simulationPanel.compsLabel')}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">{t('simulationPanel.compsLabel')}</p>
                   </div>
                 </div>
 
-                <div className="text-xs text-gray-500 mb-3">
+                <div className="text-xs text-gray-600 dark:text-gray-300 mb-3">
                   Creado: {new Date(sc.created_at as string).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                 </div>
 

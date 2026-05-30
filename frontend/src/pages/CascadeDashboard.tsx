@@ -63,7 +63,7 @@ function SummaryCard({ icon, label, value, accent }: { icon: React.ReactNode; la
     <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
       <div className="flex items-center gap-2 mb-1">
         {icon}
-        <span className="text-xs text-gray-500">{label}</span>
+        <span className="text-xs text-gray-600 dark:text-gray-300">{label}</span>
       </div>
       <p className={`text-2xl font-bold ${accent ? 'text-[#c8a96e]' : 'text-gray-200'}`}>{value}</p>
     </div>
@@ -84,13 +84,13 @@ function ChainRow({ chain, onNavigate }: { chain: CascadeChainSummary; onNavigat
       {/* Entity info */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-700 text-gray-400 uppercase">
+          <span className="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-700 text-gray-500 dark:text-gray-400 uppercase">
             {chain.entity_type}
           </span>
           <span className="text-sm font-semibold text-gray-200 truncate">{chain.entity_label}</span>
         </div>
         {chain.last_activity && (
-          <p className="text-[10px] text-gray-500 mt-0.5">
+          <p className="text-[10px] text-gray-600 dark:text-gray-300 mt-0.5">
             Última actividad: {new Date(chain.last_activity).toLocaleDateString('es-ES')}
           </p>
         )}
@@ -99,8 +99,8 @@ function ChainRow({ chain, onNavigate }: { chain: CascadeChainSummary; onNavigat
       {/* Doc progress */}
       <div className="w-32">
         <div className="flex justify-between text-[10px] mb-0.5">
-          <span className="text-gray-500">{t('cascadeDashboard.docsLabel')}</span>
-          <span className="text-gray-400">{chain.completed_docs}/{chain.total_docs}</span>
+          <span className="text-gray-600 dark:text-gray-300">{t('cascadeDashboard.docsLabel')}</span>
+          <span className="text-gray-500 dark:text-gray-400">{chain.completed_docs}/{chain.total_docs}</span>
         </div>
         <div className="h-1 bg-gray-700 rounded-full overflow-hidden">
           <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pctDocs}%` }} />
@@ -110,8 +110,8 @@ function ChainRow({ chain, onNavigate }: { chain: CascadeChainSummary; onNavigat
       {/* Gate progress */}
       <div className="w-32">
         <div className="flex justify-between text-[10px] mb-0.5">
-          <span className="text-gray-500">{t('cascadeDashboard.gatesLabel')}</span>
-          <span className="text-gray-400">{chain.gates_passed}/{chain.gates_total}</span>
+          <span className="text-gray-600 dark:text-gray-300">{t('cascadeDashboard.gatesLabel')}</span>
+          <span className="text-gray-500 dark:text-gray-400">{chain.gates_passed}/{chain.gates_total}</span>
         </div>
         <div className="h-1 bg-gray-700 rounded-full overflow-hidden">
           <div
@@ -175,7 +175,7 @@ export default function CascadeDashboard() {
         <GitBranch className="text-[#c8a96e]" size={24} />
         <div>
           <h1 className="text-2xl font-bold text-gray-100">{t('cascadeDashboard.title')}</h1>
-          <p className="text-sm text-gray-500">{t('cascadeDashboard.subtitle')}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t('cascadeDashboard.subtitle')}</p>
         </div>
       </div>
 
@@ -216,7 +216,7 @@ export default function CascadeDashboard() {
               className={`flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
                 activeLevel === t.key
                   ? 'bg-gray-700 text-[#c8a96e] shadow-sm'
-                  : 'text-gray-500 hover:text-gray-300'
+                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-300'
               }`}
             >
               <Icon size={14} />
@@ -238,7 +238,7 @@ export default function CascadeDashboard() {
             <h2 className="text-sm font-semibold text-gray-300">
               Nivel {currentLevel.level}: {currentLevel.level_name}
             </h2>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-600 dark:text-gray-300">
               {currentLevel.completed_docs}/{currentLevel.total_docs} docs completados
             </span>
           </div>
@@ -260,7 +260,7 @@ export default function CascadeDashboard() {
         {chains.length === 0 ? (
           <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-8 text-center">
             <GitBranch size={40} className="mx-auto mb-3 text-gray-600" />
-            <p className="text-gray-500 text-sm">{t('cascadeDashboard.empty')}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm">{t('cascadeDashboard.empty')}</p>
           </div>
         ) : (
           chains.map(chain => (

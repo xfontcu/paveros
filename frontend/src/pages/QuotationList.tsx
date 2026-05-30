@@ -157,14 +157,14 @@ export default function QuotationList() {
             <button
               onClick={() => setViewMode('table')}
               className={clsx('px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
-                viewMode === 'table' ? 'bg-gray-700 text-[#c8a96e]' : 'text-gray-500 hover:text-gray-300')}
+                viewMode === 'table' ? 'bg-gray-700 text-[#c8a96e]' : 'text-gray-600 dark:text-gray-300 hover:text-gray-300')}
             >
               {t('tabla')}
             </button>
             <button
               onClick={() => setViewMode('pipeline')}
               className={clsx('px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
-                viewMode === 'pipeline' ? 'bg-gray-700 text-[#c8a96e]' : 'text-gray-500 hover:text-gray-300')}
+                viewMode === 'pipeline' ? 'bg-gray-700 text-[#c8a96e]' : 'text-gray-600 dark:text-gray-300 hover:text-gray-300')}
             >
               {t('pipeline')}
             </button>
@@ -189,7 +189,7 @@ export default function QuotationList() {
         <PipelineCard label={t('ganada')} count={pipelineStats.ganada} color="green" />
         <PipelineCard label={t('perdida')} count={pipelineStats.perdida} color="red" />
         <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-          <p className="text-xs text-gray-500">{t('valorPipeline')}</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('valorPipeline')}</p>
           <p className="text-lg font-bold text-[#c8a96e]">
             {pipelineStats.valor_pipeline.toLocaleString('es-ES', { minimumFractionDigits: 0 })} EUR
           </p>
@@ -199,7 +199,7 @@ export default function QuotationList() {
       {/* Filter bar */}
       <div className="flex flex-col gap-3 bg-gray-800/50 p-4 rounded-xl border border-gray-700/50">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-gray-400">
+          <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
             <Filter size={16} />
             <span className="text-sm font-medium">{t('filters')}</span>
           </div>
@@ -241,7 +241,7 @@ export default function QuotationList() {
           />
 
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-300" />
             <input
               type="text"
               value={searchQuery}
@@ -268,7 +268,7 @@ export default function QuotationList() {
                 </svg>
               </div>
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+              <div className="flex flex-col items-center justify-center py-16 text-gray-600 dark:text-gray-300">
                 <FileText size={40} className="mb-3 opacity-50" />
                 <p className="text-sm">{t('noOffers')}</p>
               </div>
@@ -279,14 +279,14 @@ export default function QuotationList() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-gray-700/50 bg-gray-900/30">
-                        <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('nOferta')}</th>
-                        <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('cliente')}</th>
-                        <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('tipoColumnTitle')}</th>
-                        <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('precioColumnTitle')}</th>
-                        <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('margen')}</th>
-                        <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('estadoColumnTitle')}</th>
-                        <th className="text-right px-4 py-3 font-semibold text-gray-400">{t('dna')}</th>
-                        <th className="text-left px-4 py-3 font-semibold text-gray-400">{t('fechaColumnTitle')}</th>
+                        <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('nOferta')}</th>
+                        <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('cliente')}</th>
+                        <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('tipoColumnTitle')}</th>
+                        <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('precioColumnTitle')}</th>
+                        <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('margen')}</th>
+                        <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('estadoColumnTitle')}</th>
+                        <th className="text-right px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('dna')}</th>
+                        <th className="text-left px-4 py-3 font-semibold text-gray-500 dark:text-gray-400">{t('fechaColumnTitle')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -300,7 +300,7 @@ export default function QuotationList() {
                           >
                             <td className="px-4 py-3 font-mono font-semibold text-gray-200">{q.quotation_number}</td>
                             <td className="px-4 py-3 text-gray-300">{q.customer_name || '-'}</td>
-                            <td className="px-4 py-3 text-gray-400 text-xs">{typeLabels[q.quotation_type] || q.quotation_type}</td>
+                            <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">{typeLabels[q.quotation_type] || q.quotation_type}</td>
                             <td className="px-4 py-3 text-right font-mono text-gray-200">
                               {q.selling_price_eur ? `${Number(q.selling_price_eur).toLocaleString('es-ES', { minimumFractionDigits: 0 })}` : '-'}
                             </td>
@@ -315,7 +315,7 @@ export default function QuotationList() {
                             <td className="px-4 py-3 text-right">
                               <DnaScoreBadge score={q.dna_match_score} />
                             </td>
-                            <td className="px-4 py-3 text-gray-400 text-xs">
+                            <td className="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs">
                               {q.quotation_date ? new Date(q.quotation_date).toLocaleDateString('es-ES') : '-'}
                             </td>
                           </tr>
@@ -342,8 +342,8 @@ export default function QuotationList() {
                           </span>
                         </div>
                         <p className="text-sm text-gray-300 mb-1">{q.customer_name || '-'}</p>
-                        <div className="grid grid-cols-3 gap-1 text-xs text-gray-500">
-                          <span>{t('precioColumnTitle')}: <span className="font-mono text-gray-400">{q.selling_price_eur ? Number(q.selling_price_eur).toLocaleString('es-ES') : '-'}</span></span>
+                        <div className="grid grid-cols-3 gap-1 text-xs text-gray-600 dark:text-gray-300">
+                          <span>{t('precioColumnTitle')}: <span className="font-mono text-gray-500 dark:text-gray-400">{q.selling_price_eur ? Number(q.selling_price_eur).toLocaleString('es-ES') : '-'}</span></span>
                           <span>{t('margen')}: <MarginBadge pct={q.margin_pct} /></span>
                           <span>{t('dna')}: <DnaScoreBadge score={q.dna_match_score} /></span>
                         </div>
@@ -360,16 +360,16 @@ export default function QuotationList() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ChevronLeft size={16} />
               {t('anterior')}
             </button>
-            <span className="px-3 py-1.5 text-sm text-gray-400 font-medium">{t('pageLabel')} {page}</span>
+            <span className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 font-medium">{t('pageLabel')} {page}</span>
             <button
               onClick={() => setPage(p => p + 1)}
               disabled={items.length < PAGE_SIZE}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 hover:bg-gray-700/50 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {t('siguiente')}
               <ChevronRight size={16} />
@@ -392,7 +392,7 @@ function PipelineCard({ label, count, color }: { label: string; count: number; c
   }
   return (
     <div className="bg-gray-800/50 rounded-xl border border-gray-700/50 p-4">
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-gray-600 dark:text-gray-300">{label}</p>
       <p className={clsx('text-2xl font-bold', colorMap[color]?.split(' ')[1] || 'text-gray-200')}>
         {count}
       </p>
@@ -441,7 +441,7 @@ function PipelineView({ data, navigate }: { data: unknown; navigate: (path: stri
             <div className={clsx('border-t-2 px-3 py-2 rounded-t-lg bg-gray-800/50', col.color)}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-gray-300">{col.label}</span>
-                <span className="text-xs text-gray-500">{colItems.length}</span>
+                <span className="text-xs text-gray-600 dark:text-gray-300">{colItems.length}</span>
               </div>
             </div>
             <div className="space-y-2 min-h-[100px]">
@@ -457,7 +457,7 @@ function PipelineView({ data, navigate }: { data: unknown; navigate: (path: stri
                   <p className="font-mono text-xs text-[#c8a96e] font-semibold">{q.quotation_number}</p>
                   <p className="text-sm text-gray-300 mt-1 truncate">{q.customer_name}</p>
                   <div className="flex items-center justify-between mt-2">
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-600 dark:text-gray-300">
                       {q.selling_price_eur ? `${Number(q.selling_price_eur).toLocaleString('es-ES')} EUR` : '-'}
                     </span>
                     {q.dna_match_score != null && (
