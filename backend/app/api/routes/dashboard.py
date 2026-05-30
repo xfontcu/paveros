@@ -21,23 +21,25 @@ def gmao_summary(db: Database = Depends(get_db), current_user: dict = Depends(ge
     rls_sl, rls_sl_params = rls_company_filter(current_user, "sl.")
 
     active_dies = db.execute_scalar(
-        f"SELECT COUNT(*) FROM engineering.dies d WHERE d.status = 'active' AND d.is_active = 1 AND {rls_die}",
+        "SELECT COUNT(*) FROM engineering.dies d WHERE d.status = 'active' AND d.is_active = 1 AND " + rls_die,
         rls_die_params
     )
     open_wos = db.execute_scalar(
-        f"SELECT COUNT(*) FROM maintenance.work_orders wo WHERE wo.status NOT IN ('completed','cancelled') AND wo.is_active = 1 AND {rls_wo}",
+        "SELECT COUNT(*) FROM maintenance.work_orders wo WHERE wo.status NOT IN ('completed','cancelled') AND wo.is_active = 1 AND " + rls_wo,
         rls_wo_params
     )
-    low_stock = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.stock_levels sl
-        JOIN engineering.die_components dc ON dc.id = sl.component_def_id
-        WHERE dc.min_stock_level > 0 AND sl.available_quantity < dc.min_stock_level AND {rls_sl}
-    """, rls_sl_params)
-    overdue = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM engineering.dies d
-        WHERE d.next_maintenance_due < CAST(SYSDATETIME() AS DATE)
-          AND d.status = 'active' AND d.is_active = 1 AND {rls_die}
-    """, rls_die_params)
+    low_stock = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.stock_levels sl"
+        " JOIN engineering.die_components dc ON dc.id = sl.component_def_id"
+        " WHERE dc.min_stock_level > 0 AND sl.available_quantity < dc.min_stock_level AND " + rls_sl,
+        rls_sl_params
+    )
+    overdue = db.execute_scalar(
+        "SELECT COUNT(*) FROM engineering.dies d"
+        " WHERE d.next_maintenance_due < CAST(SYSDATETIME() AS DATE)"
+        " AND d.status = 'active' AND d.is_active = 1 AND " + rls_die,
+        rls_die_params
+    )
     return {
         "active_dies": active_dies or 0,
         "open_work_orders": open_wos or 0,
@@ -337,21 +339,22 @@ def kpi_predictive_alerts(
     alerts = []
 
     # 1. Componentes con desgaste critico o alto (< 20% vida util)
-    wear_alerts = db.execute_query(f"""
-        SELECT ci.barcode_id, dc.position_code, dc.component_category,
-               d.die_number, ci.current_length_mm, dc.minimum_safe_length_mm,
-               dc.nominal_length_mm, ci.regrind_count, dc.max_regrind_cycles
-        FROM engineering.component_instances ci
-        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
-        JOIN engineering.dies d ON d.id = dc.die_id
-        WHERE ci.is_active = 1
-          AND ci.status IN ('installed', 'in_stock')
-          AND dc.nominal_length_mm > dc.minimum_safe_length_mm
-          AND (ci.current_length_mm - dc.minimum_safe_length_mm)
-              / NULLIF(dc.nominal_length_mm - dc.minimum_safe_length_mm, 0) < 0.2
-          AND {rls_sql}
-        ORDER BY (ci.current_length_mm - dc.minimum_safe_length_mm) ASC
-    """, rls_params)
+    sql_wear = (
+        "SELECT ci.barcode_id, dc.position_code, dc.component_category,"
+        " d.die_number, ci.current_length_mm, dc.minimum_safe_length_mm,"
+        " dc.nominal_length_mm, ci.regrind_count, dc.max_regrind_cycles"
+        " FROM engineering.component_instances ci"
+        " JOIN engineering.die_components dc ON dc.id = ci.component_def_id"
+        " JOIN engineering.dies d ON d.id = dc.die_id"
+        " WHERE ci.is_active = 1"
+        " AND ci.status IN ('installed', 'in_stock')"
+        " AND dc.nominal_length_mm > dc.minimum_safe_length_mm"
+        " AND (ci.current_length_mm - dc.minimum_safe_length_mm)"
+        " / NULLIF(dc.nominal_length_mm - dc.minimum_safe_length_mm, 0) < 0.2"
+        " AND " + rls_sql +
+        " ORDER BY (ci.current_length_mm - dc.minimum_safe_length_mm) ASC"
+    )
+    wear_alerts = db.execute_query(sql_wear, rls_params)
 
     for w in wear_alerts:
         remaining = float(w["current_length_mm"] - w["minimum_safe_length_mm"])
@@ -365,15 +368,16 @@ def kpi_predictive_alerts(
         })
 
     # 2. Mantenimientos vencidos
-    overdue = db.execute_query(f"""
-        SELECT d.die_number, d.next_maintenance_due, d.last_maintenance_date,
-               DATEDIFF(DAY, d.next_maintenance_due, SYSDATETIME()) AS days_overdue
-        FROM engineering.dies d
-        WHERE d.next_maintenance_due < CAST(SYSDATETIME() AS DATE)
-          AND d.status = 'active' AND d.is_active = 1
-          AND {rls_sql}
-        ORDER BY d.next_maintenance_due ASC
-    """, rls_params)
+    sql_overdue = (
+        "SELECT d.die_number, d.next_maintenance_due, d.last_maintenance_date,"
+        " DATEDIFF(DAY, d.next_maintenance_due, SYSDATETIME()) AS days_overdue"
+        " FROM engineering.dies d"
+        " WHERE d.next_maintenance_due < CAST(SYSDATETIME() AS DATE)"
+        " AND d.status = 'active' AND d.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY d.next_maintenance_due ASC"
+    )
+    overdue = db.execute_query(sql_overdue, rls_params)
 
     for o in overdue:
         alerts.append({
@@ -385,18 +389,19 @@ def kpi_predictive_alerts(
         })
 
     # 3. Troqueles con alta frecuencia de fallos (>3 correctivos en 3 meses)
-    frequent_failures = db.execute_query(f"""
-        SELECT d.die_number, COUNT(*) AS corrective_count
-        FROM maintenance.work_orders wo
-        JOIN engineering.dies d ON d.id = wo.die_id
-        WHERE wo.maintenance_type = 'corrective'
-          AND wo.created_at >= DATEADD(MONTH, -3, SYSDATETIME())
-          AND wo.is_active = 1
-          AND {rls_sql}
-        GROUP BY d.die_number
-        HAVING COUNT(*) >= 3
-        ORDER BY COUNT(*) DESC
-    """, rls_params)
+    sql_failures = (
+        "SELECT d.die_number, COUNT(*) AS corrective_count"
+        " FROM maintenance.work_orders wo"
+        " JOIN engineering.dies d ON d.id = wo.die_id"
+        " WHERE wo.maintenance_type = 'corrective'"
+        " AND wo.created_at >= DATEADD(MONTH, -3, SYSDATETIME())"
+        " AND wo.is_active = 1"
+        " AND " + rls_sql +
+        " GROUP BY d.die_number"
+        " HAVING COUNT(*) >= 3"
+        " ORDER BY COUNT(*) DESC"
+    )
+    frequent_failures = db.execute_query(sql_failures, rls_params)
 
     for f in frequent_failures:
         alerts.append({
@@ -408,18 +413,19 @@ def kpi_predictive_alerts(
         })
 
     # 4. Ciclos de rectificado agotados
-    regrind_exhausted = db.execute_query(f"""
-        SELECT ci.barcode_id, dc.position_code, d.die_number,
-               ci.regrind_count, dc.max_regrind_cycles
-        FROM engineering.component_instances ci
-        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
-        JOIN engineering.dies d ON d.id = dc.die_id
-        WHERE ci.is_active = 1
-          AND ci.status IN ('installed', 'in_stock')
-          AND dc.max_regrind_cycles > 0
-          AND ci.regrind_count >= dc.max_regrind_cycles
-          AND {rls_sql}
-    """, rls_params)
+    sql_regrind = (
+        "SELECT ci.barcode_id, dc.position_code, d.die_number,"
+        " ci.regrind_count, dc.max_regrind_cycles"
+        " FROM engineering.component_instances ci"
+        " JOIN engineering.die_components dc ON dc.id = ci.component_def_id"
+        " JOIN engineering.dies d ON d.id = dc.die_id"
+        " WHERE ci.is_active = 1"
+        " AND ci.status IN ('installed', 'in_stock')"
+        " AND dc.max_regrind_cycles > 0"
+        " AND ci.regrind_count >= dc.max_regrind_cycles"
+        " AND " + rls_sql
+    )
+    regrind_exhausted = db.execute_query(sql_regrind, rls_params)
 
     for r in regrind_exhausted:
         alerts.append({
@@ -492,20 +498,23 @@ def executive_summary(
     """)
 
     # ── 3. Produccion (OFs 7 dias) con RLS ──
-    prod_active = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.manufacturing_orders mo
-        WHERE mo.status IN ('in_progress','started') AND mo.is_active = 1 AND {rls_mo}
-    """, rls_mo_params)
-    prod_pending = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.manufacturing_orders mo
-        WHERE mo.status IN ('draft','pending','planned') AND mo.is_active = 1 AND {rls_mo}
-    """, rls_mo_params)
-    prod_completed_7d = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.manufacturing_orders mo
-        WHERE mo.status = 'completed'
-          AND mo.modified_at >= DATEADD(DAY, -7, SYSDATETIME())
-          AND mo.is_active = 1 AND {rls_mo}
-    """, rls_mo_params)
+    prod_active = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.manufacturing_orders mo"
+        " WHERE mo.status IN ('in_progress','started') AND mo.is_active = 1 AND " + rls_mo,
+        rls_mo_params
+    )
+    prod_pending = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.manufacturing_orders mo"
+        " WHERE mo.status IN ('draft','pending','planned') AND mo.is_active = 1 AND " + rls_mo,
+        rls_mo_params
+    )
+    prod_completed_7d = db.execute_scalar(
+        "SELECT COUNT(*) FROM maintenance.manufacturing_orders mo"
+        " WHERE mo.status = 'completed'"
+        " AND mo.modified_at >= DATEADD(DAY, -7, SYSDATETIME())"
+        " AND mo.is_active = 1 AND " + rls_mo,
+        rls_mo_params
+    )
 
     production = {
         "active": prod_active or 0,
@@ -525,15 +534,16 @@ def executive_summary(
     quality = quality_data[0] if quality_data else {"open_ncs": 0, "closed_30d": 0, "new_30d": 0}
 
     # ── 5. Financiero (facturas 30d) con RLS ──
-    finance_data = db.execute_query(f"""
-        SELECT
-            ISNULL(SUM(CASE WHEN inv.payment_status = 'paid' AND inv.paid_at >= DATEADD(DAY, -30, SYSDATETIME()) THEN inv.total_amount_eur ELSE 0 END), 0) AS collected_30d,
-            ISNULL(SUM(CASE WHEN inv.payment_status IN ('pending','partial') THEN inv.total_amount_eur ELSE 0 END), 0) AS pending_amount,
-            ISNULL(SUM(CASE WHEN inv.payment_status IN ('pending','partial') AND inv.due_date < CAST(SYSDATETIME() AS DATE) THEN inv.total_amount_eur ELSE 0 END), 0) AS overdue_amount,
-            SUM(CASE WHEN inv.payment_status IN ('pending','partial') THEN 1 ELSE 0 END) AS pending_invoices
-        FROM commercial.invoices inv
-        WHERE inv.is_active = 1 AND {rls_inv}
-    """, rls_inv_params)
+    sql_finance = (
+        "SELECT"
+        " ISNULL(SUM(CASE WHEN inv.payment_status = 'paid' AND inv.paid_at >= DATEADD(DAY, -30, SYSDATETIME()) THEN inv.total_amount_eur ELSE 0 END), 0) AS collected_30d,"
+        " ISNULL(SUM(CASE WHEN inv.payment_status IN ('pending','partial') THEN inv.total_amount_eur ELSE 0 END), 0) AS pending_amount,"
+        " ISNULL(SUM(CASE WHEN inv.payment_status IN ('pending','partial') AND inv.due_date < CAST(SYSDATETIME() AS DATE) THEN inv.total_amount_eur ELSE 0 END), 0) AS overdue_amount,"
+        " SUM(CASE WHEN inv.payment_status IN ('pending','partial') THEN 1 ELSE 0 END) AS pending_invoices"
+        " FROM commercial.invoices inv"
+        " WHERE inv.is_active = 1 AND " + rls_inv
+    )
+    finance_data = db.execute_query(sql_finance, rls_inv_params)
     finance = finance_data[0] if finance_data else {
         "collected_30d": 0, "pending_amount": 0, "overdue_amount": 0, "pending_invoices": 0,
     }
@@ -590,28 +600,31 @@ def global_search(
     results = {}
 
     # Troqueles
-    dies_rows = db.execute_query(f"""
-        SELECT TOP 5 d.id, d.die_number, d.notes, d.status
-        FROM engineering.dies d
-        WHERE (d.die_number LIKE ? OR ISNULL(d.notes,'') LIKE ?) AND d.is_active = 1 AND {rls_sql}
-    """, [term, term] + rls_params)
+    sql_dies = (
+        "SELECT TOP 5 d.id, d.die_number, d.notes, d.status"
+        " FROM engineering.dies d"
+        " WHERE (d.die_number LIKE ? OR ISNULL(d.notes,'') LIKE ?) AND d.is_active = 1 AND " + rls_sql
+    )
+    dies_rows = db.execute_query(sql_dies, [term, term] + rls_params)
     results["dies"] = dies_rows
 
     # Componentes (por position_code o categoria)
-    comp_rows = db.execute_query(f"""
-        SELECT TOP 5 cd.id, cd.position_code, cd.component_category, cd.die_id
-        FROM engineering.die_components cd
-        JOIN engineering.dies d ON d.id = cd.die_id
-        WHERE (cd.position_code LIKE ? OR cd.component_category LIKE ?) AND cd.is_active = 1 AND {rls_sql}
-    """, [term, term] + rls_params)
+    sql_comps = (
+        "SELECT TOP 5 cd.id, cd.position_code, cd.component_category, cd.die_id"
+        " FROM engineering.die_components cd"
+        " JOIN engineering.dies d ON d.id = cd.die_id"
+        " WHERE (cd.position_code LIKE ? OR cd.component_category LIKE ?) AND cd.is_active = 1 AND " + rls_sql
+    )
+    comp_rows = db.execute_query(sql_comps, [term, term] + rls_params)
     results["components"] = comp_rows
 
     # Ordenes de trabajo
-    wo_rows = db.execute_query(f"""
-        SELECT TOP 5 wo.id, wo.wo_number, wo.description, wo.status
-        FROM maintenance.work_orders wo
-        WHERE (wo.wo_number LIKE ? OR wo.description LIKE ?) AND wo.is_active = 1 AND {rls_wo}
-    """, [term, term] + rls_wo_params)
+    sql_wo = (
+        "SELECT TOP 5 wo.id, wo.wo_number, wo.description, wo.status"
+        " FROM maintenance.work_orders wo"
+        " WHERE (wo.wo_number LIKE ? OR wo.description LIKE ?) AND wo.is_active = 1 AND " + rls_wo
+    )
+    wo_rows = db.execute_query(sql_wo, [term, term] + rls_wo_params)
     results["work_orders"] = wo_rows
 
     return results

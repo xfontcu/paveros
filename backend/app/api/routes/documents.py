@@ -211,24 +211,25 @@ def list_documents(
 
     # Count
     count = db.execute_scalar(
-        f"SELECT COUNT(*) FROM maintenance.documents d WHERE {where}", params
+        "SELECT COUNT(*) FROM maintenance.documents d WHERE " + where, params
     )
 
     # Fetch
     params_fetch = params + [offset, page_size]
-    rows = db.execute_query(f"""
-        SELECT d.id, d.entity_type, d.entity_id, d.file_name, d.file_size_bytes,
-               d.mime_type, d.file_extension, d.document_type, d.tags, d.description,
-               d.version, d.is_current_version,
-               d.uploaded_by,
-               ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name,
-               d.created_at
-        FROM maintenance.documents d
-        LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by
-        WHERE {where}
-        ORDER BY d.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params_fetch)
+    sql_docs_list = (
+        "SELECT d.id, d.entity_type, d.entity_id, d.file_name, d.file_size_bytes,"
+        " d.mime_type, d.file_extension, d.document_type, d.tags, d.description,"
+        " d.version, d.is_current_version,"
+        " d.uploaded_by,"
+        " ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name,"
+        " d.created_at"
+        " FROM maintenance.documents d"
+        " LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by"
+        " WHERE " + where +
+        " ORDER BY d.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_docs_list, params_fetch)
 
     return {"total": count or 0, "page": page, "page_size": page_size, "items": rows}
 
@@ -242,12 +243,13 @@ def get_document(
 ):
     """Obtener metadatos de un documento."""
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
-    doc = db.execute_query(f"""
-        SELECT d.*, ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name
-        FROM maintenance.documents d
-        LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by
-        WHERE d.id = ? AND d.is_active = 1 AND {rls_sql}
-    """, [str(doc_id)] + rls_params)
+    sql_doc_detail = (
+        "SELECT d.*, ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name"
+        " FROM maintenance.documents d"
+        " LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by"
+        " WHERE d.id = ? AND d.is_active = 1 AND " + rls_sql
+    )
+    doc = db.execute_query(sql_doc_detail, [str(doc_id)] + rls_params)
     if not doc:
         raise HTTPException(404, "Documento no encontrado")
     return doc[0]
@@ -263,7 +265,7 @@ def download_document(
     """Descargar archivo de documento."""
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
     doc = db.execute_query(
-        f"SELECT d.file_name, d.file_path, d.mime_type FROM maintenance.documents d WHERE d.id = ? AND d.is_active = 1 AND {rls_sql}",
+        "SELECT d.file_name, d.file_path, d.mime_type FROM maintenance.documents d WHERE d.id = ? AND d.is_active = 1 AND " + rls_sql,
         [str(doc_id)] + rls_params
     )
     if not doc:
@@ -466,26 +468,27 @@ def list_versions(
 
     # Find the root document (follow previous_version_id chain or find by entity)
     doc = db.execute_query(
-        f"SELECT d.entity_type, d.entity_id, d.file_name FROM maintenance.documents d WHERE d.id = ? AND d.is_active = 1 AND {rls_sql}",
+        "SELECT d.entity_type, d.entity_id, d.file_name FROM maintenance.documents d WHERE d.id = ? AND d.is_active = 1 AND " + rls_sql,
         [str(doc_id)] + rls_params
     )
     if not doc:
         raise HTTPException(404, "Documento no encontrado")
 
     # Find all versions for same entity + similar filename
-    return db.execute_query(f"""
-        SELECT d.id, d.file_name, d.file_size_bytes, d.version, d.is_current_version,
-               d.previous_version_id,
-               ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name,
-               d.created_at
-        FROM maintenance.documents d
-        LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by
-        WHERE d.entity_type = ? AND d.entity_id = ? AND d.is_active = 1
-          AND (d.id = ? OR d.previous_version_id = ? OR
-               d.id IN (SELECT previous_version_id FROM maintenance.documents WHERE id = ?))
-          AND {rls_sql}
-        ORDER BY d.version DESC
-    """, [doc[0]["entity_type"], str(doc[0]["entity_id"]),
+    sql_versions = (
+        "SELECT d.id, d.file_name, d.file_size_bytes, d.version, d.is_current_version,"
+        " d.previous_version_id,"
+        " ISNULL(st.first_name, '') + ' ' + ISNULL(st.last_name, '') AS uploaded_by_name,"
+        " d.created_at"
+        " FROM maintenance.documents d"
+        " LEFT JOIN box00_adn.staff st ON st.id = d.uploaded_by"
+        " WHERE d.entity_type = ? AND d.entity_id = ? AND d.is_active = 1"
+        " AND (d.id = ? OR d.previous_version_id = ? OR"
+        " d.id IN (SELECT previous_version_id FROM maintenance.documents WHERE id = ?))"
+        " AND " + rls_sql +
+        " ORDER BY d.version DESC"
+    )
+    return db.execute_query(sql_versions, [doc[0]["entity_type"], str(doc[0]["entity_id"]),
           str(doc_id), str(doc_id), str(doc_id)] + rls_params)
 
 

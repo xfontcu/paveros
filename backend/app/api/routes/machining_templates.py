@@ -103,13 +103,13 @@ def get_template(
     )
     if not tmpl:
         raise HTTPException(status_code=404, detail="Plantilla no encontrada")
-    phases = db.execute_query(f"""
+    phases = db.execute_query("""
         SELECT id, phase_order, phase_name, phase_type, machine_category,
                estimated_minutes, is_subcontracted, is_mandatory, is_non_deletable,
                notes, is_active
         FROM engineering.machining_template_phases
         WHERE template_id = ? AND is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY phase_order
     """, [str(template_id)] + rls_params)
     result = dict(tmpl[0])
@@ -409,12 +409,12 @@ def get_by_category(
     if not tmpl:
         raise HTTPException(status_code=404, detail=f"No hay plantilla para categoría '{category}'")
     t = tmpl[0]
-    phases = db.execute_query(f"""
+    phases = db.execute_query("""
         SELECT id, phase_order, phase_name, phase_type, machine_category,
                estimated_minutes, is_subcontracted, is_mandatory, is_non_deletable, notes
         FROM engineering.machining_template_phases
         WHERE template_id = ? AND is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY phase_order
     """, [str(t["id"])] + rls_params)
     result = dict(t)

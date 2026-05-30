@@ -104,8 +104,7 @@ def get_spare_part_detail(spare_id: str, db: Database = Depends(get_db), current
     LEFT JOIN engineering.dies md ON md.id = spi.mounted_die_id
     LEFT JOIN maintenance.v_spare_part_stock_status ss
         ON ss.component_def_id = spi.component_def_id AND ss.die_id = spi.die_id
-    AND {rls_sql}
-    WHERE spi.id = ? AND spi.is_active = 1""", [spare_id] + rls_params)
+    WHERE spi.id = ? AND spi.is_active = 1 AND {rls_sql}""", [spare_id] + rls_params)
     if not rows: raise HTTPException(status_code=404, detail="Recambio no encontrado")
     return rows[0]
 
@@ -223,8 +222,7 @@ def get_spare_movements(spare_id: str, db: Database = Depends(get_db), current_u
     FROM maintenance.spare_part_movements spm
     LEFT JOIN maintenance.spare_part_locations fl ON fl.id = spm.from_location_id
     LEFT JOIN maintenance.spare_part_locations tl ON tl.id = spm.to_location_id
-    AND {rls_sql}
-    WHERE spm.spare_id = ? AND spm.is_active = 1 ORDER BY spm.moved_at DESC""", [spare_id] + rls_params)
+    WHERE spm.spare_id = ? AND spm.is_active = 1 AND {rls_sql} ORDER BY spm.moved_at DESC""", [spare_id] + rls_params)
 
 
 @router.get("/movements/recent")

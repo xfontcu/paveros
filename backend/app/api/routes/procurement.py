@@ -155,7 +155,7 @@ async def list_open_purchase_orders(
     """Vista de pedidos abiertos."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    rows = db.execute_query(f"SELECT * FROM procurement.v_open_purchase_orders WHERE {rls_sql}", rls_params)
+    rows = db.execute_query("SELECT * FROM procurement.v_open_purchase_orders WHERE " + rls_sql, rls_params)
     return {"orders": rows, "count": len(rows)}
 
 @router.post("/purchase-orders")

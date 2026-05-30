@@ -154,11 +154,11 @@ def create_process_type(
 @catch_api_errors
 def list_press_lines(db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     rls_sql, rls_params = rls_company_filter(current_user, "pl.")
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT pl.id, pl.company_id, pl.code, pl.name, pl.tonnage_tons,
                pl.table_length_mm, pl.table_width_mm, pl.strokes_per_minute,
                l.name AS location_name
         FROM engineering.press_lines pl
         LEFT JOIN master.locations l ON l.id = pl.location_id
-        WHERE pl.is_active = 1 AND {rls_sql} ORDER BY pl.company_id, pl.name
+        WHERE pl.is_active = 1 AND """ + rls_sql + """ ORDER BY pl.company_id, pl.name
     """, rls_params)

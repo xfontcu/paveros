@@ -220,7 +220,7 @@ async def update_inspection(
     if not sets:
         raise HTTPException(400, "Sin campos para actualizar")
     params.append(str(inspection_id))
-    db.execute_query(f"UPDATE quality.incoming_inspections SET {', '.join(sets)} WHERE id = ?", params)
+    db.execute_query("UPDATE quality.incoming_inspections SET " + ', '.join(sets) + " WHERE id = ?", params)
     updated = db.execute_query(
         "SELECT * FROM quality.v_incoming_quality_dashboard WHERE id = ?", [str(inspection_id)]
     )

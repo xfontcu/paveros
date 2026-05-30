@@ -59,11 +59,11 @@ def _get_of_component_or_404(db: Database, of_id: UUID, line_id: UUID, current_u
     """Verificar que la línea de componente existe y pertenece a la OF (con RLS)."""
     if current_user:
         rls_sql, rls_params = rls_company_filter(current_user, "mo.")
-        row = db.execute_query(f"""
+        row = db.execute_query("""
             SELECT oc.id, oc.of_id, oc.component_def_id, oc.line_status
             FROM maintenance.of_components oc
             JOIN maintenance.manufacturing_orders mo ON mo.id = oc.of_id
-            WHERE oc.id = ? AND oc.of_id = ? AND oc.is_active = 1 AND {rls_sql}
+            WHERE oc.id = ? AND oc.of_id = ? AND oc.is_active = 1 AND """ + rls_sql + """
         """, [str(line_id), str(of_id)] + rls_params)
     else:
         row = db.execute_query("""
@@ -242,9 +242,9 @@ def update_inspection_report(
     params.append(current_user["staff_id"])
     params.append(str(report_id))
 
-    db.execute_non_query(f"""
+    db.execute_non_query("""
         UPDATE quality.dimensional_reports
-        SET {', '.join(updates)}
+        SET """ + ', '.join(updates) + """
         WHERE id = ? AND of_component_id = ? AND is_active = 1
     """, params + [str(line_id)])
 

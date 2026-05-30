@@ -106,13 +106,14 @@ async def stock_summary(
     """Aggregated stock summary by product."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "v.")
-    rows = db.execute_query(f"""
-        SELECT v.*, p.name AS product_name
-        FROM logistics.v_finished_goods_stock v
-        LEFT JOIN engineering.products p ON p.id = v.product_id
-        WHERE {rls_sql}
-        ORDER BY v.qty_total DESC
-    """, rls_params)
+    sql_stock_summary = (
+        "SELECT v.*, p.name AS product_name"
+        " FROM logistics.v_finished_goods_stock v"
+        " LEFT JOIN engineering.products p ON p.id = v.product_id"
+        " WHERE " + rls_sql +
+        " ORDER BY v.qty_total DESC"
+    )
+    rows = db.execute_query(sql_stock_summary, rls_params)
     return {"items": rows or []}
 
 @router.get("/inventory/{item_id}")
@@ -125,14 +126,14 @@ async def get_inventory_item(
 ):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "fgi.")
-    f"""Get a single inventory item."""
-    rows = db.execute_query(
-        f"""SELECT fgi.*, p.name AS product_name
-           FROM logistics.finished_goods_inventory fgi
-           LEFT JOIN engineering.products p ON p.id = fgi.product_id
-           WHERE fgi.id = ? AND {rls_sql}""",
-        [str(item_id)],
+    """Get a single inventory item."""
+    sql_inv_item = (
+        "SELECT fgi.*, p.name AS product_name"
+        " FROM logistics.finished_goods_inventory fgi"
+        " LEFT JOIN engineering.products p ON p.id = fgi.product_id"
+        " WHERE fgi.id = ? AND " + rls_sql
     )
+    rows = db.execute_query(sql_inv_item, [str(item_id)] + list(rls_params))
     if not rows:
         raise HTTPException(404, "Item no encontrado")
     return rows[0]
@@ -364,15 +365,16 @@ async def warehouse_dashboard(
 ):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    f"""Warehouse KPIs."""
-    rows = db.execute_query(f"""
-        SELECT
-            (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS items_available,
-            (SELECT SUM(quantity) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS qty_available,
-            (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'reservado') AS items_reserved,
-            (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'pendiente') AS picking_pending,
-            (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'en_preparacion') AS picking_in_progress,
-            (SELECT SUM(ISNULL(weight_kg,0)) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status IN ('disponible','reservado')) AS total_weight_kg
-            AND {rls_sql}
-    """, rls_params)
+    """Warehouse KPIs."""
+    sql_warehouse_dashboard = (
+        "SELECT"
+        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS items_available,"
+        " (SELECT SUM(quantity) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS qty_available,"
+        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'reservado') AS items_reserved,"
+        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'pendiente') AS picking_pending,"
+        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'en_preparacion') AS picking_in_progress,"
+        " (SELECT SUM(ISNULL(weight_kg,0)) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status IN ('disponible','reservado')) AS total_weight_kg"
+        " AND " + rls_sql
+    )
+    rows = db.execute_query(sql_warehouse_dashboard, rls_params)
     return rows[0] if rows else {}

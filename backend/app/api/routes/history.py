@@ -137,14 +137,14 @@ def list_asset_hierarchy(
     """Historial de migracion de componentes entre troqueles."""
     rls_sql, rls_params = rls_company_filter(user, "h.")
 
-    total = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.v_asset_hierarchy_history h WHERE {rls_sql}
+    total = db.execute_scalar("""
+        SELECT COUNT(*) FROM maintenance.v_asset_hierarchy_history h WHERE """ + rls_sql + """
     """, rls_params) or 0
 
     offset = (page - 1) * page_size
-    items = db.execute_query(f"""
+    items = db.execute_query("""
         SELECT h.* FROM maintenance.v_asset_hierarchy_history h
-        WHERE {rls_sql}
+        WHERE """ + rls_sql + """
         ORDER BY h.installed_at DESC
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
     """, rls_params + [offset, page_size])

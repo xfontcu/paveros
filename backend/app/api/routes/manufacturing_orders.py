@@ -166,46 +166,46 @@ def get_manufacturing_order(
     of_data = result[0]
 
     # Resumen de sesiones de tiempo
-    sessions_summary = db.execute_query(f"""
+    sessions_summary = db.execute_query("""
         SELECT session_type,
                COUNT(*) AS session_count,
                ISNULL(SUM(DATEDIFF(MINUTE, started_at, ISNULL(ended_at, SYSDATETIME()))), 0) AS total_minutes
         FROM maintenance.of_time_sessions
         WHERE of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
         GROUP BY session_type
     """, [str(of_id)] + rls_params)
 
     # Conteo de incidencias
-    incident_count = db.execute_scalar(f"""
+    incident_count = db.execute_scalar("""
         SELECT COUNT(*) FROM maintenance.of_incidents
         WHERE of_id = ? AND is_active = 1
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params) or 0
 
     # Lista de componentes asociados
-    components = db.execute_query(f"""
+    components = db.execute_query("""
         SELECT woc.id, woc.component_def_id, woc.quantity, woc.notes,
                dc.position_code, dc.component_category
         FROM maintenance.work_order_components woc
         JOIN maintenance.work_orders wo ON wo.id = woc.work_order_id
         JOIN engineering.die_components dc ON dc.id = woc.component_def_id
         WHERE wo.of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params)
 
     # Coste real HERMES (horas totales de sesiones)
-    hermes_cost = db.execute_scalar(f"""
+    hermes_cost = db.execute_scalar("""
         SELECT ISNULL(SUM(
             DATEDIFF(MINUTE, ts.started_at, ISNULL(ts.ended_at, SYSDATETIME())) / 60.0
         ), 0)
         FROM maintenance.of_time_sessions ts
         WHERE ts.of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params) or 0
 
     of_data["time_sessions_summary"] = sessions_summary
@@ -539,25 +539,25 @@ def get_hermes_costing(
     of = _get_of_or_404(db, of_id)
 
     # Coste laboral desde sesiones de tiempo (horas * tarifa operador)
-    labor_cost = db.execute_scalar(f"""
+    labor_cost = db.execute_scalar("""
         SELECT ISNULL(SUM(
             DATEDIFF(MINUTE, ts.started_at, ISNULL(ts.ended_at, SYSDATETIME())) / 60.0
         ), 0)
         FROM maintenance.of_time_sessions ts
         WHERE ts.of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params) or 0
 
     # Coste de materiales
-    material_cost = db.execute_scalar(f"""
+    material_cost = db.execute_scalar("""
         SELECT ISNULL(SUM(woc.quantity * dc.unit_cost_eur), 0)
         FROM maintenance.work_order_components woc
         JOIN maintenance.work_orders wo ON wo.id = woc.work_order_id
         JOIN engineering.die_components dc ON dc.id = woc.component_def_id
         WHERE wo.of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params) or 0
 
     # Coste overhead (placeholder — tabla press_lines no tiene overhead_rate aun)
@@ -566,11 +566,11 @@ def get_hermes_costing(
     total_cost = float(labor_cost) + float(material_cost) + float(overhead_cost)
 
     # Datos planificados
-    of_data = db.execute_query(f"""
+    of_data = db.execute_query("""
         SELECT estimated_cost, estimated_hours, actual_cost
         FROM maintenance.manufacturing_orders WHERE id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
     """, [str(of_id)] + rls_params)
 
     planned = of_data[0] if of_data else {}
@@ -581,13 +581,13 @@ def get_hermes_costing(
     margin_pct = ((estimated_cost - total_cost) / estimated_cost * 100) if estimated_cost > 0 else 0
 
     # Desglose de horas por tipo de sesion
-    hours_breakdown = db.execute_query(f"""
+    hours_breakdown = db.execute_query("""
         SELECT session_type,
                ISNULL(SUM(DATEDIFF(MINUTE, started_at, ISNULL(ended_at, SYSDATETIME()))), 0) AS total_minutes
         FROM maintenance.of_time_sessions
         WHERE of_id = ?
-        AND {rls_sql}
-        AND {rls_sql}
+        AND """ + rls_sql + """
+        AND """ + rls_sql + """
         GROUP BY session_type
     """, [str(of_id)] + rls_params)
 

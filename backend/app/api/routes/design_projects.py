@@ -395,20 +395,21 @@ async def project_dashboard_stats(
     """Design project dashboard KPIs."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    rows = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total_projects,
-            SUM(CASE WHEN status = 'pendiente' THEN 1 ELSE 0 END) AS pending,
-            SUM(CASE WHEN status = 'en_diseno' THEN 1 ELSE 0 END) AS in_design,
-            SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) AS in_review,
-            SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,
-            SUM(CASE WHEN status = 'en_fabricacion' THEN 1 ELSE 0 END) AS in_production,
-            SUM(CASE WHEN status = 'completado' THEN 1 ELSE 0 END) AS completed,
-            SUM(ISNULL(estimated_hours, 0)) AS total_estimated_hours,
-            SUM(ISNULL(actual_hours, 0)) AS total_actual_hours,
-            SUM(CASE WHEN deadline < CAST(GETDATE() AS DATE) AND status NOT IN ('completado','cancelado') THEN 1 ELSE 0 END) AS overdue
-        FROM engineering.design_projects
-        WHERE is_active = 1
-        AND {rls_sql}
-    """, rls_params)
+    sql_design_stats = (
+        "SELECT"
+        " COUNT(*) AS total_projects,"
+        " SUM(CASE WHEN status = 'pendiente' THEN 1 ELSE 0 END) AS pending,"
+        " SUM(CASE WHEN status = 'en_diseno' THEN 1 ELSE 0 END) AS in_design,"
+        " SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) AS in_review,"
+        " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,"
+        " SUM(CASE WHEN status = 'en_fabricacion' THEN 1 ELSE 0 END) AS in_production,"
+        " SUM(CASE WHEN status = 'completado' THEN 1 ELSE 0 END) AS completed,"
+        " SUM(ISNULL(estimated_hours, 0)) AS total_estimated_hours,"
+        " SUM(ISNULL(actual_hours, 0)) AS total_actual_hours,"
+        " SUM(CASE WHEN deadline < CAST(GETDATE() AS DATE) AND status NOT IN ('completado','cancelado') THEN 1 ELSE 0 END) AS overdue"
+        " FROM engineering.design_projects"
+        " WHERE is_active = 1"
+        " AND " + rls_sql
+    )
+    rows = db.execute_query(sql_design_stats, rls_params)
     return rows[0] if rows else {}

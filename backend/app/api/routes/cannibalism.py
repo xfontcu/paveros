@@ -64,28 +64,29 @@ async def list_cannibalisms(
         params.append(target_die_id)
 
     where = " AND ".join(conditions)
-    rows = db.execute_query(f"""
-        SELECT cc.id, cc.source_die_id, sd.die_number AS source_die_number,
-               sd.notes AS source_die_desc,
-               cc.source_position, cc.source_spare_id,
-               cc.target_die_id, td.die_number AS target_die_number,
-               td.notes AS target_die_desc,
-               cc.target_position, cc.reason, cc.urgency,
-               cc.authorized_by, au.full_name AS authorized_by_name,
-               cc.source_die_status_before, cc.source_die_impact,
-               cc.estimated_replacement_date,
-               cc.replacement_wo_id, cc.resolved, cc.resolved_at,
-               cc.resolved_by, cc.resolution_notes,
-               cc.performed_by, pu.full_name AS performed_by_name,
-               cc.performed_at, cc.created_at
-        FROM maintenance.component_cannibalism cc
-        JOIN engineering.dies sd ON sd.id = cc.source_die_id
-        JOIN engineering.dies td ON td.id = cc.target_die_id
-        LEFT JOIN auth.users au ON au.id = cc.authorized_by
-        LEFT JOIN auth.users pu ON pu.id = cc.performed_by
-        WHERE {where}
-        ORDER BY cc.created_at DESC
-    """, params)
+    sql_cannibalism = (
+        "SELECT cc.id, cc.source_die_id, sd.die_number AS source_die_number,"
+        " sd.notes AS source_die_desc,"
+        " cc.source_position, cc.source_spare_id,"
+        " cc.target_die_id, td.die_number AS target_die_number,"
+        " td.notes AS target_die_desc,"
+        " cc.target_position, cc.reason, cc.urgency,"
+        " cc.authorized_by, au.full_name AS authorized_by_name,"
+        " cc.source_die_status_before, cc.source_die_impact,"
+        " cc.estimated_replacement_date,"
+        " cc.replacement_wo_id, cc.resolved, cc.resolved_at,"
+        " cc.resolved_by, cc.resolution_notes,"
+        " cc.performed_by, pu.full_name AS performed_by_name,"
+        " cc.performed_at, cc.created_at"
+        " FROM maintenance.component_cannibalism cc"
+        " JOIN engineering.dies sd ON sd.id = cc.source_die_id"
+        " JOIN engineering.dies td ON td.id = cc.target_die_id"
+        " LEFT JOIN auth.users au ON au.id = cc.authorized_by"
+        " LEFT JOIN auth.users pu ON pu.id = cc.performed_by"
+        " WHERE " + where +
+        " ORDER BY cc.created_at DESC"
+    )
+    rows = db.execute_query(sql_cannibalism, params)
     return rows or []
 
 # -------------------------------------------------------------------

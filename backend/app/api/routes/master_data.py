@@ -332,7 +332,7 @@ def get_master_record(
     _check_level4(current_user)
     schema, table, id_col, _ = _get_table_info(table_key)
     fqn = f"[{schema}].[{table}]"
-    rows = db.execute_query(f"SELECT * FROM {fqn} WHERE [{id_col}] = ?", [record_id])
+    rows = db.execute_query("SELECT * FROM " + fqn + " WHERE [" + id_col + "] = ?", [record_id])
     if not rows:
         raise HTTPException(404, "Registro no encontrado")
     return rows[0]

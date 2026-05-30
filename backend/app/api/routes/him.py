@@ -234,11 +234,11 @@ def list_interventions(
 
     # Count
     total = db.execute_scalar(
-        f"SELECT COUNT(*) FROM maintenance.him_interventions h WHERE {where}", tuple(params)
+        "SELECT COUNT(*) FROM maintenance.him_interventions h WHERE " + where, tuple(params)
     )
 
     # Data
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT h.id, h.him_number, h.him_version, h.incident_date, h.die_number,
                h.die_description, h.incident_type, h.affected_module, h.status,
                h.ot_type, h.strokes_at_intervention, h.machine_code,
@@ -247,7 +247,7 @@ def list_interventions(
                s.first_name + ' ' + s.last_name AS reported_by_name
         FROM maintenance.him_interventions h
         LEFT JOIN box00_adn.staff s ON s.id = h.reported_by
-        WHERE {where}
+        WHERE """ + where + """
         ORDER BY h.incident_date DESC, h.created_at DESC
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
     """, tuple(params + [offset, page_size]))
@@ -273,26 +273,26 @@ def get_dropdowns(
     rls_mach, rls_mach_p = rls_company_filter(current_user, "")
 
     # Dies list
-    dies_list = db.execute_query(f"""
+    dies_list = db.execute_query("""
         SELECT id, die_number, notes AS description
         FROM engineering.dies
-        WHERE {rls_dies} AND is_active = 1
+        WHERE """ + rls_dies + """ AND is_active = 1
         ORDER BY die_number
     """, tuple(rls_dies_p))
 
     # Staff (operators)
-    staff_list = db.execute_query(f"""
+    staff_list = db.execute_query("""
         SELECT id, first_name + ' ' + last_name AS full_name, employee_code
         FROM box00_adn.staff
-        WHERE {rls_staff} AND is_active = 1
+        WHERE """ + rls_staff + """ AND is_active = 1
         ORDER BY first_name, last_name
     """, tuple(rls_staff_p))
 
     # Machines
-    machines_list = db.execute_query(f"""
+    machines_list = db.execute_query("""
         SELECT id, asset_code AS machine_code, name AS machine_name
         FROM master.machines
-        WHERE {rls_mach} AND is_active = 1
+        WHERE """ + rls_mach + """ AND is_active = 1
         ORDER BY asset_code
     """, tuple(rls_mach_p))
 
@@ -406,7 +406,7 @@ def get_die_him_history(
     """Historial completo de HIMs de un troquel con golpes."""
     rls_sql, rls_params = rls_company_filter(current_user, "h.")
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT h.id, h.him_number, h.incident_date, h.incident_type,
                h.affected_module, h.status, h.strokes_at_intervention,
                h.action_taken, h.result, h.ot_type,
@@ -414,7 +414,7 @@ def get_die_him_history(
                s.first_name + ' ' + s.last_name AS reported_by_name
         FROM maintenance.him_interventions h
         LEFT JOIN box00_adn.staff s ON s.id = h.reported_by
-        WHERE h.die_id = ? AND h.is_active = 1 AND {rls_sql}
+        WHERE h.die_id = ? AND h.is_active = 1 AND """ + rls_sql + """
         ORDER BY h.strokes_at_intervention DESC, h.incident_date DESC
     """, (str(die_id), *rls_params))
 
@@ -442,11 +442,11 @@ def get_intervention_detail(
     """Detalle completo de una HIM con tasks, approvals y verifications."""
     rls_sql, rls_params = rls_company_filter(current_user, "h.")
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT h.*, s.first_name + ' ' + s.last_name AS reported_by_name
         FROM maintenance.him_interventions h
         LEFT JOIN box00_adn.staff s ON s.id = h.reported_by
-        WHERE h.id = ? AND h.is_active = 1 AND {rls_sql}
+        WHERE h.id = ? AND h.is_active = 1 AND """ + rls_sql + """
     """, (str(him_id), *rls_params))
 
     if not rows:

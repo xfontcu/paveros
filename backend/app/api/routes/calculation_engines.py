@@ -239,7 +239,7 @@ def execute_engine_manual(
     if eng["engine_type"] == "stored_procedure" and eng["primary_object"]:
         try:
             safe_object = _validate_engine_object(eng["primary_object"])
-            result = db.execute_query(f"EXEC {safe_object}")
+            result = db.execute_query("EXEC " + safe_object)
         except ValueError as ve:
             raise HTTPException(400, f"Objeto de motor no permitido: {str(ve)}")
         except (TypeError, KeyError, IndexError) as e:
@@ -261,7 +261,7 @@ def execute_engine_manual(
             safe_object = _validate_engine_object(eng["primary_object"])
         except ValueError as ve:
             raise HTTPException(400, f"Objeto de motor no permitido: {str(ve)}")
-        result = db.execute_query(f"SELECT TOP 20 * FROM {safe_object}")
+        result = db.execute_query("SELECT TOP 20 * FROM " + safe_object)
 
     # Actualizar métricas
     db.execute_non_query(

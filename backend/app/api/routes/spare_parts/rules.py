@@ -42,8 +42,7 @@ def list_minimum_rules(db: Database = Depends(get_db), current_user: dict = Depe
     FROM maintenance.spare_part_minimum_stock ms
     JOIN engineering.die_components dc ON dc.id = ms.component_def_id
     JOIN engineering.dies d ON d.id = dc.die_id
-    AND {rls_sql}
-    WHERE ms.is_active = 1 ORDER BY d.die_number, dc.position_code""", rls_params)
+    WHERE ms.is_active = 1 AND {rls_sql} ORDER BY d.die_number, dc.position_code""", rls_params)
 
 
 @router.post("/minimum-rules", status_code=201)

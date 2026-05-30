@@ -155,29 +155,30 @@ async def get_cascade_chain(
     rls_sql, rls_params = rls_company_filter(current_user, "dc.")
     col = _entity_column(entity_type)
 
-    rows = db.execute_query(f"""
-        WITH roots AS (
-            SELECT DISTINCT chain_root_id
-            FROM quality.document_chain
-            WHERE {col} = ? AND is_active = 1
-        ),
-        full_tree AS (
-            SELECT dc.id, dc.document_code, dc.document_type, dc.title,
-                   dc.description, dc.status, dc.parent_id, dc.chain_root_id,
-                   dc.chain_level, dc.chain_position,
-                   dc.wo_id, dc.of_id, dc.die_id, dc.product_id,
-                   dc.customer_id, dc.operator_id, dc.machine_id,
-                   dc.header_snapshot, dc.body_data,
-                   dc.revision, dc.approved_by, dc.approved_at,
-                   dc.created_at, dc.created_by
-            FROM quality.document_chain dc
-            INNER JOIN roots r ON dc.chain_root_id = r.chain_root_id
-            WHERE dc.is_active = 1
-        )
-        SELECT * FROM full_tree
-            AND {rls_sql}
-        ORDER BY chain_root_id, chain_level, chain_position
-    """, (entity_id,))
+    sql_full_tree = (
+        "WITH roots AS ("
+        " SELECT DISTINCT chain_root_id"
+        " FROM quality.document_chain"
+        " WHERE " + col + " = ? AND is_active = 1"
+        "),"
+        " full_tree AS ("
+        " SELECT dc.id, dc.document_code, dc.document_type, dc.title,"
+        " dc.description, dc.status, dc.parent_id, dc.chain_root_id,"
+        " dc.chain_level, dc.chain_position,"
+        " dc.wo_id, dc.of_id, dc.die_id, dc.product_id,"
+        " dc.customer_id, dc.operator_id, dc.machine_id,"
+        " dc.header_snapshot, dc.body_data,"
+        " dc.revision, dc.approved_by, dc.approved_at,"
+        " dc.created_at, dc.created_by"
+        " FROM quality.document_chain dc"
+        " INNER JOIN roots r ON dc.chain_root_id = r.chain_root_id"
+        " WHERE dc.is_active = 1"
+        ")"
+        " SELECT * FROM full_tree"
+        " AND " + rls_sql +
+        " ORDER BY chain_root_id, chain_level, chain_position"
+    )
+    rows = db.execute_query(sql_full_tree, (entity_id,) + tuple(rls_params))
 
     if not rows:
         return {"entity_type": entity_type, "entity_id": entity_id,
@@ -202,42 +203,45 @@ async def get_cascade_document(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
     f"""Get single document with header, body, and direct children."""
-    doc_rows = db.execute_query(f"""
-        SELECT id, document_code, document_type, title, description,
-               parent_id, chain_root_id, chain_level, chain_position,
-               wo_id, of_id, die_id, component_id, machine_id,
-               product_id, customer_id, operator_id, material_id,
-               header_snapshot, body_data, status,
-               approved_by, approved_at,
-               revision, is_active, created_at, created_by, modified_at, modified_by
-        FROM quality.document_chain
-        WHERE id = ? AND is_active = 1
-        AND {rls_sql}
-    """, (doc_id,))
+    sql_doc = (
+        "SELECT id, document_code, document_type, title, description,"
+        " parent_id, chain_root_id, chain_level, chain_position,"
+        " wo_id, of_id, die_id, component_id, machine_id,"
+        " product_id, customer_id, operator_id, material_id,"
+        " header_snapshot, body_data, status,"
+        " approved_by, approved_at,"
+        " revision, is_active, created_at, created_by, modified_at, modified_by"
+        " FROM quality.document_chain"
+        " WHERE id = ? AND is_active = 1"
+        " AND " + rls_sql
+    )
+    doc_rows = db.execute_query(sql_doc, (doc_id,) + tuple(rls_params))
     if not doc_rows:
         raise HTTPException(404, "Document not found")
 
     doc = _parse_json_fields(dict(doc_rows[0]))
 
     # Fetch direct children
-    children = db.execute_query(f"""
-        SELECT id, document_code, document_type, title, status,
-               chain_level, chain_position, revision, created_at
-        FROM quality.document_chain
-        WHERE parent_id = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY chain_position
-    """, (doc_id,))
+    sql_children = (
+        "SELECT id, document_code, document_type, title, status,"
+        " chain_level, chain_position, revision, created_at"
+        " FROM quality.document_chain"
+        " WHERE parent_id = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY chain_position"
+    )
+    children = db.execute_query(sql_children, (doc_id,) + tuple(rls_params))
     doc['children'] = [dict(c) for c in children] if children else []
 
     # Fetch parent info if exists
     if doc.get('parent_id'):
-        parent = db.execute_query(f"""
-            SELECT id, document_code, document_type, title, status
-            FROM quality.document_chain
-            WHERE id = ? AND is_active = 1
-            AND {rls_sql}
-        """, (str(doc['parent_id'] + rls_params),))
+        sql_parent = (
+            "SELECT id, document_code, document_type, title, status"
+            " FROM quality.document_chain"
+            " WHERE id = ? AND is_active = 1"
+            " AND " + rls_sql
+        )
+        parent = db.execute_query(sql_parent, (str(doc['parent_id']),) + tuple(rls_params))
         doc['parent'] = dict(parent[0]) if parent else None
     else:
         doc['parent'] = None
@@ -482,40 +486,42 @@ async def get_cascade_progress(
     col = _entity_column(entity_type)
 
     # Document stats
-    doc_stats = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total_documents,
-            SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,
-            SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,
-            SUM(CASE WHEN status = 'activo' THEN 1 ELSE 0 END) AS active,
-            SUM(CASE WHEN status = 'cerrado' THEN 1 ELSE 0 END) AS closed,
-            SUM(CASE WHEN status = 'anulado' THEN 1 ELSE 0 END) AS annulled,
-            COUNT(DISTINCT chain_root_id) AS chain_count,
-            MAX(chain_level) AS max_depth
-        FROM quality.document_chain
-        WHERE {col} = ? AND is_active = 1
-        AND {rls_sql}
-    """, (entity_id,))
+    sql_doc_stats = (
+        "SELECT"
+        " COUNT(*) AS total_documents,"
+        " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,"
+        " SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,"
+        " SUM(CASE WHEN status = 'activo' THEN 1 ELSE 0 END) AS active,"
+        " SUM(CASE WHEN status = 'cerrado' THEN 1 ELSE 0 END) AS closed,"
+        " SUM(CASE WHEN status = 'anulado' THEN 1 ELSE 0 END) AS annulled,"
+        " COUNT(DISTINCT chain_root_id) AS chain_count,"
+        " MAX(chain_level) AS max_depth"
+        " FROM quality.document_chain"
+        " WHERE " + col + " = ? AND is_active = 1"
+        " AND " + rls_sql
+    )
+    doc_stats = db.execute_query(sql_doc_stats, (entity_id,) + tuple(rls_params))
 
     stats = dict(doc_stats[0]) if doc_stats else {}
 
     # Gate stats (if quality_gates table exists)
     gate_stats = {}
     try:
-        gates = db.execute_query(f"""
-            SELECT
-                COUNT(*) AS total_gates,
-                SUM(CASE WHEN status = 'passed' THEN 1 ELSE 0 END) AS passed,
-                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-                SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed,
-                SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END) AS blocked,
-                SUM(CASE WHEN status = 'overridden' THEN 1 ELSE 0 END) AS overridden,
-                SUM(CASE WHEN required_for_production = 1 AND status NOT IN ('passed', 'overridden')
-                    THEN 1 ELSE 0 END) AS blocking_production
-            FROM quality.quality_gates
-            WHERE entity_type = ? AND entity_id = ?
-            AND {rls_sql}
-        """, (entity_type, entity_id))
+        sql_gates = (
+            "SELECT"
+            " COUNT(*) AS total_gates,"
+            " SUM(CASE WHEN status = 'passed' THEN 1 ELSE 0 END) AS passed,"
+            " SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,"
+            " SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed,"
+            " SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END) AS blocked,"
+            " SUM(CASE WHEN status = 'overridden' THEN 1 ELSE 0 END) AS overridden,"
+            " SUM(CASE WHEN required_for_production = 1 AND status NOT IN ('passed', 'overridden')"
+            " THEN 1 ELSE 0 END) AS blocking_production"
+            " FROM quality.quality_gates"
+            " WHERE entity_type = ? AND entity_id = ?"
+            " AND " + rls_sql
+        )
+        gates = db.execute_query(sql_gates, (entity_type, entity_id) + tuple(rls_params))
         if gates:
             gate_stats = dict(gates[0])
     except (KeyError, IndexError, ValueError):
@@ -526,16 +532,17 @@ async def get_cascade_progress(
     # By cascade_level breakdown
     level_breakdown = []
     try:
-        levels = db.execute_query(f"""
-            SELECT chain_level,
-                   COUNT(*) AS total,
-                   SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved
-            FROM quality.document_chain
-            WHERE {col} = ? AND is_active = 1
-            AND {rls_sql}
-            GROUP BY chain_level
-            ORDER BY chain_level
-        """, (entity_id,))
+        sql_levels = (
+            "SELECT chain_level,"
+            " COUNT(*) AS total,"
+            " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved"
+            " FROM quality.document_chain"
+            " WHERE " + col + " = ? AND is_active = 1"
+            " AND " + rls_sql +
+            " GROUP BY chain_level"
+            " ORDER BY chain_level"
+        )
+        levels = db.execute_query(sql_levels, (entity_id,) + tuple(rls_params))
         level_breakdown = [dict(l) for l in levels] if levels else []
     except (KeyError, IndexError, ValueError):
         logger.debug("Level breakdown skipped: data error")
@@ -574,17 +581,18 @@ async def get_entity_gates(
     if entity_type not in _VALID_ENTITY_TYPES:
         raise HTTPException(400, f"Invalid entity_type: {entity_type}")
 
-    rows = db.execute_query(f"""
-        SELECT id, entity_type, entity_id, gate_code, gate_name,
-               status, required_for_production,
-               evaluated_by, evaluated_at, evidence,
-               override_by, override_at, override_reason,
-               created_at
-        FROM quality.quality_gates
-        WHERE entity_type = ? AND entity_id = ?
-        AND {rls_sql}
-        ORDER BY created_at
-    """, (entity_type, entity_id))
+    sql_entity_gates = (
+        "SELECT id, entity_type, entity_id, gate_code, gate_name,"
+        " status, required_for_production,"
+        " evaluated_by, evaluated_at, evidence,"
+        " override_by, override_at, override_reason,"
+        " created_at"
+        " FROM quality.quality_gates"
+        " WHERE entity_type = ? AND entity_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY created_at"
+    )
+    rows = db.execute_query(sql_entity_gates, (entity_type, entity_id) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 @router.post("/cascade/gates/{entity_type}/{entity_id}/evaluate")
@@ -631,11 +639,12 @@ async def evaluate_entity_gates(
         new_status = 'pending'
 
         # Check if corresponding document is approved
-        doc_check = db.execute_query(f"""
-            SELECT COUNT(*) AS cnt
-            FROM quality.document_chain
-            WHERE {col} = ? AND UPPER(document_type) = ? AND status = 'aprobado' AND is_active = 1
-        """, (entity_id, gate_code))
+        sql_doc_check = (
+            "SELECT COUNT(*) AS cnt"
+            " FROM quality.document_chain"
+            " WHERE " + col + " = ? AND UPPER(document_type) = ? AND status = 'aprobado' AND is_active = 1"
+        )
+        doc_check = db.execute_query(sql_doc_check, (entity_id, gate_code))
 
         if doc_check and doc_check[0]['cnt'] > 0:
             new_status = 'passed'
@@ -764,49 +773,54 @@ async def get_press_clearance(
     checks = {}
 
     # 1. Control plan approved?
-    cp = db.execute_query(f"""
-        SELECT COUNT(*) AS cnt FROM quality.control_plans
-        WHERE product_id = (SELECT product_id FROM production.production_orders WHERE id = ?)
-          AND status = 'aprobada' AND is_active = 1
-        AND {rls_sql}
-    """, (of_id,))
+    sql_cp = (
+        "SELECT COUNT(*) AS cnt FROM quality.control_plans"
+        " WHERE product_id = (SELECT product_id FROM production.production_orders WHERE id = ?)"
+        " AND status = 'aprobada' AND is_active = 1"
+        " AND " + rls_sql
+    )
+    cp = db.execute_query(sql_cp, (of_id,) + tuple(rls_params))
     checks['pauta_aprobada'] = bool(cp and cp[0]['cnt'] > 0)
 
     # 2. Initial series OK?
-    series = db.execute_query(f"""
-        SELECT COUNT(*) AS cnt FROM quality.production_registers
-        WHERE of_id = ? AND register_type = 'aprobacion_serie'
-          AND result = 'OK' AND is_active = 1
-        AND {rls_sql}
-    """, (of_id,))
+    sql_series = (
+        "SELECT COUNT(*) AS cnt FROM quality.production_registers"
+        " WHERE of_id = ? AND register_type = 'aprobacion_serie'"
+        " AND result = 'OK' AND is_active = 1"
+        " AND " + rls_sql
+    )
+    series = db.execute_query(sql_series, (of_id,) + tuple(rls_params))
     checks['serie_inicial_ok'] = bool(series and series[0]['cnt'] > 0)
 
     # 3. Machine assigned?
-    machine = db.execute_query(f"""
-        SELECT machine_id FROM production.production_orders WHERE id = ?
-        AND {rls_sql}
-    """, (of_id,))
+    sql_machine = (
+        "SELECT machine_id FROM production.production_orders WHERE id = ?"
+        " AND " + rls_sql
+    )
+    machine = db.execute_query(sql_machine, (of_id,) + tuple(rls_params))
     checks['maquina_asignada'] = bool(machine and machine[0].get('machine_id'))
 
     # 4. Die OK?
-    die = db.execute_query(f"""
-        SELECT d.status FROM engineering.dies d
-        INNER JOIN production.production_orders po ON po.die_id = d.id
-        WHERE po.id = ?
-        AND {rls_sql}
-    """, (of_id,))
+    sql_die = (
+        "SELECT d.status FROM engineering.dies d"
+        " INNER JOIN production.production_orders po ON po.die_id = d.id"
+        " WHERE po.id = ?"
+        " AND " + rls_sql
+    )
+    die = db.execute_query(sql_die, (of_id,) + tuple(rls_params))
     checks['troquel_ok'] = bool(die and die[0].get('status') in ('active', 'activo', 'disponible'))
 
     # 5. Gate check from quality_gates
     blocking = 0
     try:
-        gate_block = db.execute_query(f"""
-            SELECT COUNT(*) AS cnt FROM quality.quality_gates
-            WHERE entity_type = 'of' AND entity_id = ?
-              AND required_for_production = 1
-              AND status NOT IN ('passed', 'overridden')
-            AND {rls_sql}
-        """, (of_id,))
+        sql_gate_block = (
+            "SELECT COUNT(*) AS cnt FROM quality.quality_gates"
+            " WHERE entity_type = 'of' AND entity_id = ?"
+            " AND required_for_production = 1"
+            " AND status NOT IN ('passed', 'overridden')"
+            " AND " + rls_sql
+        )
+        gate_block = db.execute_query(sql_gate_block, (of_id,) + tuple(rls_params))
         blocking = gate_block[0]['cnt'] if gate_block else 0
     except (KeyError, IndexError, ValueError):
         logger.debug("Gate block query data error")
@@ -846,44 +860,46 @@ async def get_control_plan_with_characteristics(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "cpi.")
     f"""Get control plan with all characteristics (items)."""
-    plan = db.execute_query(f"""
-        SELECT id, plan_code, plan_type, title, revision, product_id, die_id,
-               amfe_id, status, approved_by, approved_at, initial_series_count,
-               requires_supervisor_approval, created_at, is_active
-        FROM quality.control_plans
-        WHERE id = ? AND is_active = 1
-        AND {rls_sql}
-    """, (plan_id,))
+    sql_plan = (
+        "SELECT id, plan_code, plan_type, title, revision, product_id, die_id,"
+        " amfe_id, status, approved_by, approved_at, initial_series_count,"
+        " requires_supervisor_approval, created_at, is_active"
+        " FROM quality.control_plans"
+        " WHERE id = ? AND is_active = 1"
+        " AND " + rls_sql
+    )
+    plan = db.execute_query(sql_plan, (plan_id,) + tuple(rls_params))
     if not plan:
         raise HTTPException(404, "Control plan not found")
     result = dict(plan[0])
 
     # Refactor N+1 -> 1 query: LEFT JOIN control_measurements + GROUP BY
-    items = db.execute_query(f"""
-        SELECT cpi.cpi_id, cpi.cp_id, cpi.item_number, cpi.operation_name,
-               cpi.characteristic, cpi.char_type, cpi.specification, cpi.tolerance,
-               cpi.measurement_method, cpi.sample_size, cpi.sample_frequency,
-               cpi.control_method, cpi.reaction_plan,
-               cpi.is_critical, cpi.is_significant, cpi.created_at,
-               COUNT(cm.id) AS meas_total,
-               SUM(CASE WHEN cm.result = 'OK' THEN 1 ELSE 0 END) AS meas_ok_count,
-               SUM(CASE WHEN cm.result = 'NOK' THEN 1 ELSE 0 END) AS meas_nok_count,
-               AVG(cm.measured_value) AS meas_avg_value,
-               MAX(cm.measured_at) AS meas_last_measured_at
-        FROM quality.control_plan_items cpi
-        INNER JOIN quality.control_plan_headers cph
-            ON cpi.cp_id = cph.cp_id
-        LEFT JOIN quality.control_measurements cm
-            ON cm.plan_item_id = cpi.cpi_id AND cm.is_active = 1
-        WHERE cph.cp_code = ?
-        AND {rls_sql}
-        GROUP BY cpi.cpi_id, cpi.cp_id, cpi.item_number, cpi.operation_name,
-                 cpi.characteristic, cpi.char_type, cpi.specification, cpi.tolerance,
-                 cpi.measurement_method, cpi.sample_size, cpi.sample_frequency,
-                 cpi.control_method, cpi.reaction_plan,
-                 cpi.is_critical, cpi.is_significant, cpi.created_at
-        ORDER BY cpi.item_number
-    """, (result.get('plan_code', ''),))
+    sql_plan_items = (
+        "SELECT cpi.cpi_id, cpi.cp_id, cpi.item_number, cpi.operation_name,"
+        " cpi.characteristic, cpi.char_type, cpi.specification, cpi.tolerance,"
+        " cpi.measurement_method, cpi.sample_size, cpi.sample_frequency,"
+        " cpi.control_method, cpi.reaction_plan,"
+        " cpi.is_critical, cpi.is_significant, cpi.created_at,"
+        " COUNT(cm.id) AS meas_total,"
+        " SUM(CASE WHEN cm.result = 'OK' THEN 1 ELSE 0 END) AS meas_ok_count,"
+        " SUM(CASE WHEN cm.result = 'NOK' THEN 1 ELSE 0 END) AS meas_nok_count,"
+        " AVG(cm.measured_value) AS meas_avg_value,"
+        " MAX(cm.measured_at) AS meas_last_measured_at"
+        " FROM quality.control_plan_items cpi"
+        " INNER JOIN quality.control_plan_headers cph"
+        " ON cpi.cp_id = cph.cp_id"
+        " LEFT JOIN quality.control_measurements cm"
+        " ON cm.plan_item_id = cpi.cpi_id AND cm.is_active = 1"
+        " WHERE cph.cp_code = ?"
+        " AND " + rls_sql +
+        " GROUP BY cpi.cpi_id, cpi.cp_id, cpi.item_number, cpi.operation_name,"
+        " cpi.characteristic, cpi.char_type, cpi.specification, cpi.tolerance,"
+        " cpi.measurement_method, cpi.sample_size, cpi.sample_frequency,"
+        " cpi.control_method, cpi.reaction_plan,"
+        " cpi.is_critical, cpi.is_significant, cpi.created_at"
+        " ORDER BY cpi.item_number"
+    )
+    items = db.execute_query(sql_plan_items, (result.get('plan_code', ''),) + tuple(rls_params))
     characteristics = []
     for row in items:
         char = dict(row)
@@ -1012,15 +1028,16 @@ async def get_plans_by_product(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
     f"""Get all control plans for a product."""
-    rows = db.execute_query(f"""
-        SELECT id, plan_code, plan_type, title, revision, status,
-               approved_by, approved_at, initial_series_count,
-               requires_supervisor_approval, created_at
-        FROM quality.control_plans
-        WHERE product_id = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY revision DESC, created_at DESC
-    """, (product_id,))
+    sql_product_plans = (
+        "SELECT id, plan_code, plan_type, title, revision, status,"
+        " approved_by, approved_at, initial_series_count,"
+        " requires_supervisor_approval, created_at"
+        " FROM quality.control_plans"
+        " WHERE product_id = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY revision DESC, created_at DESC"
+    )
+    rows = db.execute_query(sql_product_plans, (product_id,) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -1286,54 +1303,58 @@ async def get_full_traceability(
     col = _entity_column(entity_type)
 
     # Documents in chain
-    docs = db.execute_query(f"""
-        SELECT id, document_code, document_type, title, status,
-               chain_level, chain_position, parent_id, chain_root_id,
-               approved_by, approved_at, created_at
-        FROM quality.document_chain
-        WHERE {col} = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY chain_level, chain_position
-    """, (entity_id,))
+    sql_docs = (
+        "SELECT id, document_code, document_type, title, status,"
+        " chain_level, chain_position, parent_id, chain_root_id,"
+        " approved_by, approved_at, created_at"
+        " FROM quality.document_chain"
+        " WHERE " + col + " = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY chain_level, chain_position"
+    )
+    docs = db.execute_query(sql_docs, (entity_id,) + tuple(rls_params))
 
     # Measurements
     measurements = []
     if entity_type == 'of':
-        meas = db.execute_query(f"""
-            SELECT cm.id, cm.plan_item_id, cm.measured_value, cm.result,
-                   cm.measured_at, cm.source,
-                   cpi.characteristic, cpi.specification
-            FROM quality.control_measurements cm
-            LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id
-            WHERE cm.of_id = ? AND cm.is_active = 1
-            AND {rls_sql}
-            ORDER BY cm.measured_at
-        """, (entity_id,))
+        sql_meas = (
+            "SELECT cm.id, cm.plan_item_id, cm.measured_value, cm.result,"
+            " cm.measured_at, cm.source,"
+            " cpi.characteristic, cpi.specification"
+            " FROM quality.control_measurements cm"
+            " LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id"
+            " WHERE cm.of_id = ? AND cm.is_active = 1"
+            " AND " + rls_sql +
+            " ORDER BY cm.measured_at"
+        )
+        meas = db.execute_query(sql_meas, (entity_id,) + tuple(rls_params))
         measurements = [dict(m) for m in meas] if meas else []
 
     # Production registers
     registers = []
     if entity_type == 'of':
-        regs = db.execute_query(f"""
-            SELECT id, register_type, stroke_number, result, notes, registered_at
-            FROM quality.production_registers
-            WHERE of_id = ? AND is_active = 1
-            AND {rls_sql}
-            ORDER BY registered_at
-        """, (entity_id,))
+        sql_regs = (
+            "SELECT id, register_type, stroke_number, result, notes, registered_at"
+            " FROM quality.production_registers"
+            " WHERE of_id = ? AND is_active = 1"
+            " AND " + rls_sql +
+            " ORDER BY registered_at"
+        )
+        regs = db.execute_query(sql_regs, (entity_id,) + tuple(rls_params))
         registers = [dict(r) for r in regs] if regs else []
 
     # Quality gates
     gates = []
     try:
-        gate_rows = db.execute_query(f"""
-            SELECT id, gate_code, gate_name, status, required_for_production,
-                   evaluated_at, override_reason
-            FROM quality.quality_gates
-            WHERE entity_type = ? AND entity_id = ?
-            AND {rls_sql}
-            ORDER BY created_at
-        """, (entity_type, entity_id))
+        sql_gate_rows = (
+            "SELECT id, gate_code, gate_name, status, required_for_production,"
+            " evaluated_at, override_reason"
+            " FROM quality.quality_gates"
+            " WHERE entity_type = ? AND entity_id = ?"
+            " AND " + rls_sql +
+            " ORDER BY created_at"
+        )
+        gate_rows = db.execute_query(sql_gate_rows, (entity_type, entity_id) + tuple(rls_params))
         gates = [dict(g) for g in gate_rows] if gate_rows else []
     except (KeyError, IndexError, ValueError):
         logger.debug("Gates query data error")
@@ -1346,14 +1367,15 @@ async def get_full_traceability(
     materials = []
     if entity_type == 'of':
         try:
-            mat = db.execute_query(f"""
-                SELECT rm.id, rm.material_code, rm.material_name,
-                       rm.heat_number, rm.certificate_number, rm.supplier_id
-                FROM engineering.raw_materials rm
-                INNER JOIN production.production_orders po ON po.material_id = rm.id
-                WHERE po.id = ?
-                AND {rls_sql}
-            """, (entity_id,))
+            sql_mat = (
+                "SELECT rm.id, rm.material_code, rm.material_name,"
+                " rm.heat_number, rm.certificate_number, rm.supplier_id"
+                " FROM engineering.raw_materials rm"
+                " INNER JOIN production.production_orders po ON po.material_id = rm.id"
+                " WHERE po.id = ?"
+                " AND " + rls_sql
+            )
+            mat = db.execute_query(sql_mat, (entity_id,) + tuple(rls_params))
             materials = [dict(m) for m in mat] if mat else []
         except (KeyError, IndexError, ValueError):
             logger.debug("Materials query data error")
@@ -1392,15 +1414,16 @@ async def reverse_trace_document(
     Uses v_document_traceability view if available, else CTE walk."""
     # Try the view first
     try:
-        rows = db.execute_query(f"""
-            SELECT origin_doc_id, doc_id, doc_code, doc_type, doc_title,
-                   doc_status, doc_level, full_path, chain_root_id,
-                   root_code, root_title, parent_code, parent_title
-            FROM quality.v_document_traceability
-            WHERE origin_doc_id = ?
-            AND {rls_sql}
-            ORDER BY doc_level ASC
-        """, (doc_id,))
+        sql_trace_view = (
+            "SELECT origin_doc_id, doc_id, doc_code, doc_type, doc_title,"
+            " doc_status, doc_level, full_path, chain_root_id,"
+            " root_code, root_title, parent_code, parent_title"
+            " FROM quality.v_document_traceability"
+            " WHERE origin_doc_id = ?"
+            " AND " + rls_sql +
+            " ORDER BY doc_level ASC"
+        )
+        rows = db.execute_query(sql_trace_view, (doc_id,) + tuple(rls_params))
         if rows:
             return {"doc_id": doc_id, "trace": [dict(r) for r in rows]}
     except (KeyError, IndexError, ValueError):
@@ -1409,26 +1432,26 @@ async def reverse_trace_document(
         logger.debug("v_document_traceability unavailable")
 
     # Fallback: CTE ancestor walk
-    rows = db.execute_query(f"""
-        WITH ancestors AS (
-            SELECT id, document_code, document_type, title, status,
-                   parent_id, chain_root_id, chain_level,
-                   wo_id, of_id, die_id, product_id, customer_id
-            FROM quality.document_chain
-            WHERE id = ? AND is_active = 1
-
-            UNION ALL
-
-            SELECT dc.id, dc.document_code, dc.document_type, dc.title, dc.status,
-                   dc.parent_id, dc.chain_root_id, dc.chain_level,
-                   dc.wo_id, dc.of_id, dc.die_id, dc.product_id, dc.customer_id
-            FROM quality.document_chain dc
-            INNER JOIN ancestors a ON dc.id = a.parent_id
-            WHERE dc.is_active = 1
-        )
-        SELECT * FROM ancestors ORDER BY chain_level ASC
-            AND {rls_sql}
-    """, (doc_id,))
+    sql_ancestors = (
+        "WITH ancestors AS ("
+        " SELECT id, document_code, document_type, title, status,"
+        " parent_id, chain_root_id, chain_level,"
+        " wo_id, of_id, die_id, product_id, customer_id"
+        " FROM quality.document_chain"
+        " WHERE id = ? AND is_active = 1"
+        " UNION ALL"
+        " SELECT dc.id, dc.document_code, dc.document_type, dc.title, dc.status,"
+        " dc.parent_id, dc.chain_root_id, dc.chain_level,"
+        " dc.wo_id, dc.of_id, dc.die_id, dc.product_id, dc.customer_id"
+        " FROM quality.document_chain dc"
+        " INNER JOIN ancestors a ON dc.id = a.parent_id"
+        " WHERE dc.is_active = 1"
+        ")"
+        " SELECT * FROM ancestors"
+        " WHERE " + rls_sql +
+        " ORDER BY chain_level ASC"
+    )
+    rows = db.execute_query(sql_ancestors, (doc_id,) + tuple(rls_params))
 
     if not rows:
         raise HTTPException(404, "Document not found or no ancestry")

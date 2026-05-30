@@ -148,19 +148,20 @@ async def list_feasibility_studies(
         params.append(status)
 
     total_row = db.execute_query(
-        f"SELECT COUNT(*) AS total FROM engineering.feasibility_studies fs {where}", params
+        "SELECT COUNT(*) AS total FROM engineering.feasibility_studies fs " + where, params
     )
     total = total_row[0]["total"] if total_row else 0
 
-    rows = db.execute_query(f"""
-        SELECT fs.*, (s.first_name + N' ' + s.last_name) AS studied_by_name, (sa.first_name + N' ' + sa.last_name) AS approved_by_name
-        FROM engineering.feasibility_studies fs
-        LEFT JOIN box00_adn.staff s ON s.id = fs.created_by
-        LEFT JOIN box00_adn.staff sa ON sa.id = fs.approved_by
-        {where}
-        ORDER BY fs.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, limit])
+    sql_feasibility_list = (
+        "SELECT fs.*, (s.first_name + N' ' + s.last_name) AS studied_by_name, (sa.first_name + N' ' + sa.last_name) AS approved_by_name"
+        " FROM engineering.feasibility_studies fs"
+        " LEFT JOIN box00_adn.staff s ON s.id = fs.created_by"
+        " LEFT JOIN box00_adn.staff sa ON sa.id = fs.approved_by"
+        " " + where +
+        " ORDER BY fs.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_feasibility_list, params + [offset, limit])
     return {"items": rows, "total": total}
 
 
@@ -174,13 +175,14 @@ async def get_feasibility_study(
 ):
     """Get a single feasibility study by ID."""
     rls_sql, rls_params = rls_company_filter(_user, "fs.")
-    row = db.execute_query(f"""
-        SELECT fs.*, (s.first_name + N' ' + s.last_name) AS studied_by_name, (sa.first_name + N' ' + sa.last_name) AS approved_by_name
-        FROM engineering.feasibility_studies fs
-        LEFT JOIN box00_adn.staff s ON s.id = fs.created_by
-        LEFT JOIN box00_adn.staff sa ON sa.id = fs.approved_by
-        WHERE fs.id = ? AND fs.is_active = 1 AND {rls_sql}
-    """, [study_id] + rls_params)
+    sql_fs_detail = (
+        "SELECT fs.*, (s.first_name + N' ' + s.last_name) AS studied_by_name, (sa.first_name + N' ' + sa.last_name) AS approved_by_name"
+        " FROM engineering.feasibility_studies fs"
+        " LEFT JOIN box00_adn.staff s ON s.id = fs.created_by"
+        " LEFT JOIN box00_adn.staff sa ON sa.id = fs.approved_by"
+        " WHERE fs.id = ? AND fs.is_active = 1 AND " + rls_sql
+    )
+    row = db.execute_query(sql_fs_detail, [study_id] + rls_params)
     if not row:
         raise HTTPException(404, "Feasibility study not found")
     return row
@@ -277,11 +279,12 @@ async def approve_feasibility_study(
 ):
     """Approve a feasibility study (level 3+)."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    db.execute_non_query(f"""
-        UPDATE engineering.feasibility_studies
-        SET status = 'aprobado', approved_by = ?, approved_at = SYSUTCDATETIME(), modified_at = SYSUTCDATETIME()
-        WHERE id = ? AND is_active = 1 AND status IN ('en_estudio', 'completado') AND {rls_sql}
-    """, [user.get("id"), study_id] + rls_params)
+    db.execute_non_query(
+        "UPDATE engineering.feasibility_studies"
+        " SET status = 'aprobado', approved_by = ?, approved_at = SYSUTCDATETIME(), modified_at = SYSUTCDATETIME()"
+        " WHERE id = ? AND is_active = 1 AND status IN ('en_estudio', 'completado') AND " + rls_sql,
+        [user.get("id"), study_id] + rls_params
+    )
     return {"message": "Feasibility study approved"}
 
 
@@ -308,15 +311,16 @@ async def list_strip_studies(
         where += " AND ss.die_id = ?"
         params.append(die_id)
 
-    rows = db.execute_query(f"""
-        SELECT ss.*, d.die_number, p.customer_part_number AS product_code
-        FROM engineering.strip_studies ss
-        LEFT JOIN engineering.dies d ON d.id = ss.die_id
-        LEFT JOIN engineering.products p ON p.id = ss.product_id
-        {where}
-        ORDER BY ss.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, limit])
+    sql_strip_list = (
+        "SELECT ss.*, d.die_number, p.customer_part_number AS product_code"
+        " FROM engineering.strip_studies ss"
+        " LEFT JOIN engineering.dies d ON d.id = ss.die_id"
+        " LEFT JOIN engineering.products p ON p.id = ss.product_id"
+        " " + where +
+        " ORDER BY ss.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_strip_list, params + [offset, limit])
     return {"items": rows}
 
 
@@ -329,13 +333,14 @@ async def get_strip_study(
     _user=Depends(get_current_user),
 ):
     rls_sql, rls_params = rls_company_filter(_user, "ss.")
-    row = db.execute_query(f"""
-        SELECT ss.*, d.die_number, p.customer_part_number AS product_code
-        FROM engineering.strip_studies ss
-        LEFT JOIN engineering.dies d ON d.id = ss.die_id
-        LEFT JOIN engineering.products p ON p.id = ss.product_id
-        WHERE ss.id = ? AND ss.is_active = 1 AND {rls_sql}
-    """, [study_id] + rls_params)
+    sql_strip_detail = (
+        "SELECT ss.*, d.die_number, p.customer_part_number AS product_code"
+        " FROM engineering.strip_studies ss"
+        " LEFT JOIN engineering.dies d ON d.id = ss.die_id"
+        " LEFT JOIN engineering.products p ON p.id = ss.product_id"
+        " WHERE ss.id = ? AND ss.is_active = 1 AND " + rls_sql
+    )
+    row = db.execute_query(sql_strip_detail, [study_id] + rls_params)
     if not row:
         raise HTTPException(404, "Strip study not found")
     return row
@@ -393,7 +398,7 @@ async def update_strip_study(
         raise HTTPException(400, "No fields to update")
     params.append(study_id)
     db.execute_non_query(
-        f"UPDATE engineering.strip_studies SET {', '.join(updates)} WHERE id = ? AND is_active = 1",
+        "UPDATE engineering.strip_studies SET " + ", ".join(updates) + " WHERE id = ? AND is_active = 1",
         params
     )
     return {"message": "Strip study updated"}
@@ -426,19 +431,20 @@ async def list_drawings(
         where += " AND dd.status = ?"
         params.append(status)
 
-    rows = db.execute_query(f"""
-        SELECT dd.*, d.die_number,
-               dc.position_code AS component_position,
-               dc.component_category,
-               (s.first_name + N' ' + s.last_name) AS approved_by_name
-        FROM engineering.die_drawings dd
-        INNER JOIN engineering.dies d ON d.id = dd.die_id
-        LEFT JOIN engineering.die_components dc ON dc.id = dd.component_def_id
-        LEFT JOIN box00_adn.staff s ON s.id = dd.approved_by
-        {where}
-        ORDER BY dd.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, limit])
+    sql_drawings = (
+        "SELECT dd.*, d.die_number,"
+        " dc.position_code AS component_position,"
+        " dc.component_category,"
+        " (s.first_name + N' ' + s.last_name) AS approved_by_name"
+        " FROM engineering.die_drawings dd"
+        " INNER JOIN engineering.dies d ON d.id = dd.die_id"
+        " LEFT JOIN engineering.die_components dc ON dc.id = dd.component_def_id"
+        " LEFT JOIN box00_adn.staff s ON s.id = dd.approved_by"
+        " " + where +
+        " ORDER BY dd.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_drawings, params + [offset, limit])
     return {"items": rows}
 
 
@@ -451,16 +457,17 @@ async def get_drawing(
     _user=Depends(get_current_user),
 ):
     rls_sql, rls_params = rls_company_filter(_user, "dd.")
-    row = db.execute_query(f"""
-        SELECT dd.*, d.die_number,
-               dc.position_code AS component_position, dc.component_category,
-               (s.first_name + N' ' + s.last_name) AS approved_by_name
-        FROM engineering.die_drawings dd
-        INNER JOIN engineering.dies d ON d.id = dd.die_id
-        LEFT JOIN engineering.die_components dc ON dc.id = dd.component_def_id
-        LEFT JOIN box00_adn.staff s ON s.id = dd.approved_by
-        WHERE dd.id = ? AND dd.is_active = 1 AND {rls_sql}
-    """, [drawing_id] + rls_params)
+    sql_drawing_detail = (
+        "SELECT dd.*, d.die_number,"
+        " dc.position_code AS component_position, dc.component_category,"
+        " (s.first_name + N' ' + s.last_name) AS approved_by_name"
+        " FROM engineering.die_drawings dd"
+        " INNER JOIN engineering.dies d ON d.id = dd.die_id"
+        " LEFT JOIN engineering.die_components dc ON dc.id = dd.component_def_id"
+        " LEFT JOIN box00_adn.staff s ON s.id = dd.approved_by"
+        " WHERE dd.id = ? AND dd.is_active = 1 AND " + rls_sql
+    )
+    row = db.execute_query(sql_drawing_detail, [drawing_id] + rls_params)
     if not row:
         raise HTTPException(404, "Drawing not found")
     return row
@@ -513,7 +520,7 @@ async def update_drawing(
     updates.append("modified_at = SYSUTCDATETIME()")
     params.append(drawing_id)
     db.execute_non_query(
-        f"UPDATE engineering.die_drawings SET {', '.join(updates)} WHERE id = ? AND is_active = 1",
+        "UPDATE engineering.die_drawings SET " + ", ".join(updates) + " WHERE id = ? AND is_active = 1",
         params
     )
     return {"message": "Drawing updated"}
@@ -644,14 +651,15 @@ async def list_budgets(
         where += " AND b.die_id = ?"
         params.append(die_id)
 
-    rows = db.execute_query(f"""
-        SELECT b.*, d.die_number
-        FROM engineering.die_budgets b
-        INNER JOIN engineering.dies d ON d.id = b.die_id
-        {where}
-        ORDER BY b.created_at DESC
-        OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [limit])
+    sql_budgets = (
+        "SELECT b.*, d.die_number"
+        " FROM engineering.die_budgets b"
+        " INNER JOIN engineering.dies d ON d.id = b.die_id"
+        " " + where +
+        " ORDER BY b.created_at DESC"
+        " OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_budgets, params + [limit])
     return {"items": rows}
 
 
@@ -664,12 +672,13 @@ async def get_budget(
     _user=Depends(get_current_user),
 ):
     rls_sql, rls_params = rls_company_filter(_user, "b.")
-    row = db.execute_query(f"""
-        SELECT b.*, d.die_number
-        FROM engineering.die_budgets b
-        INNER JOIN engineering.dies d ON d.id = b.die_id
-        WHERE b.id = ? AND b.is_active = 1 AND {rls_sql}
-    """, [budget_id] + rls_params)
+    sql_budget_detail = (
+        "SELECT b.*, d.die_number"
+        " FROM engineering.die_budgets b"
+        " INNER JOIN engineering.dies d ON d.id = b.die_id"
+        " WHERE b.id = ? AND b.is_active = 1 AND " + rls_sql
+    )
+    row = db.execute_query(sql_budget_detail, [budget_id] + rls_params)
     if not row:
         raise HTTPException(404, "Budget not found")
     return row
@@ -714,7 +723,7 @@ async def update_budget(
         raise HTTPException(400, "No fields to update")
     params.append(budget_id)
     db.execute_non_query(
-        f"UPDATE engineering.die_budgets SET {', '.join(updates)} WHERE id = ? AND is_active = 1",
+        "UPDATE engineering.die_budgets SET " + ", ".join(updates) + " WHERE id = ? AND is_active = 1",
         params
     )
     return {"message": "Budget updated"}
@@ -833,45 +842,49 @@ async def engineering_workflow_dashboard(
     rls_sql, rls_params = rls_company_filter(_user, "")
     rls_where = f"AND {rls_sql}" if rls_sql != "1=1" else ""
 
-    fs = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total,
-            SUM(CASE WHEN status IN ('borrador','en_estudio') THEN 1 ELSE 0 END) AS in_progress,
-            SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,
-            SUM(CASE WHEN feasibility_result = 'factible' THEN 1 ELSE 0 END) AS feasible,
-            SUM(CASE WHEN feasibility_result = 'no_factible' THEN 1 ELSE 0 END) AS not_feasible
-        FROM engineering.feasibility_studies
-        WHERE is_active = 1 {rls_where}
-    """, rls_params)
+    sql_fs_kpi = (
+        "SELECT"
+        " COUNT(*) AS total,"
+        " SUM(CASE WHEN status IN ('borrador','en_estudio') THEN 1 ELSE 0 END) AS in_progress,"
+        " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,"
+        " SUM(CASE WHEN feasibility_result = 'factible' THEN 1 ELSE 0 END) AS feasible,"
+        " SUM(CASE WHEN feasibility_result = 'no_factible' THEN 1 ELSE 0 END) AS not_feasible"
+        " FROM engineering.feasibility_studies"
+        " WHERE is_active = 1 " + rls_where
+    )
+    fs = db.execute_query(sql_fs_kpi, rls_params)
 
-    dw = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total,
-            SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,
-            SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) AS in_review,
-            SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved
-        FROM engineering.die_drawings
-        WHERE is_active = 1 {rls_where}
-    """, rls_params)
+    sql_dw_kpi = (
+        "SELECT"
+        " COUNT(*) AS total,"
+        " SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,"
+        " SUM(CASE WHEN status = 'revision' THEN 1 ELSE 0 END) AS in_review,"
+        " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved"
+        " FROM engineering.die_drawings"
+        " WHERE is_active = 1 " + rls_where
+    )
+    dw = db.execute_query(sql_dw_kpi, rls_params)
 
-    bg = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total,
-            SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,
-            SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,
-            AVG(total_eur) AS avg_budget_eur
-        FROM engineering.die_budgets
-        WHERE is_active = 1 {rls_where}
-    """, rls_params)
+    sql_bg_kpi = (
+        "SELECT"
+        " COUNT(*) AS total,"
+        " SUM(CASE WHEN status = 'borrador' THEN 1 ELSE 0 END) AS draft,"
+        " SUM(CASE WHEN status = 'aprobado' THEN 1 ELSE 0 END) AS approved,"
+        " AVG(total_eur) AS avg_budget_eur"
+        " FROM engineering.die_budgets"
+        " WHERE is_active = 1 " + rls_where
+    )
+    bg = db.execute_query(sql_bg_kpi, rls_params)
 
-    wo = db.execute_query(f"""
-        SELECT
-            COUNT(*) AS total_fab_wos,
-            SUM(CASE WHEN status = 'pendiente' THEN 1 ELSE 0 END) AS pending,
-            SUM(CASE WHEN status = 'en_proceso' THEN 1 ELSE 0 END) AS in_progress
-        FROM maintenance.work_orders
-        WHERE maintenance_type IN ('mecanizado','fabricacion') AND is_active = 1 {rls_where}
-    """, rls_params)
+    sql_wo_kpi = (
+        "SELECT"
+        " COUNT(*) AS total_fab_wos,"
+        " SUM(CASE WHEN status = 'pendiente' THEN 1 ELSE 0 END) AS pending,"
+        " SUM(CASE WHEN status = 'en_proceso' THEN 1 ELSE 0 END) AS in_progress"
+        " FROM maintenance.work_orders"
+        " WHERE maintenance_type IN ('mecanizado','fabricacion') AND is_active = 1 " + rls_where
+    )
+    wo = db.execute_query(sql_wo_kpi, rls_params)
 
     return {
         "feasibility": fs[0] if fs else {},

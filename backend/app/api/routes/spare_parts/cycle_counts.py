@@ -50,7 +50,7 @@ def list_cycle_counts(status_filter: Optional[str] = None, db: Database = Depend
         WHERE {w}
         AND {rls_sql}
         ORDER BY icc.scheduled_date DESC
-    """, params)
+    """, params + rls_params)
 
 
 @router.get("/cycle-counts/schedule")

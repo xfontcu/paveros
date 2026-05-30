@@ -74,7 +74,7 @@ def maintenance_kanban_board(
 
     where_extra = (" AND " + " AND ".join(filters)) if filters else ""
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             wo_id, wo_number, company_id, maintenance_section, maintenance_type,
             task_type, status, priority, die_name, machine_name,
@@ -82,8 +82,8 @@ def maintenance_kanban_board(
             scheduled_date, estimated_minutes, actual_minutes,
             description, created_at
         FROM maintenance.v_maintenance_kanban
-        WHERE 1=1 {where_extra}
-        AND {rls_sql}
+        WHERE 1=1 """ + where_extra + """
+        AND """ + rls_sql + """
         ORDER BY priority ASC, scheduled_date ASC
     """, tuple(params) if params else None)
 
@@ -144,7 +144,7 @@ def maintenance_kanban_schedules(
 
     where_extra = (" AND " + " AND ".join(filters)) if filters else ""
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             schedule_id, schedule_code, description, section,
             target_name, frequency_type, frequency_value,
@@ -152,8 +152,8 @@ def maintenance_kanban_schedules(
             estimated_minutes, priority, task_type,
             last_executed_at, next_due_at
         FROM maintenance.v_maintenance_schedule_alerts
-        WHERE 1=1 {where_extra}
-        AND {rls_sql}
+        WHERE 1=1 """ + where_extra + """
+        AND """ + rls_sql + """
         ORDER BY
             CASE urgency_level
                 WHEN 'overdue' THEN 0
@@ -179,7 +179,7 @@ def maintenance_kanban_alerts(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""Devuelve solo las programaciones con urgency_level warning, critical u overdue."""
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             schedule_id, schedule_code, description, section,
             target_name, frequency_type, frequency_value,
@@ -188,7 +188,7 @@ def maintenance_kanban_alerts(
             last_executed_at, next_due_at
         FROM maintenance.v_maintenance_schedule_alerts
         WHERE urgency_level IN ('warning', 'critical', 'overdue')
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY
             CASE urgency_level
                 WHEN 'overdue' THEN 0
@@ -220,13 +220,13 @@ def maintenance_kanban_technician_workload(
     """Carga de trabajo por tecnico de mantenimiento."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             technician_id, technician_name,
             total_tasks, total_estimated_minutes,
             tasks_today, minutes_today
         FROM maintenance.v_technician_workload
-        WHERE {rls_sql}
+        WHERE """ + rls_sql + """
         ORDER BY total_estimated_minutes DESC
     """, rls_params)
 
@@ -256,13 +256,13 @@ def maintenance_kanban_task_standards(
 
     where_extra = (" AND " + " AND ".join(filters)) if filters else ""
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             id, maintenance_section, task_name, task_type,
             estimated_minutes, description, is_active
         FROM maintenance.maintenance_task_standards
-        WHERE is_active = 1 {where_extra}
-        AND {rls_sql}
+        WHERE is_active = 1 """ + where_extra + """
+        AND """ + rls_sql + """
         ORDER BY maintenance_section, task_name
     """, tuple(params) if params else None)
 
@@ -390,9 +390,9 @@ def maintenance_kanban_reorder(
 
     params.append(str(data.wo_id))
 
-    db.execute_non_query(f"""
+    db.execute_non_query("""
         UPDATE maintenance.work_orders
-        SET {', '.join(updates)}
+        SET """ + ', '.join(updates) + """
         WHERE id = ? AND is_active = 1
     """, params)
 

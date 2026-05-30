@@ -257,7 +257,7 @@ async def get_predictions(
         params.append(risk_level)
 
     where = " AND ".join(conditions)
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT p.id, p.entity_type, p.entity_id, p.prediction_type,
                p.predicted_value, p.predicted_date, p.confidence_pct,
                p.risk_level, p.was_accurate, p.created_at,
@@ -265,7 +265,7 @@ async def get_predictions(
         FROM ai.predictions p
         JOIN ai.predictive_models m ON m.id = p.model_id
         LEFT JOIN master.machines ent ON ent.id = p.entity_id AND p.entity_type = 'machine'
-        WHERE {where}
+        WHERE """ + where + """
         ORDER BY p.created_at DESC
     """, params)
     return rows or []
@@ -379,7 +379,7 @@ async def vda_evidence(
 
             tbl, where, where_params = table_map.get(element, ("", "1=0", []))
             try:
-                count = db.execute_scalar(f"SELECT COUNT(*) FROM {tbl} WHERE {where}", where_params)
+                count = db.execute_scalar("SELECT COUNT(*) FROM " + tbl + " WHERE " + where, where_params)
                 elements.append({
                     "vda_element": element,
                     "description": desc,

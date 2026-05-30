@@ -228,28 +228,30 @@ def get_document(
     doc = result[0]
 
     # Versiones
-    doc["versions"] = db.execute_query(f"""
-        SELECT dv.id, dv.version_number, dv.change_description,
-               dv.file_path, dv.file_name, dv.file_size_bytes, dv.sha256_hash,
-               dv.uploaded_at,
-               CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name
-        FROM docvault.document_versions dv
-        JOIN box00_adn.staff s ON s.id = dv.uploaded_by
-        WHERE dv.document_id = ?
-        AND {rls_sql}
-        ORDER BY dv.version_number DESC
-    """, [str(doc_id)] + rls_params)
+    sql_versions = (
+        "SELECT dv.id, dv.version_number, dv.change_description,"
+        " dv.file_path, dv.file_name, dv.file_size_bytes, dv.sha256_hash,"
+        " dv.uploaded_at,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name"
+        " FROM docvault.document_versions dv"
+        " JOIN box00_adn.staff s ON s.id = dv.uploaded_by"
+        " WHERE dv.document_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY dv.version_number DESC"
+    )
+    doc["versions"] = db.execute_query(sql_versions, [str(doc_id)] + rls_params)
 
     # Vinculos
-    doc["links"] = db.execute_query(f"""
-        SELECT dl.id, dl.entity_type, dl.entity_id, dl.link_type, dl.created_at,
-               CONCAT(s.first_name, ' ', s.last_name) AS created_by_name
-        FROM docvault.document_links dl
-        LEFT JOIN box00_adn.staff s ON s.id = dl.created_by
-        WHERE dl.document_id = ?
-        AND {rls_sql}
-        ORDER BY dl.created_at DESC
-    """, [str(doc_id)] + rls_params)
+    sql_links = (
+        "SELECT dl.id, dl.entity_type, dl.entity_id, dl.link_type, dl.created_at,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS created_by_name"
+        " FROM docvault.document_links dl"
+        " LEFT JOIN box00_adn.staff s ON s.id = dl.created_by"
+        " WHERE dl.document_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY dl.created_at DESC"
+    )
+    doc["links"] = db.execute_query(sql_links, [str(doc_id)] + rls_params)
 
     # Tags
     doc["tags"] = db.execute_query(
@@ -258,16 +260,17 @@ def get_document(
     )
 
     # Workflow
-    doc["workflow"] = db.execute_query(f"""
-        SELECT aw.id, aw.step_order, aw.status, aw.decision_date, aw.comments,
-               aw.role_required,
-               CONCAT(s.first_name, ' ', s.last_name) AS approver_name
-        FROM docvault.approval_workflow aw
-        JOIN box00_adn.staff s ON s.id = aw.approver_id
-        WHERE aw.document_id = ?
-        AND {rls_sql}
-        ORDER BY aw.step_order
-    """, [str(doc_id)] + rls_params)
+    sql_workflow = (
+        "SELECT aw.id, aw.step_order, aw.status, aw.decision_date, aw.comments,"
+        " aw.role_required,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS approver_name"
+        " FROM docvault.approval_workflow aw"
+        " JOIN box00_adn.staff s ON s.id = aw.approver_id"
+        " WHERE aw.document_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY aw.step_order"
+    )
+    doc["workflow"] = db.execute_query(sql_workflow, [str(doc_id)] + rls_params)
 
     return doc
 

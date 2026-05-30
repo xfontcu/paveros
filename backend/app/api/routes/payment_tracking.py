@@ -71,13 +71,13 @@ async def aging_summary(
 ):
     """Aging summary by bucket."""
     rls_sql, rls_params = rls_company_filter(user)
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             aging_bucket,
             COUNT(*) AS invoice_count,
             SUM(remaining_eur) AS total_remaining_eur
         FROM commercial.v_payment_aging
-        WHERE remaining_eur > 0 AND {rls_sql}
+        WHERE remaining_eur > 0 AND """ + rls_sql + """
         GROUP BY aging_bucket
         ORDER BY CASE aging_bucket
             WHEN 'al_dia' THEN 1
@@ -101,12 +101,12 @@ async def list_payments(
 ):
     """List payment entries, optionally filtered by invoice."""
     rls_sql, rls_params = rls_company_filter(user, "i.")
-    q = f"""SELECT pe.*, i.invoice_code,
+    q = """SELECT pe.*, i.invoice_code,
                   s.first_name + ' ' + s.last_name AS registered_by_name
            FROM commercial.payment_entries pe
            JOIN commercial.invoices i ON i.id = pe.invoice_id
            LEFT JOIN box00_adn.staff s ON s.id = pe.registered_by
-           WHERE {rls_sql}"""
+           WHERE """ + rls_sql
     params: list = list(rls_params)
     if invoice_id:
         q += " AND pe.invoice_id = ?"
@@ -212,14 +212,14 @@ async def payment_dashboard(
     rls_sql, rls_params = rls_company_filter(user)
     # Each subquery needs its own copy of rls_params (5 subqueries)
     all_params = list(rls_params) * 5
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
-            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND {rls_sql} AND ISNULL(payment_status,'pendiente') = 'pendiente') AS pending_count,
+            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND """ + rls_sql + """ AND ISNULL(payment_status,'pendiente') = 'pendiente') AS pending_count,
             (SELECT SUM(ISNULL(total_eur,0) - ISNULL(paid_amount_eur,0)) FROM commercial.invoices
-             WHERE is_active = 1 AND {rls_sql} AND ISNULL(payment_status,'pendiente') IN ('pendiente','parcial','reclamada')) AS total_pending_eur,
-            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND {rls_sql} AND payment_status = 'cobrada') AS paid_count,
-            (SELECT SUM(ISNULL(paid_amount_eur,0)) FROM commercial.invoices WHERE is_active = 1 AND {rls_sql}) AS total_collected_eur,
-            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND {rls_sql}
+             WHERE is_active = 1 AND """ + rls_sql + """ AND ISNULL(payment_status,'pendiente') IN ('pendiente','parcial','reclamada')) AS total_pending_eur,
+            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND """ + rls_sql + """ AND payment_status = 'cobrada') AS paid_count,
+            (SELECT SUM(ISNULL(paid_amount_eur,0)) FROM commercial.invoices WHERE is_active = 1 AND """ + rls_sql + """) AS total_collected_eur,
+            (SELECT COUNT(*) FROM commercial.invoices WHERE is_active = 1 AND """ + rls_sql + """
              AND DATEDIFF(DAY, created_at, GETDATE()) > 90
              AND (ISNULL(total_eur,0) - ISNULL(paid_amount_eur,0)) > 0) AS critical_overdue_count
     """, all_params)

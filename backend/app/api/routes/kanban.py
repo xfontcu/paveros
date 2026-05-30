@@ -37,7 +37,7 @@ def kanban_calendar(
     El frontend usa esto para pintar qué días son laborables en el timeline Kanban."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "cd.")
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             cd.day_date,
             cd.day_type,
@@ -54,7 +54,7 @@ def kanban_calendar(
         WHERE wc.is_active = 1
           AND cd.day_date >= CAST(GETDATE() AS DATE)
           AND cd.day_date < DATEADD(DAY, ?, CAST(GETDATE() AS DATE))
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY cd.day_date
     """, (days,))
 
@@ -104,7 +104,7 @@ def kanban_workload_summary(
     working_dates = [r["day_date"] for r in cal_rows]
 
     # ── 2. Próximos días no laborables (para highlight en frontend) ──
-    next_non_working = db.execute_query(f"""
+    next_non_working = db.execute_query("""
         SELECT TOP 10 cd.day_date, cd.day_type, cd.description
         FROM rrhh.calendar_days cd
         JOIN rrhh.work_calendars wc ON cd.calendar_id = wc.id
@@ -113,12 +113,12 @@ def kanban_workload_summary(
           AND cd.day_date < DATEADD(DAY, 30, CAST(GETDATE() AS DATE))
           AND cd.scheduled_hours = 0
           AND cd.day_type != 'no_laborable'
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY cd.day_date
     """, rls_params)
 
     # ── 3. Carga por máquina (vista v_machine_workload) ──
-    machines = db.execute_query(f"""
+    machines = db.execute_query("""
         SELECT
             machine_id, asset_code, machine_name, machine_category,
             pending_operations,
@@ -127,7 +127,7 @@ def kanban_workload_summary(
             load_status
         FROM maintenance.v_machine_workload
         WHERE pending_operations > 0
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY total_estimated_minutes DESC
     """, rls_params)
     for m in machines:
@@ -141,7 +141,7 @@ def kanban_workload_summary(
         )
 
     # ── 4. Carga por operario (vista v_operator_workload) ──
-    operators = db.execute_query(f"""
+    operators = db.execute_query("""
         SELECT
             staff_id, operator_name, employee_code,
             pending_operations,
@@ -150,7 +150,7 @@ def kanban_workload_summary(
             load_status
         FROM maintenance.v_operator_workload
         WHERE pending_operations > 0
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY total_estimated_minutes DESC
     """, rls_params)
     for op in operators:
@@ -212,7 +212,7 @@ def kanban_operations(
 
     where_extra = (" AND " + " AND ".join(filters)) if filters else ""
 
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT
             operation_id, work_order_id, wo_number, maintenance_type, priority,
             scheduled_date, sequence_order, operation_name, phase_name, phase_code,
@@ -222,8 +222,8 @@ def kanban_operations(
             assigned_operator_id, operator_name,
             die_number, die_id
         FROM maintenance.v_kanban_operations
-        WHERE 1=1 {where_extra}
-        AND {rls_sql}
+        WHERE 1=1 """ + where_extra + """
+        AND """ + rls_sql + """
         ORDER BY priority ASC, scheduled_date ASC, sequence_order ASC
     """, tuple(params) if params else None)
 
@@ -255,7 +255,7 @@ def kanban_today(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "cd.")
 
-    today = db.execute_query(f"""
+    today = db.execute_query("""
         SELECT
             cd.day_date,
             cd.day_type,
@@ -266,7 +266,7 @@ def kanban_today(
         JOIN rrhh.work_calendars wc ON cd.calendar_id = wc.id
         WHERE wc.is_active = 1
           AND cd.day_date = CAST(GETDATE() AS DATE)
-        AND {rls_sql}
+        AND """ + rls_sql + """
     """, rls_params)
 
     today_info = today[0] if today else {
@@ -275,7 +275,7 @@ def kanban_today(
     }
 
     # Total minutos asignados hoy en operaciones
-    load = db.execute_query(f"""
+    load = db.execute_query("""
         SELECT
             COUNT(*) AS active_operations,
             ISNULL(SUM(woo.estimated_minutes * woo.quantity), 0) AS total_assigned_minutes
@@ -284,7 +284,7 @@ def kanban_today(
         WHERE woo.status IN ('pendiente', 'asignada', 'en_progreso')
           AND wo.status NOT IN ('completed', 'cancelled')
           AND CAST(wo.scheduled_date AS DATE) = CAST(GETDATE() AS DATE)
-        AND {rls_sql}
+        AND """ + rls_sql + """
     """, rls_params)
     load_info = load[0] if load else {"active_operations": 0, "total_assigned_minutes": 0}
 
@@ -348,7 +348,7 @@ def kanban_by_machine(
     """
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    operations = db.execute_query(f"""
+    operations = db.execute_query("""
         SELECT operation_id, work_order_id, wo_number, maintenance_type,
                priority, scheduled_date, sequence_order, operation_name,
                phase_type_id, phase_name, phase_code,
@@ -358,7 +358,7 @@ def kanban_by_machine(
                assigned_operator_id, operator_name,
                die_number, die_id
         FROM maintenance.v_kanban_operations
-        WHERE {rls_sql}
+        WHERE """ + rls_sql + """
         ORDER BY machine_id, priority ASC, sequence_order ASC
     """, rls_params)
 
@@ -398,7 +398,7 @@ def kanban_by_operator(
     """
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    operations = db.execute_query(f"""
+    operations = db.execute_query("""
         SELECT operation_id, work_order_id, wo_number, maintenance_type,
                priority, scheduled_date, sequence_order, operation_name,
                phase_type_id, phase_name, phase_code,
@@ -408,7 +408,7 @@ def kanban_by_operator(
                assigned_operator_id, operator_name,
                die_number, die_id
         FROM maintenance.v_kanban_operations
-        WHERE {rls_sql}
+        WHERE """ + rls_sql + """
         ORDER BY assigned_operator_id, priority ASC, sequence_order ASC
     """, rls_params)
 

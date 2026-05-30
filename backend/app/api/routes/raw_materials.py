@@ -161,6 +161,8 @@ def trace_lot(
     """Trazabilidad completa: lote -> componentes -> troqueles -> OTs."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "rml.")
+    rls_sql_ci, rls_params_ci = rls_company_filter(current_user, "ci.")
+    rls_sql_wo, rls_params_wo = rls_company_filter(current_user, "wo.")
     # 1. Obtener el lote
     lot = db.execute_query(
         f"""SELECT rml.id, rml.lot_code, rml.internal_lot_code,
@@ -184,7 +186,7 @@ def trace_lot(
 
     # 2. Componentes fabricados con este lote
     components = db.execute_query(
-        """SELECT ci.id, ci.barcode_id, ci.smart_code_instance,
+        f"""SELECT ci.id, ci.barcode_id, ci.smart_code_instance,
                   ci.status AS instance_status, ci.installed_at,
                   dc.position_code, dc.component_category,
                   d.die_number
@@ -192,9 +194,9 @@ def trace_lot(
            JOIN engineering.die_components dc ON dc.id = ci.component_def_id
            JOIN engineering.dies d ON d.id = dc.die_id
            WHERE ci.raw_material_lot_id = ?
-           AND {rls_sql}
+           AND {rls_sql_ci}
            ORDER BY ci.installed_at DESC""",
-        [lot_id]
+        [lot_id] + rls_params_ci
     )
 
     # 3. Troqueles afectados (distinct)
@@ -209,15 +211,15 @@ def trace_lot(
 
     # 4. OTs relacionadas (donde se instalaron componentes de este lote)
     work_orders = db.execute_query(
-        """SELECT DISTINCT wo.id, wo.wo_number, wo.maintenance_type,
+        f"""SELECT DISTINCT wo.id, wo.wo_number, wo.maintenance_type,
                   wo.status AS wo_status, wo.completed_at
            FROM maintenance.work_order_components wc
            JOIN engineering.component_instances ci ON ci.id = wc.component_instance_id
            JOIN maintenance.work_orders wo ON wo.id = wc.work_order_id
            WHERE ci.raw_material_lot_id = ? AND wo.is_active = 1
-           AND {rls_sql}
+           AND {rls_sql_wo}
            ORDER BY wo.completed_at DESC""",
-        [lot_id]
+        [lot_id] + rls_params_wo
     )
 
     return {
@@ -579,7 +581,7 @@ def trace_lot_by_id(
 
     # Componentes con datos de troquel y OT
     components = db.execute_query(
-        """SELECT ci.id, ci.barcode_id, ci.smart_code_instance AS component_code,
+        f"""SELECT ci.id, ci.barcode_id, ci.smart_code_instance AS component_code,
                   dc.position_code AS component_name,
                   dc.component_category,
                   d.id AS die_id, d.die_number,
@@ -593,6 +595,6 @@ def trace_lot_by_id(
            WHERE ci.raw_material_lot_id = ?
            AND {rls_sql}
            ORDER BY ci.installed_at DESC""",
-        [str(lot_id)]
+        [str(lot_id)] + rls_params
     )
     return components

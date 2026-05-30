@@ -276,13 +276,14 @@ def get_customer(customer_id: UUID, db: Database = Depends(get_db), current_user
         raise HTTPException(404, "Cliente no encontrado")
     customer = row[0]
 
+    rls_sql_p, rls_params_p = rls_company_filter(current_user, "p.")
     products = db.execute_query(
-        """SELECT p.id, p.internal_code, p.customer_part_number, p.name, p.status, p.product_family
+        f"""SELECT p.id, p.internal_code, p.customer_part_number, p.name, p.status, p.product_family
            FROM engineering.products p
            WHERE p.customer_id = ? AND p.is_active = 1
-           AND {rls_sql}
+           AND {rls_sql_p}
            ORDER BY p.internal_code""",
-        [str(customer_id)],
+        [str(customer_id)] + rls_params_p,
     )
     customer["products"] = products
     return customer

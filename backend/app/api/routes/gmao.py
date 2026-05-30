@@ -85,7 +85,7 @@ def list_schedules(
         params.append(target_type)
     where_sql = " AND ".join(where) if where else "1=1"
     params = [limit] + params
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT TOP(?) ms.*,
                m.name AS machine_name,
                d.die_number,
@@ -102,7 +102,7 @@ def list_schedules(
         LEFT JOIN master.machines m ON m.id = ms.target_machine_id
         LEFT JOIN engineering.dies d ON d.id = ms.target_die_id
         LEFT JOIN box00_adn.staff s ON s.id = ms.assigned_to_default
-        WHERE {where_sql}
+        WHERE """ + where_sql + """
         ORDER BY
             CASE WHEN ms.next_due_at < GETDATE() THEN 0 ELSE 1 END,
             ms.next_due_at
@@ -414,11 +414,11 @@ def list_assets(
         where.append("ar.criticality = ?")
         params.append(criticality)
     params = [limit] + params
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT TOP(?) ar.*,
                DATEDIFF(DAY, GETDATE(), ar.next_assessment_date) AS days_to_assessment
         FROM maintenance.asset_register ar
-        WHERE {' AND '.join(where)}
+        WHERE """ + ' AND '.join(where) + """
         ORDER BY
             CASE ar.criticality WHEN 'critical' THEN 1 WHEN 'high' THEN 2
                 WHEN 'medium' THEN 3 ELSE 4 END,
@@ -530,7 +530,7 @@ def list_warehouse_instances(
         where.append("dc.die_id = ?")
         params.append(die_id)
     params = [limit] + params
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT TOP(?) ci.id, ci.barcode_id, ci.lot_code,
                ci.status, ci.regrind_count,
                dc.position_code, dc.component_category,
@@ -547,6 +547,6 @@ def list_warehouse_instances(
         JOIN engineering.die_components dc ON dc.id = ci.component_def_id
         JOIN engineering.dies d ON d.id = dc.die_id
         LEFT JOIN master.materials m ON m.id = dc.material_id
-        WHERE {' AND '.join(where)}
+        WHERE """ + ' AND '.join(where) + """
         ORDER BY d.die_number, dc.position_code, ci.lot_code
     """, params)

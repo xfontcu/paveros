@@ -53,7 +53,7 @@ async def ticket_dashboard(
     """IT ticket dashboard: KPIs + summary by category."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    kpis = db.execute_query(f"""
+    kpis = db.execute_query("""
         SELECT
             COUNT(*) AS total,
             SUM(CASE WHEN status IN ('abierto','asignado','en_curso') THEN 1 ELSE 0 END) AS open_count,
@@ -64,7 +64,7 @@ async def ticket_dashboard(
                 THEN CAST(DATEDIFF(MINUTE, created_at, resolved_at) AS FLOAT) / 60.0
                 ELSE NULL END) AS avg_resolution_hours
         FROM it.tickets WHERE is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
     """, rls_params)
     summary = db.execute_query("SELECT * FROM it.v_ticket_summary")
     return {"kpis": kpis[0] if kpis else {}, "by_category": summary or []}
@@ -131,12 +131,12 @@ async def get_ticket(
     )
     if not ticket:
         raise HTTPException(404, "Ticket no encontrado")
-    comments = db.execute_query(f"""
+    comments = db.execute_query("""
         SELECT tc.*, u.full_name AS author_name
         FROM it.ticket_comments tc
         LEFT JOIN auth.users u ON u.id = tc.author_id
         WHERE tc.ticket_id = ?
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY tc.created_at ASC
     """, [str(ticket_id)] + rls_params)
     return {"ticket": ticket[0], "comments": comments or []}
@@ -190,7 +190,7 @@ async def update_ticket(
     if not sets:
         raise HTTPException(400, "Sin campos para actualizar")
     params.append(str(ticket_id))
-    db.execute_query(f"UPDATE it.tickets SET {', '.join(sets)} WHERE id = ?", params)
+    db.execute_query("UPDATE it.tickets SET " + ', '.join(sets) + " WHERE id = ?", params)
     updated = db.execute_query("SELECT * FROM it.v_ticket_dashboard WHERE id = ?", [str(ticket_id)])
     return {"item": updated[0] if updated else {}, "message": "Ticket actualizado"}
 

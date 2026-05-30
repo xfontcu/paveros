@@ -1192,29 +1192,31 @@ async def export_conversation(
     f"""Exporta una conversacion completa como markdown."""
     staff_id = current_user["staff_id"]
 
-    conv = db.execute_query(f"""
+    sql_conv = """
         SELECT c.id, c.title, c.context_type, c.context_ref,
                m.model_name,
                FORMAT(c.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM ai.conversations c
         LEFT JOIN ai.models m ON m.id = c.model_id
         WHERE c.id = ? AND c.staff_id = ? AND c.is_active = 1
-        AND {rls_sql}
-    """, (conversation_id, staff_id))
+        AND """ + rls_sql + """
+    """
+    conv = db.execute_query(sql_conv, (conversation_id, staff_id) + tuple(rls_params))
 
     if not conv:
         raise HTTPException(status_code=404, detail="Conversacion no encontrada")
 
     conv = conv[0]
 
-    messages = db.execute_query(f"""
+    sql_messages = """
         SELECT role, content, model_name, rating,
                FORMAT(created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM ai.messages
         WHERE conversation_id = ?
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY created_at ASC
-    """, (conversation_id,))
+    """
+    messages = db.execute_query(sql_messages, (conversation_id,) + tuple(rls_params))
 
     # Construir markdown
     lines = [

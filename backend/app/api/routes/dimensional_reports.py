@@ -108,28 +108,30 @@ def list_dimensional_reports(
     where_sql = " AND ".join(where)
     offset = (page - 1) * page_size
 
-    total = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM quality.dimensional_reports dr WHERE {where_sql}
-    """, params) or 0
+    total = db.execute_scalar(
+        "SELECT COUNT(*) FROM quality.dimensional_reports dr WHERE " + where_sql,
+        params
+    ) or 0
 
-    rows = db.execute_query(f"""
-        SELECT
-            dr.id, dr.report_number, dr.smart_code, dr.position_code,
-            dr.die_number, dr.batch_number,
-            COALESCE(dr.report_date, dr.inspection_date, dr.created_at) AS report_date,
-            COALESCE(dr.result, dr.overall_result, dr.status) AS result,
-            dr.total_measurements, dr.measurements_ok, dr.measurements_nok,
-            dr.source_format,
-            CONCAT(s.first_name, ' ', s.last_name) AS inspector_name,
-            m.name AS cmm_name,
-            dr.created_at
-        FROM quality.dimensional_reports dr
-        LEFT JOIN box00_adn.staff s ON s.id = dr.inspector_id
-        LEFT JOIN master.machines m ON m.id = dr.machine_cmm_id
-        WHERE {where_sql}
-        ORDER BY dr.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, page_size])
+    sql_dim_reports = (
+        "SELECT"
+        " dr.id, dr.report_number, dr.smart_code, dr.position_code,"
+        " dr.die_number, dr.batch_number,"
+        " COALESCE(dr.report_date, dr.inspection_date, dr.created_at) AS report_date,"
+        " COALESCE(dr.result, dr.overall_result, dr.status) AS result,"
+        " dr.total_measurements, dr.measurements_ok, dr.measurements_nok,"
+        " dr.source_format,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS inspector_name,"
+        " m.name AS cmm_name,"
+        " dr.created_at"
+        " FROM quality.dimensional_reports dr"
+        " LEFT JOIN box00_adn.staff s ON s.id = dr.inspector_id"
+        " LEFT JOIN master.machines m ON m.id = dr.machine_cmm_id"
+        " WHERE " + where_sql +
+        " ORDER BY dr.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_dim_reports, params + [offset, page_size])
 
     return {"items": rows, "total": total, "page": page, "page_size": page_size}
 
@@ -280,11 +282,10 @@ def update_dimensional_report(
     params.append(current_user.get("staff_id", current_user.get("sub")))
     params.append(str(report_id))
 
-    db.execute_non_query(f"""
-        UPDATE quality.dimensional_reports
-        SET {', '.join(updates)}
-        WHERE id = ? AND is_active = 1
-    """, params)
+    db.execute_non_query(
+        "UPDATE quality.dimensional_reports SET " + ", ".join(updates) + " WHERE id = ? AND is_active = 1",
+        params
+    )
 
     return {"message": "Informe actualizado"}
 

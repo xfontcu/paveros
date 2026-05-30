@@ -1759,42 +1759,45 @@ def get_pending_events(
     Requiere security_level >= 4 (gerente).
     """
     try:
-        rows = db.execute_query(f"""
-            SELECT TOP {limit}
-                id, event_type, event_category,
-                status, retry_count,
-                emitted_at, error_message, minutes_pending
-            FROM nexus.v_event_bus_stuck
-            ORDER BY minutes_pending DESC
-        """)
+        sql_stuck_view = (
+            "SELECT TOP " + str(int(limit)) +
+            " id, event_type, event_category,"
+            " status, retry_count,"
+            " emitted_at, error_message, minutes_pending"
+            " FROM nexus.v_event_bus_stuck"
+            " ORDER BY minutes_pending DESC"
+        )
+        rows = db.execute_query(sql_stuck_view)
     except (KeyError, IndexError) as data_err:
         logger.debug("Event bus stuck view: key/index error, using fallback: %s", data_err)
         # Fallback si la vista aún no existe (pre-Migration-24)
-        rows = db.execute_query(f"""
-            SELECT TOP {limit}
-                id, event_type, event_category,
-                status, retry_count,
-                emitted_at, error_message,
-                DATEDIFF(MINUTE, emitted_at, SYSDATETIME()) AS minutes_pending
-            FROM nexus.event_bus
-            WHERE status IN ('pending', 'failed')
-              AND emitted_at < DATEADD(HOUR, -1, SYSDATETIME())
-            ORDER BY emitted_at ASC
-        """)
+        sql_stuck_fallback = (
+            "SELECT TOP " + str(int(limit)) +
+            " id, event_type, event_category,"
+            " status, retry_count,"
+            " emitted_at, error_message,"
+            " DATEDIFF(MINUTE, emitted_at, SYSDATETIME()) AS minutes_pending"
+            " FROM nexus.event_bus"
+            " WHERE status IN ('pending', 'failed')"
+            " AND emitted_at < DATEADD(HOUR, -1, SYSDATETIME())"
+            " ORDER BY emitted_at ASC"
+        )
+        rows = db.execute_query(sql_stuck_fallback)
     except Exception as e:  # SAFE: admin L4+/L5 endpoint — fallback if view doesn't exist
         # Fallback directo si la vista aún no existe (pre-Migration-24)
         logger.warning("v_event_bus_stuck no disponible, using fallback: %s", str(e))
-        rows = db.execute_query(f"""
-            SELECT TOP {limit}
-                id, event_type, event_category,
-                status, retry_count,
-                emitted_at, error_message,
-                DATEDIFF(MINUTE, emitted_at, SYSDATETIME()) AS minutes_pending
-            FROM nexus.event_bus
-            WHERE status IN ('pending', 'failed')
-              AND emitted_at < DATEADD(HOUR, -1, SYSDATETIME())
-            ORDER BY emitted_at ASC
-        """)
+        sql_stuck_fallback2 = (
+            "SELECT TOP " + str(int(limit)) +
+            " id, event_type, event_category,"
+            " status, retry_count,"
+            " emitted_at, error_message,"
+            " DATEDIFF(MINUTE, emitted_at, SYSDATETIME()) AS minutes_pending"
+            " FROM nexus.event_bus"
+            " WHERE status IN ('pending', 'failed')"
+            " AND emitted_at < DATEADD(HOUR, -1, SYSDATETIME())"
+            " ORDER BY emitted_at ASC"
+        )
+        rows = db.execute_query(sql_stuck_fallback2)
 
     return {
         "stuck_events": rows,

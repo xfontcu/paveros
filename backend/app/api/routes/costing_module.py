@@ -379,15 +379,16 @@ async def get_chr_dinamico(
         params.append(group_code)
 
     where = "WHERE " + " AND ".join(conditions) if conditions else ""
-    rows = db.execute_query(f"""
-        SELECT staff_id, staff_name, employee_number, group_code, group_name,
-               es_directo, salario_bruto_total, ss_empresa_eur, formacion_eur,
-               coste_empresa_total, horas_convenio, horas_ausencia, horas_reales,
-               chr_convenio_eur_h, chr_real_eur_h, absentismo_pct
-        FROM rrhh.v_chr_dinamico
-        {where}
-        ORDER BY group_code, staff_name
-    """, params or None)
+    sql_chr = (
+        "SELECT staff_id, staff_name, employee_number, group_code, group_name,"
+        " es_directo, salario_bruto_total, ss_empresa_eur, formacion_eur,"
+        " coste_empresa_total, horas_convenio, horas_ausencia, horas_reales,"
+        " chr_convenio_eur_h, chr_real_eur_h, absentismo_pct"
+        " FROM rrhh.v_chr_dinamico"
+        " " + where +
+        " ORDER BY group_code, staff_name"
+    )
+    rows = db.execute_query(sql_chr, params or None)
     return {"data": rows or [], "count": len(rows or [])}
 
 

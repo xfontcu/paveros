@@ -548,16 +548,17 @@ def export_dies_excel(
     """Exportar listado de troqueles a Excel. Requiere nivel 3+."""
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
 
-    rows = db.execute_query(f"""
-        SELECT TOP {MAX_EXPORT_ROWS} d.die_number, d.description, d.status, d.die_type,
-               d.num_cavities, d.total_strokes, d.last_maintenance_date,
-               d.next_maintenance_due, d.location,
-               CONCAT(s.first_name, ' ', s.last_name) AS responsible
-        FROM engineering.dies d
-        LEFT JOIN box00_adn.staff s ON s.id = d.responsible_id
-        WHERE d.is_active = 1 AND {rls_sql}
-        ORDER BY d.die_number
-    """, rls_params)
+    sql_dies_export = (
+        "SELECT TOP " + str(int(MAX_EXPORT_ROWS)) + " d.die_number, d.description, d.status, d.die_type,"
+        " d.num_cavities, d.total_strokes, d.last_maintenance_date,"
+        " d.next_maintenance_due, d.location,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS responsible"
+        " FROM engineering.dies d"
+        " LEFT JOIN box00_adn.staff s ON s.id = d.responsible_id"
+        " WHERE d.is_active = 1 AND " + rls_sql +
+        " ORDER BY d.die_number"
+    )
+    rows = db.execute_query(sql_dies_export, rls_params)
 
     wb = Workbook()
     ws = wb.active
@@ -609,20 +610,22 @@ def export_work_orders_excel(
     """Exportar listado de ordenes de trabajo a Excel. Requiere nivel 3+."""
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
 
-    rows = db.execute_query(f"""
-        SELECT TOP {MAX_EXPORT_ROWS} wo.wo_number, wo.description, wo.status, wo.priority,
-               wo.maintenance_type, d.die_number,
-               wo.created_at, wo.started_at, wo.completed_at,
-               wo.total_labor_hours, wo.total_parts_cost, wo.total_cost,
-               CONCAT(s.first_name, ' ', s.last_name) AS assigned_to
-        FROM maintenance.work_orders wo
-        JOIN engineering.dies d ON d.id = wo.die_id
-        LEFT JOIN box00_adn.staff s ON s.id = wo.assigned_to
-        WHERE wo.is_active = 1
-          AND wo.created_at >= DATEADD(MONTH, -?, SYSDATETIME())
-          AND {rls_sql}
-        ORDER BY wo.created_at DESC
-    """, [months] + rls_params)
+    _sql_wo = (
+        "SELECT TOP " + str(int(MAX_EXPORT_ROWS)) +
+        " wo.wo_number, wo.description, wo.status, wo.priority,"
+        " wo.maintenance_type, d.die_number,"
+        " wo.created_at, wo.started_at, wo.completed_at,"
+        " wo.total_labor_hours, wo.total_parts_cost, wo.total_cost,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS assigned_to"
+        " FROM maintenance.work_orders wo"
+        " JOIN engineering.dies d ON d.id = wo.die_id"
+        " LEFT JOIN box00_adn.staff s ON s.id = wo.assigned_to"
+        " WHERE wo.is_active = 1"
+        " AND wo.created_at >= DATEADD(MONTH, -?, SYSDATETIME())"
+        " AND " + rls_sql +
+        " ORDER BY wo.created_at DESC"
+    )
+    rows = db.execute_query(_sql_wo, [months] + rls_params)
 
     wb = Workbook()
     ws = wb.active
@@ -679,24 +682,26 @@ def export_stock_excel(
     """Exportar niveles de stock a Excel. Requiere nivel 3+."""
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
 
-    rows = db.execute_query(f"""
-        SELECT TOP {MAX_EXPORT_ROWS} dc.position_code, dc.component_category, d.die_number,
-               sl.available_quantity, sl.reserved_quantity, sl.on_order_quantity,
-               dc.min_stock_level, dc.reorder_quantity, dc.unit_cost_eur,
-               CASE WHEN dc.min_stock_level > 0 AND sl.available_quantity <= 0 THEN 'critico'
-                    WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level * 0.5 THEN 'alto'
-                    WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level THEN 'medio'
-                    ELSE 'ok' END AS alerta
-        FROM maintenance.stock_levels sl
-        JOIN engineering.die_components dc ON dc.id = sl.component_def_id
-        JOIN engineering.dies d ON d.id = dc.die_id
-        WHERE dc.is_active = 1 AND {rls_sql}
-        ORDER BY
-            CASE WHEN dc.min_stock_level > 0 AND sl.available_quantity <= 0 THEN 0
-                 WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level THEN 1
-                 ELSE 2 END,
-            d.die_number, dc.position_code
-    """, rls_params)
+    _sql_stock = (
+        "SELECT TOP " + str(int(MAX_EXPORT_ROWS)) +
+        " dc.position_code, dc.component_category, d.die_number,"
+        " sl.available_quantity, sl.reserved_quantity, sl.on_order_quantity,"
+        " dc.min_stock_level, dc.reorder_quantity, dc.unit_cost_eur,"
+        " CASE WHEN dc.min_stock_level > 0 AND sl.available_quantity <= 0 THEN 'critico'"
+        " WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level * 0.5 THEN 'alto'"
+        " WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level THEN 'medio'"
+        " ELSE 'ok' END AS alerta"
+        " FROM maintenance.stock_levels sl"
+        " JOIN engineering.die_components dc ON dc.id = sl.component_def_id"
+        " JOIN engineering.dies d ON d.id = dc.die_id"
+        " WHERE dc.is_active = 1 AND " + rls_sql +
+        " ORDER BY"
+        " CASE WHEN dc.min_stock_level > 0 AND sl.available_quantity <= 0 THEN 0"
+        " WHEN dc.min_stock_level > 0 AND sl.available_quantity <= dc.min_stock_level THEN 1"
+        " ELSE 2 END,"
+        " d.die_number, dc.position_code"
+    )
+    rows = db.execute_query(_sql_stock, rls_params)
 
     wb = Workbook()
     ws = wb.active

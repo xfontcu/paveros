@@ -133,28 +133,28 @@ async def get_document_tree(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "c.")
     f"""Full document tree from a root document."""
-    rows = db.execute_query(f"""
-        WITH descendants AS (
-            SELECT id, document_code, document_type, title, status,
-                   parent_id, chain_root_id, chain_level, chain_position,
-                   wo_id, of_id, die_id, product_id, customer_id,
-                   header_snapshot, body_data, revision, created_at
-            FROM quality.document_chain
-            WHERE id = ? AND is_active = 1
-
-            UNION ALL
-
-            SELECT c.id, c.document_code, c.document_type, c.title, c.status,
-                   c.parent_id, c.chain_root_id, c.chain_level, c.chain_position,
-                   c.wo_id, c.of_id, c.die_id, c.product_id, c.customer_id,
-                   c.header_snapshot, c.body_data, c.revision, c.created_at
-            FROM quality.document_chain c
-            INNER JOIN descendants d ON c.parent_id = d.id
-            WHERE c.is_active = 1
-        )
-        SELECT * FROM descendants ORDER BY chain_level, chain_position
-            AND {rls_sql}
-    """, (root_id,))
+    sql_tree = (
+        "WITH descendants AS ("
+        " SELECT id, document_code, document_type, title, status,"
+        " parent_id, chain_root_id, chain_level, chain_position,"
+        " wo_id, of_id, die_id, product_id, customer_id,"
+        " header_snapshot, body_data, revision, created_at"
+        " FROM quality.document_chain"
+        " WHERE id = ? AND is_active = 1"
+        " UNION ALL"
+        " SELECT c.id, c.document_code, c.document_type, c.title, c.status,"
+        " c.parent_id, c.chain_root_id, c.chain_level, c.chain_position,"
+        " c.wo_id, c.of_id, c.die_id, c.product_id, c.customer_id,"
+        " c.header_snapshot, c.body_data, c.revision, c.created_at"
+        " FROM quality.document_chain c"
+        " INNER JOIN descendants d ON c.parent_id = d.id"
+        " WHERE c.is_active = 1"
+        ")"
+        " SELECT * FROM descendants"
+        " WHERE " + rls_sql +
+        " ORDER BY chain_level, chain_position"
+    )
+    rows = db.execute_query(sql_tree, (root_id,) + tuple(rls_params))
     if not rows:
         raise HTTPException(404, "Document chain not found")
     result = []
@@ -181,15 +181,16 @@ async def trace_document(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""Trace from any document up to root (full ancestry)."""
-    rows = db.execute_query(f"""
-        SELECT origin_doc_id, doc_id, doc_code, doc_type, doc_title,
-               doc_status, doc_level, full_path, chain_root_id,
-               root_code, root_title, parent_code, parent_title
-        FROM quality.v_document_traceability
-        WHERE origin_doc_id = ?
-        AND {rls_sql}
-        ORDER BY doc_level ASC
-    """, (doc_id,))
+    sql_trace = (
+        "SELECT origin_doc_id, doc_id, doc_code, doc_type, doc_title,"
+        " doc_status, doc_level, full_path, chain_root_id,"
+        " root_code, root_title, parent_code, parent_title"
+        " FROM quality.v_document_traceability"
+        " WHERE origin_doc_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY doc_level ASC"
+    )
+    rows = db.execute_query(sql_trace, (doc_id,) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 @router.get("/document-chain/children/{doc_id}")
@@ -203,14 +204,15 @@ async def get_document_children(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""Direct children of a document."""
-    rows = db.execute_query(f"""
-        SELECT id, document_code, document_type, title, status,
-               chain_level, chain_position, created_at
-        FROM quality.document_chain
-        WHERE parent_id = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY chain_position
-    """, (doc_id,))
+    sql_children = (
+        "SELECT id, document_code, document_type, title, status,"
+        " chain_level, chain_position, created_at"
+        " FROM quality.document_chain"
+        " WHERE parent_id = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY chain_position"
+    )
+    rows = db.execute_query(sql_children, (doc_id,) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 @router.post("/document-chain/", status_code=201)
@@ -362,7 +364,7 @@ async def get_cascade_progress_early(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     try:
-        rows = db.execute_query(f"SELECT TOP 50 * FROM quality.v_cascade_progress  WHERE {rls_sql} ORDER BY chain_root_id", rls_params)
+        rows = db.execute_query("SELECT TOP 50 * FROM quality.v_cascade_progress WHERE " + rls_sql + " ORDER BY chain_root_id", rls_params)
         return rows or []
     except Exception as _e:
         logger.debug("Cascade progress view unavailable: %s", _e)
@@ -381,17 +383,18 @@ async def get_document_detail(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""Document detail with header_snapshot and body_data."""
-    rows = db.execute_query(f"""
-        SELECT id, document_code, document_type, title, description,
-               parent_id, chain_root_id, chain_level, chain_position,
-               wo_id, of_id, die_id, component_id, machine_id,
-               product_id, customer_id, operator_id, material_id,
-               header_snapshot, body_data, status, approved_by, approved_at,
-               revision, is_active, created_at, created_by, modified_at, modified_by
-        FROM quality.document_chain
-        WHERE id = ? AND is_active = 1
-        AND {rls_sql}
-    """, (doc_id,))
+    sql_doc_detail = (
+        "SELECT id, document_code, document_type, title, description,"
+        " parent_id, chain_root_id, chain_level, chain_position,"
+        " wo_id, of_id, die_id, component_id, machine_id,"
+        " product_id, customer_id, operator_id, material_id,"
+        " header_snapshot, body_data, status, approved_by, approved_at,"
+        " revision, is_active, created_at, created_by, modified_at, modified_by"
+        " FROM quality.document_chain"
+        " WHERE id = ? AND is_active = 1"
+        " AND " + rls_sql
+    )
+    rows = db.execute_query(sql_doc_detail, (doc_id,) + tuple(rls_params))
     if not rows:
         raise HTTPException(404, "Document not found")
     item = dict(rows[0])
@@ -420,14 +423,14 @@ async def list_control_plans(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""List all control plans with optional filters."""
-    query = f"""
-        SELECT plan_id, plan_code, plan_title, revision, status,
-               initial_series_count, requires_supervisor_approval,
-               approved_at, created_at, product_name, die_code, approved_by_name
-        FROM quality.v_control_plan_summary_cascade
-        WHERE 1=1
-    AND {rls_sql}
-    """
+    query = (
+        "SELECT plan_id, plan_code, plan_title, revision, status,"
+        " initial_series_count, requires_supervisor_approval,"
+        " approved_at, created_at, product_name, die_code, approved_by_name"
+        " FROM quality.v_control_plan_summary_cascade"
+        " WHERE 1=1"
+        " AND " + rls_sql
+    )
     params: list = []
     if product_id:
         query += " AND plan_id IN (SELECT id FROM quality.control_plans WHERE product_id = ?)"
@@ -453,14 +456,15 @@ async def get_control_plan_detail(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""Plan detail with all items."""
-    plan_rows = db.execute_query(f"""
-        SELECT id, plan_code, plan_type, title, revision, product_id, die_id,
-               amfe_id, status, approved_by, approved_at, initial_series_count,
-               requires_supervisor_approval, created_at, is_active
-        FROM quality.control_plans
-        WHERE id = ? AND is_active = 1
-        AND {rls_sql}
-    """, (plan_id,))
+    sql_cp_detail = (
+        "SELECT id, plan_code, plan_type, title, revision, product_id, die_id,"
+        " amfe_id, status, approved_by, approved_at, initial_series_count,"
+        " requires_supervisor_approval, created_at, is_active"
+        " FROM quality.control_plans"
+        " WHERE id = ? AND is_active = 1"
+        " AND " + rls_sql
+    )
+    plan_rows = db.execute_query(sql_cp_detail, (plan_id,) + tuple(rls_params))
     if not plan_rows:
         raise HTTPException(404, "Control plan not found")
     plan = dict(plan_rows[0])
@@ -469,16 +473,17 @@ async def get_control_plan_detail(
     # control_plans.id is UUID, but control_plan_items.cp_id is INT referencing control_plan_headers
     # For the cascade system, items linked via the control_plan_characteristics table or direct query
     # We return what's available
-    items = db.execute_query(f"""
-        SELECT cpi_id, cp_id, item_number, operation_name, characteristic,
-               char_type, specification, tolerance, measurement_method,
-               sample_size, sample_frequency, control_method, reaction_plan,
-               is_critical, is_significant, created_at
-        FROM quality.control_plan_items
-        WHERE cp_id = (SELECT TOP 1 cp_id FROM quality.control_plan_headers WHERE title = ? OR cp_code = ?)
-        AND {rls_sql}
-        ORDER BY item_number
-    """, (plan.get('title', ''), plan.get('plan_code', '')))
+    sql_cp_items = (
+        "SELECT cpi_id, cp_id, item_number, operation_name, characteristic,"
+        " char_type, specification, tolerance, measurement_method,"
+        " sample_size, sample_frequency, control_method, reaction_plan,"
+        " is_critical, is_significant, created_at"
+        " FROM quality.control_plan_items"
+        " WHERE cp_id = (SELECT TOP 1 cp_id FROM quality.control_plan_headers WHERE title = ? OR cp_code = ?)"
+        " AND " + rls_sql +
+        " ORDER BY item_number"
+    )
+    items = db.execute_query(sql_cp_items, (plan.get('title', ''), plan.get('plan_code', '')) + tuple(rls_params))
     plan['items'] = [dict(i) for i in items] if items else []
     return plan
 
@@ -520,7 +525,7 @@ async def update_control_plan(
     params.append(plan_id)
 
     db.execute_query(
-        f"UPDATE quality.control_plans SET {', '.join(updates)} WHERE id = ?",
+        "UPDATE quality.control_plans SET " + ", ".join(updates) + " WHERE id = ?",
         tuple(params)
     )
     return {"message": "Control plan updated"}
@@ -809,19 +814,20 @@ async def get_measurements_by_of(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "cm.")
     f"""All measurements for a manufacturing order."""
-    rows = db.execute_query(f"""
-        SELECT cm.id, cm.plan_item_id, cm.of_id, cm.wo_id,
-               cm.stroke_number, cm.sample_number,
-               cm.measured_value, cm.result, cm.visual_result, cm.visual_notes,
-               cm.x_bar, cm.r_value, cm.cp, cm.cpk,
-               cm.operator_id, cm.measured_at, cm.source,
-               cpi.characteristic AS item_name, cpi.char_type AS control_type
-        FROM quality.control_measurements cm
-        LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id
-        WHERE cm.of_id = ? AND cm.is_active = 1
-        AND {rls_sql}
-        ORDER BY cm.measured_at DESC
-    """, (of_id,))
+    sql_meas_by_of = (
+        "SELECT cm.id, cm.plan_item_id, cm.of_id, cm.wo_id,"
+        " cm.stroke_number, cm.sample_number,"
+        " cm.measured_value, cm.result, cm.visual_result, cm.visual_notes,"
+        " cm.x_bar, cm.r_value, cm.cp, cm.cpk,"
+        " cm.operator_id, cm.measured_at, cm.source,"
+        " cpi.characteristic AS item_name, cpi.char_type AS control_type"
+        " FROM quality.control_measurements cm"
+        " LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id"
+        " WHERE cm.of_id = ? AND cm.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY cm.measured_at DESC"
+    )
+    rows = db.execute_query(sql_meas_by_of, (of_id,) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 @router.get("/measurements/spc/{plan_item_id}")
@@ -835,18 +841,19 @@ async def get_spc_data(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""SPC data for a control item."""
-    rows = db.execute_query(f"""
-        SELECT item_id, item_code, item_name, control_type,
-               nominal_spec, tolerance, is_critical,
-               plan_code, plan_id,
-               last_10_values, sample_count, avg_value, stdev_value,
-               min_value, max_value, current_cp, current_cpk,
-               last_measured_at, last_result,
-               trend_direction, alert_level
-        FROM quality.v_spc_realtime
-        WHERE item_id = ?
-        AND {rls_sql}
-    """, (plan_item_id,))
+    sql_spc = (
+        "SELECT item_id, item_code, item_name, control_type,"
+        " nominal_spec, tolerance, is_critical,"
+        " plan_code, plan_id,"
+        " last_10_values, sample_count, avg_value, stdev_value,"
+        " min_value, max_value, current_cp, current_cpk,"
+        " last_measured_at, last_result,"
+        " trend_direction, alert_level"
+        " FROM quality.v_spc_realtime"
+        " WHERE item_id = ?"
+        " AND " + rls_sql
+    )
+    rows = db.execute_query(sql_spc, (plan_item_id,) + tuple(rls_params))
     if not rows:
         raise HTTPException(404, "No SPC data found for this item")
     return dict(rows[0])
@@ -902,17 +909,18 @@ async def get_registers_by_of(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     f"""All registers for a manufacturing order (full timeline)."""
-    rows = db.execute_query(f"""
-        SELECT id, of_id, register_type, stroke_number,
-               operator_id, machine_id, shift,
-               register_data, result,
-               approved_by, approved_at,
-               notes, registered_at, registered_by
-        FROM quality.production_registers
-        WHERE of_id = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY registered_at ASC
-    """, (of_id,))
+    sql_regs_by_of = (
+        "SELECT id, of_id, register_type, stroke_number,"
+        " operator_id, machine_id, shift,"
+        " register_data, result,"
+        " approved_by, approved_at,"
+        " notes, registered_at, registered_by"
+        " FROM quality.production_registers"
+        " WHERE of_id = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY registered_at ASC"
+    )
+    rows = db.execute_query(sql_regs_by_of, (of_id,) + tuple(rls_params))
     result = []
     for r in rows or []:
         item = dict(r)
@@ -935,21 +943,22 @@ async def get_registers_summary(
     """Summary stats for registers of a manufacturing order."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    rows = db.execute_query(f"""
-        SELECT
-            register_type,
-            COUNT(*) AS total,
-            SUM(CASE WHEN result = 'OK' THEN 1 ELSE 0 END) AS ok_count,
-            SUM(CASE WHEN result = 'NOK' THEN 1 ELSE 0 END) AS nok_count,
-            SUM(CASE WHEN result = 'WARNING' THEN 1 ELSE 0 END) AS warning_count,
-            MIN(registered_at) AS first_at,
-            MAX(registered_at) AS last_at
-        FROM quality.production_registers
-        WHERE of_id = ? AND is_active = 1
-        AND {rls_sql}
-        GROUP BY register_type
-        ORDER BY register_type
-    """, (of_id,))
+    sql_regs_summary = (
+        "SELECT"
+        " register_type,"
+        " COUNT(*) AS total,"
+        " SUM(CASE WHEN result = 'OK' THEN 1 ELSE 0 END) AS ok_count,"
+        " SUM(CASE WHEN result = 'NOK' THEN 1 ELSE 0 END) AS nok_count,"
+        " SUM(CASE WHEN result = 'WARNING' THEN 1 ELSE 0 END) AS warning_count,"
+        " MIN(registered_at) AS first_at,"
+        " MAX(registered_at) AS last_at"
+        " FROM quality.production_registers"
+        " WHERE of_id = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " GROUP BY register_type"
+        " ORDER BY register_type"
+    )
+    rows = db.execute_query(sql_regs_summary, (of_id,) + tuple(rls_params))
     return [dict(r) for r in rows] if rows else []
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -1122,14 +1131,15 @@ async def cascade_preview(
     parent_type = doc[0]['document_type']
     body_data = doc[0].get('body_data', '') or ''
 
-    children = db.execute_query(f"""
-        SELECT document_type, display_name, cascade_level, category,
-               requires_approval, is_gate, generates_word
-        FROM quality.document_type_definitions
-        WHERE auto_generate_from = ? AND is_active = 1
-        AND {rls_sql}
-        ORDER BY cascade_level, document_type
-    """, (parent_type,))
+    sql_children_preview = (
+        "SELECT document_type, display_name, cascade_level, category,"
+        " requires_approval, is_gate, generates_word"
+        " FROM quality.document_type_definitions"
+        " WHERE auto_generate_from = ? AND is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY cascade_level, document_type"
+    )
+    children = db.execute_query(sql_children_preview, (parent_type,) + tuple(rls_params))
 
     result = []
     for c in (children or []):

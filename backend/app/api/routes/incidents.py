@@ -181,47 +181,47 @@ def get_incident_stats(
     where = " AND ".join(conditions)
 
     # Por tipo
-    by_type = db.execute_query(f"""
+    by_type = db.execute_query("""
         SELECT i.incident_type, COUNT(*) AS count
         FROM maintenance.of_incidents i
-        WHERE {where}
+        WHERE """ + where + """
         GROUP BY i.incident_type
         ORDER BY count DESC
     """, params)
 
     # Por severidad
-    by_severity = db.execute_query(f"""
+    by_severity = db.execute_query("""
         SELECT i.severity, COUNT(*) AS count
         FROM maintenance.of_incidents i
-        WHERE {where}
+        WHERE """ + where + """
         GROUP BY i.severity
     """, params)
 
     # Por linea de prensa
-    by_press_line = db.execute_query(f"""
+    by_press_line = db.execute_query("""
         SELECT pl.name AS press_line_name, COUNT(*) AS count
         FROM maintenance.of_incidents i
         LEFT JOIN engineering.press_lines pl ON pl.id = i.press_line_id
-        WHERE {where}
+        WHERE """ + where + """
         GROUP BY pl.name
         ORDER BY count DESC
     """, params)
 
     # Tiempo medio de resolucion (solo incidencias resueltas)
-    avg_resolution = db.execute_scalar(f"""
+    avg_resolution = db.execute_scalar("""
         SELECT AVG(DATEDIFF(MINUTE, i.detected_at, i.resolved_at))
         FROM maintenance.of_incidents i
-        WHERE {where} AND i.status IN ('resolved', 'closed') AND i.resolved_at IS NOT NULL
+        WHERE """ + where + """ AND i.status IN ('resolved', 'closed') AND i.resolved_at IS NOT NULL
     """, params)
 
     # Totales rapidos
-    total_open = db.execute_scalar(f"""
+    total_open = db.execute_scalar("""
         SELECT COUNT(*) FROM maintenance.of_incidents i
-        WHERE {where} AND i.status IN ('open', 'investigating')
+        WHERE """ + where + """ AND i.status IN ('open', 'investigating')
     """, params) or 0
 
-    total_all = db.execute_scalar(f"""
-        SELECT COUNT(*) FROM maintenance.of_incidents i WHERE {where}
+    total_all = db.execute_scalar("""
+        SELECT COUNT(*) FROM maintenance.of_incidents i WHERE """ + where + """
     """, params) or 0
 
     return {
@@ -241,7 +241,7 @@ def list_rca_nodes(rca_id: UUID, db: Database = Depends(get_db),
     # FIX 2.13: RLS filter for both RCA check and nodes query (consistent alias "rca." for analysis table)
     rls_sql_rca, rls_params_rca = rls_company_filter(current_user, "rca.")
     existing = db.execute_query(
-        f"SELECT id FROM maintenance.incident_rca_analysis rca WHERE rca.id = ? AND rca.is_active = 1 AND {rls_sql_rca}",
+        "SELECT id FROM maintenance.incident_rca_analysis rca WHERE rca.id = ? AND rca.is_active = 1 AND " + rls_sql_rca,
         [str(rca_id)] + rls_params_rca
     )
     if not existing:
@@ -250,7 +250,7 @@ def list_rca_nodes(rca_id: UUID, db: Database = Depends(get_db),
     # Nodes query uses "n." alias for RLS
     rls_sql_n, rls_params_n = rls_company_filter(current_user, "n.")
 
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT n.id, n.parent_node_id, n.node_level, n.ishikawa_branch,
                n.description, n.is_root_cause, n.evidence, n.evidence_type,
                n.verified_at, n.created_at,
@@ -258,7 +258,7 @@ def list_rca_nodes(rca_id: UUID, db: Database = Depends(get_db),
         FROM maintenance.incident_rca_nodes n
         LEFT JOIN box00_adn.staff vb ON vb.id = n.verified_by
         WHERE n.rca_id = ? AND n.is_active = 1
-        AND {rls_sql_n}
+        AND """ + rls_sql_n + """
         ORDER BY n.node_level, n.created_at
     """, [str(rca_id)] + rls_params_n)
 
@@ -582,7 +582,7 @@ def list_rca(incident_id: UUID, db: Database = Depends(get_db),
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "n.")
     _get_incident_or_404(db, incident_id)
-    return db.execute_query(f"""
+    return db.execute_query("""
         SELECT rca.id, rca.methodology, rca.analysis_status, rca.conclusion,
                rca.validated_at, rca.created_at,
                CONCAT(la.first_name, ' ', la.last_name) as lead_analyst_name,
@@ -595,7 +595,7 @@ def list_rca(incident_id: UUID, db: Database = Depends(get_db),
         LEFT JOIN box00_adn.staff la ON la.id = rca.lead_analyst_id
         LEFT JOIN box00_adn.staff vb ON vb.id = rca.validated_by
         WHERE rca.incident_id = ? AND rca.is_active = 1
-                AND {rls_sql}
+                AND """ + rls_sql + """
         ORDER BY rca.created_at DESC
     """, [str(incident_id)] + rls_params)
 

@@ -303,7 +303,7 @@ def system_health_check(
                 try:
                     safe_v = _validate_health_view(v)
                     # Use QUOTENAME for SQL Server dynamic identifier escaping (safe table name)
-                    database.execute_query(f"SELECT TOP 1 * FROM [{safe_v}]")
+                    database.execute_query("SELECT TOP 1 * FROM [" + safe_v + "]")
                     _add("views", f"Vista {v} ejecutable", "pass", "SELECT TOP 1 OK")
                 except (ValueError, KeyError, TypeError, IndexError) as ve:
                     logger.debug("System health: view %s execution — query error: %s", v, ve)
@@ -362,11 +362,11 @@ def system_health_check(
             try:
                 safe_child = _validate_health_fk_table(child_table)
                 safe_parent = _validate_health_fk_table(parent_table)
-                orphan_count = database.execute_scalar(f"""
-                    SELECT COUNT(*) FROM {safe_child} c
-                    WHERE c.{child_col} IS NOT NULL
-                    AND NOT EXISTS (SELECT 1 FROM {safe_parent} p WHERE p.{parent_col} = c.{child_col})
-                """)
+                orphan_count = database.execute_scalar(
+                    "SELECT COUNT(*) FROM " + safe_child + " c"
+                    " WHERE c." + child_col + " IS NOT NULL"
+                    " AND NOT EXISTS (SELECT 1 FROM " + safe_parent + " p WHERE p." + parent_col + " = c." + child_col + ")"
+                )
                 if orphan_count and orphan_count > 0:
                     violations_found += orphan_count
                     _add("fk_integrity", f"FK {child_table}.{child_col}", "fail",
@@ -392,7 +392,7 @@ def system_health_check(
         for schema, table in _TEMPORAL_TABLES_CHECK:
             try:
                 safe_schema, safe_table = _validate_health_fqn_table(schema, table)
-                row = database.execute_query(f"""
+                row = database.execute_query("""
                     SELECT temporal_type_desc
                     FROM sys.tables t
                     JOIN sys.schemas s ON t.schema_id = s.schema_id
@@ -402,7 +402,7 @@ def system_health_check(
                     try:
                         # Use QUOTENAME for SQL Server dynamic identifier escaping (safe schema.table)
                         database.execute_query(
-                            f"SELECT TOP 1 * FROM [{safe_schema}].[{safe_table}] FOR SYSTEM_TIME ALL"
+                            "SELECT TOP 1 * FROM [" + safe_schema + "].[" + safe_table + "] FOR SYSTEM_TIME ALL"
                         )
                         _add("versioning", f"Temporal {schema}.{table}", "pass",
                              "System Versioning activo y accesible")
@@ -445,7 +445,7 @@ def system_health_check(
             try:
                 safe_table_seed = _validate_health_seed_table(table)
                 # Use QUOTENAME for SQL Server dynamic identifier escaping (safe table name)
-                count = database.execute_scalar(f"SELECT COUNT(*) FROM [{safe_table_seed}]")
+                count = database.execute_scalar("SELECT COUNT(*) FROM [" + safe_table_seed + "]")
                 if count and count >= min_expected:
                     _add("seed_data", label, "pass", f"{count} registros")
                 else:
@@ -608,7 +608,7 @@ def system_health_auto_fix(
         ]
         for table in critical_tables:
             try:
-                database.execute_non_query(f"UPDATE STATISTICS {table}")
+                database.execute_non_query("UPDATE STATISTICS " + table)
                 fixes_applied.append(f"Estadisticas actualizadas: {table}")
             except (ValueError, KeyError, TypeError, IndexError) as e:
                 logger.debug("Auto-fix: UPDATE STATISTICS %s — error: %s", table, e)

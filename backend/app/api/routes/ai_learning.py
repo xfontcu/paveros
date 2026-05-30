@@ -286,14 +286,15 @@ async def list_rationales(domain: Optional[str] = None, limit: int = 50,
         params.append(domain)
     limit = int(limit)
     params.append(limit)
-    rows = db.execute_query(f"""
+    sql_rationales = """
         SELECT id, decision_domain, decision_type, decision_summary, rationale_text,
                root_cause, contributing_factors, entity_type, expected_outcome,
                actual_outcome, confidence_level, tags, pillar_id, decided_at
-        FROM ai.decision_rationales {where}
+        FROM ai.decision_rationales """ + where + """
         ORDER BY decided_at DESC
         OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY
-    """, tuple(params))
+    """
+    rows = db.execute_query(sql_rationales, tuple(params))
     return rows
 
 @router.post("/reasoning/rationales")
@@ -338,13 +339,14 @@ async def list_patterns(domain: Optional[str] = None, status: Optional[str] = No
     if status:
         where += " AND pattern_status = ?"
         params.append(status)
-    return db.execute_query(f"""
+    sql_patterns = """
         SELECT id, pattern_code, pattern_domain, cause_description, effect_description,
                correlation_strength, confidence_pct, supporting_decisions, contradicting_decisions,
                human_validated, pattern_status, discovered_at, discovered_by_model
-        FROM ai.causal_patterns {where}
+        FROM ai.causal_patterns """ + where + """
         ORDER BY confidence_pct DESC
-    """, tuple(params) if params else None)
+    """
+    return db.execute_query(sql_patterns, tuple(params) if params else None)
 
 @router.put("/reasoning/patterns/{pattern_id}/validate")
 @catch_api_errors
@@ -380,9 +382,9 @@ async def list_proposals(status: Optional[str] = None, domain: Optional[str] = N
     if domain:
         where += " AND proposal_domain = ?"
         params.append(domain)
-    return db.execute_query(f"""SELECT * FROM ai.v_ai_proposal_dashboard WHERE 1=1{where}
-        ORDER BY CASE urgency WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END, created_at DESC""",
-        tuple(params) if params else None)
+    sql_proposals = "SELECT * FROM ai.v_ai_proposal_dashboard WHERE 1=1" + where + """
+        ORDER BY CASE urgency WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END, created_at DESC"""
+    return db.execute_query(sql_proposals, tuple(params) if params else None)
 
 @router.post("/reasoning/proposals")
 @catch_api_errors
@@ -474,11 +476,12 @@ async def create_feedback(req: FeedbackCreate, user=Depends(get_current_user)):
         col = "supporting_decisions" if req.pattern_reinforced else "contradicting_decisions"
         if col not in _PATTERN_COLS:
             raise HTTPException(400, f"Columna de patrón no permitida: {col}")
-        db.execute_non_query(f"""
-            UPDATE ai.causal_patterns SET {col} = {col} + 1,
-                last_evidence_at = SYSDATETIME(), modified_at = SYSDATETIME()
-            WHERE id = ?
-        """, req.pattern_id)
+        db.execute_non_query(
+            "UPDATE ai.causal_patterns SET " + col + " = " + col + " + 1,"
+            " last_evidence_at = SYSDATETIME(), modified_at = SYSDATETIME()"
+            " WHERE id = ?",
+            req.pattern_id
+        )
 
     # Feedback positivo/negativo al modelo
     # SAFE: feedback_col is assigned by local logic (not from user input);
@@ -490,11 +493,12 @@ async def create_feedback(req: FeedbackCreate, user=Depends(get_current_user)):
     if req.proposal_id:
         domain = db.execute_scalar("SELECT proposal_domain FROM ai.action_proposals WHERE id = ?", req.proposal_id)
         if domain:
-            db.execute_non_query(f"""
-                UPDATE ai.model_knowledge_state SET {feedback_col} = {feedback_col} + 1,
-                    modified_at = SYSDATETIME()
-                WHERE model_name = 'paverbd-experts:7b' AND domain = ?
-            """, domain)
+            db.execute_non_query(
+                "UPDATE ai.model_knowledge_state SET " + feedback_col + " = " + feedback_col + " + 1,"
+                " modified_at = SYSDATETIME()"
+                " WHERE model_name = 'paverbd-experts:7b' AND domain = ?",
+                domain
+            )
 
     return {"status": "ok", "message": "Feedback registrado. La IA ajustará su confianza."}
 
@@ -520,11 +524,8 @@ async def get_learning_loop(domain: Optional[str] = None, limit: int = 100,
         where = "WHERE domain = ?"
         params.append(domain)
     params.append(limit)
-    return db.execute_query(f"""
-        SELECT TOP (?) * FROM ai.v_ai_learning_loop
-        {where}
-        ORDER BY event_at DESC
-    """, tuple(params))
+    sql_loop = "SELECT TOP (?) * FROM ai.v_ai_learning_loop " + where + " ORDER BY event_at DESC"
+    return db.execute_query(sql_loop, tuple(params))
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -541,15 +542,16 @@ async def list_norm_rules(domain: Optional[str] = None, user=Depends(get_current
     if domain:
         where += " AND nr.rule_domain = ?"
         params.append(domain)
-    return db.execute_query(f"""
-        SELECT nr.id, nr.rule_code, nr.rule_domain, nr.rule_description,
-               nr.check_frequency, nr.friendly_message, nr.help_suggestion,
-               nr.severity, nr.clause_reference, s.standard_code, s.standard_name
-        FROM ai.norm_rules nr
-        LEFT JOIN compliance.standards s ON s.id = nr.standard_id
-        {where}
-        ORDER BY nr.rule_code
-    """, tuple(params) if params else None)
+    sql_norm_rules = (
+        "SELECT nr.id, nr.rule_code, nr.rule_domain, nr.rule_description,"
+        " nr.check_frequency, nr.friendly_message, nr.help_suggestion,"
+        " nr.severity, nr.clause_reference, s.standard_code, s.standard_name"
+        " FROM ai.norm_rules nr"
+        " LEFT JOIN compliance.standards s ON s.id = nr.standard_id "
+        + where +
+        " ORDER BY nr.rule_code"
+    )
+    return db.execute_query(sql_norm_rules, tuple(params) if params else None)
 
 @router.get("/norm-guardian/alerts")
 @catch_api_errors
@@ -562,12 +564,13 @@ async def list_norm_alerts(status: Optional[str] = None, user=Depends(get_curren
     if status:
         where = " AND status = ?"
         params.append(status)
-    return db.execute_query(f"""
-        SELECT * FROM ai.v_norm_alerts_active WHERE 1=1 {where}
-        ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'important' THEN 2
-                 WHEN 'warning' THEN 3 WHEN 'suggestion' THEN 4 ELSE 5 END,
-                 created_at DESC
-    """, tuple(params) if params else None)
+    sql_norm_alerts = (
+        "SELECT * FROM ai.v_norm_alerts_active WHERE 1=1 " + where +
+        " ORDER BY CASE severity WHEN 'critical' THEN 1 WHEN 'important' THEN 2"
+        " WHEN 'warning' THEN 3 WHEN 'suggestion' THEN 4 ELSE 5 END,"
+        " created_at DESC"
+    )
+    return db.execute_query(sql_norm_alerts, tuple(params) if params else None)
 
 @router.put("/norm-guardian/alerts/{alert_id}/acknowledge")
 @catch_api_errors

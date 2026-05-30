@@ -495,31 +495,31 @@ def get_meeting(
     meeting = result[0]
 
     # Cargar asistentes
-    meeting["attendees"] = db.execute_query(f"""
+    meeting["attendees"] = db.execute_query("""
         SELECT ma.id, ma.staff_id, ma.external_name, ma.external_company,
                ma.role, ma.attended,
                CONCAT(s.first_name, ' ', s.last_name) AS staff_name
         FROM knowledge.meeting_attendees ma
         LEFT JOIN box00_adn.staff s ON s.id = ma.staff_id
         WHERE ma.meeting_id = ?
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY ma.role, s.last_name
     """, [str(meeting_id)] + rls_params)
 
     # Cargar vínculos
-    meeting["links"] = db.execute_query(f"""
+    meeting["links"] = db.execute_query("""
         SELECT ml.id, ml.entity_type, ml.entity_id
         FROM knowledge.meeting_links ml
         WHERE ml.meeting_id = ?
-        AND {rls_sql}
+        AND """ + rls_sql + """
     """, [str(meeting_id)] + rls_params)
 
     # Resumen de acciones
-    meeting["actions_summary"] = db.execute_query(f"""
+    meeting["actions_summary"] = db.execute_query("""
         SELECT status, COUNT(*) AS total
         FROM knowledge.meeting_actions
         WHERE meeting_id = ? AND is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
         GROUP BY status
     """, [str(meeting_id)] + rls_params)
 
@@ -1073,13 +1073,13 @@ def get_meeting_agenda(
     rls_sql, rls_params = rls_company_filter(current_user, "")
     f"""Obtener el orden del dia de una reunion."""
     _get_meeting_or_404(db, meeting_id)
-    items = db.execute_query(f"""
+    items = db.execute_query("""
         SELECT id, sort_order, title, description, presenter_id,
                duration_min, status, outcome, ai_notes,
                started_at, completed_at
         FROM knowledge.meeting_agenda_items
         WHERE meeting_id = ? AND is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY sort_order
     """, [str(meeting_id)] + rls_params)
     return {"agenda_items": items}
@@ -1163,7 +1163,7 @@ def get_meeting_agreements(
     rls_sql, rls_params = rls_company_filter(current_user, "ma.")
     f"""Obtener acuerdos de una reunion (IA + manuales)."""
     _get_meeting_or_404(db, meeting_id)
-    agreements = db.execute_query(f"""
+    agreements = db.execute_query("""
         SELECT ma.id, ma.agreement_text, ma.responsible_id,
                ma.responsible_name, ma.deadline, ma.priority,
                ma.status, ma.source, ma.confidence_score,
@@ -1171,7 +1171,7 @@ def get_meeting_agreements(
         FROM knowledge.meeting_agreements ma
         LEFT JOIN box00_adn.staff s ON s.id = ma.responsible_id
         WHERE ma.meeting_id = ? AND ma.is_active = 1
-        AND {rls_sql}
+        AND """ + rls_sql + """
         ORDER BY ma.sort_order
     """, [str(meeting_id)] + rls_params)
     return {"agreements": agreements}

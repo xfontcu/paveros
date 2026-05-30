@@ -82,7 +82,7 @@ async def gct_summary(
     """Resumen completo: precio hora de todos los departamentos, empresas y grupo."""
     rls_sql, rls_params = rls_company_filter(user, "")
 
-    departments = db.execute_query(f"""
+    departments = db.execute_query("""
         SELECT
             CAST(config_id AS VARCHAR(36)) AS config_id,
             CAST(department_id AS VARCHAR(36)) AS department_id,
@@ -97,11 +97,11 @@ async def gct_summary(
             direct_expenses_eur, prorated_indirect_expenses_eur,
             billable_hours, total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_department_hourly_rate
-        WHERE fiscal_year = ? AND {rls_sql}
+        WHERE fiscal_year = ? AND """ + rls_sql + """
         ORDER BY company_name, department_code
     """, [fiscal_year] + rls_params)
 
-    companies = db.execute_query(f"""
+    companies = db.execute_query("""
         SELECT
             company_id, company_name, fiscal_year,
             department_count,
@@ -111,7 +111,7 @@ async def gct_summary(
             total_profit_target_eur,
             total_billable_hours, total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_company_hourly_rate
-        WHERE fiscal_year = ? AND {rls_sql}
+        WHERE fiscal_year = ? AND """ + rls_sql + """
         ORDER BY company_name
     """, [fiscal_year] + rls_params)
 
@@ -156,7 +156,7 @@ async def gct_department_detail(
 ):
     """Detalle completo de un departamento: desglose de costes."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    row = db.execute_query(f"""
+    row = db.execute_query("""
         SELECT
             CAST(config_id AS VARCHAR(36)) AS config_id,
             CAST(department_id AS VARCHAR(36)) AS department_id,
@@ -171,7 +171,7 @@ async def gct_department_detail(
             direct_expenses_eur, prorated_indirect_expenses_eur,
             billable_hours, total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_department_hourly_rate
-        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND {rls_sql}
+        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND """ + rls_sql + """
     """, [dept_id, year] + rls_params)
     if not row:
         raise HTTPException(status_code=404, detail="Departamento/anio no encontrado en GCT")
@@ -191,7 +191,7 @@ async def gct_company_detail(
 ):
     """Precio hora de una empresa (media ponderada)."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    row = db.execute_query(f"""
+    row = db.execute_query("""
         SELECT company_id, company_name, fiscal_year,
             department_count,
             total_direct_staff_cost_eur, total_indirect_staff_cost_eur,
@@ -200,7 +200,7 @@ async def gct_company_detail(
             total_profit_target_eur,
             total_billable_hours, total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_company_hourly_rate
-        WHERE company_id = ? AND fiscal_year = ? AND {rls_sql}
+        WHERE company_id = ? AND fiscal_year = ? AND """ + rls_sql + """
     """, [company_id, year] + rls_params)
     if not row:
         raise HTTPException(status_code=404, detail="Empresa/anio no encontrado en GCT")
@@ -246,7 +246,7 @@ async def gct_get_config(
 ):
     """Obtener configuracion GCT de un departamento."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    row = db.execute_query(f"""
+    row = db.execute_query("""
         SELECT CAST(id AS VARCHAR(36)) AS id,
             CAST(department_id AS VARCHAR(36)) AS department_id,
             company_id, fiscal_year,
@@ -254,7 +254,7 @@ async def gct_get_config(
             direct_staff_count, indirect_staff_count,
             profit_target_eur, notes
         FROM costing.gct_config
-        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND {rls_sql}
+        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND """ + rls_sql + """
     """, [dept_id, year] + rls_params)
     if not row:
         raise HTTPException(status_code=404, detail="Configuracion no encontrada")
@@ -305,10 +305,10 @@ async def gct_update_config(
     sets.append("modified_at = SYSDATETIME()")
     params.extend([dept_id, year] + rls_params)
 
-    db.execute_non_query(f"""
+    db.execute_non_query("""
         UPDATE costing.gct_config
-        SET {', '.join(sets)}
-        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND {rls_sql}
+        SET """ + ', '.join(sets) + """
+        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND """ + rls_sql + """
     """, *params)
 
     return {"status": "ok", "message": "Configuracion actualizada"}
@@ -327,13 +327,13 @@ async def gct_staff_costs(
 ):
     """Listado de personal con costes de un departamento."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT CAST(id AS VARCHAR(36)) AS id,
             employee_name, is_direct,
             annual_gross_salary_eur, social_security_pct,
             social_security_eur, total_cost_eur
         FROM costing.gct_staff_costs
-        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND {rls_sql}
+        WHERE CAST(department_id AS VARCHAR(36)) = ? AND fiscal_year = ? AND is_active = 1 AND """ + rls_sql + """
         ORDER BY is_direct DESC, employee_name
     """, [dept_id, year] + rls_params)
     return rows or []
@@ -405,13 +405,13 @@ async def gct_assets(
 ):
     """Listado de activos/maquinaria de un departamento."""
     rls_sql, rls_params = rls_company_filter(user, "")
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT CAST(id AS VARCHAR(36)) AS id,
             CAST(machine_id AS VARCHAR(36)) AS machine_id,
             asset_name, purchase_price_eur,
             useful_life_years, annual_depreciation_eur, notes
         FROM costing.gct_assets
-        WHERE CAST(department_id AS VARCHAR(36)) = ? AND is_active = 1 AND {rls_sql}
+        WHERE CAST(department_id AS VARCHAR(36)) = ? AND is_active = 1 AND """ + rls_sql + """
         ORDER BY asset_name
     """, [dept_id] + rls_params)
     return rows or []
@@ -485,7 +485,7 @@ async def gct_expenses(
 ):
     """Listado de gastos de una empresa (directos e indirectos)."""
     rls_sql, rls_params = rls_company_filter(user, "e.")
-    rows = db.execute_query(f"""
+    rows = db.execute_query("""
         SELECT CAST(e.id AS VARCHAR(36)) AS id,
             CAST(e.department_id AS VARCHAR(36)) AS department_id,
             d.name AS department_name,
@@ -494,7 +494,7 @@ async def gct_expenses(
             e.annual_amount_eur, e.is_direct, e.notes
         FROM costing.gct_expenses e
             LEFT JOIN box00_adn.departments d ON e.department_id = d.id
-        WHERE e.company_id = ? AND e.fiscal_year = ? AND e.is_active = 1 AND {rls_sql}
+        WHERE e.company_id = ? AND e.fiscal_year = ? AND e.is_active = 1 AND """ + rls_sql + """
         ORDER BY e.is_direct DESC, e.expense_type, e.expense_name
     """, [company_id, year] + rls_params)
     return rows or []
@@ -569,18 +569,18 @@ async def gct_compare(
     """Tabla comparativa: todos los departamentos + empresas + grupo."""
     rls_sql, rls_params = rls_company_filter(user, "")
 
-    departments = db.execute_query(f"""
+    departments = db.execute_query("""
         SELECT department_code, department_name, company_name,
             direct_staff_cost_eur, depreciation_eur,
             direct_expenses_eur, prorated_indirect_expenses_eur,
             profit_target_eur,
             billable_hours, total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_department_hourly_rate
-        WHERE fiscal_year = ? AND {rls_sql}
+        WHERE fiscal_year = ? AND """ + rls_sql + """
         ORDER BY company_name, department_code
     """, [fiscal_year] + rls_params)
 
-    companies = db.execute_query(f"""
+    companies = db.execute_query("""
         SELECT company_name,
             total_direct_staff_cost_eur AS direct_staff_cost_eur,
             total_depreciation_eur AS depreciation_eur,
@@ -590,7 +590,7 @@ async def gct_compare(
             total_billable_hours AS billable_hours,
             total_cost_eur, hourly_rate_eur
         FROM costing.v_gct_company_hourly_rate
-        WHERE fiscal_year = ? AND {rls_sql}
+        WHERE fiscal_year = ? AND """ + rls_sql + """
         ORDER BY company_name
     """, [fiscal_year] + rls_params)
 

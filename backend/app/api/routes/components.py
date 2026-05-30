@@ -618,19 +618,20 @@ def get_instance_wear_history(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "cl.")
     f"""Historial de desgaste de una instancia — para grafico curva de vida."""
-    events = db.execute_query(f"""
-        SELECT cl.event_type, cl.created_at AS event_date, cl.event_notes,
-               cl.length_at_event_mm, cl.strokes_at_event,
-               ci.current_length_mm, ci.regrind_count,
-               dc.max_regrind_cycles, dc.nominal_length_mm AS original_length_mm,
-               ci.total_strokes
-        FROM maintenance.component_lifecycle_log cl
-        JOIN engineering.component_instances ci ON ci.id = cl.component_instance_id
-        LEFT JOIN engineering.die_components dc ON dc.id = ci.component_def_id
-        WHERE cl.component_instance_id = ?
-        AND {rls_sql}
-        ORDER BY cl.created_at ASC
-    """, [instance_id] + rls_params)
+    sql_events = (
+        "SELECT cl.event_type, cl.created_at AS event_date, cl.event_notes,"
+        " cl.length_at_event_mm, cl.strokes_at_event,"
+        " ci.current_length_mm, ci.regrind_count,"
+        " dc.max_regrind_cycles, dc.nominal_length_mm AS original_length_mm,"
+        " ci.total_strokes"
+        " FROM maintenance.component_lifecycle_log cl"
+        " JOIN engineering.component_instances ci ON ci.id = cl.component_instance_id"
+        " LEFT JOIN engineering.die_components dc ON dc.id = ci.component_def_id"
+        " WHERE cl.component_instance_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY cl.created_at ASC"
+    )
+    events = db.execute_query(sql_events, [instance_id] + rls_params)
 
     return {"instance_id": instance_id, "events": events}
 
@@ -643,100 +644,106 @@ def instance_fabrication_history(instance_id: UUID, db: Database = Depends(get_d
     iid = str(instance_id)
 
     # Get instance + component_def_id
-    inst = db.execute_query(f"""
-        SELECT ci.id, ci.component_def_id, ci.barcode_id, ci.manufacturing_batch,
-               ci.smart_code_instance, ci.created_at AS instance_created_at,
-               dc.position_code, dc.component_category, dc.die_id,
-               d.die_number
-        FROM engineering.component_instances ci
-        JOIN engineering.die_components dc ON dc.id = ci.component_def_id
-        JOIN engineering.dies d ON d.id = dc.die_id
-        WHERE ci.id = ? AND ci.is_active = 1
-        AND {rls_sql}
-    """, [iid] + rls_params)
+    sql_inst = (
+        "SELECT ci.id, ci.component_def_id, ci.barcode_id, ci.manufacturing_batch,"
+        " ci.smart_code_instance, ci.created_at AS instance_created_at,"
+        " dc.position_code, dc.component_category, dc.die_id,"
+        " d.die_number"
+        " FROM engineering.component_instances ci"
+        " JOIN engineering.die_components dc ON dc.id = ci.component_def_id"
+        " JOIN engineering.dies d ON d.id = dc.die_id"
+        " WHERE ci.id = ? AND ci.is_active = 1"
+        " AND " + rls_sql
+    )
+    inst = db.execute_query(sql_inst, [iid] + rls_params)
     if not inst:
         raise HTTPException(status_code=404, detail="Instancia no encontrada")
 
     comp_def_id = inst[0]["component_def_id"]
 
     # Manufacturing orders that fabricated this component definition
-    ofs = db.execute_query(f"""
-        SELECT mo.id AS of_id, mo.of_number, mo.status AS of_status,
-               mo.planned_start, mo.planned_end, mo.actual_start, mo.actual_end,
-               mo.estimated_cost, mo.actual_cost,
-               oc.id AS of_component_id, oc.quantity_planned, oc.quantity_completed,
-               oc.manufacturing_method, oc.line_status
-        FROM maintenance.of_components oc
-        JOIN maintenance.manufacturing_orders mo ON mo.id = oc.of_id
-        WHERE oc.component_def_id = ?
-        AND {rls_sql}
-        ORDER BY mo.created_at DESC
-    """, [str(comp_def_id)] + rls_params)
+    sql_ofs = (
+        "SELECT mo.id AS of_id, mo.of_number, mo.status AS of_status,"
+        " mo.planned_start, mo.planned_end, mo.actual_start, mo.actual_end,"
+        " mo.estimated_cost, mo.actual_cost,"
+        " oc.id AS of_component_id, oc.quantity_planned, oc.quantity_completed,"
+        " oc.manufacturing_method, oc.line_status"
+        " FROM maintenance.of_components oc"
+        " JOIN maintenance.manufacturing_orders mo ON mo.id = oc.of_id"
+        " WHERE oc.component_def_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY mo.created_at DESC"
+    )
+    ofs = db.execute_query(sql_ofs, [str(comp_def_id)] + rls_params)
 
     # Phases for each OF component
     of_component_ids = [str(o["of_component_id"]) for o in ofs if o.get("of_component_id")]
     phases = []
     if of_component_ids:
         placeholders = ",".join(["?"] * len(of_component_ids))
-        phases = db.execute_query(f"""
-            SELECT ocp.id, ocp.of_component_id, ocp.sequence_order,
-                   ocp.status AS phase_status,
-                   ocp.estimated_minutes, ocp.actual_minutes,
-                   ocp.started_at, ocp.completed_at,
-                   ocp.is_subcontracted, ocp.subcontract_cost, ocp.subcontract_po_number,
-                   ocp.labor_cost_eur, ocp.machine_cost_eur, ocp.consumables_cost_eur,
-                   ocp.total_cost_eur,
-                   ocp.supplier_delivery_date, ocp.supplier_actual_delivery,
-                   pt.code AS phase_code, pt.name AS phase_name,
-                   pt.is_subcontractable,
-                   s.name AS supplier_name,
-                   CONCAT(op.first_name, ' ', op.last_name) AS operator_name
-            FROM maintenance.of_component_phases ocp
-            JOIN master.manufacturing_phase_types pt ON pt.id = ocp.phase_type_id
-            LEFT JOIN master.suppliers s ON s.id = ocp.supplier_id
-            LEFT JOIN box00_adn.staff op ON op.id = ocp.operator_id
-            WHERE ocp.of_component_id IN ({placeholders})
-            AND {rls_sql}
-            ORDER BY ocp.of_component_id, ocp.sequence_order
-        """, of_component_ids)
+        sql_phases = (
+            "SELECT ocp.id, ocp.of_component_id, ocp.sequence_order,"
+            " ocp.status AS phase_status,"
+            " ocp.estimated_minutes, ocp.actual_minutes,"
+            " ocp.started_at, ocp.completed_at,"
+            " ocp.is_subcontracted, ocp.subcontract_cost, ocp.subcontract_po_number,"
+            " ocp.labor_cost_eur, ocp.machine_cost_eur, ocp.consumables_cost_eur,"
+            " ocp.total_cost_eur,"
+            " ocp.supplier_delivery_date, ocp.supplier_actual_delivery,"
+            " pt.code AS phase_code, pt.name AS phase_name,"
+            " pt.is_subcontractable,"
+            " s.name AS supplier_name,"
+            " CONCAT(op.first_name, ' ', op.last_name) AS operator_name"
+            " FROM maintenance.of_component_phases ocp"
+            " JOIN master.manufacturing_phase_types pt ON pt.id = ocp.phase_type_id"
+            " LEFT JOIN master.suppliers s ON s.id = ocp.supplier_id"
+            " LEFT JOIN box00_adn.staff op ON op.id = ocp.operator_id"
+            " WHERE ocp.of_component_id IN (" + placeholders + ")"
+            " AND " + rls_sql +
+            " ORDER BY ocp.of_component_id, ocp.sequence_order"
+        )
+        phases = db.execute_query(sql_phases, of_component_ids)
 
     # Subcontracting orders for this component
-    subcontracts = db.execute_query(f"""
-        SELECT so.id, so.order_code, so.service_type, so.specification,
-               so.supplier_name, so.quantity, so.unit_price_eur, so.total_eur,
-               so.status AS subcontract_status,
-               so.delivery_date_requested, so.delivery_date_confirmed,
-               wo.wo_number AS source_wo_number
-        FROM procurement.subcontract_orders so
-        LEFT JOIN maintenance.work_orders wo ON wo.id = so.wo_id
-        WHERE so.component_def_id = ?
-        AND {rls_sql}
-        ORDER BY so.created_at DESC
-    """, [str(comp_def_id)] + rls_params)
+    sql_subcontracts = (
+        "SELECT so.id, so.order_code, so.service_type, so.specification,"
+        " so.supplier_name, so.quantity, so.unit_price_eur, so.total_eur,"
+        " so.status AS subcontract_status,"
+        " so.delivery_date_requested, so.delivery_date_confirmed,"
+        " wo.wo_number AS source_wo_number"
+        " FROM procurement.subcontract_orders so"
+        " LEFT JOIN maintenance.work_orders wo ON wo.id = so.wo_id"
+        " WHERE so.component_def_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY so.created_at DESC"
+    )
+    subcontracts = db.execute_query(sql_subcontracts, [str(comp_def_id)] + rls_params)
 
     # Material traceability
-    traceability = db.execute_query(f"""
-        SELECT mt.id, mt.hardness_hrc, mt.hardness_measured_at,
-               mt.thermal_treatment_type, mt.thermal_validated,
-               mt.material_code, mt.heat_lot,
-               mt.spectrometry_verified, mt.spectrometry_date
-        FROM maintenance.material_traceability mt
-        WHERE mt.component_instance_id = ?
-        AND {rls_sql}
-        ORDER BY mt.created_at DESC
-    """, [iid] + rls_params)
+    sql_traceability = (
+        "SELECT mt.id, mt.hardness_hrc, mt.hardness_measured_at,"
+        " mt.thermal_treatment_type, mt.thermal_validated,"
+        " mt.material_code, mt.heat_lot,"
+        " mt.spectrometry_verified, mt.spectrometry_date"
+        " FROM maintenance.material_traceability mt"
+        " WHERE mt.component_instance_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY mt.created_at DESC"
+    )
+    traceability = db.execute_query(sql_traceability, [iid] + rls_params)
 
     # Subcontract certificates
-    certificates = db.execute_query(f"""
-        SELECT sc.id, sc.certificate_type, sc.certificate_code,
-               sc.result_value, sc.result_ok, sc.specification_met,
-               so.supplier_name, so.service_type
-        FROM procurement.subcontract_certificates sc
-        JOIN procurement.subcontract_orders so ON so.id = sc.order_id
-        WHERE so.component_def_id = ?
-        AND {rls_sql}
-        ORDER BY sc.created_at DESC
-    """, [str(comp_def_id)] + rls_params)
+    sql_certificates = (
+        "SELECT sc.id, sc.certificate_type, sc.certificate_code,"
+        " sc.result_value, sc.result_ok, sc.specification_met,"
+        " so.supplier_name, so.service_type"
+        " FROM procurement.subcontract_certificates sc"
+        " JOIN procurement.subcontract_orders so ON so.id = sc.order_id"
+        " WHERE so.component_def_id = ?"
+        " AND " + rls_sql +
+        " ORDER BY sc.created_at DESC"
+    )
+    certificates = db.execute_query(sql_certificates, [str(comp_def_id)] + rls_params)
 
     # Group phases by of_component_id
     phases_by_oc: dict = {}
@@ -892,14 +899,15 @@ def list_3d_models(
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "m.")
     f"""Listar modelos 3D de un componente."""
-    models = db.execute_query(f"""
-        SELECT m.*, CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name
-        FROM engineering.component_3d_models m
-        LEFT JOIN box00_adn.staff s ON s.id = m.uploaded_by
-        WHERE m.component_def_id = ? AND m.is_active = 1
-        AND {rls_sql}
-        ORDER BY m.version DESC
-    """, [str(component_id)] + rls_params)
+    sql_3d_models = (
+        "SELECT m.*, CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name"
+        " FROM engineering.component_3d_models m"
+        " LEFT JOIN box00_adn.staff s ON s.id = m.uploaded_by"
+        " WHERE m.component_def_id = ? AND m.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY m.version DESC"
+    )
+    models = db.execute_query(sql_3d_models, [str(component_id)] + rls_params)
     return models
 
 @router.get("/{component_id}/3d-models/{model_id}/download")

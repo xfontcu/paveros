@@ -146,26 +146,27 @@ async def list_cam_programs(
         params.append(cam_source)
 
     total_row = db.execute_query(
-        f"SELECT COUNT(*) AS total FROM engineering.cam_programs_pew cp {where}", params
+        "SELECT COUNT(*) AS total FROM engineering.cam_programs_pew cp " + where, params
     )
     total = total_row["total"] if total_row else 0
 
-    rows = db.execute_query(f"""
-        SELECT cp.id, cp.die_id, d.die_number, cp.component_def_id,
-               dc.position_code AS component_position,
-               cp.program_name, cp.program_type, cp.machine_category,
-               cp.cam_source, cp.estimated_time_minutes,
-               cp.worknc_project_id, cp.file_path, cp.status, cp.notes,
-               s.full_name AS created_by_name, cp.created_at, cp.updated_at,
-               cp.validated_at, cp.released_at
-        FROM engineering.cam_programs_pew cp
-        INNER JOIN engineering.dies d ON d.id = cp.die_id
-        LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id
-        LEFT JOIN rrhh.staff s ON s.id = cp.created_by
-        {where}
-        ORDER BY cp.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, limit])
+    sql_programs = (
+        "SELECT cp.id, cp.die_id, d.die_number, cp.component_def_id,"
+        " dc.position_code AS component_position,"
+        " cp.program_name, cp.program_type, cp.machine_category,"
+        " cp.cam_source, cp.estimated_time_minutes,"
+        " cp.worknc_project_id, cp.file_path, cp.status, cp.notes,"
+        " s.full_name AS created_by_name, cp.created_at, cp.updated_at,"
+        " cp.validated_at, cp.released_at"
+        " FROM engineering.cam_programs_pew cp"
+        " INNER JOIN engineering.dies d ON d.id = cp.die_id"
+        " LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id"
+        " LEFT JOIN rrhh.staff s ON s.id = cp.created_by"
+        " " + where +
+        " ORDER BY cp.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_programs, params + [offset, limit])
 
     return {"items": rows, "total": total}
 
@@ -180,21 +181,22 @@ async def get_cam_program(
 ):
     """Get CAM program detail including tool list."""
     rls_sql, rls_params = rls_company_filter(user, "cp.")
-    row = db.execute_query(f"""
-        SELECT cp.*, d.die_number, d.description AS die_description,
-               dc.position_code AS component_position,
-               dc.component_category,
-               s_cr.full_name AS created_by_name,
-               s_val.full_name AS validated_by_name,
-               s_rel.full_name AS released_by_name
-        FROM engineering.cam_programs_pew cp
-        INNER JOIN engineering.dies d ON d.id = cp.die_id
-        LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id
-        LEFT JOIN rrhh.staff s_cr ON s_cr.id = cp.created_by
-        LEFT JOIN rrhh.staff s_val ON s_val.id = cp.validated_by
-        LEFT JOIN rrhh.staff s_rel ON s_rel.id = cp.released_by
-        WHERE cp.id = ? AND cp.is_active = 1 AND {rls_sql}
-    """, [program_id] + list(rls_params))
+    sql_program_detail = (
+        "SELECT cp.*, d.die_number, d.description AS die_description,"
+        " dc.position_code AS component_position,"
+        " dc.component_category,"
+        " s_cr.full_name AS created_by_name,"
+        " s_val.full_name AS validated_by_name,"
+        " s_rel.full_name AS released_by_name"
+        " FROM engineering.cam_programs_pew cp"
+        " INNER JOIN engineering.dies d ON d.id = cp.die_id"
+        " LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id"
+        " LEFT JOIN rrhh.staff s_cr ON s_cr.id = cp.created_by"
+        " LEFT JOIN rrhh.staff s_val ON s_val.id = cp.validated_by"
+        " LEFT JOIN rrhh.staff s_rel ON s_rel.id = cp.released_by"
+        " WHERE cp.id = ? AND cp.is_active = 1 AND " + rls_sql
+    )
+    row = db.execute_query(sql_program_detail, [program_id] + list(rls_params))
     if not row:
         raise HTTPException(404, "CAM program not found")
 
@@ -396,18 +398,19 @@ async def list_programs_for_die(
         where += " AND cp.status = ?"
         params.append(status)
 
-    rows = db.execute_query(f"""
-        SELECT cp.id, cp.program_name, cp.program_type, cp.machine_category,
-               cp.cam_source, cp.estimated_time_minutes, cp.status,
-               cp.worknc_project_id, cp.file_path, cp.notes,
-               dc.position_code AS component_position,
-               s.full_name AS created_by_name, cp.created_at
-        FROM engineering.cam_programs_pew cp
-        LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id
-        LEFT JOIN rrhh.staff s ON s.id = cp.created_by
-        {where}
-        ORDER BY cp.program_type, cp.created_at
-    """, params)
+    sql_die_programs = (
+        "SELECT cp.id, cp.program_name, cp.program_type, cp.machine_category,"
+        " cp.cam_source, cp.estimated_time_minutes, cp.status,"
+        " cp.worknc_project_id, cp.file_path, cp.notes,"
+        " dc.position_code AS component_position,"
+        " s.full_name AS created_by_name, cp.created_at"
+        " FROM engineering.cam_programs_pew cp"
+        " LEFT JOIN engineering.die_components dc ON dc.id = cp.component_def_id"
+        " LEFT JOIN rrhh.staff s ON s.id = cp.created_by"
+        " " + where +
+        " ORDER BY cp.program_type, cp.created_at"
+    )
+    rows = db.execute_query(sql_die_programs, params)
 
     return {"die_id": die_id, "items": rows, "total": len(rows)}
 
@@ -444,19 +447,20 @@ async def list_cam_tools(
         params.append(f"%{manufacturer}%")
 
     total_row = db.execute_query(
-        f"SELECT COUNT(*) AS total FROM engineering.cam_tool_libraries t {where}", params
+        "SELECT COUNT(*) AS total FROM engineering.cam_tool_libraries t " + where, params
     )
     total = total_row["total"] if total_row else 0
 
-    rows = db.execute_query(f"""
-        SELECT t.id, t.tool_code, t.tool_type, t.diameter_mm, t.length_mm,
-               t.material, t.manufacturer, t.cost_eur, t.avg_life_minutes,
-               t.is_active, t.created_at, t.updated_at
-        FROM engineering.cam_tool_libraries t
-        {where}
-        ORDER BY t.tool_code
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params + [offset, limit])
+    sql_tools = (
+        "SELECT t.id, t.tool_code, t.tool_type, t.diameter_mm, t.length_mm,"
+        " t.material, t.manufacturer, t.cost_eur, t.avg_life_minutes,"
+        " t.is_active, t.created_at, t.updated_at"
+        " FROM engineering.cam_tool_libraries t"
+        " " + where +
+        " ORDER BY t.tool_code"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    rows = db.execute_query(sql_tools, params + [offset, limit])
 
     return {"items": rows, "total": total}
 

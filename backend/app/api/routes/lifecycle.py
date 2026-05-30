@@ -511,7 +511,7 @@ async def active_sessions(user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
-    return db.execute_query(f"SELECT * FROM production.v_active_sessions WHERE {rls_sql}", rls_params)
+    return db.execute_query("SELECT * FROM production.v_active_sessions WHERE " + rls_sql, rls_params)
 
 @router.get("/three-buttons/incidents")
 @catch_api_errors
@@ -520,7 +520,7 @@ async def active_incidents(user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
-    return db.execute_query(f"SELECT * FROM production.v_active_incidents WHERE {rls_sql}", rls_params)
+    return db.execute_query("SELECT * FROM production.v_active_incidents WHERE " + rls_sql, rls_params)
 
 @router.put("/three-buttons/incidents/{incident_id}/resolve")
 @catch_api_errors
@@ -557,13 +557,13 @@ async def list_die_modifications(die_id: Optional[UUID] = None, status: Optional
     where.append(rls_sql)
     params.extend(rls_params)
     return db.execute_query(
-        f"""SELECT id, company_id, die_id, project_id, modification_type, reason,
+        """SELECT id, company_id, die_id, project_id, modification_type, reason,
                    title, description, origin_type, origin_ref,
                    impact_on_dimensions, requires_customer_approval, requires_new_ppap,
                    priority, status, estimated_hours, estimated_cost_eur,
                    verification_result, verified_at, actual_end,
                    is_active, created_at, modified_at
-            FROM engineering.die_modifications WHERE {' AND '.join(where)} ORDER BY created_at DESC""", params)
+            FROM engineering.die_modifications WHERE """ + ' AND '.join(where) + " ORDER BY created_at DESC", params)
 
 @router.get("/die-modifications/active")
 @catch_api_errors
@@ -571,7 +571,7 @@ async def active_die_modifications(user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
-    return db.execute_query(f"SELECT * FROM engineering.v_die_modifications_active WHERE {rls_sql}", rls_params)
+    return db.execute_query("SELECT * FROM engineering.v_die_modifications_active WHERE " + rls_sql, rls_params)
 
 @router.post("/die-modifications", status_code=201)
 @catch_api_errors
@@ -662,7 +662,7 @@ async def open_die_quality_incidents(user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
-    return db.execute_query(f"SELECT * FROM quality.v_die_quality_open WHERE {rls_sql}", rls_params)
+    return db.execute_query("SELECT * FROM quality.v_die_quality_open WHERE " + rls_sql, rls_params)
 
 @router.post("/die-quality-incidents", status_code=201)
 @catch_api_errors
@@ -819,7 +819,7 @@ async def get_task_queue(assigned_to: Optional[UUID] = None, department_id: Opti
             "SELECT * FROM maintenance.v_my_task_queue WHERE department_name IN (SELECT name FROM box00_adn.departments WHERE id = ?) ORDER BY priority DESC",
             [str(department_id)]
         )
-    return db.execute_query(f"SELECT * FROM maintenance.v_my_task_queue  WHERE {rls_sql} ORDER BY priority DESC, due_date", rls_params)
+    return db.execute_query("SELECT * FROM maintenance.v_my_task_queue  WHERE " + rls_sql + " ORDER BY priority DESC, due_date", rls_params)
 
 @router.post("/task-queue", status_code=201)
 @catch_api_errors
@@ -876,7 +876,7 @@ async def list_subcontracting(status: Optional[str] = None, user: dict = Depends
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
     if status:
-        return db.execute_query(f"SELECT * FROM maintenance.v_subcontract_status WHERE status = ? AND {rls_sql}", [status] + rls_params)
+        return db.execute_query("SELECT * FROM maintenance.v_subcontract_status WHERE status = ? AND " + rls_sql, [status] + rls_params)
     return db.execute_query("SELECT * FROM maintenance.v_subcontract_status")
 
 @router.get("/sharpening/{die_id}")
@@ -886,9 +886,9 @@ async def get_sharpening_history(die_id: UUID, user: dict = Depends(get_current_
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
     return db.execute_query(
-        f"""SELECT id, die_id, sharpening_number, sharpening_date, sharpening_type,
+        """SELECT id, die_id, sharpening_number, sharpening_date, sharpening_type,
                   material_removed_mm, notes, performed_by, status, created_at
-           FROM maintenance.sharpening_records WHERE die_id = ? ORDER BY sharpening_number DESC AND {rls_sql}""",
+           FROM maintenance.sharpening_records WHERE die_id = ? ORDER BY sharpening_number DESC AND """ + rls_sql,
         [str(die_id)]
     )
 
@@ -902,7 +902,7 @@ async def project_profitability(user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
-    return db.execute_query(f"SELECT * FROM financial.v_project_margin WHERE {rls_sql}", rls_params)
+    return db.execute_query("SELECT * FROM financial.v_project_margin WHERE " + rls_sql, rls_params)
 
 @router.get("/profitability/{project_id}")
 @catch_api_errors

@@ -147,7 +147,7 @@ def margin_by_company(
     """Margen por empresa (vista v_margin_by_company)."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    rows = db.execute_query(f"SELECT * FROM commercial.v_margin_by_company WHERE {rls_sql}", rls_params)
+    rows = db.execute_query("SELECT * FROM commercial.v_margin_by_company WHERE " + rls_sql, rls_params)
     return [
         {
             "company_id": str(r["company_id"]),

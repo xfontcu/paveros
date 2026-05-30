@@ -1083,30 +1083,31 @@ def list_cost_estimates(
         params.append(status)
     where_clause = "WHERE " + " AND ".join(conditions) if conditions else ""
     params.extend([offset, limit])
-    return db.execute_query(f"""
-        SELECT
-            ce.id, ce.status,
-            mo.of_number, d.die_number,
-            ce.material_cost_eur, ce.labor_cost_eur,
-            ce.machining_cost_eur, ce.subcontract_cost_eur,
-            ce.overhead_pct, ce.margin_pct,
-            ce.total_estimated_eur, ce.total_real_eur, ce.variance_pct,
-            CASE
-                WHEN ce.variance_pct > 20 THEN 'critical'
-                WHEN ce.variance_pct > 10 THEN 'warning'
-                WHEN ce.variance_pct IS NULL THEN 'pending'
-                ELSE 'ok'
-            END AS variance_status,
-            CONCAT(s.first_name, ' ', s.last_name) AS created_by_name,
-            ce.created_at, ce.approved_at, ce.closed_at
-        FROM commercial.cost_estimates ce
-        LEFT JOIN maintenance.manufacturing_orders mo ON mo.id = ce.manufacturing_order_id
-        LEFT JOIN engineering.dies d ON d.id = ce.die_id
-        LEFT JOIN box00_adn.staff s ON s.id = ce.created_by
-        {where_clause}
-        ORDER BY ce.created_at DESC
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-    """, params)
+    sql_cost_estimates = (
+        "SELECT"
+        " ce.id, ce.status,"
+        " mo.of_number, d.die_number,"
+        " ce.material_cost_eur, ce.labor_cost_eur,"
+        " ce.machining_cost_eur, ce.subcontract_cost_eur,"
+        " ce.overhead_pct, ce.margin_pct,"
+        " ce.total_estimated_eur, ce.total_real_eur, ce.variance_pct,"
+        " CASE"
+        " WHEN ce.variance_pct > 20 THEN 'critical'"
+        " WHEN ce.variance_pct > 10 THEN 'warning'"
+        " WHEN ce.variance_pct IS NULL THEN 'pending'"
+        " ELSE 'ok'"
+        " END AS variance_status,"
+        " CONCAT(s.first_name, ' ', s.last_name) AS created_by_name,"
+        " ce.created_at, ce.approved_at, ce.closed_at"
+        " FROM commercial.cost_estimates ce"
+        " LEFT JOIN maintenance.manufacturing_orders mo ON mo.id = ce.manufacturing_order_id"
+        " LEFT JOIN engineering.dies d ON d.id = ce.die_id"
+        " LEFT JOIN box00_adn.staff s ON s.id = ce.created_by"
+        " " + where_clause +
+        " ORDER BY ce.created_at DESC"
+        " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    )
+    return db.execute_query(sql_cost_estimates, params)
 
 
 @router.get("/cost-estimates/{estimate_id}")

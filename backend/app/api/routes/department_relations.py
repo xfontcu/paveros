@@ -39,19 +39,20 @@ def list_department_relations(
     rls_sql, rls_params = rls_company_filter(current_user, "dr.")
     f"""List all department client/supplier relations."""
     where = "WHERE dr.is_active = 1" if active_only else ""
-    rows = db.execute_query(f"""
-        SELECT
-            dr.id, dr.client_department_id, dc.code AS client_code, dc.name AS client_name,
-            dr.supplier_department_id, ds.code AS supplier_code, ds.name AS supplier_name,
-            dr.relation_type, dr.service_description, dr.sla_days,
-            dr.cost_allocation_method, dr.is_active, dr.created_at
-        FROM box00_adn.department_relations dr
-            JOIN box00_adn.departments dc ON dc.id = dr.client_department_id
-            JOIN box00_adn.departments ds ON ds.id = dr.supplier_department_id
-        {where}
-        AND {rls_sql}
-        ORDER BY dc.name, ds.name
-    """, rls_params)
+    sql_relations = (
+        "SELECT"
+        " dr.id, dr.client_department_id, dc.code AS client_code, dc.name AS client_name,"
+        " dr.supplier_department_id, ds.code AS supplier_code, ds.name AS supplier_name,"
+        " dr.relation_type, dr.service_description, dr.sla_days,"
+        " dr.cost_allocation_method, dr.is_active, dr.created_at"
+        " FROM box00_adn.department_relations dr"
+        " JOIN box00_adn.departments dc ON dc.id = dr.client_department_id"
+        " JOIN box00_adn.departments ds ON ds.id = dr.supplier_department_id"
+        " " + where +
+        " AND " + rls_sql +
+        " ORDER BY dc.name, ds.name"
+    )
+    rows = db.execute_query(sql_relations, rls_params)
     return {"relations": rows, "total": len(rows)}
 
 @router.post("/departments/relations")
@@ -139,22 +140,23 @@ def get_department_clients(
     """Get departments that this department serves as supplier."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "dr.")
-    rows = db.execute_query(f"""
-        SELECT
-            dr.id AS relation_id,
-            dr.client_department_id,
-            dc.code AS client_code,
-            dc.name AS client_name,
-            dr.service_description,
-            dr.sla_days,
-            dr.relation_type,
-            dr.cost_allocation_method
-        FROM box00_adn.department_relations dr
-            JOIN box00_adn.departments dc ON dc.id = dr.client_department_id
-        WHERE dr.supplier_department_id = ? AND dr.is_active = 1
-        AND {rls_sql}
-        ORDER BY dc.name
-    """, [dept_id] + rls_params)
+    sql_clients = (
+        "SELECT"
+        " dr.id AS relation_id,"
+        " dr.client_department_id,"
+        " dc.code AS client_code,"
+        " dc.name AS client_name,"
+        " dr.service_description,"
+        " dr.sla_days,"
+        " dr.relation_type,"
+        " dr.cost_allocation_method"
+        " FROM box00_adn.department_relations dr"
+        " JOIN box00_adn.departments dc ON dc.id = dr.client_department_id"
+        " WHERE dr.supplier_department_id = ? AND dr.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY dc.name"
+    )
+    rows = db.execute_query(sql_clients, [dept_id] + rls_params)
     return {"clients": rows, "total": len(rows)}
 
 @router.get("/departments/{dept_id}/suppliers")
@@ -167,22 +169,23 @@ def get_department_suppliers(
     """Get departments that supply services to this department."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "dr.")
-    rows = db.execute_query(f"""
-        SELECT
-            dr.id AS relation_id,
-            dr.supplier_department_id,
-            ds.code AS supplier_code,
-            ds.name AS supplier_name,
-            dr.service_description,
-            dr.sla_days,
-            dr.relation_type,
-            dr.cost_allocation_method
-        FROM box00_adn.department_relations dr
-            JOIN box00_adn.departments ds ON ds.id = dr.supplier_department_id
-        WHERE dr.client_department_id = ? AND dr.is_active = 1
-        AND {rls_sql}
-        ORDER BY ds.name
-    """, [dept_id] + rls_params)
+    sql_suppliers = (
+        "SELECT"
+        " dr.id AS relation_id,"
+        " dr.supplier_department_id,"
+        " ds.code AS supplier_code,"
+        " ds.name AS supplier_name,"
+        " dr.service_description,"
+        " dr.sla_days,"
+        " dr.relation_type,"
+        " dr.cost_allocation_method"
+        " FROM box00_adn.department_relations dr"
+        " JOIN box00_adn.departments ds ON ds.id = dr.supplier_department_id"
+        " WHERE dr.client_department_id = ? AND dr.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY ds.name"
+    )
+    rows = db.execute_query(sql_suppliers, [dept_id] + rls_params)
     return {"suppliers": rows, "total": len(rows)}
 
 # ── FEATURE 2: CHR by Department ────────────────────────────────────────────
@@ -196,16 +199,17 @@ def get_chr_by_department(
     """Get Cost per Hour (CHR) aggregated by department."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    rows = db.execute_query(f"""
-        SELECT
-            department_id, department_name, department_code,
-            staff_count, avg_chr_eur_hour,
-            avg_machine_purchase_cost_eur,
-            combined_rate_eur_hour
-        FROM rrhh.v_chr_by_department
-        WHERE {rls_sql}
-        ORDER BY department_code
-    """, rls_params)
+    sql_chr_dept = (
+        "SELECT"
+        " department_id, department_name, department_code,"
+        " staff_count, avg_chr_eur_hour,"
+        " avg_machine_purchase_cost_eur,"
+        " combined_rate_eur_hour"
+        " FROM rrhh.v_chr_by_department"
+        " WHERE " + rls_sql +
+        " ORDER BY department_code"
+    )
+    rows = db.execute_query(sql_chr_dept, rls_params)
     return {"departments": rows, "total": len(rows)}
 
 @router.get("/departments/{dept_id}/chr")
@@ -219,14 +223,15 @@ def get_department_chr_detail(
     rls_sql, rls_params = rls_company_filter(current_user, "s.")
     f"""Get CHR detail for one department with staff breakdown."""
     # Department summary
-    summary_rows = db.execute_query(f"""
-        SELECT department_id, department_name, department_code,
-               staff_count, avg_chr_eur_hour,
-               avg_machine_purchase_cost_eur, combined_rate_eur_hour
-        FROM rrhh.v_chr_by_department
-        WHERE department_id = ?
-        AND {rls_sql}
-    """, [dept_id] + rls_params)
+    sql_chr_summary = (
+        "SELECT department_id, department_name, department_code,"
+        " staff_count, avg_chr_eur_hour,"
+        " avg_machine_purchase_cost_eur, combined_rate_eur_hour"
+        " FROM rrhh.v_chr_by_department"
+        " WHERE department_id = ?"
+        " AND " + rls_sql
+    )
+    summary_rows = db.execute_query(sql_chr_summary, [dept_id] + rls_params)
     summary = summary_rows[0] if summary_rows else None
     if not summary:
         raise HTTPException(404, "Departamento no encontrado")
