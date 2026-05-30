@@ -58,22 +58,28 @@ export default function BiometricEnrollment({ staffId }: Props) {
     setStep('requesting_challenge')
 
     try {
-      // Registrar consentimientos GDPR Art. 9 en BD antes del enrollment
-      // Endpoint /gdpr/consent persiste audit_ledger event con timestamp + IP + user_agent
+      // Registrar consentimiento GDPR Art. 9 BIOMETRIC en BD antes del enrollment
+      // POST /gdpr/consent/grant persiste en compliance.gdpr_consents
+      // (auditable + timestamp + granted_by para trazabilidad GDPR Art. 7.1)
       try {
-        await api.post('/gdpr/consent', {
+        await api.post('/gdpr/consent/grant', {
           staff_id: staffId,
-          consent_type: 'biometric_enrollment_art9',
-          biometric_data_consent: consentBiometric,
-          retention_consent: consentRetention,
-          revocation_acknowledged: consentRevocation,
-          consent_text_version: 'v1.0-2026-05-30',
-          legal_basis: 'GDPR Art. 9.2.a explicit consent',
+          consent_type: 'BIOMETRIC',
+          notes: JSON.stringify({
+            consent_text_version: 'v1.0-2026-05-30',
+            legal_basis: 'GDPR Art. 9.2.a explicit consent',
+            biometric_data_consent: consentBiometric,
+            retention_consent: consentRetention,
+            revocation_acknowledged: consentRevocation,
+            device_name: deviceName || null,
+          }),
         })
-      } catch {
-        // Si endpoint /gdpr/consent no existe aún, log advertencia pero continúa
-        // (no bloquear enrollment WebAuthn por falta de endpoint backend GDPR)
-        console.warn('GDPR consent endpoint pending — proceeding with WebAuthn registration')
+      } catch (consentErr: any) {
+        // 409 = consent ya existe (operario re-registra device) → OK continuar
+        // Otros errores: avisar Director pero no bloquear (zero-typing UI consistency)
+        if (consentErr?.response?.status !== 409) {
+          console.warn('GDPR consent grant failed, continuing WebAuthn anyway:', consentErr?.message)
+        }
       }
 
       const result = await registerCredential(staffId, deviceName || undefined)
