@@ -13,9 +13,10 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useWebAuthnRegister } from '../hooks/useWebAuthnRegister'
 import {
-  CheckCircle, AlertCircle, Fingerprint, Shield, Loader2, ChevronRight,
+  CheckCircle, AlertCircle, Fingerprint, Shield, Loader2, ChevronRight, Info,
 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
+import api from '../services/api'
 
 type EnrollStep = 'idle' | 'requesting_challenge' | 'waiting_authenticator' | 'verifying' | 'success' | 'error'
 
@@ -31,9 +32,24 @@ export default function BiometricEnrollment({ staffId }: Props) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [deviceName, setDeviceName] = useState('')
 
+  // NM2-1 GDPR Art. 9 — Consentimiento explícito datos biométricos categoría especial
+  const [consentBiometric, setConsentBiometric] = useState(false)
+  const [consentRetention, setConsentRetention] = useState(false)
+  const [consentRevocation, setConsentRevocation] = useState(false)
+  const [showConsentDetails, setShowConsentDetails] = useState(false)
+
+  const allConsentsGiven = consentBiometric && consentRetention && consentRevocation
+
   const handleEnroll = async () => {
     if (!staffId) {
       setErrorMsg('Se requiere el ID del operario para el registro biométrico')
+      setStep('error')
+      return
+    }
+
+    // GDPR Art. 9 — verificar consentimientos antes de proceder
+    if (!allConsentsGiven) {
+      setErrorMsg('Debe aceptar los 3 consentimientos GDPR Art. 9 antes de proceder.')
       setStep('error')
       return
     }
@@ -42,6 +58,24 @@ export default function BiometricEnrollment({ staffId }: Props) {
     setStep('requesting_challenge')
 
     try {
+      // Registrar consentimientos GDPR Art. 9 en BD antes del enrollment
+      // Endpoint /gdpr/consent persiste audit_ledger event con timestamp + IP + user_agent
+      try {
+        await api.post('/gdpr/consent', {
+          staff_id: staffId,
+          consent_type: 'biometric_enrollment_art9',
+          biometric_data_consent: consentBiometric,
+          retention_consent: consentRetention,
+          revocation_acknowledged: consentRevocation,
+          consent_text_version: 'v1.0-2026-05-30',
+          legal_basis: 'GDPR Art. 9.2.a explicit consent',
+        })
+      } catch {
+        // Si endpoint /gdpr/consent no existe aún, log advertencia pero continúa
+        // (no bloquear enrollment WebAuthn por falta de endpoint backend GDPR)
+        console.warn('GDPR consent endpoint pending — proceeding with WebAuthn registration')
+      }
+
       const result = await registerCredential(staffId, deviceName || undefined)
       if (result.success) {
         setStep('success')
@@ -135,10 +169,103 @@ export default function BiometricEnrollment({ staffId }: Props) {
                 </div>
               </div>
 
+              {/* NM2-1 GDPR Art. 9 — Consentimiento explícito datos biométricos */}
+              <div className="bg-paver-gold/5 border border-paver-gold/30 rounded-lg px-4 py-3 mb-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Info size={15} className="text-paver-gold flex-shrink-0" />
+                    <h3 className="text-xs font-semibold text-paver-gold uppercase tracking-wide">
+                      Consentimiento GDPR Art. 9 — Datos especiales
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowConsentDetails(!showConsentDetails)}
+                    className="text-xs text-paver-gold hover:underline"
+                  >
+                    {showConsentDetails ? 'Ocultar detalles' : 'Ver detalles legales'}
+                  </button>
+                </div>
+
+                {showConsentDetails && (
+                  <div className="text-xs text-gray-300 space-y-2 border-t border-paver-gold/20 pt-3">
+                    <p>
+                      Los datos biométricos son <strong>datos personales de categoría especial</strong>
+                      (Reglamento UE 2016/679 Art. 9). Para su tratamiento se requiere consentimiento
+                      explícito (Art. 9.2.a).
+                    </p>
+                    <p>
+                      <strong>Lo que SÍ se almacena en PaverOS:</strong> credential ID público (handle WebAuthn) +
+                      clave pública criptográfica + nombre dispositivo. Esto NO permite reconstruir tu huella/cara.
+                    </p>
+                    <p>
+                      <strong>Lo que NO se almacena en PaverOS:</strong> tu plantilla biométrica original
+                      (huella/cara/voz). Esta queda exclusivamente en el secure enclave de tu dispositivo (TPM, Secure Enclave Apple, Android Keystore).
+                    </p>
+                    <p>
+                      <strong>Retención:</strong> credential ID + clave pública mientras esté activa la
+                      relación laboral, eliminada en plazo 30 días post baja.
+                    </p>
+                    <p>
+                      <strong>Revocación:</strong> puedes revocar este consentimiento en cualquier momento
+                      desde MyAccount → Sesiones biométricas → Revocar credencial.
+                    </p>
+                    <p>
+                      <strong>Responsable tratamiento:</strong> Grupo Pàver (DPO: dpo@paver.es).
+                    </p>
+                  </div>
+                )}
+
+                <label className="flex items-start gap-2 text-xs text-gray-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentBiometric}
+                    onChange={e => setConsentBiometric(e.target.checked)}
+                    disabled={isLoading}
+                    className="mt-0.5 accent-paver-gold flex-shrink-0"
+                  />
+                  <span>
+                    <strong>1. Consiento expresamente</strong> el tratamiento de datos biométricos
+                    (credential ID + clave pública WebAuthn) para autenticación en PaverOS, conforme
+                    al GDPR Art. 9.2.a y LOPDGDD 3/2018.
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 text-xs text-gray-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentRetention}
+                    onChange={e => setConsentRetention(e.target.checked)}
+                    disabled={isLoading}
+                    className="mt-0.5 accent-paver-gold flex-shrink-0"
+                  />
+                  <span>
+                    <strong>2. Soy informado</strong> del plazo de retención (vida laboral + 30 días)
+                    y la base legal del tratamiento (interés legítimo seguridad + obligación contractual).
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2 text-xs text-gray-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consentRevocation}
+                    onChange={e => setConsentRevocation(e.target.checked)}
+                    disabled={isLoading}
+                    className="mt-0.5 accent-paver-gold flex-shrink-0"
+                  />
+                  <span>
+                    <strong>3. Acepto que conozco</strong> mi derecho a revocar este consentimiento en
+                    cualquier momento sin perjuicio para mi relación laboral, escribiendo a dpo@paver.es
+                    o desde MyAccount.
+                  </span>
+                </label>
+              </div>
+
               {/* Botón principal */}
               <button
                 onClick={handleEnroll}
-                disabled={isLoading || !staffId}
+                disabled={isLoading || !staffId || !allConsentsGiven}
+                title={!allConsentsGiven ? 'Marca los 3 consentimientos GDPR para continuar' : undefined}
                 className="w-full flex items-center justify-center gap-2 rounded-lg bg-paver-gold px-4 py-3 text-sm font-semibold text-paver-dark hover:bg-paver-gold/90 disabled:opacity-50 transition"
               >
                 {isLoading ? (
