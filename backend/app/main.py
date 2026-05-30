@@ -209,6 +209,7 @@ from app.api.routes import (
     ai_dashboard,
     ai_zero_typing,  # Concilio acción 4 2026-05-27 — wire ai.zero_typing_violations frontend
     analytics,       # V587/V590/V593/V594/V595/V596 analytics views 2026-05-30
+    material_recommendations,  # V599+V600 Director 2026-05-30 material estampado→componentes
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -590,6 +591,7 @@ app.include_router(dies.router, prefix=f"{settings.API_PREFIX}/dies", tags=["Tro
 app.include_router(components.router, prefix=f"{settings.API_PREFIX}/components", tags=["Componentes"])
 app.include_router(tonnage_gate.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Tonnage Gate"])
 app.include_router(analytics.router, prefix=f"{settings.API_PREFIX}", tags=["Analytics"])
+app.include_router(material_recommendations.router, prefix=f"{settings.API_PREFIX}", tags=["Material Recommendations"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
 app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
 app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])
