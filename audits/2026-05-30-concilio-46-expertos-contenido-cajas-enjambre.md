@@ -99,19 +99,42 @@ canales_publish:
 
 ### 5. `modelos-ia/` (Experto 43 IA Local Ollama + 34 Data Scientist)
 
-- `manifest.yaml` — modelos requeridos + versiones + cosign hashes
-- `paverbd-experts-recambios.gguf.cosign` — firma del blob (blob fuera de git, en hub/modelos-ia/blobs/)
-- `embeddings_cache.faiss.placeholder` — índice vectorial RAG local
-- `prompts/` — prompts del dominio versionados (importante para evitar prompt-drift)
-- `fine_tuning_corpus.jsonl.cosign` — corpus específico caja (signature, blob en Hub)
+⚠️ **CORRECCIÓN Director 2026-05-30**: TIER 0 + TIER 1 obligatorios en TODAS las cajas (no solo caja específica del dominio). Ver [[ia-secundaria-todas-cajas-tier-completo]].
 
-**Caja-específico** (ejemplos):
-- caja-09 calidad: modelo `paverbd-vision` detección defectos
-- caja-16 recambios: modelo SKU classifier
-- caja-19 gmao-utillaje: modelo wear prediction
-- caja-21 metrología: modelo MSA Gauge R&R prediction
-- caja-08 gmao: modelo failure prediction
-- caja-15 ingeniería: modelo MDCT classifier (smart-code)
+Estructura:
+```
+modelos-ia/
+├── manifest.yaml                   Lista TODOS los modelos TIER 0 + TIER 1
+├── tier0/                          TODAS las cajas OBLIGATORIO
+│   ├── paverbd-experts-7b.cosign       (4-5GB · conocimiento general)
+│   ├── paverbd-vision.cosign           (6-8GB · OCR+QR+defectos)
+│   ├── paverbd-security.cosign         (2-3GB · IoC + anomaly)
+│   ├── paverbd-translator.cosign       (1-2GB · i18n offline)
+│   └── embeddings-model.cosign         (1-2GB · RAG FAISS)
+├── tier1/                          TODAS las cajas (replicadas para cross-caja capability)
+│   ├── paverbd-spc-western-electric.cosign    (primaria: caja-09)
+│   ├── paverbd-sku-classifier.cosign          (primaria: caja-16)
+│   ├── paverbd-wear-prediction.cosign         (primaria: caja-19)
+│   ├── paverbd-msa-gauge-rr.cosign            (primaria: caja-21)
+│   ├── paverbd-failure-prediction.cosign      (primaria: caja-08)
+│   ├── paverbd-mdct-classifier.cosign         (primaria: caja-15)
+│   ├── paverbd-drawing-analyzer.cosign        (primaria: caja-15)
+│   ├── paverbd-amfe-rpn-calculator.cosign     (primaria: caja-09)
+│   ├── paverbd-kraljic-classifier.cosign      (primaria: caja-05)
+│   └── paverbd-tonnage-validator.cosign       (primaria: caja-10)
+├── prompts/                        Prompts dominio (uso caja-específico, modelo igual)
+└── fine_tuning_corpus/             Corpus local FedProx training (Federated Learning)
+```
+
+**TIER 2 NO en cajas — solo Hub:**
+- `unified:72b` (GPU enterprise A100/H100 requerido)
+- `audit_anomaly_aggregator` (vista cross-empresa)
+- `concilio-46-orchestrator`
+- `federated-aggregator-fedprox`
+
+Los blobs físicos (.gguf) viven en `hub/modelos-ia/blobs/` y se replican via canal "modelos" mesh con cosign verify ADR-031.
+
+**Hardware H3 implicado por caja**: 100-150GB SSD + 32-64GB RAM + RTX 4070+ (12-16GB VRAM).
 
 ### 6. `datos-locales/` (Experto 31 DBA + 7 GDPR)
 
