@@ -1895,8 +1895,8 @@ export const auditPortalApi = {
     api.get(`/audit-portal/audit/${auditId}/evidence`).then(r => r.data),
   accessLog: (limit?: number) =>
     api.get('/audit-portal/access-log', { params: limit ? { limit } : {} }).then(r => r.data),
-  generateReport: (auditId: string) =>
-    api.post(`/audit-portal/audit/${auditId}/report`).then(r => r.data),
+  generateReport: (auditId: string, params?: { date_from?: string; date_to?: string }) =>
+    api.post(`/audit-portal/audit/${auditId}/report`, null, { params }).then(r => r.data),
 }
 
 // ---- Buzón de Sugerencias ----

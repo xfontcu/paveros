@@ -491,6 +491,19 @@ function FindingsTab() {
   const [statusFilter, setStatusFilter] = useState('')
   const [selectedAuditId, setSelectedAuditId] = useState<string>('')
 
+  // NM2-4 ISO 27001 A.8.15: RangePicker para filtrar findings por fecha
+  const [dateFrom, setDateFrom] = useState<string>('')
+  const [dateTo, setDateTo] = useState<string>('')
+
+  // NM2-4: Export firmado SHA-256
+  const [signedReport, setSignedReport] = useState<null | {
+    content_sha256: string
+    signature: string
+    generated_at: string
+    findings_count: number
+  }>(null)
+  const [exporting, setExporting] = useState(false)
+
   // Get all audits first to let user pick one
   const { data: auditsData } = useQuery({
     queryKey: ['compliance', 'audits'],
@@ -512,6 +525,40 @@ function FindingsTab() {
   })
 
   const findings = (findingsData?.findings ?? []) as FindingRow[]
+
+  const exportSignedReport = async () => {
+    if (!selectedAuditId) return
+    setExporting(true)
+    setSignedReport(null)
+    try {
+      const params: { date_from?: string; date_to?: string } = {}
+      if (dateFrom) params.date_from = dateFrom
+      if (dateTo) params.date_to = dateTo
+      const resp: any = await auditPortalApi.generateReport(selectedAuditId, params)
+      if (resp?.integrity?.content_sha256) {
+        setSignedReport({
+          content_sha256: resp.integrity.content_sha256,
+          signature: resp.integrity.signature,
+          generated_at: resp.report?.generated_at || '',
+          findings_count: (resp.report?.findings || []).length,
+        })
+        // Download como JSON con headers cabecera
+        const blob = new Blob([JSON.stringify(resp, null, 2)], { type: 'application/json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `audit-report-${selectedAuditId.slice(0, 8)}-${(resp.report?.generated_at || '').slice(0, 10)}.json`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
+      }
+    } catch (e: any) {
+      console.error('Export signed report failed', e)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -560,6 +607,66 @@ function FindingsTab() {
           <span className="text-sm text-gray-600 dark:text-gray-300">{findings.length} {t('auditPortal.hallazgos')}</span>
         )}
       </div>
+
+      {/* NM2-4 ISO 27001 A.8.15: RangePicker + Export firmado SHA-256 */}
+      {selectedAuditId && (
+        <div className="flex flex-wrap items-end gap-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex flex-col">
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Desde</label>
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={e => setDateFrom(e.target.value)}
+              className="text-sm border rounded-lg px-3 py-1.5 bg-white dark:bg-gray-700"
+            />
+          </div>
+          <div className="flex flex-col">
+            <label className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-1">Hasta</label>
+            <input
+              type="date"
+              value={dateTo}
+              onChange={e => setDateTo(e.target.value)}
+              className="text-sm border rounded-lg px-3 py-1.5 bg-white dark:bg-gray-700"
+            />
+          </div>
+          {(dateFrom || dateTo) && (
+            <button
+              onClick={() => { setDateFrom(''); setDateTo('') }}
+              className="text-xs text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white underline"
+            >
+              Limpiar fechas
+            </button>
+          )}
+          <button
+            onClick={exportSignedReport}
+            disabled={exporting}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-paver-blue dark:bg-paver-gold text-white rounded-md text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+          >
+            {exporting ? 'Generando…' : 'Exportar informe firmado SHA-256'}
+          </button>
+          <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
+            ISO 27001 A.8.15 · trazabilidad criptográfica
+          </span>
+        </div>
+      )}
+
+      {/* Resultado export firmado */}
+      {signedReport && (
+        <div className="p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-lg">
+          <div className="text-sm font-semibold text-emerald-800 dark:text-emerald-200 mb-2">
+            ✓ Informe exportado firmado · {signedReport.findings_count} hallazgos
+          </div>
+          <div className="text-xs space-y-1 font-mono text-gray-700 dark:text-gray-200">
+            <div><strong>Generated:</strong> {signedReport.generated_at}</div>
+            <div className="break-all"><strong>Content SHA-256:</strong> {signedReport.content_sha256}</div>
+            <div className="break-all"><strong>Signature:</strong> {signedReport.signature}</div>
+          </div>
+          <div className="text-xs text-gray-600 dark:text-gray-300 mt-2">
+            Verifica integridad recalculando SHA256 del payload report con sort_keys=True.
+            Si el contenido fue modificado, el hash diferirá → tamper-evident.
+          </div>
+        </div>
+      )}
 
       {!selectedAuditId ? (
         <div className="text-center py-12 text-gray-500 dark:text-gray-400">

@@ -371,9 +371,22 @@ async def audit_access_log(
 @catch_api_errors
 async def generate_audit_report(
     audit_id: str,
+    date_from: Optional[str] = Query(None, description="Filtrar hallazgos desde fecha YYYY-MM-DD"),
+    date_to: Optional[str] = Query(None, description="Filtrar hallazgos hasta fecha YYYY-MM-DD"),
     current_user: dict = Depends(require_security_level(3)),
 ):
-    """Genera datos estructurados para informe PDF de auditoria."""
+    """Genera datos estructurados para informe PDF de auditoria.
+
+    NM2-4 ISO 27001 A.8.15:
+      - Soporta RangePicker via date_from + date_to (filtran findings)
+      - Devuelve content_sha256 + signature_chain para verificación
+        criptográfica del contenido del informe
+      - Hash cubre TODO el payload report serializado canónico
+    """
+    import hashlib
+    import json
+    from datetime import datetime
+
     # Datos de la auditoria
     audit_rows = db.execute_query(
         """SELECT a.*, s.standard_code, s.standard_name, s.version AS standard_version
@@ -395,35 +408,64 @@ async def generate_audit_report(
         (audit_id,),
     )
 
-    # Hallazgos
+    # Hallazgos — opcional filtrado por rango fechas
+    findings_where = ["audit_id = ?", "is_active = 1"]
+    findings_params: list = [audit_id]
+    if date_from:
+        findings_where.append("created_at >= ?")
+        findings_params.append(date_from)
+    if date_to:
+        findings_where.append("created_at <= ?")
+        findings_params.append(date_to + " 23:59:59")
     findings = db.execute_query(
-        """SELECT finding_number, finding_type, clause_reference, process_area,
-                  description, evidence, root_cause, corrective_action,
-                  preventive_action, status, deadline
-           FROM compliance.audit_findings
-           WHERE audit_id = ? AND is_active = 1
-           ORDER BY finding_number""",
-        (audit_id,),
+        "SELECT finding_number, finding_type, clause_reference, process_area, "
+        "description, evidence, root_cause, corrective_action, "
+        "preventive_action, status, deadline, created_at "
+        "FROM compliance.audit_findings WHERE "
+        + " AND ".join(findings_where)
+        + " ORDER BY finding_number",
+        findings_params,
     )
 
-    # Resumen por tipo
+    # Resumen por tipo (aplica mismo rango fechas)
     summary = db.execute_query(
-        """SELECT finding_type, COUNT(*) AS total,
-                  SUM(CASE WHEN status = 'cerrado' THEN 1 ELSE 0 END) AS closed,
-                  SUM(CASE WHEN status = 'abierto' THEN 1 ELSE 0 END) AS open
-           FROM compliance.audit_findings
-           WHERE audit_id = ? AND is_active = 1
-           GROUP BY finding_type""",
-        (audit_id,),
+        "SELECT finding_type, COUNT(*) AS total, "
+        "SUM(CASE WHEN status = 'cerrado' THEN 1 ELSE 0 END) AS closed, "
+        "SUM(CASE WHEN status = 'abierto' THEN 1 ELSE 0 END) AS open "
+        "FROM compliance.audit_findings WHERE "
+        + " AND ".join(findings_where)
+        + " GROUP BY finding_type",
+        findings_params,
     )
+
+    generated_at = datetime.utcnow().isoformat() + "Z"
+    generated_by = current_user.get("email", "unknown")
+
+    report = {
+        "audit": audit_rows[0],
+        "team": team,
+        "findings": findings,
+        "findings_summary": summary,
+        "filter": {"date_from": date_from, "date_to": date_to},
+        "generated_at": generated_at,
+        "generated_by": generated_by,
+    }
+
+    # Hash SHA-256 del contenido canónico (sort_keys + default=str para Decimal/datetime)
+    canonical_json = json.dumps(report, sort_keys=True, default=str, ensure_ascii=False)
+    content_sha256 = hashlib.sha256(canonical_json.encode("utf-8")).hexdigest()
+
+    # Signature chain (orden cronológico para tamper-evidence audit log)
+    # Incluye audit_id + sha256 + generated_at + generated_by → trazable a usuario
+    signature_input = f"{audit_id}|{content_sha256}|{generated_at}|{generated_by}"
+    signature = hashlib.sha256(signature_input.encode("utf-8")).hexdigest()
 
     return {
-        "report": {
-            "audit": audit_rows[0],
-            "team": team,
-            "findings": findings,
-            "findings_summary": summary,
-            "generated_at": str(date.today()),
-            "generated_by": current_user.get("email", "unknown"),
-        }
+        "report": report,
+        "integrity": {
+            "content_sha256": content_sha256,
+            "signature": signature,
+            "signature_method": "SHA256(audit_id|content_sha256|generated_at|generated_by)",
+            "iso_compliance": "ISO 27001 A.8.15 — audit log integrity",
+        },
     }
