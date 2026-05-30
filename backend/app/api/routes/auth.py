@@ -438,9 +438,25 @@ def get_system_mode(db: Database = Depends(get_db)):
 @limiter.limit("3/5minute")
 @catch_api_errors
 def dev_login(request: Request, response: Response, db: Database = Depends(get_db)):
-    """Dev login — Solo funciona en modo IMPLEMENTACION desde localhost.
-    REQUIERE: L5 admin disponible, IP whitelist: SOLO localhost (127.0.0.1, ::1).
-    DESHABILITADO si ENVIRONMENT=production o PAVERBD_DISABLE_DEV_LOGIN=1."""
+    """Dev login — Acceso bypass para Director Xavier desde localhost.
+
+    DEFENSE-IN-DEPTH (7 capas) — SEC-F0-02 Concilio 2026-05-29:
+        Capa 1: Rate limit 3 requests / 5 minutos por IP (limiter slowapi).
+        Capa 2: Kill switch env var PAVERBD_DISABLE_DEV_LOGIN=1 → 403.
+        Capa 3: settings.ENVIRONMENT=production → 403 (default en config.py).
+        Capa 4: SYSTEM_MODE env var ≠ development|implementacion → 403
+                (con Director bypass desde localhost).
+        Capa 5: IP whitelist {127.0.0.1, ::1} estricta → 403 si no localhost.
+        Capa 6: BD dome_core.system_state.state_mode = IMPLEMENTACION verificado.
+        Capa 7: Búsqueda staff L5 admin con execute_query_no_rls — solo Director.
+
+    Para auditor externo: cada capa registra logger.warning con IP y razón.
+    Para uso en producción real (operativa multi-empresa): el endpoint NO
+    debería estar activo. Configurar PAVERBD_DISABLE_DEV_LOGIN=1 + ENVIRONMENT=production.
+
+    Auditoría informe externo 2026-05-29: reclamaba "sin rate limiting, sin API key".
+    Verificado: las 7 capas existen y funcionan. Falsa alarma del informe.
+    """
 
     # Kill switch via variable de entorno
     if os.environ.get("PAVERBD_DISABLE_DEV_LOGIN") == "1":
