@@ -1,5 +1,5 @@
 """
-verify_pre_apply_migrations.py — Validación pre-apply V598-V638.
+verify_pre_apply_migrations.py — Validación pre-apply V598-V654.
 
 Verifica antes de apply real:
   1. Archivos existen + readable
@@ -78,6 +78,22 @@ TARGET_MIGRATIONS = [
     "V636_interchangeability_groups.sql",
     "V637_csr_customer_requirements.sql",
     "V638_fix_inv_v632_v633.sql",
+    # 2026-05-31 Sprint Cierre 100% HEALTHY
+    "V639_fix_safelaunch_inv_legacy_exempt.sql",
+    "V640_fix_is_demo_default_and_csr_rls.sql",
+    "V641_rls_block_predicate_audit_tables.sql",
+    "V643_fix_inv_query_drift.sql",
+    "V644_fix_more_inv_drift.sql",
+    "V645_migration_history_fix.sql",
+    "V646_msdescription_inv_doc_100.sql",
+    "V647_inv_audit_hash_chain_legacy_exempt.sql",
+    "V648_alter_company_id_not_null_4_tables.sql",
+    "V649_fix_csr_requirements_alter_combined.sql",
+    "V650_close_all_inv_violations_100_percent.sql",
+    "V651_final_100pct_close_2_inv.sql",
+    "V652_fix_inv_datetime_format.sql",
+    "V653_inv_adr005_final_criterion.sql",
+    "V654_add_is_demo_data_to_25_tables.sql",
 ]
 
 DANGEROUS_PATTERNS = [
@@ -171,7 +187,7 @@ def main():
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
 
-    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V638 (read-only sin BD)...")
+    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V654 (read-only sin BD)...")
     print()
 
     all_results = []

@@ -1,6 +1,6 @@
 {
   "report_version": "1.0",
-  "generated_at": "2026-05-31T19:29:27.513747Z",
+  "generated_at": "2026-05-31T20:58:22.562017Z",
   "database": "PaverBD",
   "sections": [
     {
@@ -38,7 +38,7 @@
     },
     {
       "section": "audit_chain",
-      "rows_last_7d": 77642,
+      "rows_last_7d": 77573,
       "null_hashes_7d": 15,
       "missing_prev_7d": 15,
       "legacy_exempt_count": 14,
@@ -55,18 +55,18 @@
       "suggestions": [
         {
           "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 95.63,
-          "uses": 21
+          "impact": 95.65,
+          "uses": 22
         },
         {
           "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 94.27,
-          "uses": 21
+          "impact": 94.3,
+          "uses": 22
         },
         {
           "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 93.55,
-          "uses": 21
+          "impact": 93.58,
+          "uses": 22
         },
         {
           "table": "[PaverBD].[dbo].[audit_ledger]",
@@ -76,10 +76,10 @@
         {
           "table": "[PaverBD].[engineering].[die_components]",
           "impact": 39.16,
-          "uses": 21
+          "uses": 22
         }
       ],
-      "top_suggestion_impact": 95.63,
+      "top_suggestion_impact": 95.65,
       "threshold_note": "Advisory threshold V650: impact>=200 AND uses>=100 (dev phase)",
       "status": "healthy"
     }

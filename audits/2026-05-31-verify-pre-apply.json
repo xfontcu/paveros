@@ -1,5 +1,5 @@
 {
-  "verdict": "ready_to_apply",
+  "verdict": "blocked_by_issues",
   "results": [
     {
       "filename": "V598_analytics_views_invariants.sql",
@@ -166,10 +166,589 @@
         "go_terminators_12",
         "idempotent_pattern_4"
       ]
+    },
+    {
+      "filename": "V610_fix_v606_v608_v609_post_apply.sql",
+      "size_bytes": 15406,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_4"
+      ]
+    },
+    {
+      "filename": "V611_fix_seed_v606_v608.sql",
+      "size_bytes": 15569,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_22"
+      ]
+    },
+    {
+      "filename": "V612_seed_suppliers_visi_final.sql",
+      "size_bytes": 6119,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_5",
+        "idempotent_pattern_2"
+      ]
+    },
+    {
+      "filename": "V613_kpc_ctq_tolerances.sql",
+      "size_bytes": 9303,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_10"
+      ]
+    },
+    {
+      "filename": "V614_safe_launch_status.sql",
+      "size_bytes": 8430,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_8"
+      ]
+    },
+    {
+      "filename": "V615_supplier_lead_time_real.sql",
+      "size_bytes": 9878,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_10"
+      ]
+    },
+    {
+      "filename": "V616_dfmea_pfmea_action_priority.sql",
+      "size_bytes": 11220,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_14",
+        "idempotent_pattern_11"
+      ]
+    },
+    {
+      "filename": "V617_kraljic_dual_sourcing.sql",
+      "size_bytes": 8733,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_10"
+      ]
+    },
+    {
+      "filename": "V618_failure_modes_iso14224.sql",
+      "size_bytes": 15210,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_4"
+      ]
+    },
+    {
+      "filename": "V619_intervention_type_lifecycle.sql",
+      "size_bytes": 8357,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_7"
+      ]
+    },
+    {
+      "filename": "V620_mtbf_mttr_oee_contribution.sql",
+      "size_bytes": 7839,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_7"
+      ]
+    },
+    {
+      "filename": "V621_quality_component_measurements.sql",
+      "size_bytes": 10620,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_6"
+      ]
+    },
+    {
+      "filename": "V622_reach_svhc_declaration.sql",
+      "size_bytes": 13965,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_9"
+      ]
+    },
+    {
+      "filename": "V623_conflict_minerals_3tg.sql",
+      "size_bytes": 14786,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_14",
+        "idempotent_pattern_9"
+      ]
+    },
+    {
+      "filename": "V624_cbam_carbon_border.sql",
+      "size_bytes": 8684,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_9"
+      ]
+    },
+    {
+      "filename": "V625_country_origin_cn_code.sql",
+      "size_bytes": 9001,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_8"
+      ]
+    },
+    {
+      "filename": "V626_iot_sensor_profiles.sql",
+      "size_bytes": 12037,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_4"
+      ]
+    },
+    {
+      "filename": "V627_component_sensor_assignments_health.sql",
+      "size_bytes": 10566,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_14",
+        "idempotent_pattern_10"
+      ]
+    },
+    {
+      "filename": "V628_iot_telemetry_ai_features.sql",
+      "size_bytes": 11819,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_6"
+      ]
+    },
+    {
+      "filename": "V629_pcf_cradle_to_gate.sql",
+      "size_bytes": 11011,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_15",
+        "idempotent_pattern_12"
+      ]
+    },
+    {
+      "filename": "V630_material_pcf_epd_library.sql",
+      "size_bytes": 10785,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_7"
+      ]
+    },
+    {
+      "filename": "V631_create_missing_tables_for_v615_v619.sql",
+      "size_bytes": 7560,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_9",
+        "idempotent_pattern_4"
+      ]
+    },
+    {
+      "filename": "V632_ppap_die_component_link.sql",
+      "size_bytes": 11373,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_16",
+        "idempotent_pattern_13"
+      ]
+    },
+    {
+      "filename": "V633_control_plan_die_component_link.sql",
+      "size_bytes": 10102,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_14",
+        "idempotent_pattern_11"
+      ]
+    },
+    {
+      "filename": "V634_change_orders_dfmea_pfmea_bases.sql",
+      "size_bytes": 19896,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_7"
+      ]
+    },
+    {
+      "filename": "V635_msa_die_component_link.sql",
+      "size_bytes": 12097,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_9"
+      ]
+    },
+    {
+      "filename": "V636_interchangeability_groups.sql",
+      "size_bytes": 14040,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_9",
+        "idempotent_pattern_4"
+      ]
+    },
+    {
+      "filename": "V637_csr_customer_requirements.sql",
+      "size_bytes": 24613,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_12"
+      ]
+    },
+    {
+      "filename": "V638_fix_inv_v632_v633.sql",
+      "size_bytes": 2861,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_3"
+      ]
+    },
+    {
+      "filename": "V639_fix_safelaunch_inv_legacy_exempt.sql",
+      "size_bytes": 2392,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V640_fix_is_demo_default_and_csr_rls.sql",
+      "size_bytes": 6295,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_8",
+        "idempotent_pattern_6"
+      ]
+    },
+    {
+      "filename": "V641_rls_block_predicate_audit_tables.sql",
+      "size_bytes": 5829,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_14"
+      ]
+    },
+    {
+      "filename": "V643_fix_inv_query_drift.sql",
+      "size_bytes": 6261,
+      "issues": [
+        "MISSING_MIGRATION_HISTORY_INSERT"
+      ],
+      "warnings": [
+        "MISSING_QUOTED_IDENTIFIER_ON",
+        "NO_IF_NOT_EXISTS_PATTERN"
+      ],
+      "checks_pass": [
+        "size_ok",
+        "go_terminators_3"
+      ]
+    },
+    {
+      "filename": "V644_fix_more_inv_drift.sql",
+      "size_bytes": 15195,
+      "issues": [
+        "MISSING_MIGRATION_HISTORY_INSERT"
+      ],
+      "warnings": [
+        "MISSING_QUOTED_IDENTIFIER_ON",
+        "FEW_GO_TERMINATORS (1)",
+        "NO_IF_NOT_EXISTS_PATTERN"
+      ],
+      "checks_pass": [
+        "size_ok"
+      ]
+    },
+    {
+      "filename": "V645_migration_history_fix.sql",
+      "size_bytes": 2397,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_4",
+        "idempotent_pattern_5"
+      ]
+    },
+    {
+      "filename": "V646_msdescription_inv_doc_100.sql",
+      "size_bytes": 26873,
+      "issues": [
+        "MISSING_MIGRATION_HISTORY_INSERT"
+      ],
+      "warnings": [
+        "MISSING_QUOTED_IDENTIFIER_ON",
+        "FEW_GO_TERMINATORS (0)"
+      ],
+      "checks_pass": [
+        "size_ok",
+        "idempotent_pattern_38",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V647_inv_audit_hash_chain_legacy_exempt.sql",
+      "size_bytes": 2266,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_5",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V648_alter_company_id_not_null_4_tables.sql",
+      "size_bytes": 4577,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_5"
+      ]
+    },
+    {
+      "filename": "V649_fix_csr_requirements_alter_combined.sql",
+      "size_bytes": 2034,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_7",
+        "idempotent_pattern_2"
+      ]
+    },
+    {
+      "filename": "V650_close_all_inv_violations_100_percent.sql",
+      "size_bytes": 6191,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_11",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V651_final_100pct_close_2_inv.sql",
+      "size_bytes": 2603,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V652_fix_inv_datetime_format.sql",
+      "size_bytes": 2465,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V653_inv_adr005_final_criterion.sql",
+      "size_bytes": 1850,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_5",
+        "idempotent_pattern_1"
+      ]
+    },
+    {
+      "filename": "V654_add_is_demo_data_to_25_tables.sql",
+      "size_bytes": 2257,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_5",
+        "idempotent_pattern_1"
+      ]
     }
   ],
   "summary": {
-    "total_issues": 0,
+    "total_issues": 3,
     "total_warns": 1
   }
 }

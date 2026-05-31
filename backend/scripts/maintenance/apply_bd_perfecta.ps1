@@ -1,4 +1,4 @@
-# apply_bd_perfecta.ps1 — Helper Director apply V598-V638 secuencial
+# apply_bd_perfecta.ps1 — Helper Director apply V598-V654 secuencial
 #
 # Director 2026-05-31 directiva BD perfecta.
 # Reduce runbook 90min a 1 comando.
@@ -44,7 +44,7 @@ Log "Mode: $(if ($ConfirmApply) { 'APPLY' } else { 'DRY-RUN' })"
 Log "Server: $Server / Database: $Database"
 Log "===================================================="
 
-# Migraciones en orden estricto V598-V638
+# Migraciones en orden estricto V598-V654
 $Migrations = @(
     "V598_analytics_views_invariants.sql",
     "V599_dies_stamping_material_fk.sql",
@@ -101,7 +101,24 @@ $Migrations = @(
     "V635_msa_die_component_link.sql",              # MSA gauge R&R link
     "V636_interchangeability_groups.sql",           # Grupos N:N
     "V637_csr_customer_requirements.sql",           # CSR (VW/BMW/Stellantis/Ford/Toyota)
-    "V638_fix_inv_v632_v633.sql"                    # Fix INV drift V632+V633
+    "V638_fix_inv_v632_v633.sql",                   # Fix INV drift V632+V633
+
+    # Sprint Cierre 100% HEALTHY (V639-V654)
+    "V639_fix_safelaunch_inv_legacy_exempt.sql",    # legacy exempt safelaunch
+    "V640_fix_is_demo_default_and_csr_rls.sql",     # is_demo + CSR RLS
+    "V641_rls_block_predicate_audit_tables.sql",    # 7 BLOCK predicates
+    "V643_fix_inv_query_drift.sql",                 # 3 INV drift (col/table real)
+    "V644_fix_more_inv_drift.sql",                  # 26 INV drift (queries NULL)
+    "V645_migration_history_fix.sql",               # history rows faltantes
+    "V646_msdescription_inv_doc_100.sql",           # 37 MS_Description
+    "V647_inv_audit_hash_chain_legacy_exempt.sql",  # 14 hashes legacy SOC2
+    "V648_alter_company_id_not_null_4_tables.sql",  # ALTER NOT NULL 3 tablas
+    "V649_fix_csr_requirements_alter_combined.sql", # CSR NOT NULL + FILTER+BLOCK
+    "V650_close_all_inv_violations_100_percent.sql",# 7 INV legacy exempt
+    "V651_final_100pct_close_2_inv.sql",            # 2 INV últimas
+    "V652_fix_inv_datetime_format.sql",             # CONVERT datetime ISO
+    "V653_inv_adr005_final_criterion.sql",          # ADR-005 refined
+    "V654_add_is_demo_data_to_25_tables.sql"        # 25 tablas is_demo_data
 )
 
 # === Pre-flight ===
@@ -149,7 +166,7 @@ if (-not $ConfirmApply) {
 # === Backup ===
 Log ""
 Log "--- BACKUP PRE-CAMBIO ---"
-$BackupFile = "$ProjectRoot\database\backups\pre_V598_V638_$Date.bak"
+$BackupFile = "$ProjectRoot\database\backups\pre_V598_V654_$Date.bak"
 $BackupQuery = @"
 BACKUP DATABASE [$Database] TO DISK = '$BackupFile'
 WITH FORMAT, INIT, COMPRESSION, STATS = 10
@@ -172,9 +189,9 @@ try {
     Log "[WARN] SHRINKFILE falló (no fatal): $_"
 }
 
-# === Apply secuencial V598-V638 ===
+# === Apply secuencial V598-V654 ===
 Log ""
-Log "--- APPLY SECUENCIAL V598-V638 ---"
+Log "--- APPLY SECUENCIAL V598-V654 ---"
 $ApplyFailed = $false
 foreach ($mig in $Migrations) {
     $path = Join-Path "$ProjectRoot\database\migrations" $mig
