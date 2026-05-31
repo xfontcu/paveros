@@ -16,6 +16,7 @@ import {
   ArrowUp, ArrowDown, FileStack, X, GitBranch,
 } from 'lucide-react'
 import CascadeTreeView from '../components/CascadeTreeView'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import EntityLink from '../components/ui/EntityLink'
 import { PageHeader } from '../components/ui/PageHeader'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
@@ -718,6 +719,13 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
             <div className="space-y-3">
               <div>
                 <label className="text-sm text-gray-600 block mb-1">{t('workOrderDetail.template', 'Plantilla')}</label>
+                {templates.length === 0 ? (
+                  <EmptyDropdownNotice
+                    entity="plantillas de mecanizado"
+                    masterPath="/machining-templates"
+                    hint="Crea plantillas para aplicarlas a esta OT"
+                  />
+                ) : (
                 <select
                   className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20"
                   value={selectedTemplateId}
@@ -731,6 +739,7 @@ function TabOperaciones({ w }: { w: Record<string, unknown>; comps: Array<Record
                     </option>
                   ))}
                 </select>
+                )}
               </div>
 
               {/* EntityLink to template */}
@@ -1563,6 +1572,13 @@ function EditOperationModal({
 
             <div>
               <label className="text-sm font-medium text-gray-700 block mb-2">{t('workOrderDetail.machineLabel')}</label>
+              {machineList.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="máquinas"
+                  masterPath="/master-data"
+                  hint="Da de alta máquinas para asignarlas a OT"
+                />
+              ) : (
               <select
                 className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
                 value={String(editForm.machine_id || '')}
@@ -1576,6 +1592,7 @@ function EditOperationModal({
                   </option>
                 ))}
               </select>
+              )}
               {editForm.machine_id && (
                 <div className="mt-1">
                   <EntityLink type="machine" id={String(editForm.machine_id)} label={
@@ -1590,6 +1607,13 @@ function EditOperationModal({
 
           <div>
             <label className="text-sm font-medium text-gray-700 block mb-2">{t('workOrderDetail.operatorLabel')}</label>
+            {staffList.length === 0 ? (
+              <EmptyDropdownNotice
+                entity="empleados"
+                masterPath="/staff"
+                hint="Da de alta empleados para asignar operador"
+              />
+            ) : (
             <select
               className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
               value={String(editForm?.assigned_operator_id as string || '')}
@@ -1602,6 +1626,7 @@ function EditOperationModal({
                 </option>
               ))}
             </select>
+            )}
             {editForm.assigned_operator_id && (
               <div className="mt-1">
                 <EntityLink type="staff" id={String(editForm.assigned_operator_id)} label={

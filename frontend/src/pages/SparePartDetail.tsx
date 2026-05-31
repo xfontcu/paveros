@@ -13,6 +13,7 @@ import {
   Euro, PlusCircle, X, Shield, Link2, Ruler, Factory, CheckCircle, FileText,
 } from 'lucide-react'
 import api, { getErrorMessage, visi, workOrders as workOrdersAPI, lifecycleAPI } from '../services/api'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import EntityLink from '../components/ui/EntityLink'
 import { GoToMaster, AddNewButton } from '../components/ui/DropdownActions'
 
@@ -208,23 +209,39 @@ function AddCostModal({ spareId, onClose, onAdded }: { spareId: string; onClose:
                 <GoToMaster path="/work-orders" title={t('sparePartDetail.workOrders')} />
                 <AddNewButton path="/work-orders?new=true" title={t('sparePartDetail.workOrder')} />
               </div>
-              <div className="flex gap-2 items-center">
-                <select value={sourceWoId} onChange={e => setSourceWoId(e.target.value)} className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white text-xs">
-                  <option value="">-- {t('common.select')} --</option>
-                  {workOrders.map(wo => <option key={wo.id} value={wo.id}>{wo.id_number}</option>)}
-                </select>
-                {sourceWoId && <EntityLink type="work-order" id={sourceWoId} label={sourceWoId.substring(0, 8)} showIcon={true} className="flex-shrink-0 text-blue-400 hover:text-blue-300" />}
-              </div>
+              {workOrders.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="órdenes de trabajo"
+                  masterPath="/work-orders"
+                  hint="Crea una OT para imputar este coste"
+                />
+              ) : (
+                <div className="flex gap-2 items-center">
+                  <select value={sourceWoId} onChange={e => setSourceWoId(e.target.value)} className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white text-xs">
+                    <option value="">-- {t('common.select')} --</option>
+                    {workOrders.map(wo => <option key={wo.id} value={wo.id}>{wo.id_number}</option>)}
+                  </select>
+                  {sourceWoId && <EntityLink type="work-order" id={sourceWoId} label={sourceWoId.substring(0, 8)} showIcon={true} className="flex-shrink-0 text-blue-400 hover:text-blue-300" />}
+                </div>
+              )}
             </div>
             <div>
               <label className="text-xs text-gray-500 dark:text-gray-400 block mb-1">{t('sparePartDetail.sourceSubcontract')}</label>
-              <div className="flex gap-2 items-center">
-                <select value={sourceSubcontractId} onChange={e => setSourceSubcontractId(e.target.value)} className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white text-xs">
-                  <option value="">-- {t('common.select')} --</option>
-                  {subcontracts.map(sc => <option key={sc.id} value={sc.id}>{sc.code}</option>)}
-                </select>
-                {sourceSubcontractId && <EntityLink type="order" id={sourceSubcontractId} label={sourceSubcontractId.substring(0, 8)} showIcon={true} className="flex-shrink-0 text-purple-400 hover:text-purple-300" />}
-              </div>
+              {subcontracts.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="subcontratas"
+                  masterPath="/orders"
+                  hint="Registra subcontratas para asociar este coste"
+                />
+              ) : (
+                <div className="flex gap-2 items-center">
+                  <select value={sourceSubcontractId} onChange={e => setSourceSubcontractId(e.target.value)} className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white text-xs">
+                    <option value="">-- {t('common.select')} --</option>
+                    {subcontracts.map(sc => <option key={sc.id} value={sc.id}>{sc.code}</option>)}
+                  </select>
+                  {sourceSubcontractId && <EntityLink type="order" id={sourceSubcontractId} label={sourceSubcontractId.substring(0, 8)} showIcon={true} className="flex-shrink-0 text-purple-400 hover:text-purple-300" />}
+                </div>
+              )}
             </div>
           </div>
         </div>

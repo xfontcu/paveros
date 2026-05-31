@@ -50,6 +50,7 @@ from app.workers.pcf_carbon_batch import pcf_carbon_batch_loop                 #
 from app.workers.cosign_rotation_monitor import cosign_rotation_loop           # ADR-031 cert rotation 2026-05-30
 from app.workers.drill_scheduler import drill_scheduler_loop                   # ADR-027 ISO 22301 §8.5 DR drill 2026-05-30
 from app.workers.mesh_peer_discovery import mesh_peer_discovery_loop           # ADR-036 mesh topology discovery 2026-05-31
+from app.workers.telemetry_inverse import telemetry_inverse_loop               # ADR-025 canal telemetría inversa H2 stub 2026-05-31
 from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup_sync  # ADR-014 V406
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
@@ -504,8 +505,16 @@ async def startup_handler():
         except Exception as e:
             logger.error("Worker [mesh_peer_discovery] no pudo iniciarse: %s", e)
 
+        # Worker 26: Telemetry Inverse (ADR-025, 2026-05-31) — 5min batch push
+        try:
+            t = asyncio.create_task(telemetry_inverse_loop(), name="telemetry_inverse")
+            _worker_tasks.append(t)
+            logger.info("Worker [telemetry_inverse] iniciado.")
+        except Exception as e:
+            logger.error("Worker [telemetry_inverse] no pudo iniciarse: %s", e)
+
         active = sum(1 for t in _worker_tasks if not t.done())
-        logger.info("Workers/one-shots activos: %d / 25", active)
+        logger.info("Workers/one-shots activos: %d / 26", active)
     else:
         logger.warning("WORKERS_ENABLED=False — todos los workers background DESACTIVADOS.")
 

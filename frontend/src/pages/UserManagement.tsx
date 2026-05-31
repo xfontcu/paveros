@@ -11,6 +11,7 @@ import {
   Users, Plus, Search, Shield, UserCheck, UserX, Edit2, X, Check,
 } from 'lucide-react'
 import { Button, Modal } from '../components/ui'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { PageHeader } from '../components/ui/PageHeader'
 import {
   useStaffList, useCreateStaff, useUpdateStaff,
@@ -538,20 +539,28 @@ export default function UserManagement() {
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
                 {t('userManagement.newRole', 'Nuevo Rol')}
               </label>
-              <select
-                value={selectedRoleId}
-                onChange={e => setSelectedRoleId(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/50 focus:border-paver-blue bg-white"
-              >
-                <option value="">{t('userManagement.selectRole', 'Selecciónar rol...')}</option>
-                {roles.map(role => {
-                  return (
-                    <option key={role.id} value={role.id}>
-                      {role.role_name} ({role.role_code}) — L{role.security_level} {levelLabels[role.security_level] ?? ''}
-                    </option>
-                  )
-                })}
-              </select>
+              {roles.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="roles de la Cúpula"
+                  masterPath="/master-data"
+                  hint="Configura roles antes de asignar permisos"
+                />
+              ) : (
+                <select
+                  value={selectedRoleId}
+                  onChange={e => setSelectedRoleId(e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/50 focus:border-paver-blue bg-white"
+                >
+                  <option value="">{t('userManagement.selectRole', 'Selecciónar rol...')}</option>
+                  {roles.map(role => {
+                    return (
+                      <option key={role.id} value={role.id}>
+                        {role.role_name} ({role.role_code}) — L{role.security_level} {levelLabels[role.security_level] ?? ''}
+                      </option>
+                    )
+                  })}
+                </select>
+              )}
               {selectedRoleId !== '' && (() => {
                 const selected = roles.find(r => String(r.id) === selectedRoleId)
                 if (!selected) return null

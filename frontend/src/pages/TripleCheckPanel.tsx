@@ -17,6 +17,7 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { plc } from '../services/api'
 import { getErrorMessage } from '../services/api'
 import TripleCheckIndicator from '../components/TripleCheckIndicator'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import type { CheckStatus } from '../hooks/useTripleCheckEvaluation'
 
 // ── Tipos internos ───────────────────────────────────────────────────────────
@@ -170,6 +171,13 @@ export default function TripleCheckPanel() {
             <Loader2 className="animate-spin w-5 h-5" />
             <span>CARGANDO OFs…</span>
           </div>
+        ) : ofs.length === 0 ? (
+          <EmptyDropdownNotice
+            entity="órdenes de fabricación activas"
+            masterPath="/manufacturing-orders"
+            hint="Crea una OF antes de ejecutar Triple Check pre-arranque"
+            compact={false}
+          />
         ) : (
           <select
             className="bg-gray-800 border-2 border-gray-600 text-white text-xl font-bold uppercase

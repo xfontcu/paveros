@@ -16,6 +16,7 @@ import { clsx } from 'clsx'
 import { staffManagementApi } from '../services/api'
 import { getErrorMessage } from '../services/api'
 import EntityLink from '../components/ui/EntityLink'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { PageHeader } from '../components/ui/PageHeader'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 
@@ -420,20 +421,28 @@ function AssignComputerModal({
         <div className="space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('staffManagement.employee')}</label>
-            <select
-              value={selectedStaffId}
-              onChange={e => setSelectedStaffId(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue"
-            >
-              <option value="">{t('staffManagement.selectEmployee')}</option>
-              {staff
-                .filter(s => s.is_active)
-                .map(s => (
-                  <option key={s.id} value={s.id}>
-                    {s.employee_number} — {s.full_name}
-                  </option>
-                ))}
-            </select>
+            {staff.filter(s => s.is_active).length === 0 ? (
+              <EmptyDropdownNotice
+                entity="empleados activos"
+                masterPath="/staff"
+                hint="Da de alta empleados antes de asignar equipos informáticos"
+              />
+            ) : (
+              <select
+                value={selectedStaffId}
+                onChange={e => setSelectedStaffId(e.target.value)}
+                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue"
+              >
+                <option value="">{t('staffManagement.selectEmployee')}</option>
+                {staff
+                  .filter(s => s.is_active)
+                  .map(s => (
+                    <option key={s.id} value={s.id}>
+                      {s.employee_number} — {s.full_name}
+                    </option>
+                  ))}
+              </select>
+            )}
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('staffManagement.notes')}</label>
@@ -785,18 +794,26 @@ function CosteHoraTab() {
       <div className="flex flex-wrap items-center gap-3">
         <div>
           <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('staffManagement.employee')}</label>
-          <select
-            value={selectedStaffId}
-            onChange={e => setSelectedStaffId(e.target.value)}
-            className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue min-w-[220px]"
-          >
-            <option value="">{t('staffManagement.selectEmployee')}</option>
-            {staff.map(s => (
-              <option key={s.id} value={s.id}>
-                {s.employee_number} — {s.full_name}
-              </option>
-            ))}
-          </select>
+          {staff.length === 0 ? (
+            <EmptyDropdownNotice
+              entity="empleados"
+              masterPath="/staff"
+              hint="Da de alta empleados para gestionar su coste hora"
+            />
+          ) : (
+            <select
+              value={selectedStaffId}
+              onChange={e => setSelectedStaffId(e.target.value)}
+              className="border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue min-w-[220px]"
+            >
+              <option value="">{t('staffManagement.selectEmployee')}</option>
+              {staff.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.employee_number} — {s.full_name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         <div>
           <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('staffManagement.year')}</label>

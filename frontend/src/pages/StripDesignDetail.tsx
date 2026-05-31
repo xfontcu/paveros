@@ -5,6 +5,7 @@ import { normalizeApiList } from '../utils/normalizeApiList'
 import { Check, AlertTriangle, Sparkles, Layers, Edit2, Image, Upload, Gauge, Target, Weight, Zap, CircleDot, Factory, Clock, DollarSign, BarChart3 } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Button, Badge } from '../components/ui'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import EntityLink from '../components/ui/EntityLink'
 import { useStripDesign, useApproveStripDesign, useSetStripDesignQuality, useStripDesignsSimilar, useStampingMaterials, useStripAnalysis, useAnalyzeStrip } from '../hooks/useApi'
 import { engineeringWorkflowApi } from '../services/api'
@@ -628,18 +629,26 @@ function StripAnalyzerTab({ designId, design, t }: { designId: string; design: S
           {/* Material selector */}
           <div>
             <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">{t('stripDesignDetail.sheetMaterialLabel', 'Material Chapa')}</label>
-            <select
-              className="w-full border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200"
-              value={materialCode}
-              onChange={(e) => setMaterialCode(e.target.value)}
-            >
-              <option value="">{t('stripDesignDetail.selectMaterial', 'Seleccionar material...')}</option>
-              {materials.map((m) => (
-                <option key={m.code} value={m.code}>
-                  {m.code} — {m.name} (Rm={m.tensile_rm_mpa} MPa)
-                </option>
-              ))}
-            </select>
+            {materials.length === 0 ? (
+              <EmptyDropdownNotice
+                entity="materiales a estampar"
+                masterPath="/master-data"
+                hint="Da de alta el catálogo de materiales antes de analizar el strip"
+              />
+            ) : (
+              <select
+                className="w-full border rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 dark:border-gray-600 dark:text-gray-200"
+                value={materialCode}
+                onChange={(e) => setMaterialCode(e.target.value)}
+              >
+                <option value="">{t('stripDesignDetail.selectMaterial', 'Seleccionar material...')}</option>
+                {materials.map((m) => (
+                  <option key={m.code} value={m.code}>
+                    {m.code} — {m.name} (Rm={m.tensile_rm_mpa} MPa)
+                  </option>
+                ))}
+              </select>
+            )}
             {selectedMat && (
               <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Rm={selectedMat.tensile_rm_mpa} | Re={selectedMat.yield_re_mpa} | tau={selectedMat.shear_tau_mpa} MPa | A={selectedMat.elongation_pct}%

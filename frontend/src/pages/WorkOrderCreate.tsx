@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Modal } from '../components/ui'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import EntityLink from '../components/ui/EntityLink'
 import { useCreateWorkOrder, useDies, useDieBom, usePhasePreview } from '../hooks/useApi'
 import { extractItems, machiningTemplatesApi, workOrders as workOrdersApi } from '../services/api'
@@ -246,6 +247,7 @@ export default function WorkOrderCreate() {
   // ---- Template selection ----
   const [templates, setTemplates] = useState<MachiningTemplate[]>([])
   const [templatesLoading, setTemplatesLoading] = useState(false)
+  const [templatesLoaded, setTemplatesLoaded] = useState(false)
   const [selectedTemplateId, setSelectedTemplateId] = useState('')
   const [templatePhases, setTemplatePhases] = useState<TemplatePhase[]>([])
   const [templatePhasesExpanded, setTemplatePhasesExpanded] = useState(true)
@@ -258,6 +260,7 @@ export default function WorkOrderCreate() {
       const res = await machiningTemplatesApi.list()
       const items = normalizeApiList<MachiningTemplate>(res)
       setTemplates(items)
+      setTemplatesLoaded(true)
     } catch { /* silent */ } finally {
       setTemplatesLoading(false)
     }
@@ -711,21 +714,31 @@ export default function WorkOrderCreate() {
               <span className="text-xs text-gray-600 dark:text-gray-300">{t('workOrderCreate.templateHint')}</span>
             </div>
             <div className="flex gap-2">
-              <select
-                className="flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-paver-gold/30 focus:border-paver-gold"
-                value={selectedTemplateId}
-                onChange={e => setSelectedTemplateId(e.target.value)}
-                onFocus={loadTemplates}
-              >
-                <option value="" className="bg-slate-900">{t('workOrderCreate.noTemplate')}</option>
-                {templatesLoading ? (
-                  <option disabled className="bg-slate-900">{t('workOrderCreate.loadingTemplates')}</option>
-                ) : templates.map(tmpl => (
-                  <option key={tmpl.id} value={tmpl.id} className="bg-slate-900">
-                    {tmpl.template_name} — {tmpl.component_category} ({tmpl.total_phases} {t('workOrderCreate.phases')})
-                  </option>
-                ))}
-              </select>
+              {templatesLoaded && templates.length === 0 ? (
+                <div className="flex-1">
+                  <EmptyDropdownNotice
+                    entity="plantillas de mecanizado"
+                    masterPath="/machining-templates"
+                    hint="Crea plantillas para acelerar la planificación de OT"
+                  />
+                </div>
+              ) : (
+                <select
+                  className="flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-paver-gold/30 focus:border-paver-gold"
+                  value={selectedTemplateId}
+                  onChange={e => setSelectedTemplateId(e.target.value)}
+                  onFocus={loadTemplates}
+                >
+                  <option value="" className="bg-slate-900">{t('workOrderCreate.noTemplate')}</option>
+                  {templatesLoading ? (
+                    <option disabled className="bg-slate-900">{t('workOrderCreate.loadingTemplates')}</option>
+                  ) : templates.map(tmpl => (
+                    <option key={tmpl.id} value={tmpl.id} className="bg-slate-900">
+                      {tmpl.template_name} — {tmpl.component_category} ({tmpl.total_phases} {t('workOrderCreate.phases')})
+                    </option>
+                  ))}
+                </select>
+              )}
               {selectedTemplateId && (
                 <button
                   type="button"

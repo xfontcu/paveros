@@ -15,6 +15,7 @@ import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle } from '../
 import { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { EntityImageUpload, useEntityImageUploader } from '../components/ui/EntityImageUpload'
 import { PageHeader } from '../components/ui/PageHeader'
 import { mastersApi, QUERY_KEYS } from '../api'
@@ -531,18 +532,26 @@ function DieCreateForm() {
                 </label>
                 <GoToMaster path="/master-data" title="Materiales a Estampar (engineering.stamping_material_library)" />
               </div>
-              <select
-                value={form.stamping_material_id}
-                onChange={(e) => setForm((f) => ({ ...f, stamping_material_id: e.target.value }))}
-                className={inputClass}
-              >
-                <option value="">— sin declarar (no recomendado) —</option>
-                {stampingMaterials.map((m) => (
-                  <option key={m.code} value={m.code}>
-                    {m.name} ({m.material_family})
-                  </option>
-                ))}
-              </select>
+              {stampingMaterials.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="materiales a estampar"
+                  masterPath="/master-data"
+                  hint="Da de alta el catálogo de materiales a estampar (engineering.stamping_material_library)"
+                />
+              ) : (
+                <select
+                  value={form.stamping_material_id}
+                  onChange={(e) => setForm((f) => ({ ...f, stamping_material_id: e.target.value }))}
+                  className={inputClass}
+                >
+                  <option value="">— sin declarar (no recomendado) —</option>
+                  {stampingMaterials.map((m) => (
+                    <option key={m.code} value={m.code}>
+                      {m.name} ({m.material_family})
+                    </option>
+                  ))}
+                </select>
+              )}
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 El material a estampar condiciona el steel grade y coating de los componentes del troquel.
                 Cuando lo declares, ComponentNew sugerirá combinaciones compatibles automáticamente.
@@ -1216,17 +1225,25 @@ function StampingMaterialEditor({
         )
       ) : (
         <div className="space-y-2">
-          <select
-            value={selected}
-            onChange={e => setSelected(e.target.value)}
-            disabled={saving}
-            className="w-full text-sm border rounded-md py-1.5 px-2 border-gray-300"
-          >
-            <option value="">— sin declarar —</option>
-            {materials.map(m => (
-              <option key={m.code} value={m.code}>{m.name} ({m.material_family})</option>
-            ))}
-          </select>
+          {materials.length === 0 ? (
+            <EmptyDropdownNotice
+              entity="materiales a estampar"
+              masterPath="/master-data"
+              hint="Da de alta el catálogo (engineering.stamping_material_library) antes de declarar"
+            />
+          ) : (
+            <select
+              value={selected}
+              onChange={e => setSelected(e.target.value)}
+              disabled={saving}
+              className="w-full text-sm border rounded-md py-1.5 px-2 border-gray-300"
+            >
+              <option value="">— sin declarar —</option>
+              {materials.map(m => (
+                <option key={m.code} value={m.code}>{m.name} ({m.material_family})</option>
+              ))}
+            </select>
+          )}
           {error && <div className="text-xs text-red-600">{error}</div>}
           <div className="flex gap-2 justify-end">
             <button

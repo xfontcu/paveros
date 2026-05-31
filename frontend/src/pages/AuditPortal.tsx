@@ -906,22 +906,30 @@ function AuditorCreateForm({
               <GoToMaster path="/staff" title="Staff" />
               <AddNewButton path="/staff" title="Empleado" />
             </div>
-            <div className="flex gap-2 items-center">
-              <select
-                value={form.staff_id}
-                onChange={e => setForm({ ...form, staff_id: e.target.value })}
-                className="flex-1 text-sm border rounded px-2 py-1.5"
-              >
-                <option value="">-- Seleccionar empleado --</option>
-                {staffList.map(s => (
-                  <option key={s.id} value={s.id}>{s.name} {s.code ? `(${s.code})` : ''}</option>
-                ))}
-              </select>
-              {form.staff_id && (
-                <EntityLink type="staff" id={form.staff_id}
-                  label={staffList.find(s => s.id === form.staff_id)?.name} />
-              )}
-            </div>
+            {staffList.length === 0 ? (
+              <EmptyDropdownNotice
+                entity="empleados"
+                masterPath="/staff"
+                hint="Da de alta empleados para asignarlos como auditores internos"
+              />
+            ) : (
+              <div className="flex gap-2 items-center">
+                <select
+                  value={form.staff_id}
+                  onChange={e => setForm({ ...form, staff_id: e.target.value })}
+                  className="flex-1 text-sm border rounded px-2 py-1.5"
+                >
+                  <option value="">-- Seleccionar empleado --</option>
+                  {staffList.map(s => (
+                    <option key={s.id} value={s.id}>{s.name} {s.code ? `(${s.code})` : ''}</option>
+                  ))}
+                </select>
+                {form.staff_id && (
+                  <EntityLink type="staff" id={form.staff_id}
+                    label={staffList.find(s => s.id === form.staff_id)?.name} />
+                )}
+              </div>
+            )}
           </div>
         ) : (
           <>

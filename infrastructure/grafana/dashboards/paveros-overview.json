@@ -1,0 +1,83 @@
+{
+  "description": "PaverOS Overview Dashboard — Prometheus scrape /metrics (ADR-032)",
+  "editable": true,
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "title": "Workers Activos",
+      "type": "stat",
+      "targets": [{"expr": "paveros_workers_active_total", "refId": "A"}],
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "red"}, {"color": "green", "value": 20}]}}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "title": "BD FKs Disabled (=0 esperado)",
+      "type": "stat",
+      "targets": [{"expr": "paveros_db_fk_disabled_total", "refId": "A"}],
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "green"}, {"color": "red", "value": 1}]}}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "title": "Invariantes Violadas 24h",
+      "type": "stat",
+      "targets": [{"expr": "paveros_invariants_violations_24h", "refId": "A"}],
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"color": "green"}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "title": "Enjambre Completitud %",
+      "type": "stat",
+      "targets": [{"expr": "paveros_enjambre_cajas_complete_pct", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"steps": [{"color": "red"}, {"color": "yellow", "value": 30}, {"color": "green", "value": 70}]}}}
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "id": 5,
+      "title": "Estructura BD + Enjambre",
+      "type": "timeseries",
+      "targets": [
+        {"expr": "paveros_db_tables_total", "legendFormat": "Tablas", "refId": "A"},
+        {"expr": "paveros_invariants_active_total", "legendFormat": "Invariantes", "refId": "B"},
+        {"expr": "paveros_enjambre_cajas_total", "legendFormat": "Cajas", "refId": "C"}
+      ]
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "id": 6,
+      "title": "Audit Ledger Growth Rate",
+      "type": "timeseries",
+      "targets": [{"expr": "rate(paveros_audit_ledger_rows_total[5m])", "legendFormat": "Events/5min", "refId": "A"}]
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 12},
+      "id": 7,
+      "title": "Salud Detalle (alertas)",
+      "type": "table",
+      "targets": [
+        {"expr": "paveros_invariants_critical_total", "legendFormat": "Critical Invariants", "refId": "A"},
+        {"expr": "paveros_db_fk_untrusted_total", "legendFormat": "FKs Untrusted", "refId": "B"},
+        {"expr": "paveros_workers_failed_total", "legendFormat": "Workers Failed", "refId": "C"}
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["paveros", "overview", "production"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "Europe/Madrid",
+  "title": "PaverOS Overview",
+  "uid": "paveros-overview",
+  "version": 1
+}

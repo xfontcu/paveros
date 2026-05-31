@@ -19,6 +19,7 @@ import {
   Search, RefreshCw, ChevronRight, BarChart3, Euro, Upload, Download,
 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import EntityLink from '../components/ui/EntityLink'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import TutorialTooltip from '../components/TutorialTooltip'
@@ -707,11 +708,19 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">{t('spareParts.dieSource')}</label>
-                  <select value={form.source_die_id} onChange={e => setForm(p => ({ ...p, source_die_id: e.target.value }))}
-                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">
-                    <option value="">{t('spareParts.selectOne')}</option>
-                    {dies.map(d => <option key={d.id} value={d.id}>{d.die_number} — {d.description || d.name || ''}</option>)}
-                  </select>
+                  {dies.length === 0 ? (
+                    <EmptyDropdownNotice
+                      entity="troqueles activos"
+                      masterPath="/dies/new"
+                      hint="Crea troqueles antes de registrar canibalismos"
+                    />
+                  ) : (
+                    <select value={form.source_die_id} onChange={e => setForm(p => ({ ...p, source_die_id: e.target.value }))}
+                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">
+                      <option value="">{t('spareParts.selectOne')}</option>
+                      {dies.map(d => <option key={d.id} value={d.id}>{d.die_number} — {d.description || d.name || ''}</option>)}
+                    </select>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">{t('spareParts.sourcePosition')}</label>
@@ -721,11 +730,19 @@ function CannibalismPanel({ dies }: { dies: DieOption[] }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">{t('spareParts.dieDestination')}</label>
-                  <select value={form.target_die_id} onChange={e => setForm(p => ({ ...p, target_die_id: e.target.value }))}
-                    className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">
-                    <option value="">{t('spareParts.selectOne')}</option>
-                    {dies.map(d => <option key={d.id} value={d.id}>{d.die_number} — {d.description || d.name || ''}</option>)}
-                  </select>
+                  {dies.length === 0 ? (
+                    <EmptyDropdownNotice
+                      entity="troqueles activos"
+                      masterPath="/dies/new"
+                      hint="Crea troqueles destino antes de registrar canibalismos"
+                    />
+                  ) : (
+                    <select value={form.target_die_id} onChange={e => setForm(p => ({ ...p, target_die_id: e.target.value }))}
+                      className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">
+                      <option value="">{t('spareParts.selectOne')}</option>
+                      {dies.map(d => <option key={d.id} value={d.id}>{d.die_number} — {d.description || d.name || ''}</option>)}
+                    </select>
+                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-1">{t('spareParts.destPosition')}</label>
@@ -1184,6 +1201,13 @@ export default function SparePartsDashboard() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-1">{t('spareParts.die')}</label>
+                {dies.length === 0 ? (
+                  <EmptyDropdownNotice
+                    entity="troqueles activos"
+                    masterPath="/dies/new"
+                    hint="Crea un troquel antes de importar recambios"
+                  />
+                ) : (
                 <div className="flex gap-2">
                   <select value={importDieId} onChange={e => setImportDieId(e.target.value)}
                     className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm">
@@ -1200,8 +1224,6 @@ export default function SparePartsDashboard() {
                     + {t('common.new')}
                   </button>
                 </div>
-                {dies.length === 0 && (
-                  <p className="text-xs text-yellow-400 mt-1">{t('spareParts.noDieAvailable')}</p>
                 )}
               </div>
 

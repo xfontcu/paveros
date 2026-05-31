@@ -4,6 +4,7 @@ import { useEnumValues } from '../hooks/useEnumValues'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Edit, Plus, Box, Layers, Package, Wrench, Clock, FileText, X, Save, Search, Upload, Loader2, ExternalLink, Sparkles, ChevronDown, ChevronRight, DollarSign, AlertTriangle } from 'lucide-react'
 import { Button, Badge, Card } from '../components/ui'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { PageHeader } from '../components/ui/PageHeader'
 import Table, { type Column } from '../components/ui/Table'
 import {
@@ -289,12 +290,20 @@ function ProductCreateForm() {
               <Button variant="secondary" size="sm" icon={<Search size={14} />} loading={loadingCustomers}
                 onClick={() => searchCustomers(customerSearch)}>{t('common.search')}</Button>
             </div>
-            <select value={form.customer_id} onChange={e => setForm(f => ({ ...f, customer_id: e.target.value }))} className={inputClass}>
-              <option value="">{t('productDetail.selectCustomer')}</option>
-              {customerList.map(c => (
-                <option key={c.id} value={c.id}>{c.customer_code} — {c.customer_name}</option>
-              ))}
-            </select>
+            {customerList.length === 0 ? (
+              <EmptyDropdownNotice
+                entity="clientes"
+                masterPath="/customers"
+                hint="Da de alta clientes antes de crear el producto"
+              />
+            ) : (
+              <select value={form.customer_id} onChange={e => setForm(f => ({ ...f, customer_id: e.target.value }))} className={inputClass}>
+                <option value="">{t('productDetail.selectCustomer')}</option>
+                {customerList.map(c => (
+                  <option key={c.id} value={c.id}>{c.customer_code} — {c.customer_name}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-4">

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useTraceability, useCreateTrace, useValidateComponent, useMaterials } from '../hooks/useApi'
 import { Fingerprint, Plus, Search, Check, X as XIcon, ChevronDown, ChevronRight, AlertTriangle, ShieldCheck } from 'lucide-react'
 import { extractItems } from '../services/api'
+import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import clsx from 'clsx'
 
 // ---- Types ----
@@ -438,18 +439,26 @@ function CreateTraceModal({ onClose }: { onClose: () => void }) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('traceability.material')} *</label>
-              <select
-                name="material_code"
-                value={form.material_code}
-                onChange={handleChange}
-                required
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
-              >
-                <option value="">{t('traceability.selectMaterial')}</option>
-                {materialsList.map(m => (
-                  <option key={m.id} value={m.code}>{m.code} - {m.name}</option>
-                ))}
-              </select>
+              {materialsList.length === 0 ? (
+                <EmptyDropdownNotice
+                  entity="materiales"
+                  masterPath="/master-data"
+                  hint="Da de alta materiales antes de registrar trazabilidad"
+                />
+              ) : (
+                <select
+                  name="material_code"
+                  value={form.material_code}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-paver-blue/20 focus:border-paver-blue"
+                >
+                  <option value="">{t('traceability.selectMaterial')}</option>
+                  {materialsList.map(m => (
+                    <option key={m.id} value={m.code}>{m.code} - {m.name}</option>
+                  ))}
+                </select>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('traceability.heatLot')} *</label>
