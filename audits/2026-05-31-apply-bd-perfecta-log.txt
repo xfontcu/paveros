@@ -1,0 +1,43 @@
+
+08:54:32  ====================================================
+08:54:32  apply_bd_perfecta.ps1 — Director Xavier Fontcuberta
+08:54:32  Mode: DRY-RUN
+08:54:32  Server: localhost / Database: PaverBD
+08:54:32  ====================================================
+08:54:32  
+08:54:32  --- PRE-FLIGHT ---
+08:54:32  [OK] V598_analytics_views_invariants.sql
+08:54:32  [OK] V599_dies_stamping_material_fk.sql
+08:54:32  [OK] V600_material_coating_compatibility_matrix.sql
+08:54:32  [OK] V601_federated_iocs_schema_stub.sql
+08:54:32  [OK] V602_cosign_drills_schema.sql
+08:54:32  [OK] V603_mesh_topology_telemetry_schema.sql
+08:54:32  [OK] V604_indexes_optimization.sql
+08:54:32  [OK] V605_sidebar_items_enjambre_metrics.sql
+08:54:32  
+08:54:32  --- VERIFY PRE-APPLY (sintaxis SQL) ---
+08:54:33  Validando 8 migraciones V598-V605 (read-only sin BD)...
+08:54:33  
+08:54:33  [WARN] V598_analytics_views_invariants.sql: 1 warnings À 6 checks pass
+08:54:33    - BEGIN_END_IMBALANCE (10 vs 23)
+08:54:33  [ OK ] V599_dies_stamping_material_fk.sql: 6 checks pass
+08:54:33  [ OK ] V600_material_coating_compatibility_matrix.sql: 6 checks pass
+08:54:33  [ OK ] V601_federated_iocs_schema_stub.sql: 6 checks pass
+08:54:33  [ OK ] V602_cosign_drills_schema.sql: 6 checks pass
+08:54:33  [ OK ] V603_mesh_topology_telemetry_schema.sql: 6 checks pass
+08:54:33  [ OK ] V604_indexes_optimization.sql: 6 checks pass
+08:54:33  [ OK ] V605_sidebar_items_enjambre_metrics.sql: 6 checks pass
+08:54:33  
+08:54:33  ============================================================
+08:54:33  Total migraciones: 8
+08:54:33  Total issues:      0
+08:54:33  Total warnings:    1
+08:54:33  ============================================================
+08:54:33  
+08:54:33  Verdict: READY_TO_APPLY
+08:54:33  Report: F:\PaverOS\audits\2026-05-31-verify-pre-apply.json
+08:54:33  [OK] Pre-apply verification: READY_TO_APPLY
+08:54:33  
+08:54:33  DRY-RUN: archivos validados + pre-apply OK.
+08:54:33  Usar -ConfirmApply para ejecutar apply real.
+08:54:33  Estimación apply: ~30 min.

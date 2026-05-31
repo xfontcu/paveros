@@ -1,6 +1,6 @@
 {
   "pack_version": "1.0",
-  "generated_at": "2026-05-30T22:37:09.182300Z",
+  "generated_at": "2026-05-31T06:33:02.677977Z",
   "empresa": "paver",
   "caja_slug": "caja-16-recambios",
   "caja_numero": 16,
@@ -129,6 +129,6 @@
     "GDPR Art. 5.1.f integrity",
     "SOC2 CC7.2 monitoring"
   ],
-  "zip_sha256": "bfb91a99009c7dcb82e37ea7e51e2b964fa0df1d59947a4354236d838eb0372f",
-  "zip_size_bytes": 26219
+  "zip_sha256": "d5e23ceab290418cc18131f664320504c1cc49314d65b8022ef33a8bf8602247",
+  "zip_size_bytes": 26221
 }
