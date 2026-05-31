@@ -224,6 +224,7 @@ from app.api.routes import (
     system_health_executive,   # Health aggregator ejecutivo Director 2026-05-30
     metrics_prometheus,        # ADR-032 Prometheus scrape endpoint 2026-05-31
     constitucion,              # Constitution.md from hub/cupula-cuantica 2026-05-31
+    system_health_full,        # On-demand verify+perf audit Director 2026-05-31
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -683,6 +684,7 @@ app.include_router(enjambre.router, prefix=f"{settings.API_PREFIX}", tags=["Enja
 app.include_router(system_health_executive.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Executive"])
 app.include_router(metrics_prometheus.router, prefix=f"{settings.API_PREFIX}", tags=["Prometheus Metrics"])
 app.include_router(constitucion.router, prefix=f"{settings.API_PREFIX}", tags=["Constitucion"])
+app.include_router(system_health_full.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Full"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
 app.include_router(work_order_operations.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Operaciones de OT"])
 app.include_router(stock.router, prefix=f"{settings.API_PREFIX}/stock", tags=["Stock"])
