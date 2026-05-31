@@ -16,3 +16,31 @@ repos:
         language: system
         pass_filenames: false
         files: ^backend/app/(api/routes/.*\.py|utils/optimistic_locking_tables\.py)$
+
+      # BD perfecta hooks 2026-05-31
+      - id: lint-enjambre-manifests
+        name: Lint MANIFEST.yaml cajas enjambre
+        entry: python backend/scripts/maintenance/lint_enjambre_manifests.py
+        language: system
+        files: enjambre/.*/MANIFEST\.yaml$
+        pass_filenames: false
+
+      - id: lint-runbooks-markdown
+        name: Lint runbooks markdown formato
+        entry: python backend/scripts/maintenance/lint_runbooks_markdown.py
+        language: system
+        files: enjambre/.*/runbooks/.*\.md$
+        pass_filenames: false
+
+      - id: backend-py-compile
+        name: Backend Python syntax check
+        entry: python -m py_compile
+        language: system
+        files: ^backend/app/.*\.py$
+        types: [python]
+
+      - id: no-priv-keys
+        name: Block private keys commit
+        entry: bash -c 'git diff --cached --name-only | grep -E "\.(priv|pem|key|pfx|p12)$" | grep -v placeholder | grep -v cosign && echo "PRIV KEY DETECTED ABORT" && exit 1 || exit 0'
+        language: system
+        pass_filenames: false
