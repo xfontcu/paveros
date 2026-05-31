@@ -100,6 +100,101 @@ def list_mdct_component_types(
     return {"items": rows, "total": len(rows), "manual": "MDCT v6.4 §4.3.1+"}
 
 
+# ─── Componentes normalizados (master.normalized_components) ────────────────
+# V609 Director 2026-05-31: ref interna Páver (PAV-N-NNNNNN) UNIQUE separada
+# de la ref del fabricante (Meusburger E1100, Hasco K100, etc).
+
+@router.get("/normalized")
+@catch_api_errors
+def list_normalized_components(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(50, ge=1, le=200),
+    search: Optional[str] = Query(None, description="Busca en paver_internal_code, internal_code, description"),
+    category: Optional[str] = None,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Lista componentes normalizados con ref interna Páver + ref fabricante.
+
+    Source: master.normalized_components (191 filas históricas).
+    Director 2026-05-31: ambas refs visibles (paver_internal_code primaria).
+    """
+    where = ["nc.is_active = 1"]
+    params: list = []
+    if category:
+        where.append("nc.category = ?")
+        params.append(category)
+    if search:
+        where.append("(nc.paver_internal_code LIKE ? OR nc.internal_code LIKE ? OR nc.description LIKE ?)")
+        like = f"%{search}%"
+        params.extend([like, like, like])
+
+    offset = (page - 1) * page_size
+    sql = f"""
+        SELECT nc.id, nc.paver_internal_code, nc.internal_code, nc.category,
+               nc.description, nc.manufacturer, nc.catalog_reference,
+               nc.dimensions, nc.material
+        FROM master.normalized_components nc
+        WHERE {' AND '.join(where)}
+        ORDER BY nc.paver_internal_code, nc.internal_code
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+    """
+    params.extend([offset, page_size])
+    rows = db.execute_query(sql, params)
+    return {"items": rows, "page": page, "page_size": page_size}
+
+
+class AssignPaverRefRequest(BaseModel):
+    """Forzar reasignación ref interna Páver (solo admin)."""
+    prefix: str = Field("N", pattern=r"^[NFS]$", description="N=Normalizado, F=Fabricado, S=Subcontratado")
+
+
+@router.post("/normalized/{normalized_id}/assign-paver-ref")
+@catch_api_errors
+def assign_paver_internal_code(
+    normalized_id: UUID,
+    body: AssignPaverRefRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Asigna paver_internal_code secuencial al componente normalizado.
+
+    No reasigna si ya tiene uno (idempotente). Llama al SP atómico V609.
+    """
+    existing = db.execute_query(
+        "SELECT paver_internal_code FROM master.normalized_components WHERE id = ?",
+        [str(normalized_id)],
+    )
+    if not existing:
+        raise HTTPException(404, "Componente normalizado no encontrado")
+    if existing[0].get("paver_internal_code"):
+        return {
+            "normalized_id": str(normalized_id),
+            "paver_internal_code": existing[0]["paver_internal_code"],
+            "assigned": False,
+            "reason": "already_assigned",
+        }
+    # Llamada al SP atómico
+    new_code_rows = db.execute_query(
+        "DECLARE @c VARCHAR(15); EXEC engineering.fn_next_paver_internal_code "
+        "@prefix = ?, @new_code = @c OUTPUT; SELECT @c AS new_code",
+        [body.prefix],
+    )
+    new_code = new_code_rows[0]["new_code"] if new_code_rows else None
+    if not new_code:
+        raise HTTPException(500, "No se pudo generar paver_internal_code")
+    db.execute_query(
+        "UPDATE master.normalized_components SET paver_internal_code = ? "
+        "WHERE id = ? AND paver_internal_code IS NULL",
+        [new_code, str(normalized_id)],
+    )
+    return {
+        "normalized_id": str(normalized_id),
+        "paver_internal_code": new_code,
+        "assigned": True,
+    }
+
+
 @router.get("/next-position")
 @catch_api_errors
 def get_next_position(
