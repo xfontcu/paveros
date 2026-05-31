@@ -1,0 +1,152 @@
+# Changelog PaverOS
+
+Convención: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) + [Semantic Versioning](https://semver.org/).
+
+## [Unreleased] — Pending Director apply (8 migrations + 1 helper script)
+
+### Sesión maratón cross-fecha 2026-05-30 / 2026-05-31 (87 commits)
+
+#### Added — BD perfecta + Enjambre
+
+**Migraciones BD (V598-V605, pending apply)**
+- V598 10 invariantes vistas analíticas (Tonnage Gate + BCP + Calibration + EPI + Kraljic + ABC-XYZ + Scrap + AI hash SP + VDA aliases + TI energy)
+- V599 `engineering.dies.stamping_material_id` FK + INV-DIE-STAMPED-MATERIAL
+- V600 `engineering.material_coating_compatibility` + seed 27 combinaciones + INV-MAT-COATING-MATRIX
+- V601 `ai.federated_uploads` + `ai.federated_aggregated_models` + `compliance.iocs` (workers 20-21 backing)
+- V602 `security.cryptographic_keys` + `compliance.dr_drills` (workers 23-24 backing) + 4 invariantes
+- V603 `mesh.peer_topology` + `mesh.telemetry_inverse_buffer` (workers 25-26 backing) + 4 invariantes
+- V604 7 indexes optimization (audit_ledger timestamp + action_items source + spare_parts smart_code + die_components active + stock_movements component + ai.embeddings hash + gdpr_consents staff_type) + INV-PERF-MISSING-INDEX
+- V605 3 sidebar_items nav (/enjambre, /system/metrics, /my/biometric-credentials) + INV-SIDEBAR-MIN
+
+**Workers Python (10 nuevos)**
+- Worker 16 `epi_expiry_notifier` (ISO 45001 §8.1.2 + STN-21)
+- Worker 17 `calibration_scheduler` (ISO 17025 §6.4 + IATF 7.1.5)
+- Worker 18 `bcp_health_monitor` (ISO 22301 §8.4)
+- Worker 19 `hash_chain_watchdog` (SOC2 CC7.2 + ISO 27001 A.12.4)
+- Worker 20 `federated_learning_aggregator` (ADR-036, H2 stub)
+- Worker 21 `ioc_propagator` (ADR-036 ciberseguridad mesh, H2 stub)
+- Worker 22 `pcf_carbon_batch` (ISO 14067 §7.2.4 huella carbono semanal)
+- Worker 23 `cosign_rotation_monitor` (ADR-031 + ISO 27001 A.10.1)
+- Worker 24 `drill_scheduler` (ADR-027 + ISO 22301 §8.5)
+- Worker 25 `mesh_peer_discovery` (ADR-036 topology discovery)
+- Worker 26 `telemetry_inverse` (ADR-025 canal inverso H2 stub)
+- Worker 27 `hub_telemetry_aggregator` (ADR-025 Hub agregador cross-cajas)
+
+**Endpoints REST nuevos (16)**
+- `/analytics/bcp-critical-components` + `/calibration-status` + `/epi-expiry-alerts` + `/supplier-kraljic` + `/inventory-abc-xyz` + `/scrap-rate-monthly`
+- `/engineering/material-recommendations` + `/for-die/{id}` + `/ai-enrich`
+- `/qr/decode` (NM3-2 ISO 45001)
+- `/enjambre/inventory` + `/cajas/{empresa}` + `/caja/{e}/{slug}/{manifest,status,runbooks,invariantes,experts}` + `/health`
+- `/system/health/executive` + `/system/health/full` + `/system/health/full/latest`
+- `/metrics` (Prometheus format)
+- `/constitucion` + `/constitucion/check`
+
+**Frontend pages (5 nuevas)**
+- `/my/biometric-credentials` BiometricCredentials (GDPR Art. 7.3)
+- `/enjambre` EnjambreDashboard (vista global 88 cajas)
+- `/enjambre/{empresa}/{cajaSlug}` EnjambreCajaDetail (5 tabs detalle)
+- `/system/metrics` SystemMetrics (Prometheus visualizer sin Grafana externo)
+- `/director` DirectorDashboard (pantalla única ejecutiva L7)
+
+**Enjambre folder structure**
+- 88 cajas físicas + Hub central + 16 mecanismos Cúpula
+- 22 Biblias deployed (MANTENIMIENTO_TROQUELES + MECANIZADOS + RRHH + GMAO + CONSTITUCIÓN)
+- caja-16-recambios modelo 100% poblado (36 archivos · 15 subdirs)
+- 1285 archivos enjambre totales
+
+**Scripts maintenance (9)**
+- `scaffold_enjambre_folders.py` — genera 88 cajas estructura
+- `replicate_caja_template.py` — replica caja-16 → 87 cajas con tiers (full/standard/minimal)
+- `deploy_biblias_to_cajas.py` — deploy 22 Biblias idempotente
+- `lint_enjambre_manifests.py` — validador MANIFEST.yaml schema
+- `lint_runbooks_markdown.py` — validador runbooks .md formato
+- `export_evidence_pack.py` — ZIP firmado SHA-256 compliance auditor
+- `verify_all_invariants.py` — audit comprehensive BD 7 secciones
+- `audit_query_performance.py` — slow queries + missing indexes
+- `apply_bd_perfecta.ps1` — Helper Director apply V598-V605 (1 comando)
++ `normalize_smart_codes.py` (MDCT compliance)
++ `backfill_embeddings_corpus.py` (poblar ai.embeddings)
++ `suggest_stamping_material_for_dies.py` (heurística material estampar)
+
+**ADRs (12 nuevos)**
+- ADR-026 DevOps Edge pipeline air-gapped
+- ADR-027 RTO/RPO Hub HA + BCP ISO 22301
+- ADR-028 Observabilidad vs Cognición Director
+- ADR-029 Matriz Réplica Cross-Caja
+- ADR-030 Hub Sync Service interno HA
+- ADR-031 TDE/Backup cert distribution sneakernet
+- ADR-032 Métricas BD-Level Grafana + Prometheus + Loki
+- ADR-033 OWASP A1-A10 + DR drill mensual live
+- ADR-034 RLS Load Test Plan 1K req/s × 10 tenants
+- ADR-036 ⭐ Mesh + Federated Learning + IoC propagation (DIRECTIVA Director permanente)
+- ADR-037 ⭐ BD Perfecta Consolidación (DIRECTIVA Director 2026-05-31)
+
+**CI/CD**
+- `.github/workflows/paveros-ci.yml` (4 jobs: lint-enjambre, backend-syntax, frontend-tsc, secrets-leak-check)
+- `.pre-commit-config.yaml` (5 hooks adicionales: lint manifests + runbooks + py-compile + no-priv-keys)
+
+**Documentación**
+- `audits/2026-05-30-roadmap-h1-h2-h3-enjambre.md` — Roadmap 18-24 meses
+- `audits/2026-05-30-concilio-46-expertos-contenido-cajas-enjambre.md` — Propuesta Concilio 15 subdirs
+- `audits/2026-05-30-propuesta-enjambre-folders-structure.md` — Estructura inicial
+- `audits/2026-05-31-runbook-bd-perfecta.md` — Runbook ejecutivo 90min
+- `audits/2026-05-31-guia-operativa-cajas-h3.md` — Guía operativa cajas físicas
+- `audits/2026-05-31-estado-final-sesion.md` — Estado consolidado
+- `infrastructure/grafana/` — Dashboards Prometheus + Loki setup
+
+**Tests (133 nuevos sesión)**
+- test_e2e_smoke_composite (19) — Toda la stack
+- test_analytics_workers (11) — EPI/CAL/BCP workers
+- test_analytics_endpoints (14) — 6 endpoints
+- test_mesh_workers / mesh_workers_25_26 (16) — Workers 20-21-25-26
+- test_hub_telemetry_aggregator (6) — Worker 27 cross-cajas
+- test_audit_scripts_db (17) — verify_all + audit_perf + normalize_smart
+- test_maintenance_scripts (13) — Scripts subprocess
+- test_new_endpoints_2026_05_31 (7) — Constitución + metrics + caja detail
+- test_material_recommendations (10) — V599+V600
+- test_cosign_drill_workers (9) — Workers 23-24
+- test_hash_chain_watchdog (4) — Worker 19
+- test_qr_decode (4) — NM3-2 ISO 45001
+- test_enjambre_endpoints (3) — Read-only API
+
+**Memorias permanentes Director (5)**
+- `enjambre-mesh-aprendizaje-bidireccional-seguridad` — Mesh + federated + IoC (PERMANENTE)
+- `ia-secundaria-todas-cajas-tier-completo` — TIER 0+1 obligatorio TODAS las cajas (PERMANENTE)
+- `valorar-respuestas-desde-todas-direcciones` — 18 dimensiones multi-direccional (PERMANENTE)
+- `no-parar-sin-orden-explicita-director` — Autonomy default (PERMANENTE)
+- `leer-memoria-antes-cada-operacion` — Memory-first protocol (PERMANENTE)
+
+#### Changed
+
+- Director Dashboard pantalla única ejecutiva consolidada (`/director` ROL47)
+- caja-16-recambios MANIFEST.yaml `tier: full` añadido (fix lint compliance)
+- Sonnet refactor masivo dropdowns: 12 archivos frontend ahora usan `EmptyDropdownNotice`
+
+#### Fixed
+
+- API 529 recovery exitoso (commit perdido reconstruido en megacommit `282ed8c`)
+- DieDetail.tsx `EmptyDropdownNotice` import (Sonnet)
+- AuditPortal.tsx `EmptyDropdownNotice` import (Sonnet)
+
+#### Security
+
+- Worker 23 cosign_rotation_monitor alerta certs expirando (ADR-031)
+- Worker 24 drill_scheduler obliga DR drill mensual (ISO 22301 §8.5)
+- Pre-commit hook no-priv-keys bloquea .priv/.pem/.key commits
+- CI workflow secrets-leak-check (.priv files + hardcoded passwords)
+
+#### Director apply pendiente
+
+```powershell
+pwsh -File F:\PaverOS\backend\scripts\maintenance\apply_bd_perfecta.ps1 -ConfirmApply
+```
+
+Esto ejecuta: backup + SHRINKFILE log (libera 19 GB F:\) + apply V598-V605 + verify_all_invariants + audit_query_performance + tests subset → BD PERFECTA verdict `healthy`.
+
+**ETA**: 30 minutos automatizado + supervisión Director.
+
+---
+
+## Sesiones anteriores
+
+Ver `audits/` con prefijo `sesion-*` o `concilio-*` para detalle.
