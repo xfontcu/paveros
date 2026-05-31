@@ -1979,3 +1979,54 @@ def delete_attachment(
         "id": str(attachment_id),
         "was_current": was_current,
     }
+
+
+# ─── CSR Links (IATF Annex B) + Interchangeability Groups ────────────────────
+
+
+@router.get("/{component_id}/csr-links")
+@catch_api_errors
+def component_csr_links(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Customer Specific Requirements vinculados al componente (IATF 16949 Annex B).
+
+    Source: engineering.die_component_csr_links + master.csr_requirements.
+    Devuelve todas las vinculaciones activas con datos del requisito cliente.
+    """
+    rows = db.execute_query(
+        """SELECT l.id, l.csr_requirement_id, l.compliance_status, l.verified_by, l.verified_at,
+                  c.customer_name, c.requirement_code, c.title, c.severity, c.norm_reference
+           FROM engineering.die_component_csr_links l
+           INNER JOIN master.csr_requirements c ON c.id = l.csr_requirement_id
+           WHERE l.die_component_id = ? AND l.is_active = 1
+           ORDER BY c.severity DESC, c.customer_name""",
+        [str(component_id)],
+    )
+    return {"items": rows, "total": len(rows)}
+
+
+@router.get("/{component_id}/interchangeability-groups")
+@catch_api_errors
+def component_interchange_groups(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Grupos de intercambiabilidad a los que pertenece el componente (engineering).
+
+    Source: engineering.die_component_group_memberships + engineering.interchangeability_groups.
+    Orden por compatibility_score DESC (mejor candidato primero).
+    """
+    rows = db.execute_query(
+        """SELECT m.id, m.compatibility_score, m.verified_at,
+                  g.id AS group_id, g.group_code, g.name_es, g.category
+           FROM engineering.die_component_group_memberships m
+           INNER JOIN engineering.interchangeability_groups g ON g.id = m.group_id
+           WHERE m.die_component_id = ? AND m.is_active = 1 AND g.is_active = 1
+           ORDER BY m.compatibility_score DESC""",
+        [str(component_id)],
+    )
+    return {"items": rows, "total": len(rows)}

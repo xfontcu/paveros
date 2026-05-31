@@ -19,6 +19,7 @@ import { useParams, Link } from 'react-router-dom'
 import {
   Package, Tag, Wrench, Image as ImageIcon, FileText, Layers, Ruler,
   Shield, Euro, Clock, Hash, ArrowLeft, XCircle, AlertTriangle, Edit, Save, X,
+  CheckSquare, GitMerge,
 } from 'lucide-react'
 import { components } from '../services/api'
 import { Card } from '../components/ui'
@@ -143,6 +144,14 @@ export default function ComponentDetail() {
   const [suppliers, setSuppliers] = useState<Array<{id: string; name: string}>>([])
   const [mdctTypes, setMdctTypes] = useState<MdctComponentType[]>([])
 
+  // Lazy panels: CSR links + Interchangeability groups
+  const [csrLinks, setCsrLinks] = useState<any[]>([])
+  const [csrLoading, setCsrLoading] = useState(false)
+  const [csrError, setCsrError] = useState<string | null>(null)
+  const [interchangeGroups, setInterchangeGroups] = useState<any[]>([])
+  const [interchangeLoading, setInterchangeLoading] = useState(false)
+  const [interchangeError, setInterchangeError] = useState<string | null>(null)
+
   const reload = () => {
     if (!id) return
     setLoading(true)
@@ -192,6 +201,34 @@ export default function ComponentDetail() {
       reorder_quantity: comp.reorder_quantity != null ? String(comp.reorder_quantity) : '',
     })
   }, [editing, comp])
+
+  // Lazy fetch CSR links cuando el componente principal ya está cargado
+  useEffect(() => {
+    if (!id || !comp) return
+    setCsrLoading(true)
+    setCsrError(null)
+    import('../services/api').then(({ default: api }) =>
+      api.get(`/components/${id}/csr-links`).then(r => {
+        setCsrLinks(r.data?.items ?? [])
+      }).catch((e: any) => {
+        setCsrError(e?.response?.data?.detail || e?.message || 'Error cargando CSR')
+      }).finally(() => setCsrLoading(false))
+    )
+  }, [id, comp])
+
+  // Lazy fetch interchangeability groups cuando el componente principal ya está cargado
+  useEffect(() => {
+    if (!id || !comp) return
+    setInterchangeLoading(true)
+    setInterchangeError(null)
+    import('../services/api').then(({ default: api }) =>
+      api.get(`/components/${id}/interchangeability-groups`).then(r => {
+        setInterchangeGroups(r.data?.items ?? [])
+      }).catch((e: any) => {
+        setInterchangeError(e?.response?.data?.detail || e?.message || 'Error cargando grupos')
+      }).finally(() => setInterchangeLoading(false))
+    )
+  }, [id, comp])
 
   const handleSave = async () => {
     if (!id) return
@@ -650,7 +687,124 @@ export default function ComponentDetail() {
           <InfoRow label="Reciclabilidad EOL" value={comp.recyclability_pct_eol != null ? `${comp.recyclability_pct_eol}%` : null} mono />
         </Section>
 
-        {/* 11. Especificaciones técnicas */}
+        {/* 11. Customer Specific Requirements (IATF Annex B) */}
+        <Section title="Customer Specific Requirements (IATF Annex B)" icon={<CheckSquare className="w-4 h-4" />}>
+          {csrLoading && (
+            <div className="flex items-center gap-2 py-2 text-xs text-gray-500">
+              <div className="w-3 h-3 border-2 border-gray-300 border-t-paver-gold rounded-full animate-spin" />
+              Cargando CSR…
+            </div>
+          )}
+          {csrError && (
+            <p className="text-xs text-red-600 py-1">{csrError}</p>
+          )}
+          {!csrLoading && !csrError && csrLinks.length === 0 && (
+            <p className="text-xs text-gray-500 py-1 italic">Sin CSR vinculados — añadir desde admin</p>
+          )}
+          {!csrLoading && !csrError && csrLinks.length > 0 && (
+            <div className="overflow-x-auto -mx-1">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-gray-500 border-b border-gray-100">
+                    <th className="text-left py-1 px-1 font-medium">Cliente</th>
+                    <th className="text-left py-1 px-1 font-medium">Código</th>
+                    <th className="text-left py-1 px-1 font-medium">Título</th>
+                    <th className="text-left py-1 px-1 font-medium">Severity</th>
+                    <th className="text-left py-1 px-1 font-medium">Compliance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {csrLinks.map((row: any, i: number) => {
+                    const severityClass = clsx(
+                      'inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold',
+                      row.severity === 'mandatory' && 'bg-red-100 text-red-700',
+                      row.severity === 'strong' && 'bg-yellow-100 text-yellow-700',
+                      row.severity === 'recommended' && 'bg-blue-100 text-blue-700',
+                      row.severity === 'optional' && 'bg-gray-100 text-gray-600',
+                    )
+                    const complianceClass = clsx(
+                      'inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold',
+                      row.compliance_status === 'compliant' && 'bg-green-100 text-green-700',
+                      row.compliance_status === 'non_compliant' && 'bg-red-100 text-red-700',
+                      row.compliance_status === 'pending_review' && 'bg-yellow-100 text-yellow-700',
+                      row.compliance_status === 'exempt' && 'bg-gray-100 text-gray-600',
+                    )
+                    const isAlarm = row.severity === 'mandatory' && row.compliance_status === 'non_compliant'
+                    return (
+                      <tr key={i} className="border-b border-gray-50 last:border-b-0">
+                        <td className="py-1 px-1 text-gray-700">{row.customer_name || '—'}</td>
+                        <td className="py-1 px-1 font-mono text-gray-600">{row.requirement_code || '—'}</td>
+                        <td className="py-1 px-1 text-gray-700 max-w-[120px] truncate" title={row.title}>{row.title || '—'}</td>
+                        <td className="py-1 px-1"><span className={severityClass}>{row.severity || '—'}</span></td>
+                        <td className="py-1 px-1">
+                          <span className={complianceClass}>{row.compliance_status || '—'}</span>
+                          {isAlarm && (
+                            <span className="ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white">
+                              ALARMA
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Section>
+
+        {/* 12. Interchangeability Groups */}
+        <Section title="Grupos Intercambiabilidad (engineering)" icon={<GitMerge className="w-4 h-4" />}>
+          {interchangeLoading && (
+            <div className="flex items-center gap-2 py-2 text-xs text-gray-500">
+              <div className="w-3 h-3 border-2 border-gray-300 border-t-paver-gold rounded-full animate-spin" />
+              Cargando grupos…
+            </div>
+          )}
+          {interchangeError && (
+            <p className="text-xs text-red-600 py-1">{interchangeError}</p>
+          )}
+          {!interchangeLoading && !interchangeError && interchangeGroups.length === 0 && (
+            <p className="text-xs text-gray-500 py-1 italic">Sin grupos de intercambiabilidad asignados</p>
+          )}
+          {!interchangeLoading && !interchangeError && interchangeGroups.length > 0 && (
+            <div className="space-y-2 pt-1">
+              {interchangeGroups.map((g: any, i: number) => {
+                const score = g.compatibility_score ?? null
+                const scoreBg = clsx(
+                  'inline-block px-2 py-0.5 rounded text-xs font-bold',
+                  score !== null && score >= 80 && 'bg-green-100 text-green-700',
+                  score !== null && score >= 50 && score < 80 && 'bg-yellow-100 text-yellow-700',
+                  score !== null && score < 50 && 'bg-red-100 text-red-700',
+                  score === null && 'bg-gray-100 text-gray-500',
+                )
+                return (
+                  <div key={i} className="flex items-center justify-between gap-2 py-1 border-b border-gray-100 last:border-b-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="inline-block px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-mono font-semibold shrink-0">
+                        {g.group_code || '—'}
+                      </span>
+                      <span className="text-xs text-gray-700 truncate" title={g.name_es}>{g.name_es || '—'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className={scoreBg}>
+                        {score !== null ? `${score}/100` : '—'}
+                      </span>
+                      <Link
+                        to={`/interchangeability/groups/${g.group_id}`}
+                        className="text-[10px] text-paver-gold hover:underline whitespace-nowrap"
+                      >
+                        Ver grupo
+                      </Link>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </Section>
+
+        {/* 15. Especificaciones técnicas */}
         <Section title="Especificaciones técnicas" icon={<Shield className="w-4 h-4" />}>
           <InfoRow label="Hardness spec (Tratamiento)" value={comp.hardness_spec} mono />
           <InfoRow label="Surface finish (Acabado)" value={comp.surface_finish_spec} mono />

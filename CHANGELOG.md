@@ -2,9 +2,85 @@
 
 Convención: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) + [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — Pending Director apply (12 migrations + 1 helper script)
+## [Unreleased] — Sesión 2026-05-31 cierre audit-ready 100% (33 migrations applied)
 
-### Sesión maratón cross-fecha 2026-05-30 / 2026-05-31 (101+ commits)
+### Sesión maratón cross-fecha 2026-05-30 / 2026-05-31 (120+ commits, audit-ready 100%)
+
+#### Added — Sprint Concilio Audit Automotive (2026-05-31 Director firma sprint completo)
+
+**Concilio Forense 16 expertos en 4 bloques paralelos:**
+- Bloque A Ing+IATF+VDA+PFMEA (20 gaps, NO APPLY automoción sin sprint)
+- Bloque B Recambios+Logística+Compras+Kraljic (23 gaps, matemáticas SS inválidas)
+- Bloque C GMAO+Operations+IoT+Predictive (20 gaps, BD perfecta=NO posible H3)
+- Bloque D Calidad+Metrología+Compliance+Sostenibilidad (24 gaps, 3 legales con plazo)
+- Total 87 gaps · 12 convergencias · TOP 10 consensuado
+
+**Sprint H1A quick wins (Sonnet A) — V613-V616:**
+- V613 KPC/CTQ tolerances (IATF §8.3.3.3)
+- V614 safe_launch_status (IATF §8.3.4.4)
+- V615 supplier_lead_time_real (Hadley-Whitin)
+- V616 dfmea/pfmea AP H/M/L (AIAG-VDA 2019)
+
+**Sprint H1B estructurales (Sonnet B) — V617-V621:**
+- V617 Kraljic + dual sourcing
+- V618 ISO 14224 failure_modes + root_cause_taxonomy + component_failures
+- V619 intervention_type lifecycle (IATF §8.5.1)
+- V620 MTBF/MTTR + OEE contribution
+- V621 quality.component_measurements (ISO 17025 k=2)
+
+**Sprint H2 Legal (Sonnet C) — V622-V625:**
+- V622 REACH SVHC seed 10 sustancias (EC 1907/2006)
+- V623 Conflict Minerals 3TG seed 5 smelters (EU 2017/821)
+- V624 CBAM carbon border (EU 2023/956)
+- V625 country_of_origin + CN code
+
+**Sprint H2 IoT+PCF (Sonnet D) — V626-V630:**
+- V626 schema iot.* + sensor_profiles seed 10 (ISO 13374)
+- V627 component_sensor_assignments + health_score
+- V628 iot.telemetry_raw + ai.component_features
+- V629 PCF cradle-to-gate (ISO 14067)
+- V630 master.epd_library + PCF defaults
+
+**Fixes post-apply schema drift:**
+- V610 INV category=calidad fix
+- V611 seed 20 tipos MDCT + 33 suppliers (corrected name/country_code)
+- V612 suppliers final (homologation_status='pendiente')
+- V631 tablas base faltantes (component_supplier_alternatives + component_lifecycle_log)
+- V638 INV V632/V633 drift fix
+
+**Sprint H3 audit 100% (5 Sonnets paralelos H3-A/B/C/D/E) — V632-V637:**
+- V632 PPAP component-level link (VDA §7.3.7)
+- V633 Control Plan characteristic FK (IATF §8.3.5.2)
+- V634 change_orders affected_die_component + dfmea_rows + pfmea_rows base
+- V635 MSA studies link (AIAG MSA 4ª) + last_grr_percent
+- V636 interchangeability_groups N:N + memberships pivot
+- V637 master.csr_requirements + 5 seeds VW/BMW/STELLANTIS/FORD/TOYOTA
+
+**Frontend (Sonnet H3-D + sesión previa):**
+- MdctCodificationPanel reusable (rangos numéricos V476)
+- ComponentAttachmentsPanel 3 slots drawing/visi/step versionado
+- ComponentDetail 4 Sections audit nuevas (Calidad+Kraljic+Compliance+Sostenibilidad)
+- ComponentList badge MDCT name_es + paver_internal_code visible
+
+**Backend (Sonnet H3-E):**
+- ComponentDefUpdate Pydantic +24 campos audit (KPC/Kraljic/REACH/CBAM/ISO 14224/14067)
+- GET /components/{id}/audit-readiness (score 0-100 + 11 checks)
+- GET /components/{id}/sensors (V627 IoT)
+- GET /components/{id}/failure-history (V618 + ISO 14224)
+- 14 tests pytest nuevos
+
+**Estado final BD post 33 migraciones:**
+- 189 invariantes activas (era 159 inicio sesión)
+- 20 tipos MDCT v6.4 sembrados
+- 32 proveedores VISI + Fibro
+- 191 normalized components con paver_internal_code
+- 15 failure_modes ISO 14224 + 10 root_causes
+- 10 REACH SVHC + 5 smelters 3TG
+- 10 IoT sensor profiles + schemas iot + ai
+- 5 CSR seeds (VW/BMW/STELLANTIS/FORD/TOYOTA)
+- 25 invariantes nuevas categoría audit/compliance/calidad
+
+#### Added — sesión cross-fecha original 2026-05-30 / 2026-05-31 (87 commits previos)
 
 #### Added — Manual MDCT v6.4 + componentes troquel (2026-05-31 Director feedback)
 

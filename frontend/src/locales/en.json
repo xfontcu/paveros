@@ -1058,6 +1058,63 @@
       "noMatch": "Selected combination does not match recommendations for",
       "verifyDirector": "Verify with Director before proceeding.",
       "errorCreate": "Error creating component"
+    },
+    "audit": {
+      "qualityAutomotive": "Quality / Automotive Audit (IATF + AIAG-VDA)",
+      "characteristic": "Characteristic",
+      "nominalValue": "Nominal value",
+      "toleranceUm": "Tolerance (μm)",
+      "gdtIso1101": "GD&T ISO 1101",
+      "surfaceFinishRa": "Surface finish Ra",
+      "safeLaunch": "Safe launch (IATF §8.3.4.4)",
+      "approvedBy": "Approved by",
+      "pfmeaRpn": "PFMEA RPN",
+      "mtbfStrokes": "MTBF nominal (strokes)",
+      "mttrMinutes": "MTTR nominal (min)"
+    },
+    "kraljic": {
+      "title": "Purchasing strategy (Kraljic 1983 + IATF §8.4.1.2)",
+      "position": "Kraljic position",
+      "dualSourced": "Dual sourced",
+      "supplyRisk": "Supply risk",
+      "profitImpact": "Profit impact",
+      "singleSourceRisk": "⚠️ Single source risk",
+      "attention": "WARNING"
+    },
+    "compliance": {
+      "title": "EU Compliance (REACH + 3TG + CBAM 2026)",
+      "reachSvhc": "REACH SVHC declared",
+      "conflictMinerals": "Conflict Minerals 3TG",
+      "cbamApplicable": "CBAM applicable",
+      "embeddedCarbon": "Embedded carbon (kg CO₂)",
+      "countryOrigin": "Material country of origin"
+    },
+    "sustainability": {
+      "title": "Sustainability (ISO 14067 + EN 15804)",
+      "pcfCradleToGate": "PCF cradle-to-gate",
+      "pcfMethod": "PCF method",
+      "pcfDataSource": "PCF data source",
+      "recycledContent": "Recycled content",
+      "recyclabilityEol": "Recyclability EOL"
+    },
+    "csr": {
+      "title": "Customer Specific Requirements (IATF Annex B)",
+      "empty": "No CSRs linked — add from admin",
+      "alarm": "⚠ ALARM",
+      "severityMandatory": "Mandatory",
+      "severityStrong": "Strong",
+      "severityRecommended": "Recommended",
+      "severityOptional": "Optional",
+      "complianceCompliant": "Compliant",
+      "complianceNonCompliant": "Non-compliant",
+      "compliancePending": "Pending review",
+      "complianceExempt": "Exempt"
+    },
+    "interchange": {
+      "title": "Interchangeability groups",
+      "empty": "No groups assigned",
+      "compatibilityScore": "Compatibility",
+      "viewGroup": "View group"
     }
   },
   "concilioV27": {

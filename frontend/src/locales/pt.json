@@ -1058,6 +1058,63 @@
       "noMatch": "A combinação selecionada não corresponde às recomendações para",
       "verifyDirector": "Verifique com o Director antes de prosseguir.",
       "errorCreate": "Erro ao criar componente"
+    },
+    "audit": {
+      "qualityAutomotive": "Qualidade / Auditoria automóvel (IATF + AIAG-VDA)",
+      "characteristic": "Característica",
+      "nominalValue": "Valor nominal",
+      "toleranceUm": "Tolerância (μm)",
+      "gdtIso1101": "GD&T ISO 1101",
+      "surfaceFinishRa": "Rugosidade Ra",
+      "safeLaunch": "Safe launch (IATF §8.3.4.4)",
+      "approvedBy": "Aprovado por",
+      "pfmeaRpn": "PFMEA RPN",
+      "mtbfStrokes": "MTBF nominal (strokes)",
+      "mttrMinutes": "MTTR nominal (min)"
+    },
+    "kraljic": {
+      "title": "Estratégia de compras (Kraljic 1983 + IATF §8.4.1.2)",
+      "position": "Posição Kraljic",
+      "dualSourced": "Dupla fonte",
+      "supplyRisk": "Risco de fornecimento",
+      "profitImpact": "Impacto no lucro",
+      "singleSourceRisk": "⚠️ Risco fonte única",
+      "attention": "ATENÇÃO"
+    },
+    "compliance": {
+      "title": "Conformidade UE (REACH + 3TG + CBAM 2026)",
+      "reachSvhc": "REACH SVHC declarado",
+      "conflictMinerals": "Minerais de conflito 3TG",
+      "cbamApplicable": "CBAM aplicável",
+      "embeddedCarbon": "Carbono incorporado (kg CO₂)",
+      "countryOrigin": "País de origem do material"
+    },
+    "sustainability": {
+      "title": "Sustentabilidade (ISO 14067 + EN 15804)",
+      "pcfCradleToGate": "PCF do berço ao portão",
+      "pcfMethod": "Método PCF",
+      "pcfDataSource": "Fonte de dados PCF",
+      "recycledContent": "Conteúdo reciclado",
+      "recyclabilityEol": "Reciclabilidade EOL"
+    },
+    "csr": {
+      "title": "Customer Specific Requirements (IATF Annex B)",
+      "empty": "Sem CSR vinculados — adicionar via administração",
+      "alarm": "⚠ ALARME",
+      "severityMandatory": "Obrigatório",
+      "severityStrong": "Forte",
+      "severityRecommended": "Recomendado",
+      "severityOptional": "Opcional",
+      "complianceCompliant": "Conforme",
+      "complianceNonCompliant": "Não conforme",
+      "compliancePending": "Revisão pendente",
+      "complianceExempt": "Isento"
+    },
+    "interchange": {
+      "title": "Grupos de intercambiabilidade",
+      "empty": "Sem grupos atribuídos",
+      "compatibilityScore": "Compatibilidade",
+      "viewGroup": "Ver grupo"
     }
   },
   "concilioV27": {

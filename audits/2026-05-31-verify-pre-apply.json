@@ -114,6 +114,58 @@
         "idempotent_pattern_5",
         "print_audit_trail"
       ]
+    },
+    {
+      "filename": "V606_master_mdct_component_types.sql",
+      "size_bytes": 13217,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_5"
+      ]
+    },
+    {
+      "filename": "V607_die_component_attachments.sql",
+      "size_bytes": 25402,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_14",
+        "idempotent_pattern_9"
+      ]
+    },
+    {
+      "filename": "V608_seed_visi_normalized_suppliers.sql",
+      "size_bytes": 11731,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_8"
+      ]
+    },
+    {
+      "filename": "V609_paver_internal_code_normalized.sql",
+      "size_bytes": 7583,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_4"
+      ]
     }
   ],
   "summary": {

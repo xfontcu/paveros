@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import sys
+import traceback
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
@@ -71,12 +72,15 @@ def _section_business_invariants(cn) -> Dict[str, Any]:
             try: cn.rollback()
             except: pass
 
+    # status: healthy si 0 fallos y 0 errores; degraded si hay fallos o errores de query
+    status = "healthy" if (len(failed) == 0 and len(errored) == 0) else "degraded"
     return {
         "section": "business_invariants",
         "total": len(items),
         "passed": len(passed),
         "failed": len(failed),
         "errored": len(errored),
+        "status": status,
         "failures_detail": failed[:30],
         "errors_detail": errored[:10],
     }
@@ -113,59 +117,98 @@ def _section_fk_trust(cn) -> Dict[str, Any]:
 
 
 def _section_smart_code_mdct(cn) -> Dict[str, Any]:
-    """Smart-code MDCT format compliance (POSICIÓN-TROQUEL-REVISIÓN-LOTE)."""
+    """Smart-code MDCT format compliance (POSICIÓN-TROQUEL-REVISIÓN-LOTE).
+
+    Fuente autoritativa: engineering.die_components (columna smart_code_canonical).
+    master.spare_parts no existe en PaverBD; los recambios viven en engineering.die_components
+    con is_spare_part_effective = 1.
+    """
     cur = cn.cursor()
     try:
+        # BUG-FIX: tabla correcta = engineering.die_components;
+        # columna correcta = smart_code_canonical (no 'smart_code' que no existe).
         cur.execute(
             """SELECT
-                (SELECT COUNT(*) FROM master.spare_parts WHERE is_active = 1 AND is_demo_data = 0) AS total_real,
-                (SELECT COUNT(*) FROM master.spare_parts
-                 WHERE is_active = 1 AND is_demo_data = 0
-                   AND (smart_code IS NULL OR LTRIM(RTRIM(smart_code)) = '')) AS no_smart_code,
-                (SELECT COUNT(*) FROM master.spare_parts
-                 WHERE is_active = 1 AND is_demo_data = 0
-                   AND smart_code IS NOT NULL
-                   AND smart_code NOT LIKE '%-%-%-%') AS bad_format"""
+                (SELECT COUNT(*)
+                   FROM engineering.die_components
+                  WHERE is_active = 1 AND is_demo_data = 0) AS total_real,
+                (SELECT COUNT(*)
+                   FROM engineering.die_components
+                  WHERE is_active = 1 AND is_demo_data = 0
+                    AND (smart_code_canonical IS NULL
+                         OR LTRIM(RTRIM(smart_code_canonical)) = '')) AS no_smart_code,
+                (SELECT COUNT(*)
+                   FROM engineering.die_components
+                  WHERE is_active = 1 AND is_demo_data = 0
+                    AND smart_code_canonical IS NOT NULL
+                    AND LTRIM(RTRIM(smart_code_canonical)) <> ''
+                    AND smart_code_canonical NOT LIKE '%-%-%-%') AS bad_format"""
         )
         row = cur.fetchone()
+        total = row[0] or 0
+        no_smart = row[1] or 0
+        bad_fmt = row[2] or 0
+        compliant = total - no_smart - bad_fmt
         return {
             "section": "smart_code_mdct",
-            "total_real_spare_parts": row[0],
-            "missing_smart_code": row[1],
-            "bad_format_count": row[2],
-            "compliance_pct": round(100 * (row[0] - row[1] - row[2]) / row[0], 2) if row[0] else 0,
-            "status": "healthy" if row[1] == 0 and row[2] == 0 else "degraded",
+            "source_table": "engineering.die_components",
+            "total_real_components": total,
+            "missing_smart_code": no_smart,
+            "bad_format_count": bad_fmt,
+            "compliance_pct": round(100 * compliant / total, 2) if total else 0,
+            "status": "healthy" if no_smart == 0 and bad_fmt == 0 else "degraded",
         }
     except Exception as e:
-        return {"section": "smart_code_mdct", "error": str(e)[:100]}
+        print(f"[ERROR] smart_code_mdct exception:\n{traceback.format_exc()}")
+        return {"section": "smart_code_mdct", "status": "error", "error": str(e)[:300]}
 
 
 def _section_rls_coverage(cn) -> Dict[str, Any]:
-    """RLS policy coverage — tablas con company_id deben tener policy."""
+    """RLS policy coverage — tablas con company_id deben tener policy.
+
+    BUG-FIX: el join original era erróneo.
+    sys.security_predicates ya tiene target_object_id directamente;
+    no se debe hacer JOIN a sys.security_policies usando pred.object_id
+    (ese object_id apunta a la FUNCIÓN del predicado, no a la tabla).
+    Usamos COUNT(DISTINCT target_object_id) directo de sys.security_predicates.
+    """
     cur = cn.cursor()
     try:
         cur.execute(
             """SELECT
-                (SELECT COUNT(DISTINCT t.object_id) FROM sys.tables t
-                 INNER JOIN sys.columns c ON c.object_id = t.object_id
-                 WHERE c.name = 'company_id' AND t.is_ms_shipped = 0) AS tables_with_company_id,
-                (SELECT COUNT(DISTINCT sp.target_object_id) FROM sys.security_policies sp
-                 INNER JOIN sys.security_predicates pred ON pred.object_id = sp.object_id) AS tables_with_rls"""
+                (SELECT COUNT(DISTINCT t.object_id)
+                   FROM sys.tables t
+                   INNER JOIN sys.columns c ON c.object_id = t.object_id
+                  WHERE c.name = 'company_id'
+                    AND t.is_ms_shipped = 0) AS tables_with_company_id,
+                (SELECT COUNT(DISTINCT target_object_id)
+                   FROM sys.security_predicates) AS tables_with_rls"""
         )
         row = cur.fetchone()
+        tables_co = row[0] or 0
+        tables_rls = row[1] or 0
         return {
             "section": "rls_coverage",
-            "tables_with_company_id": row[0],
-            "tables_with_rls_policy": row[1],
-            "coverage_pct": round(100 * row[1] / row[0], 2) if row[0] else 0,
-            "status": "healthy" if row[1] >= row[0] * 0.95 else "degraded",
+            "tables_with_company_id": tables_co,
+            "tables_with_rls_policy": tables_rls,
+            "coverage_pct": round(100 * tables_rls / tables_co, 2) if tables_co else 0,
+            "status": "healthy" if tables_rls >= tables_co * 0.95 else "degraded",
         }
     except Exception as e:
-        return {"section": "rls_coverage", "error": str(e)[:100]}
+        print(f"[ERROR] rls_coverage exception:\n{traceback.format_exc()}")
+        return {"section": "rls_coverage", "status": "error", "error": str(e)[:300]}
 
 
 def _section_audit_chain(cn) -> Dict[str, Any]:
-    """Audit chain hash integrity (V580 + Worker 19)."""
+    """Audit chain hash integrity (V580 + Worker 19).
+
+    BUG-FIX: columna de fecha es 'created_at', no 'timestamp'.
+    dbo.audit_ledger schema real (V580):
+      audit_id, table_name, schema_name, operation, user_name,
+      operation_date, created_at, modified_at, old_values, new_values,
+      created_by, modified_by, company_id, record_id,
+      previous_hash, current_hash
+    """
     cur = cn.cursor()
     try:
         cur.execute(
@@ -174,18 +217,21 @@ def _section_audit_chain(cn) -> Dict[str, Any]:
                 SUM(CASE WHEN current_hash IS NULL THEN 1 ELSE 0 END) AS null_hashes,
                 SUM(CASE WHEN previous_hash IS NULL AND audit_id > 1 THEN 1 ELSE 0 END) AS missing_prev
                FROM dbo.audit_ledger WITH (NOLOCK)
-               WHERE timestamp >= DATEADD(DAY, -7, GETDATE())"""
+               WHERE created_at >= DATEADD(DAY, -7, GETDATE())"""
         )
         row = cur.fetchone()
+        null_hashes = int(row[1] or 0)
+        missing_prev = int(row[2] or 0)
         return {
             "section": "audit_chain",
-            "rows_last_7d": row[0],
-            "null_hashes_7d": row[1],
-            "missing_prev_7d": row[2],
-            "status": "healthy" if (row[1] == 0 and row[2] == 0) else "degraded",
+            "rows_last_7d": int(row[0] or 0),
+            "null_hashes_7d": null_hashes,
+            "missing_prev_7d": missing_prev,
+            "status": "healthy" if (null_hashes == 0 and missing_prev == 0) else "degraded",
         }
     except Exception as e:
-        return {"section": "audit_chain", "error": str(e)[:100]}
+        print(f"[ERROR] audit_chain exception:\n{traceback.format_exc()}")
+        return {"section": "audit_chain", "status": "error", "error": str(e)[:300]}
 
 
 def _section_is_demo_trigger(cn) -> Dict[str, Any]:
@@ -209,11 +255,17 @@ def _section_is_demo_trigger(cn) -> Dict[str, Any]:
             "status": "healthy" if row[0] >= 200 else "degraded",
         }
     except Exception as e:
-        return {"section": "is_demo_trigger", "error": str(e)[:100]}
+        print(f"[ERROR] is_demo_trigger exception:\n{traceback.format_exc()}")
+        return {"section": "is_demo_trigger", "status": "error", "error": str(e)[:300]}
 
 
 def _section_missing_indexes(cn) -> Dict[str, Any]:
-    """Top 5 missing indexes según SQL Server suggestions."""
+    """Top 5 missing indexes según SQL Server suggestions.
+
+    BUG-FIX: añadido 'status' explícito — sin él el verdict global queda 'unknown'.
+    Regla: healthy si ningún index tiene impact ≥ 90 con ≥ 10 uses (señal crítica).
+    También protegemos r[0] que puede ser None si statement es NULL.
+    """
     cur = cn.cursor()
     try:
         cur.execute(
@@ -227,14 +279,27 @@ def _section_missing_indexes(cn) -> Dict[str, Any]:
                WHERE mid.database_id = DB_ID()
                ORDER BY migs.avg_user_impact * (migs.user_seeks + migs.user_scans) DESC"""
         )
-        suggestions = [{"table": r[0][:80], "impact": float(r[1] or 0), "uses": r[2]} for r in cur.fetchall()]
+        suggestions = [
+            {
+                "table": (r[0] or "")[:80],
+                "impact": float(r[1] or 0),
+                "uses": int(r[2] or 0),
+            }
+            for r in cur.fetchall()
+        ]
+        top_impact = suggestions[0]["impact"] if suggestions else 0
+        top_uses = suggestions[0]["uses"] if suggestions else 0
+        # degraded si el top índice faltante tiene impacto muy alto Y uso frecuente
+        is_critical = top_impact >= 90 and top_uses >= 10
         return {
             "section": "missing_indexes",
             "suggestions": suggestions,
-            "top_suggestion_impact": suggestions[0]["impact"] if suggestions else 0,
+            "top_suggestion_impact": top_impact,
+            "status": "degraded" if is_critical else "healthy",
         }
     except Exception as e:
-        return {"section": "missing_indexes", "error": str(e)[:100]}
+        print(f"[ERROR] missing_indexes exception:\n{traceback.format_exc()}")
+        return {"section": "missing_indexes", "status": "error", "error": str(e)[:300]}
 
 
 def main():
@@ -273,10 +338,12 @@ def main():
         report["sections"].append(result)
 
     # Verdict global
-    statuses = [s.get("status", "unknown") for s in report["sections"]]
-    if "degraded" in statuses:
+    # Notas: secciones que lanzaron exception inesperada devuelven status="error".
+    # "error" cuenta como degraded para no silenciar problemas.
+    statuses = [s.get("status", "error") for s in report["sections"]]
+    if "error" in statuses or "degraded" in statuses:
         report["verdict"] = "degraded"
-    elif all(s in ("healthy", None) for s in statuses):
+    elif all(s == "healthy" for s in statuses):
         report["verdict"] = "healthy"
     else:
         report["verdict"] = "unknown"

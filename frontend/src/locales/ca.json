@@ -1058,6 +1058,63 @@
       "noMatch": "La combinació seleccionada no coincideix amb les recomanacions per a",
       "verifyDirector": "Verifica amb el Director abans de continuar.",
       "errorCreate": "Error en crear el component"
+    },
+    "audit": {
+      "qualityAutomotive": "Qualitat / Auditoria automotive (IATF + AIAG-VDA)",
+      "characteristic": "Característica",
+      "nominalValue": "Valor nominal",
+      "toleranceUm": "Tolerància (μm)",
+      "gdtIso1101": "GD&T ISO 1101",
+      "surfaceFinishRa": "Rugositat Ra",
+      "safeLaunch": "Safe launch (IATF §8.3.4.4)",
+      "approvedBy": "Aprovat per",
+      "pfmeaRpn": "PFMEA RPN",
+      "mtbfStrokes": "MTBF nominal (strokes)",
+      "mttrMinutes": "MTTR nominal (min)"
+    },
+    "kraljic": {
+      "title": "Estratègia compres (Kraljic 1983 + IATF §8.4.1.2)",
+      "position": "Posició Kraljic",
+      "dualSourced": "Dual sourced",
+      "supplyRisk": "Risc de subministrament",
+      "profitImpact": "Impacte en benefici",
+      "singleSourceRisk": "⚠️ Risc font única",
+      "attention": "ATENCIÓ"
+    },
+    "compliance": {
+      "title": "Compliment UE (REACH + 3TG + CBAM 2026)",
+      "reachSvhc": "REACH SVHC declarat",
+      "conflictMinerals": "Minerals en conflicte 3TG",
+      "cbamApplicable": "CBAM aplicable",
+      "embeddedCarbon": "Carboni embedded (kg CO₂)",
+      "countryOrigin": "País d'origen del material"
+    },
+    "sustainability": {
+      "title": "Sostenibilitat (ISO 14067 + EN 15804)",
+      "pcfCradleToGate": "PCF cradle-to-gate",
+      "pcfMethod": "Mètode PCF",
+      "pcfDataSource": "Font de dades PCF",
+      "recycledContent": "Contingut reciclat",
+      "recyclabilityEol": "Reciclabilitat EOL"
+    },
+    "csr": {
+      "title": "Customer Specific Requirements (IATF Annex B)",
+      "empty": "Sense CSR vinculats — afegir des d'administració",
+      "alarm": "⚠ ALARMA",
+      "severityMandatory": "Obligatori",
+      "severityStrong": "Fort",
+      "severityRecommended": "Recomanat",
+      "severityOptional": "Opcional",
+      "complianceCompliant": "Compleix",
+      "complianceNonCompliant": "No compleix",
+      "compliancePending": "Pendent de revisió",
+      "complianceExempt": "Exempt"
+    },
+    "interchange": {
+      "title": "Grups d'intercanviabilitat",
+      "empty": "Sense grups assignats",
+      "compatibilityScore": "Compatibilitat",
+      "viewGroup": "Veure grup"
     }
   },
   "concilioV27": {

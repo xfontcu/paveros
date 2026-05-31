@@ -1,0 +1,369 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-05-31T11:52:59.908034Z",
+  "database": "PaverBD",
+  "sections": [
+    {
+      "section": "slow_queries",
+      "top_20": [
+        {
+          "exec_count": 7774,
+          "total_ms": 155550926,
+          "avg_ms": 20009,
+          "logical_reads": 95750,
+          "query_preview": "WAITFOR (\n                    RECEIVE TOP(1)\n                        message_type_name,\n                        CAST(message_body AS XML) AS body\n                    FROM nexus.NexusEventQueue"
+        },
+        {
+          "exec_count": 8,
+          "total_ms": 1930,
+          "avg_ms": 241,
+          "logical_reads": 99,
+          "query_preview": "SELECT target_data\r\n\t\t\t\t\t\t\t\t\tFROM sys.dm_xe_session_targets xet WITH(nolock)\r\n\t\t\t\t\t\t\t\t\tJOIN sys.dm_xe_sessions xes WITH(nolock)\r\n\t\t\t\t\t\t\t\t\tON xes.address = xet.event_session_address\r\n\t\t\t\t\t\t\t\t\tWHERE xes"
+        },
+        {
+          "exec_count": 10,
+          "total_ms": 660,
+          "avg_ms": 66,
+          "logical_reads": 14110,
+          "query_preview": "SELECT COUNT(*) FROM sys.columns c JOIN sys.tables t ON c.object_id=t.object_id JOIN sys.schemas s ON s.schema_id=t.schema_id WHERE c.name='company_id' AND c.is_nullable=1 AND NOT EXISTS(SELECT 1 FROM"
+        },
+        {
+          "exec_count": 15,
+          "total_ms": 498,
+          "avg_ms": 33,
+          "logical_reads": 13350,
+          "query_preview": "select\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t@sumCountExecutions = sum(case when (execution_type = 0 or @accountAbortedFlag = 1) then count_executions else 0 end),\t\t\t\t@sumCountAborted = sum(case when execut"
+        },
+        {
+          "exec_count": 30,
+          "total_ms": 260,
+          "avg_ms": 8,
+          "logical_reads": 33464,
+          "query_preview": "SELECT ci.barcode_id, dc.position_code, dc.component_category,\n               d.die_number, ci.current_length_mm, dc.minimum_safe_length_mm,\n               dc.nominal_length_mm, ci.regrind_count, dc.m"
+        },
+        {
+          "exec_count": 10,
+          "total_ms": 53,
+          "avg_ms": 5,
+          "logical_reads": 3026,
+          "query_preview": "SELECT dc.id, dc.position_code, dc.revision_code, dc.component_category,\n               m.name AS material_name, c.name AS coating_name,\n               dc.nominal_length_mm, dc.minimum_safe_length_mm,"
+        },
+        {
+          "exec_count": 31,
+          "total_ms": 131,
+          "avg_ms": 4,
+          "logical_reads": 12199,
+          "query_preview": "SELECT sl.id, sl.component_def_id, sl.location_id, sl.current_quantity,\n               sl.reserved_quantity, sl.available_quantity,\n               dc.position_code, ISNULL(dc.min_stock_level, 0) AS mi"
+        },
+        {
+          "exec_count": 96,
+          "total_ms": 350,
+          "avg_ms": 3,
+          "logical_reads": 6603,
+          "query_preview": "INSERT INTO ai.messages (id, conversation_id, role, content, model_used, model_name,\n        tokens_prompt, tokens_response, tokens_used, external_message_id, created_at)\n    VALUES (@inserted_message"
+        },
+        {
+          "exec_count": 20,
+          "total_ms": 71,
+          "avg_ms": 3,
+          "logical_reads": 928,
+          "query_preview": "SELECT ci.barcode_id, dc.position_code, d.die_number,\n               ci.regrind_count, dc.max_regrind_cycles\n        FROM engineering.component_instances ci\n        JOIN engineering.die_components dc"
+        },
+        {
+          "exec_count": 11,
+          "total_ms": 41,
+          "avg_ms": 3,
+          "logical_reads": 1810,
+          "query_preview": "SELECT d.*, pt.name AS process_type_name, pt.code AS process_type_code,\n               pl.name AS press_line_name, pl.tonnage_tons,\n               (SELECT COUNT(*) FROM engineering.die_components dc W"
+        },
+        {
+          "exec_count": 12,
+          "total_ms": 31,
+          "avg_ms": 2,
+          "logical_reads": 209,
+          "query_preview": "INSERT INTO [dome_sentry].[object_registry] (schema_name, object_name, object_type, expected_hash)\n        VALUES (ISNULL(@schema_nm, 'dbo'), @obj_name, @obj_type, @hash)"
+        },
+        {
+          "exec_count": 12,
+          "total_ms": 27,
+          "avg_ms": 2,
+          "logical_reads": 85,
+          "query_preview": "IF NOT EXISTS (\n        SELECT 1 FROM [dome_sentry].[object_registry]\n        WHERE schema_name = ISNULL(@schema_nm, 'dbo') AND object_name = @obj_name AND object_type = @obj_type\n    )"
+        },
+        {
+          "exec_count": 96,
+          "total_ms": 233,
+          "avg_ms": 2,
+          "logical_reads": 7215,
+          "query_preview": "UPDATE ai.conversations\n       SET total_messages = total_messages + 1,\n           message_count = message_count + 1,\n           total_tokens = total_tokens + ISNULL(@tokens_prompt, 0) + ISNULL(@token"
+        },
+        {
+          "exec_count": 191,
+          "total_ms": 527,
+          "avg_ms": 2,
+          "logical_reads": 14764,
+          "query_preview": "UPDATE master.normalized_components\n       SET paver_internal_code = @new_code\n     WHERE id = @id AND paver_internal_code IS NULL"
+        },
+        {
+          "exec_count": 67,
+          "total_ms": 159,
+          "avg_ms": 2,
+          "logical_reads": 1160,
+          "query_preview": "SELECT ci.barcode_id, dc.position_code, d.die_number,\n               ci.regrind_count, dc.max_regrind_cycles\n        FROM engineering.component_instances ci\n        JOIN engineering.die_components dc"
+        },
+        {
+          "exec_count": 191,
+          "total_ms": 245,
+          "avg_ms": 1,
+          "logical_reads": 7160,
+          "query_preview": "UPDATE t SET modified_at = SYSUTCDATETIME()\n        FROM [master].[normalized_components] t\n        INNER JOIN inserted i ON i.id = t.id"
+        },
+        {
+          "exec_count": 96,
+          "total_ms": 102,
+          "avg_ms": 1,
+          "logical_reads": 3627,
+          "query_preview": "UPDATE t SET modified_at = SYSUTCDATETIME()\n        FROM [ai].[conversations] t\n        INNER JOIN inserted i ON i.id = t.id"
+        },
+        {
+          "exec_count": 1296,
+          "total_ms": 2450,
+          "avg_ms": 1,
+          "logical_reads": 4270,
+          "query_preview": "UPDATE TOP (@batch_size) ai.spoken_responses\n       SET status = 'synthesizing'\n    OUTPUT inserted.id, inserted.response_text, inserted.language, inserted.audio_format\n        INTO @dequeued\n    WHER"
+        },
+        {
+          "exec_count": 9,
+          "total_ms": 17,
+          "avg_ms": 1,
+          "logical_reads": 42,
+          "query_preview": "INSERT INTO rrhh.billetera_pgo (staff_id, tokens, concept, origin_table, origin_id, is_demo_data)\n    SELECT i.staff_id, 1, 'speech_response_ready', 'ai.spoken_responses', i.id, 1\n    FROM inserted i"
+        },
+        {
+          "exec_count": 7,
+          "total_ms": 11,
+          "avg_ms": 1,
+          "logical_reads": 1558,
+          "query_preview": "SELECT TOP 1 visi_file_hash\n           FROM engineering.visi_sync_log\n           WHERE visi_file_path = @P1\n           ORDER BY synced_at DESC"
+        }
+      ],
+      "status": "degraded"
+    },
+    {
+      "section": "missing_indexes",
+      "top_10": [
+        {
+          "avg_impact_pct": 88.19,
+          "uses": 5,
+          "table": "production_orders",
+          "equality_cols": "[is_active], [company_id]",
+          "inequality_cols": null,
+          "included_cols": "[is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 78.9,
+          "uses": 5,
+          "table": "lot_certificates",
+          "equality_cols": "[is_active]",
+          "inequality_cols": null,
+          "included_cols": "[company_id], [is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 38.6,
+          "uses": 10,
+          "table": "die_components",
+          "equality_cols": "[is_active]",
+          "inequality_cols": "[extraction_method]",
+          "included_cols": "[company_id], [is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 26.39,
+          "uses": 10,
+          "table": "die_components",
+          "equality_cols": "[is_active], [is_spare_part_effective]",
+          "inequality_cols": null,
+          "included_cols": "[component_category], [company_id], [mdct_subcategory], [is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 52.54,
+          "uses": 4,
+          "table": "manufacturing_orders",
+          "equality_cols": "[status], [is_active]",
+          "inequality_cols": "[modified_at]",
+          "included_cols": "[company_id], [is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 91.58,
+          "uses": 2,
+          "table": "messages",
+          "equality_cols": null,
+          "inequality_cols": "[model_name]",
+          "included_cols": null
+        },
+        {
+          "avg_impact_pct": 89.98,
+          "uses": 2,
+          "table": "sql_modules_pre_v383",
+          "equality_cols": null,
+          "inequality_cols": "[schema_name]",
+          "included_cols": null
+        },
+        {
+          "avg_impact_pct": 31.84,
+          "uses": 5,
+          "table": "die_components",
+          "equality_cols": "[is_active]",
+          "inequality_cols": null,
+          "included_cols": "[die_id], [position_code], [revision_code], [component_category], [material_id], [coating_id], [nominal_length_mm], [minimum_safe_length_mm], [unit_cost_eur], [min_stock_level], [company_id], [is_demo_data]"
+        },
+        {
+          "avg_impact_pct": 21.89,
+          "uses": 5,
+          "table": "die_components",
+          "equality_cols": "[is_demo_data]",
+          "inequality_cols": null,
+          "included_cols": "[company_id]"
+        },
+        {
+          "avg_impact_pct": 54.2,
+          "uses": 2,
+          "table": "manufacturing_orders",
+          "equality_cols": "[is_active]",
+          "inequality_cols": null,
+          "included_cols": "[die_id], [company_id], [is_demo_data]"
+        }
+      ],
+      "max_impact": 88.19,
+      "status": "degraded"
+    },
+    {
+      "section": "unused_indexes",
+      "candidates_to_drop": [
+        {
+          "table": "ai.spoken_responses",
+          "index": "ix_spoken_pending",
+          "type": "NONCLUSTERED",
+          "writes": 88727
+        },
+        {
+          "table": "dome_audit.audit_log",
+          "index": "IDX_audit_log_table_name",
+          "type": "NONCLUSTERED",
+          "writes": 41794
+        },
+        {
+          "table": "dome_audit.audit_log",
+          "index": "IDX_audit_log_timestamp",
+          "type": "NONCLUSTERED",
+          "writes": 41794
+        },
+        {
+          "table": "dome_audit.audit_log",
+          "index": "IDX_audit_log_company_id",
+          "type": "NONCLUSTERED",
+          "writes": 41794
+        },
+        {
+          "table": "ai.messages",
+          "index": "ix_msg_conv_date",
+          "type": "NONCLUSTERED",
+          "writes": 6728
+        },
+        {
+          "table": "ai.session_capture_state",
+          "index": "IX_session_capture_state_file_path",
+          "type": "NONCLUSTERED",
+          "writes": 1171
+        },
+        {
+          "table": "ai.audit_anomalies",
+          "index": "IX_audit_anomalies_verdict_detected",
+          "type": "NONCLUSTERED",
+          "writes": 270
+        },
+        {
+          "table": "ai.audit_anomalies",
+          "index": "IX_audit_anomalies_company_detected",
+          "type": "NONCLUSTERED",
+          "writes": 270
+        },
+        {
+          "table": "master.normalized_components",
+          "index": "UX_norm_comp_paver_internal_code",
+          "type": "NONCLUSTERED",
+          "writes": 191
+        }
+      ],
+      "count": 9,
+      "status": "degraded"
+    },
+    {
+      "section": "fragmentation",
+      "high_fragmentation": [
+        {
+          "table": "maintenance.documents",
+          "index": "PK__document__3213E83F7DA688C0",
+          "fragmentation_pct": 99.77324263038548,
+          "pages": 441
+        },
+        {
+          "table": "dbo.invariant_check_results",
+          "index": "IX_invariant_check_results_code_at",
+          "fragmentation_pct": 99.53703703703704,
+          "pages": 216
+        },
+        {
+          "table": "maintenance.work_order_operations",
+          "index": "pk_wo_operations",
+          "fragmentation_pct": 99.2,
+          "pages": 125
+        },
+        {
+          "table": "engineering.die_components",
+          "index": "pk_die_components",
+          "fragmentation_pct": 99.12280701754386,
+          "pages": 114
+        },
+        {
+          "table": "ai.messages",
+          "index": "UQ_ai_messages_external_message_id",
+          "fragmentation_pct": 98.96193771626297,
+          "pages": 289
+        },
+        {
+          "table": "ai.messages",
+          "index": "PK__messages__3213E83F7A5D44FE",
+          "fragmentation_pct": 98.92816419612315,
+          "pages": 4385
+        },
+        {
+          "table": "maintenance.phase_time_logs",
+          "index": "cx_phase_time_logs_rowid",
+          "fragmentation_pct": 96.37681159420289,
+          "pages": 138
+        },
+        {
+          "table": "dome_audit.audit_log",
+          "index": "IDX_audit_log_table_name",
+          "fragmentation_pct": 77.69328263624841,
+          "pages": 4734
+        },
+        {
+          "table": "engineering.die_components_History",
+          "index": "IX_engineering_die_components_History_created_at_part",
+          "fragmentation_pct": 70.87378640776699,
+          "pages": 103
+        },
+        {
+          "table": "engineering.die_components_History",
+          "index": "ix_die_components_History",
+          "fragmentation_pct": 30.44982698961938,
+          "pages": 289
+        }
+      ],
+      "count": 10,
+      "status": "degraded"
+    }
+  ],
+  "verdict": "degraded"
+}

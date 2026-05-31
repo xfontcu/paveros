@@ -1,43 +1,322 @@
 
-08:54:32  ====================================================
-08:54:32  apply_bd_perfecta.ps1 — Director Xavier Fontcuberta
-08:54:32  Mode: DRY-RUN
-08:54:32  Server: localhost / Database: PaverBD
-08:54:32  ====================================================
-08:54:32  
-08:54:32  --- PRE-FLIGHT ---
-08:54:32  [OK] V598_analytics_views_invariants.sql
-08:54:32  [OK] V599_dies_stamping_material_fk.sql
-08:54:32  [OK] V600_material_coating_compatibility_matrix.sql
-08:54:32  [OK] V601_federated_iocs_schema_stub.sql
-08:54:32  [OK] V602_cosign_drills_schema.sql
-08:54:32  [OK] V603_mesh_topology_telemetry_schema.sql
-08:54:32  [OK] V604_indexes_optimization.sql
-08:54:32  [OK] V605_sidebar_items_enjambre_metrics.sql
-08:54:32  
-08:54:32  --- VERIFY PRE-APPLY (sintaxis SQL) ---
-08:54:33  Validando 8 migraciones V598-V605 (read-only sin BD)...
-08:54:33  
-08:54:33  [WARN] V598_analytics_views_invariants.sql: 1 warnings À 6 checks pass
-08:54:33    - BEGIN_END_IMBALANCE (10 vs 23)
-08:54:33  [ OK ] V599_dies_stamping_material_fk.sql: 6 checks pass
-08:54:33  [ OK ] V600_material_coating_compatibility_matrix.sql: 6 checks pass
-08:54:33  [ OK ] V601_federated_iocs_schema_stub.sql: 6 checks pass
-08:54:33  [ OK ] V602_cosign_drills_schema.sql: 6 checks pass
-08:54:33  [ OK ] V603_mesh_topology_telemetry_schema.sql: 6 checks pass
-08:54:33  [ OK ] V604_indexes_optimization.sql: 6 checks pass
-08:54:33  [ OK ] V605_sidebar_items_enjambre_metrics.sql: 6 checks pass
-08:54:33  
-08:54:33  ============================================================
-08:54:33  Total migraciones: 8
-08:54:33  Total issues:      0
-08:54:33  Total warnings:    1
-08:54:33  ============================================================
-08:54:33  
-08:54:33  Verdict: READY_TO_APPLY
-08:54:33  Report: F:\PaverOS\audits\2026-05-31-verify-pre-apply.json
-08:54:33  [OK] Pre-apply verification: READY_TO_APPLY
-08:54:33  
-08:54:33  DRY-RUN: archivos validados + pre-apply OK.
-08:54:33  Usar -ConfirmApply para ejecutar apply real.
-08:54:33  Estimación apply: ~30 min.
+13:50:09  ====================================================
+13:50:09  apply_bd_perfecta.ps1 — Director Xavier Fontcuberta
+13:50:09  Mode: APPLY
+13:50:09  Server: localhost / Database: PaverBD
+13:50:09  ====================================================
+13:50:09  
+13:50:09  --- PRE-FLIGHT ---
+13:50:09  [OK] V598_analytics_views_invariants.sql
+13:50:09  [OK] V599_dies_stamping_material_fk.sql
+13:50:09  [OK] V600_material_coating_compatibility_matrix.sql
+13:50:09  [OK] V601_federated_iocs_schema_stub.sql
+13:50:09  [OK] V602_cosign_drills_schema.sql
+13:50:09  [OK] V603_mesh_topology_telemetry_schema.sql
+13:50:09  [OK] V604_indexes_optimization.sql
+13:50:09  [OK] V605_sidebar_items_enjambre_metrics.sql
+13:50:09  [OK] V606_master_mdct_component_types.sql
+13:50:09  [OK] V607_die_component_attachments.sql
+13:50:09  [OK] V608_seed_visi_normalized_suppliers.sql
+13:50:09  [OK] V609_paver_internal_code_normalized.sql
+13:50:09  
+13:50:09  --- VERIFY PRE-APPLY (sintaxis SQL) ---
+13:50:09  Validando 12 migraciones V598-V609 (read-only sin BD)...
+13:50:09  
+13:50:09  [WARN] V598_analytics_views_invariants.sql: 1 warnings � 6 checks pass
+13:50:09    - BEGIN_END_IMBALANCE (10 vs 23)
+13:50:09  [ OK ] V599_dies_stamping_material_fk.sql: 6 checks pass
+13:50:09  [ OK ] V600_material_coating_compatibility_matrix.sql: 6 checks pass
+13:50:09  [ OK ] V601_federated_iocs_schema_stub.sql: 6 checks pass
+13:50:09  [ OK ] V602_cosign_drills_schema.sql: 6 checks pass
+13:50:09  [ OK ] V603_mesh_topology_telemetry_schema.sql: 6 checks pass
+13:50:09  [ OK ] V604_indexes_optimization.sql: 6 checks pass
+13:50:09  [ OK ] V605_sidebar_items_enjambre_metrics.sql: 6 checks pass
+13:50:09  [ OK ] V606_master_mdct_component_types.sql: 5 checks pass
+13:50:09  [ OK ] V607_die_component_attachments.sql: 5 checks pass
+13:50:09  [ OK ] V608_seed_visi_normalized_suppliers.sql: 5 checks pass
+13:50:09  [ OK ] V609_paver_internal_code_normalized.sql: 5 checks pass
+13:50:09  
+13:50:09  ============================================================
+13:50:09  Total migraciones: 12
+13:50:09  Total issues:      0
+13:50:09  Total warnings:    1
+13:50:09  ============================================================
+13:50:09  
+13:50:09  Verdict: READY_TO_APPLY
+13:50:09  Report: F:\PaverOS\audits\2026-05-31-verify-pre-apply.json
+13:50:09  [OK] Pre-apply verification: READY_TO_APPLY
+13:50:09  
+13:50:09  --- BACKUP PRE-CAMBIO ---
+13:52:36  10por ciento procesado.
+13:52:36  20por ciento procesado.
+13:52:36  30por ciento procesado.
+13:52:36  40por ciento procesado.
+13:52:36  50por ciento procesado.
+13:52:36  60por ciento procesado.
+13:52:36  70por ciento procesado.
+13:52:36  80por ciento procesado.
+13:52:36  90por ciento procesado.
+13:52:36  100por ciento procesado.
+13:52:36  Se han procesado 263320 páginas para la base de datos 'PaverBD', archivo 'PaverBD_v27' en el archivo 1.
+13:52:36  Se han procesado 24 páginas para la base de datos 'PaverBD', archivo 'PaverBD_Telemetry' en el archivo 1.
+13:52:36  Se han procesado 16 páginas para la base de datos 'PaverBD', archivo 'PaverBD_Analytics' en el archivo 1.
+13:52:36  Se han procesado 200 páginas para la base de datos 'PaverBD', archivo 'PaverBD_AI' en el archivo 1.
+13:52:36  Se han procesado 176304 páginas para la base de datos 'PaverBD', archivo 'PaverBD_Archive' en el archivo 1.
+13:52:36  Se han procesado 112 páginas para la base de datos 'PaverBD', archivo 'PaverBD_Governance' en el archivo 1.
+13:52:36  Se han procesado 104 páginas para la base de datos 'PaverBD', archivo 'PaverBD_Nexus' en el archivo 1.
+13:52:36  Se han procesado 1 páginas para la base de datos 'PaverBD', archivo 'PaverBD_v27_log' en el archivo 1.
+13:52:36  BACKUP DATABASE procesó correctamente 440081 páginas en 145.635 segundos (23.607 MB/s).
+13:52:36  [OK] Backup: F:\PaverOS\database\backups\pre_V598_V609_2026-05-31.bak
+13:52:36  
+13:52:36  --- SHRINKFILE log 20 GB → 1 GB ---
+13:52:38  No se puede reducir el archivo de registro 2 (PaverBD_v27_log) porque el archivo de registro lógico ubicado al final del archivo está en uso.
+13:52:38  DbId   FileId      CurrentSize MinimumSize UsedPages   EstimatedPages
+13:52:38  ------ ----------- ----------- ----------- ----------- --------------
+13:52:38       5           2      263168        1024      263168           1024
+13:52:38  
+13:52:38  (1 filas afectadas)
+13:52:38  Ejecución de DBCC completada. Si hay mensajes de error, consulte al administrador del sistema.
+13:52:38  [OK] SHRINKFILE completado
+13:52:38  
+13:52:38  --- APPLY SECUENCIAL V598-V609 ---
+13:52:38  
+13:52:38  [Applying] V598_analytics_views_invariants.sql
+13:52:38  Mensaje 547, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 5
+13:52:38  Instrucción INSERT en conflicto con la restricción CHECK 'CK_business_invariants_category'. El conflicto ha aparecido en la base de datos 'PaverBD', tabla 'dbo.business_invariants', column 'category'.
+13:52:38  Se terminó la instrucción.
+13:52:38  [OK] V598_analytics_views_invariants.sql applied
+13:52:38  
+13:52:38  [Applying] V599_dies_stamping_material_fk.sql
+13:52:39  PK stamping_material_library detected: id
+13:52:39  V599 â€” engineering.dies.stamping_material_id UNIQUEIDENTIFIER aÃ±adida.
+13:52:39  V599 â€” FK_dies_stamping_material creado (NOCHECK).
+13:52:39  V599 â€” FK promovida a CHECKED (trusted).
+13:52:39  V599 â€” INV-DIE-STAMPED-MATERIAL registrada.
+13:52:40  V599 â€” Material estampado FK + invariante aplicado.
+13:52:40  [OK] V599_dies_stamping_material_fk.sql applied
+13:52:40  
+13:52:40  [Applying] V600_material_coating_compatibility_matrix.sql
+13:52:40  V600 â€” engineering.material_coating_compatibility creada.
+13:52:40  V600 â€” seed inicial 27 combinaciones recomendadas insertadas.
+13:52:40  V600 â€” Matriz compatibilidad material Ã— coating creada (seed 27 combinaciones).
+13:52:40  [OK] V600_material_coating_compatibility_matrix.sql applied
+13:52:40  
+13:52:40  [Applying] V601_federated_iocs_schema_stub.sql
+13:52:40  V601 â€” ai.federated_uploads creada.
+13:52:40  V601 â€” ai.federated_aggregated_models creada.
+13:52:40  Advertencia: la máxima longitud de clave para un índice no agrupado es de 1700 bytes. El índice 'IX_iocs_type_value' tiene una longitud máxima de 4100 bytes. Para algunas combinaciones de valores grandes, la operación de inserción o actualización no funcionará correctamente.
+13:52:40  V601 â€” compliance.iocs creada.
+13:52:40  Mensaje 547, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 6
+13:52:40  Instrucción INSERT en conflicto con la restricción CHECK 'CK_business_invariants_category'. El conflicto ha aparecido en la base de datos 'PaverBD', tabla 'dbo.business_invariants', column 'category'.
+13:52:40  Se terminó la instrucción.
+13:52:40  [OK] V601_federated_iocs_schema_stub.sql applied
+13:52:40  
+13:52:40  [Applying] V602_cosign_drills_schema.sql
+13:52:40  V602 â€” security.cryptographic_keys creada.
+13:52:40  V602 â€” compliance.dr_drills creada.
+13:52:41  V602 â€” security.cryptographic_keys + compliance.dr_drills aplicado.
+13:52:41  [OK] V602_cosign_drills_schema.sql applied
+13:52:41  
+13:52:41  [Applying] V603_mesh_topology_telemetry_schema.sql
+13:52:41  V603 â€” mesh.peer_topology creada.
+13:52:41  V603 â€” mesh.telemetry_inverse_buffer creada.
+13:52:41  Mensaje 547, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 6
+13:52:41  Instrucción INSERT en conflicto con la restricción CHECK 'CK_business_invariants_category'. El conflicto ha aparecido en la base de datos 'PaverBD', tabla 'dbo.business_invariants', column 'category'.
+13:52:41  Se terminó la instrucción.
+13:52:41  [OK] V603_mesh_topology_telemetry_schema.sql applied
+13:52:41  
+13:52:41  [Applying] V604_indexes_optimization.sql
+13:52:41  Mensaje 1911, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 7
+13:52:41  El nombre de columna 'timestamp' no existe en la vista o tabla de destino.
+13:52:41  [OK] V604_indexes_optimization.sql applied
+13:52:41  
+13:52:41  [Applying] V605_sidebar_items_enjambre_metrics.sql
+13:52:41  V605 â€” sidebar entry /enjambre aÃ±adida.
+13:52:41  V605 â€” sidebar entry /system/metrics aÃ±adida.
+13:52:42  V605 â€” sidebar entry /my/biometric-credentials aÃ±adida.
+13:52:42  Mensaje 547, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 5
+13:52:42  Instrucción INSERT en conflicto con la restricción CHECK 'CK_business_invariants_category'. El conflicto ha aparecido en la base de datos 'PaverBD', tabla 'dbo.business_invariants', column 'category'.
+13:52:42  Se terminó la instrucción.
+13:52:42  [OK] V605_sidebar_items_enjambre_metrics.sql applied
+13:52:42  
+13:52:42  [Applying] V606_master_mdct_component_types.sql
+13:52:42  â•â•â•â• V606 START 2026-05-31 11:52:42.0934029 â•â•â•â•
+13:52:42    [F2] master.mdct_component_types creada
+13:52:42  Mensaje 156, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 39
+13:52:42  Sintaxis incorrecta cerca de la palabra clave 'SELECT'.
+13:52:42  Mensaje 156, Nivel 15, Estado 1, Servidor PAVER-TEC-6, Línea 43
+13:52:42  Sintaxis incorrecta cerca de la palabra clave 'WHEN'.
+13:52:42  [OK] V606_master_mdct_component_types.sql applied
+13:52:42  
+13:52:42  [Applying] V607_die_component_attachments.sql
+13:52:42  Se cambió el contexto de la base de datos a 'PaverBD'.
+13:52:42  â•â•â•â• V607 START 2026-05-31 11:52:42.2508828 â•â•â•â•
+13:52:42    [F1] engineering.die_component_attachments creada
+13:52:42    [F2] IX_dca_component_type_current creado
+13:52:42    [F2] IX_dca_company_type creado
+13:52:42    [F2] IX_dca_sha256 creado
+13:52:42    [F3] UX_die_component_attachments_current creado
+13:52:42    [F4] sp_rls_die_component_attachments creada y activada
+13:52:42  Mensaje 207, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Procedimiento TR_dca_audit, Línea 18
+13:52:42  El nombre de columna 'id' no es válido.
+13:52:42  Mensaje 207, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Procedimiento TR_dca_audit, Línea 19
+13:52:42  El nombre de columna 'payload_json' no es válido.
+13:52:42  [OK] V607_die_component_attachments.sql applied
+13:52:42  
+13:52:42  [Applying] V608_seed_visi_normalized_suppliers.sql
+13:52:42  â•â•â•â• V608 START 2026-05-31 11:52:42.7063732 â•â•â•â•
+13:52:42    [F1] master.suppliers.country_iso2 aÃ±adida
+13:52:42    [F1] master.suppliers.website_url aÃ±adida
+13:52:42    [F1] master.suppliers.is_visi_catalog aÃ±adida
+13:52:42    [F1] master.suppliers.sector_focus aÃ±adida
+13:52:42    [F1] master.suppliers.tier aÃ±adida
+13:52:42  Mensaje 207, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 44
+13:52:42  El nombre de columna 'supplier_name' no es válido.
+13:52:42  [OK] V608_seed_visi_normalized_suppliers.sql applied
+13:52:42  
+13:52:42  [Applying] V609_paver_internal_code_normalized.sql
+13:52:43  â•â•â•â• V609 START 2026-05-31 11:52:43.0414954 â•â•â•â•
+13:52:43    [F1] master.normalized_components.paver_internal_code aÃ±adida
+13:52:43    [F1] UX_norm_comp_paver_internal_code (filtered) creado
+13:52:43    [F2] master.paver_internal_code_counter creada + 3 prefijos sembrados
+13:52:43    [F3] sp engineering.fn_next_paver_internal_code creado
+13:52:44    [F4] Backfill: 191 filas asignadas PAV-N-NNNNNN
+13:52:44  Mensaje 547, Nivel 16, Estado 1, Servidor PAVER-TEC-6, Línea 5
+13:52:44  Instrucción INSERT en conflicto con la restricción CHECK 'CK_business_invariants_category'. El conflicto ha aparecido en la base de datos 'PaverBD', tabla 'dbo.business_invariants', column 'category'.
+13:52:44  [OK] V609_paver_internal_code_normalized.sql applied
+13:52:44  
+13:52:44  --- VERIFY COMPREHENSIVE ---
+13:52:44  [Run] verify_all_invariants.py
+13:52:59  [Running] invariantes...
+13:52:59  [Running] fk...
+13:52:59  [Running] smart_code...
+13:52:59  [Running] rls...
+13:52:59  [Running] audit_chain...
+13:52:59  [Running] is_demo...
+13:52:59  [Running] indexes...
+13:52:59  
+13:52:59  ============================================================
+13:52:59  VERDICT: UNKNOWN
+13:52:59  ============================================================
+13:52:59    [N/A       ] business_invariants
+13:52:59    [healthy   ] fk_trust
+13:52:59    [N/A       ] smart_code_mdct
+13:52:59    [N/A       ] rls_coverage
+13:52:59    [N/A       ] audit_chain
+13:52:59    [healthy   ] is_demo_trigger
+13:52:59    [N/A       ] missing_indexes
+13:52:59  
+13:52:59  Report: F:\PaverOS\audits\2026-05-31-verify-all-invariants.json
+13:52:59  SHA-256: 3b7595b3de88ebe0b5dc64df92a14dc2...
+13:52:59  [Run] audit_query_performance.py
+13:53:09  [Running] slow...
+13:53:09  [Running] missing...
+13:53:09  [Running] unused...
+13:53:09  [Running] frag...
+13:53:09  
+13:53:09  ============================================================
+13:53:09  VERDICT: DEGRADED
+13:53:09    [degraded  ] slow_queries
+13:53:09    [degraded  ] missing_indexes
+13:53:09    [degraded  ] unused_indexes
+13:53:09    [degraded  ] fragmentation
+13:53:09  
+13:53:09  Report: F:\PaverOS\audits\2026-05-31-bd-performance-audit.json
+13:53:09  SHA-256: 346f9c61e1279f72738e1623525c050b...
+13:53:09  [Run] tests sesión subset
+13:53:42  ...............................................                          [100%]
+13:53:42  ============================== warnings summary ===============================
+13:53:42  app\schemas\base_schemas.py:65
+13:53:42    F:\PaverOS\backend\app\schemas\base_schemas.py:65: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("id", pre=True, always=True)
+13:53:42  
+13:53:42  C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_config.py:291: 265 warnings
+13:53:42    C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_config.py:291: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+13:53:42  
+13:53:42  C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_generate_schema.py:312: 23 warnings
+13:53:42    C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_generate_schema.py:312: PydanticDeprecatedSince20: `json_encoders` is deprecated. See https://docs.pydantic.dev/2.9/concepts/serialization/#custom-serializers for alternatives. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      warnings.warn(
+13:53:42  
+13:53:42  app\schemas\base_schemas.py:113
+13:53:42    F:\PaverOS\backend\app\schemas\base_schemas.py:113: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("company_id", pre=True)
+13:53:42  
+13:53:42  app\schemas\base_schemas.py:157
+13:53:42    F:\PaverOS\backend\app\schemas\base_schemas.py:157: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("created_at", "modified_at", "deleted_at", pre=True)
+13:53:42  
+13:53:42  app\schemas\base_schemas.py:219
+13:53:42    F:\PaverOS\backend\app\schemas\base_schemas.py:219: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("created_by", "modified_by", "deleted_by")
+13:53:42  
+13:53:42  app\schemas\base_schemas.py:297
+13:53:42    F:\PaverOS\backend\app\schemas\base_schemas.py:297: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("total_pages", pre=False, always=True)
+13:53:42  
+13:53:42  C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\fields.py:801
+13:53:42    C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\fields.py:801: PydanticDeprecatedSince20: `max_items` is deprecated and will be removed, use `max_length` instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      warn('`max_items` is deprecated and will be removed, use `max_length` instead', DeprecationWarning)
+13:53:42  
+13:53:42  app\schemas\gap5_schemas.py:64
+13:53:42    F:\PaverOS\backend\app\schemas\gap5_schemas.py:64: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('valor_nuevo')
+13:53:42  
+13:53:42  app\schemas\gap5_schemas.py:71
+13:53:42    F:\PaverOS\backend\app\schemas\gap5_schemas.py:71: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('valor_anterior')
+13:53:42  
+13:53:42  app\schemas\gap5_schemas.py:96
+13:53:42    F:\PaverOS\backend\app\schemas\gap5_schemas.py:96: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('escalacion_emails')
+13:53:42  
+13:53:42  app\schemas\gap9_schemas.py:72
+13:53:42    F:\PaverOS\backend\app\schemas\gap9_schemas.py:72: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('cert_expiry')
+13:53:42  
+13:53:42  app\schemas\gap4_schemas.py:61
+13:53:42    F:\PaverOS\backend\app\schemas\gap4_schemas.py:61: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('weight_quality', 'weight_on_time', 'weight_price', 'weight_compliance')
+13:53:42  
+13:53:42  app\schemas\gap4_schemas.py:67
+13:53:42    F:\PaverOS\backend\app\schemas\gap4_schemas.py:67: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('weight_compliance', pre=False, always=True)
+13:53:42  
+13:53:42  app\schemas\gap4_schemas.py:117
+13:53:42    F:\PaverOS\backend\app\schemas\gap4_schemas.py:117: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('escalation_emails')
+13:53:42  
+13:53:42  app\schemas\gap1_schemas.py:60
+13:53:42    F:\PaverOS\backend\app\schemas\gap1_schemas.py:60: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator("end_date")
+13:53:42  
+13:53:42  app\schemas\gap11_schemas.py:86
+13:53:42    F:\PaverOS\backend\app\schemas\gap11_schemas.py:86: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('actual_output_units')
+13:53:42  
+13:53:42  app\schemas\gap11_schemas.py:92
+13:53:42    F:\PaverOS\backend\app\schemas\gap11_schemas.py:92: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+13:53:42      @validator('good_output_units')
+13:53:42  
+13:53:42  C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_fields.py:132
+13:53:42    C:\Users\xfontcuberta\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\pydantic\_internal\_fields.py:132: UserWarning: Field "model_used" in SpeakRequest has conflict with protected namespace "model_".
+13:53:42    
+13:53:42    You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+13:53:42      warnings.warn(
+13:53:42  
+13:53:42  -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13:53:42  47 passed, 305 warnings in 16.28s
+13:53:44  
+13:53:44  ====================================================
+13:53:44  APPLY BD PERFECTA COMPLETE
+13:53:44  Files applied: 12 migrations
+13:53:44  Backup: F:\PaverOS\database\backups\pre_V598_V609_2026-05-31.bak
+13:53:44  Verify reports: audits/2026-05-31-verify-all-invariants.json + 2026-05-31-bd-performance-audit.json
+13:53:44  Log: F:\PaverOS\audits\2026-05-31-apply-bd-perfecta-log.txt
+13:53:44  ====================================================
+13:53:44  
+13:53:44  Director siguiente paso:
+13:53:44    1. Revisar verify_all_invariants verdict (esperado: healthy)
+13:53:44    2. Revisar audit_query_performance verdict
+13:53:44    3. Si todo OK → firmar BD PERFECTA + evidence pack
+13:53:44    4. Si degraded → investigar sección que falla + decisión continuar/rollback
