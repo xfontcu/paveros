@@ -71,6 +71,8 @@ ADR-NNNN-titulo-corto-en-kebab-case.md
 | [ADR-032](ADR-032-metricas-bd-level-grafana.md) | Métricas BD-Level Grafana + Prometheus + Loki | 2026-05-30 | SEC-F2-01 |
 | [ADR-033](ADR-033-owasp-a1-a10-dr-drill.md) | OWASP A1-A10 + DR drill mensual live | 2026-05-30 | SEC-F2-02 |
 | [ADR-034](ADR-034-rls-load-test-plan.md) | RLS Load Test Plan 1K req/s × 10 tenants | 2026-05-30 | SEC-F1-01 |
+| [ADR-036](ADR-036-mesh-federated-learning-bidirectional.md) | ⭐ Mesh + Federated Learning + IoC propagation (DIRECTIVA permanente Director) | 2026-05-30 | ADR-025 enjambre objetivo |
+| [ADR-037](ADR-037-bd-perfecta-consolidacion-2026-05-31.md) | ⭐ BD Perfecta Consolidación (DIRECTIVA Director 2026-05-31) | 2026-05-31 | ADR-008 + 8 criterios verificables |
 
 ### ADRs archivados (`ARCHIVED-`)
 
