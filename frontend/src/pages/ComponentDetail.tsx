@@ -25,6 +25,7 @@ import { Card } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { EntityImageHero } from '../components/ui/EntityImageHero'
 import { MdctCodificationPanel } from '../components/ui/MdctCodificationPanel'
+import ComponentAttachmentsPanel from '../components/ComponentAttachmentsPanel'
 import clsx from 'clsx'
 
 interface Row { label: string; value: unknown; mono?: boolean; badge?: 'green' | 'red' | 'yellow' | 'gray' | 'blue' }
@@ -319,6 +320,11 @@ export default function ComponentDetail() {
               mdctSubcategory={comp.mdct_subcategory}
               lotId={comp.lot_id}
             />
+
+            {/* Documentación técnica IATF §8.3.5.2 — plano + VISI + STEP (Director 2026-05-31) */}
+            {comp.id && (
+              <ComponentAttachmentsPanel componentId={String(comp.id)} />
+            )}
           </div>
         </div>
 

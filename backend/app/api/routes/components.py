@@ -8,8 +8,9 @@ from datetime import datetime
 from typing import Optional
 from decimal import Decimal
 from uuid import UUID, uuid4
+from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from app.config import settings
 from app.database import Database, get_db
@@ -1316,3 +1317,367 @@ def delete_regrind(
     )
 
     return {"message": "Rectificado eliminado"}
+
+
+# ─── Attachments (plano/VISI/STEP) — V607 engineering.die_component_attachments ─
+
+_ATTACHMENT_ALLOWED_TYPES = {"drawing", "visi", "step"}
+
+_ATTACHMENT_ALLOWED_EXT: dict[str, set[str]] = {
+    "drawing": {".pdf", ".dwg", ".dxf"},
+    "visi":    {".wkf"},
+    "step":    {".step", ".stp"},
+}
+
+_ATTACHMENT_MIME: dict[str, str] = {
+    ".pdf":  "application/pdf",
+    ".dwg":  "application/acad",
+    ".dxf":  "application/dxf",
+    ".wkf":  "application/octet-stream",
+    ".step": "application/step",
+    ".stp":  "application/step",
+}
+
+# Límite por defecto: 50 MB (independiente del MAX_UPLOAD_SIZE_MB global de 500 MB)
+_ATTACHMENT_MAX_BYTES: int = 50 * 1024 * 1024
+
+
+def _attachment_storage_dir(component_id: UUID, attachment_type: str) -> Path:
+    """Devuelve el directorio de almacenamiento para attachments de un componente."""
+    return Path(settings.STORAGE_ROOT) / "components" / str(component_id) / attachment_type
+
+
+def _audit_attachment(db: Database, table_op: str, record_id: str, current_user: dict, note: str) -> None:
+    """Inserta entry en dbo.audit_ledger (mismo patrón que regrinds y 3d-models)."""
+    try:
+        db.execute_non_query(
+            """INSERT INTO dbo.audit_ledger
+                   (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            [
+                "die_component_attachments", "engineering", table_op, record_id,
+                current_user.get("email", "system"),
+                current_user.get("staff_id"),
+                note,
+            ],
+        )
+    except Exception:
+        # Audit nunca debe hacer fallar la operación principal
+        _logger.warning("audit_ledger INSERT falló para record_id=%s op=%s", record_id, table_op)
+
+
+@router.post("/{component_id}/attachments", status_code=201)
+@catch_api_errors
+async def upload_attachment(
+    component_id: UUID,
+    attachment_type: str = Form(..., description="Tipo: drawing | visi | step"),
+    file: UploadFile = File(...),
+    notes: Optional[str] = Form(None),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Subir attachment (plano/VISI/STEP) a un componente de troquel.
+
+    Reglas:
+    - Valida que component_id existe (RLS implícito vía require_permission).
+    - Valida attachment_type ∈ {drawing, visi, step}.
+    - Valida extensión de fichero según tipo.
+    - Límite 50 MB por fichero.
+    - SHA-256 calculado en backend; nunca se confía en el cliente.
+    - Marcamos versión anterior is_current=0 antes de insertar la nueva.
+    - Guarda en F:/PaverOS/storage/components/{id}/{type}/v{N}_{sha8}.{ext}
+    - Registra en dbo.audit_ledger.
+
+    Response 201: {id, version, sha256_hash, file_size_bytes, storage_path}
+    """
+    # 1. Validar attachment_type
+    attachment_type = attachment_type.strip().lower()
+    if attachment_type not in _ATTACHMENT_ALLOWED_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"attachment_type inválido: '{attachment_type}'. "
+                   f"Valores permitidos: {sorted(_ATTACHMENT_ALLOWED_TYPES)}",
+        )
+
+    # 2. Verificar componente existe (antes de procesar bytes — evita trabajo inútil)
+    comp = db.execute_query(
+        "SELECT id, company_id FROM engineering.die_components WHERE id = ? AND is_active = 1",
+        [str(component_id)],
+    )
+    if not comp:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    company_id = comp[0]["company_id"]
+
+    # 3. Validar extensión — sin path traversal (os.path.basename sobre el filename)
+    raw_filename = os.path.basename(file.filename or "unnamed")
+    _, ext = os.path.splitext(raw_filename)
+    ext = ext.lower()
+
+    allowed_exts = _ATTACHMENT_ALLOWED_EXT[attachment_type]
+    if ext not in allowed_exts:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Extensión '{ext}' no permitida para tipo '{attachment_type}'. "
+                   f"Permitidas: {sorted(allowed_exts)}",
+        )
+
+    # 4. Leer contenido y validar tamaño
+    content = await file.read()
+    file_size = len(content)
+    if file_size > _ATTACHMENT_MAX_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Fichero demasiado grande: {file_size / (1024 * 1024):.1f} MB. "
+                f"Máximo permitido: {_ATTACHMENT_MAX_BYTES // (1024 * 1024)} MB."
+            ),
+        )
+    if file_size == 0:
+        raise HTTPException(status_code=400, detail="El fichero está vacío.")
+
+    # 5. SHA-256
+    sha256_hash = hashlib.sha256(content).hexdigest()
+
+    # 6. Calcular siguiente version
+    last_ver = db.execute_scalar(
+        """SELECT ISNULL(MAX(version), 0)
+           FROM engineering.die_component_attachments
+           WHERE die_component_id = ? AND attachment_type = ? AND is_active = 1""",
+        [str(component_id), attachment_type],
+    ) or 0
+    new_version = int(last_ver) + 1
+
+    # 7. Construir storage_path — pathlib cross-platform, sin path traversal
+    safe_ext = ext.lstrip(".")
+    disk_filename = f"v{new_version}_{sha256_hash[:8]}.{safe_ext}"
+    storage_dir = _attachment_storage_dir(component_id, attachment_type)
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    full_path = storage_dir / disk_filename
+    # storage_path relativo guardado en BD (STORAGE_ROOT es la raíz absoluta)
+    storage_path_rel = str(
+        Path("components") / str(component_id) / attachment_type / disk_filename
+    )
+
+    # 8. Escribir fichero a disco
+    try:
+        with open(full_path, "wb") as fh:
+            fh.write(content)
+    except OSError as exc:
+        _logger.error("Error escribiendo attachment a disco: %s", exc)
+        raise HTTPException(
+            status_code=503,
+            detail=f"Error de escritura en storage: {exc}",
+        )
+
+    mime_type = _ATTACHMENT_MIME.get(ext, "application/octet-stream")
+
+    # 9. Marcar versión anterior is_current=0 (para este componente+tipo)
+    db.execute_non_query(
+        """UPDATE engineering.die_component_attachments
+              SET is_current = 0, modified_at = SYSDATETIME()
+            WHERE die_component_id = ? AND attachment_type = ? AND is_current = 1 AND is_active = 1""",
+        [str(component_id), attachment_type],
+    )
+
+    # 10. INSERT registro en BD
+    result = db.execute_query(
+        """DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+           INSERT INTO engineering.die_component_attachments
+               (company_id, die_component_id, attachment_type,
+                file_name, file_ext, file_size_bytes, sha256_hash,
+                mime_type, storage_path, version, is_current,
+                uploaded_by, notes)
+           OUTPUT INSERTED.id INTO @tmp
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?);
+           SELECT id FROM @tmp;""",
+        [
+            str(company_id), str(component_id), attachment_type,
+            raw_filename, ext, file_size, sha256_hash,
+            mime_type, storage_path_rel, new_version,
+            current_user["staff_id"], notes,
+        ],
+    )
+    new_id = result[0]["id"]
+
+    _logger.info(
+        "Attachment subido: %s tipo=%s v%d sha=%s componente=%s (%d bytes)",
+        raw_filename, attachment_type, new_version, sha256_hash[:8], component_id, file_size,
+    )
+
+    # 11. Audit
+    _audit_attachment(
+        db, "CREATE", str(new_id), current_user,
+        f"Attachment {attachment_type} v{new_version} subido: {raw_filename} ({file_size} bytes)",
+    )
+
+    return {
+        "id": new_id,
+        "version": new_version,
+        "sha256_hash": sha256_hash,
+        "file_size_bytes": file_size,
+        "storage_path": storage_path_rel,
+    }
+
+
+@router.get("/{component_id}/attachments")
+@catch_api_errors
+def list_attachments(
+    component_id: UUID,
+    current_only: bool = Query(True, description="Si True, devuelve solo is_current=1 por cada tipo"),
+    attachment_type: Optional[str] = Query(None, description="Filtrar por tipo: drawing|visi|step"),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar attachments de un componente de troquel.
+
+    Por defecto devuelve solo la versión vigente (is_current=1) de cada tipo.
+    Con current_only=false devuelve el historial completo de versiones.
+    """
+    # Verificar componente
+    comp = db.execute_query(
+        "SELECT id FROM engineering.die_components WHERE id = ? AND is_active = 1",
+        [str(component_id)],
+    )
+    if not comp:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    conditions = [
+        "a.die_component_id = ?",
+        "a.is_active = 1",
+    ]
+    params: list = [str(component_id)]
+
+    if current_only:
+        conditions.append("a.is_current = 1")
+
+    if attachment_type:
+        attachment_type_clean = attachment_type.strip().lower()
+        if attachment_type_clean not in _ATTACHMENT_ALLOWED_TYPES:
+            raise HTTPException(
+                status_code=400,
+                detail=f"attachment_type inválido: '{attachment_type_clean}'. "
+                       f"Valores permitidos: {sorted(_ATTACHMENT_ALLOWED_TYPES)}",
+            )
+        conditions.append("a.attachment_type = ?")
+        params.append(attachment_type_clean)
+
+    where = " AND ".join(conditions)
+    sql = (
+        f"SELECT a.id, a.attachment_type, a.file_name, a.version, a.is_current,"
+        f"       a.sha256_hash, a.file_size_bytes, a.mime_type,"
+        f"       a.uploaded_at, a.uploaded_by, a.notes,"
+        f"       CONCAT(s.first_name, ' ', s.last_name) AS uploaded_by_name"
+        f" FROM engineering.die_component_attachments a"
+        f" LEFT JOIN box00_adn.staff s ON s.id = a.uploaded_by"
+        f" WHERE {where}"
+        f" ORDER BY a.attachment_type, a.version DESC"
+    )
+    items = db.execute_query(sql, params)
+    return {"items": items, "total": len(items)}
+
+
+@router.get("/{component_id}/attachments/{attachment_id}/download")
+@catch_api_errors
+def download_attachment(
+    component_id: UUID,
+    attachment_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Descargar fichero attachment desde el storage del servidor.
+
+    Headers: Content-Disposition + Content-Type según mime_type BD.
+    No borra ni modifica ningún dato; solo streaming del fichero en disco.
+    """
+    row = db.execute_query(
+        """SELECT id, file_name, storage_path, mime_type
+             FROM engineering.die_component_attachments
+            WHERE id = ? AND die_component_id = ? AND is_active = 1""",
+        [str(attachment_id), str(component_id)],
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Attachment no encontrado")
+
+    att = row[0]
+    full_path = Path(settings.STORAGE_ROOT) / att["storage_path"]
+
+    if not full_path.exists():
+        _logger.error(
+            "Attachment BD id=%s apunta a fichero inexistente: %s", attachment_id, full_path
+        )
+        raise HTTPException(
+            status_code=404,
+            detail="Fichero no encontrado en disco. Contacte con el administrador.",
+        )
+
+    # Nombre seguro para Content-Disposition (sin path traversal)
+    safe_display_name = os.path.basename(att["file_name"] or att["storage_path"])
+    mime = att.get("mime_type") or "application/octet-stream"
+
+    def _file_iterator(path: Path, chunk_size: int = 65536):
+        with open(path, "rb") as fh:
+            while chunk := fh.read(chunk_size):
+                yield chunk
+
+    return StreamingResponse(
+        _file_iterator(full_path),
+        media_type=mime,
+        headers={
+            "Content-Disposition": f'attachment; filename="{safe_display_name}"',
+            "Content-Length": str(full_path.stat().st_size),
+        },
+    )
+
+
+@router.delete("/{component_id}/attachments/{attachment_id}")
+@catch_api_errors
+def delete_attachment(
+    component_id: UUID,
+    attachment_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Soft-delete de un attachment (marca is_active=0, no borra fichero físico).
+
+    Si el attachment era is_current=1, también pone is_current=0 —
+    la versión anterior NO se reactiva automáticamente (HITL: el operario decide).
+    Registra en dbo.audit_ledger.
+    """
+    row = db.execute_query(
+        """SELECT id, is_current, attachment_type, file_name, version
+             FROM engineering.die_component_attachments
+            WHERE id = ? AND die_component_id = ? AND is_active = 1""",
+        [str(attachment_id), str(component_id)],
+    )
+    if not row:
+        raise HTTPException(status_code=404, detail="Attachment no encontrado")
+
+    att = row[0]
+    was_current = bool(att.get("is_current"))
+
+    rows_affected = db.execute_non_query(
+        """UPDATE engineering.die_component_attachments
+              SET is_active = 0, is_current = 0, modified_at = SYSDATETIME()
+            WHERE id = ? AND die_component_id = ? AND is_active = 1""",
+        [str(attachment_id), str(component_id)],
+    )
+    if rows_affected == 0:
+        raise HTTPException(status_code=404, detail="Attachment no encontrado o ya eliminado")
+
+    note = (
+        f"Attachment {att['attachment_type']} v{att['version']} eliminado (soft): "
+        f"{att['file_name']}. Era vigente: {was_current}."
+    )
+    _audit_attachment(db, "DELETE", str(attachment_id), current_user, note)
+
+    _logger.info(
+        "Attachment soft-deleted: id=%s tipo=%s v%d was_current=%s componente=%s",
+        attachment_id, att["attachment_type"], att["version"], was_current, component_id,
+    )
+
+    return {
+        "message": "Attachment eliminado",
+        "id": str(attachment_id),
+        "was_current": was_current,
+    }
