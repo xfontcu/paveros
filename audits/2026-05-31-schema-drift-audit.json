@@ -1,0 +1,2917 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-05-31T07:11:11.263049Z",
+  "summary": {
+    "bd_tables_total": 1277,
+    "pydantic_classes_total": 478
+  },
+  "potential_drift_high_priority": [
+    {
+      "table": "quality.containment_actions",
+      "pydantic_class": "ContainmentAction",
+      "file": "quality.py",
+      "columns_only_in_bd": [
+        "action_type",
+        "claim_id",
+        "completed_at",
+        "cost_eur",
+        "deadline",
+        "description",
+        "notes",
+        "parts_nok",
+        "parts_ok",
+        "parts_sorted"
+      ],
+      "fields_only_in_pydantic": [
+        "containment_action",
+        "containment_by"
+      ]
+    }
+  ],
+  "unmapped_pydantic_classes": [
+    {
+      "file": "andon.py",
+      "class": "AndonCallRequest",
+      "guessed_table": "andon_call_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "andon.py",
+      "class": "AndonAcknowledgeRequest",
+      "guessed_table": "andon_acknowledge_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "andon.py",
+      "class": "AndonResolveRequest",
+      "guessed_table": "andon_resolve_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "andon.py",
+      "class": "IotFilterRequest",
+      "guessed_table": "iot_filter_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "BaseMixin",
+      "guessed_table": "base_mixins",
+      "fields_count": 4
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "CompanyMixin",
+      "guessed_table": "company_mixins",
+      "fields_count": 1
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "TimestampMixin",
+      "guessed_table": "timestamp_mixins",
+      "fields_count": 3
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "AuditMixin",
+      "guessed_table": "audit_mixins",
+      "fields_count": 5
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "APIErrorResponse",
+      "guessed_table": "api_error_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "APISuccessResponse",
+      "guessed_table": "api_success_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "PaginatedList",
+      "guessed_table": "paginated_lists",
+      "fields_count": 5
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "MasterDataBase",
+      "guessed_table": "master_data_bases",
+      "fields_count": 3
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "TransactionBase",
+      "guessed_table": "transaction_bases",
+      "fields_count": 3
+    },
+    {
+      "file": "base_schemas.py",
+      "class": "AuditableBase",
+      "guessed_table": "auditable_bases",
+      "fields_count": 3
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationCreate",
+      "guessed_table": "quotation_creates",
+      "fields_count": 13
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationUpdate",
+      "guessed_table": "quotation_updates",
+      "fields_count": 16
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationLineCreate",
+      "guessed_table": "quotation_line_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationLineUpdate",
+      "guessed_table": "quotation_line_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "commercial.py",
+      "class": "OrderCreate",
+      "guessed_table": "order_creates",
+      "fields_count": 13
+    },
+    {
+      "file": "commercial.py",
+      "class": "OrderUpdate",
+      "guessed_table": "order_updates",
+      "fields_count": 9
+    },
+    {
+      "file": "commercial.py",
+      "class": "ContactCreate",
+      "guessed_table": "contact_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "commercial.py",
+      "class": "ActivityCreate",
+      "guessed_table": "activity_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "commercial.py",
+      "class": "LoseData",
+      "guessed_table": "lose_datas",
+      "fields_count": 3
+    },
+    {
+      "file": "commercial.py",
+      "class": "DnaMatchRequest",
+      "guessed_table": "dna_match_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "commercial.py",
+      "class": "CostEstimateCreate",
+      "guessed_table": "cost_estimate_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "commercial.py",
+      "class": "CostEstimateUpdate",
+      "guessed_table": "cost_estimate_updates",
+      "fields_count": 7
+    },
+    {
+      "file": "commercial.py",
+      "class": "CostEstimateClose",
+      "guessed_table": "cost_estimate_closes",
+      "fields_count": 2
+    },
+    {
+      "file": "commercial.py",
+      "class": "OpportunityCreate",
+      "guessed_table": "opportunity_creates",
+      "fields_count": 13
+    },
+    {
+      "file": "commercial.py",
+      "class": "OpportunityUpdate",
+      "guessed_table": "opportunity_updates",
+      "fields_count": 12
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationV2Create",
+      "guessed_table": "quotation_v2_creates",
+      "fields_count": 22
+    },
+    {
+      "file": "commercial.py",
+      "class": "QuotationV2Update",
+      "guessed_table": "quotation_v2_updates",
+      "fields_count": 19
+    },
+    {
+      "file": "commercial.py",
+      "class": "ClientOrderCreate",
+      "guessed_table": "client_order_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "commercial.py",
+      "class": "ClientOrderUpdate",
+      "guessed_table": "client_order_updates",
+      "fields_count": 6
+    },
+    {
+      "file": "commercial.py",
+      "class": "DeliveryNoteCreate",
+      "guessed_table": "delivery_note_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "commercial.py",
+      "class": "InvoiceCreate",
+      "guessed_table": "invoice_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "commercial.py",
+      "class": "ClaimCreate",
+      "guessed_table": "claim_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "commercial.py",
+      "class": "ClaimUpdate",
+      "guessed_table": "claim_updates",
+      "fields_count": 11
+    },
+    {
+      "file": "commercial.py",
+      "class": "ProfitabilityUpdate",
+      "guessed_table": "profitability_updates",
+      "fields_count": 7
+    },
+    {
+      "file": "common.py",
+      "class": "AuditMixin",
+      "guessed_table": "audit_mixins",
+      "fields_count": 4
+    },
+    {
+      "file": "common.py",
+      "class": "PaginatedResponse",
+      "guessed_table": "paginated_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "common.py",
+      "class": "ApiResponse",
+      "guessed_table": "api_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "common.py",
+      "class": "PaginationParams",
+      "guessed_table": "pagination_params",
+      "fields_count": 2
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentDefBase",
+      "guessed_table": "component_def_bases",
+      "fields_count": 13
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentDefCreate",
+      "guessed_table": "component_def_creates",
+      "fields_count": 1
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentDefUpdate",
+      "guessed_table": "component_def_updates",
+      "fields_count": 11
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentDefResponse",
+      "guessed_table": "component_def_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentInstanceCreate",
+      "guessed_table": "component_instance_creates",
+      "fields_count": 4
+    },
+    {
+      "file": "components.py",
+      "class": "ComponentInstanceResponse",
+      "guessed_table": "component_instance_responses",
+      "fields_count": 19
+    },
+    {
+      "file": "dies.py",
+      "class": "DieBase",
+      "guessed_table": "die_bases",
+      "fields_count": 8
+    },
+    {
+      "file": "dies.py",
+      "class": "DieCreate",
+      "guessed_table": "die_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "dies.py",
+      "class": "DieUpdate",
+      "guessed_table": "die_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "dies.py",
+      "class": "DieResponse",
+      "guessed_table": "die_responses",
+      "fields_count": 17
+    },
+    {
+      "file": "dies.py",
+      "class": "DieBomCreate",
+      "guessed_table": "die_bom_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "dies.py",
+      "class": "DieBomUpdate",
+      "guessed_table": "die_bom_updates",
+      "fields_count": 6
+    },
+    {
+      "file": "dies.py",
+      "class": "DieListItem",
+      "guessed_table": "die_list_items",
+      "fields_count": 13
+    },
+    {
+      "file": "engineering.py",
+      "class": "EcoCreate",
+      "guessed_table": "eco_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "engineering.py",
+      "class": "ShiftHandoverCreate",
+      "guessed_table": "shift_handover_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "DemandForecastCreate",
+      "guessed_table": "demand_forecast_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "engineering.py",
+      "class": "MaterialScanCreate",
+      "guessed_table": "material_scan_creates",
+      "fields_count": 4
+    },
+    {
+      "file": "engineering.py",
+      "class": "VisiImportComponent",
+      "guessed_table": "visi_import_components",
+      "fields_count": 16
+    },
+    {
+      "file": "engineering.py",
+      "class": "VisiImportRequest",
+      "guessed_table": "visi_import_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "engineering.py",
+      "class": "FeasibilityUpdate",
+      "guessed_table": "feasibility_updates",
+      "fields_count": 19
+    },
+    {
+      "file": "engineering.py",
+      "class": "FeasibilityCreate",
+      "guessed_table": "feasibility_creates",
+      "fields_count": 1
+    },
+    {
+      "file": "engineering.py",
+      "class": "StripStudyCreate",
+      "guessed_table": "strip_study_creates",
+      "fields_count": 14
+    },
+    {
+      "file": "engineering.py",
+      "class": "DrawingCreate",
+      "guessed_table": "drawing_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "engineering.py",
+      "class": "DrawingUpdate",
+      "guessed_table": "drawing_updates",
+      "fields_count": 5
+    },
+    {
+      "file": "engineering.py",
+      "class": "BudgetUpdate",
+      "guessed_table": "budget_updates",
+      "fields_count": 14
+    },
+    {
+      "file": "engineering.py",
+      "class": "BomToWoRequest",
+      "guessed_table": "bom_to_wo_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "engineering.py",
+      "class": "VisiImportManual",
+      "guessed_table": "visi_import_manuals",
+      "fields_count": 11
+    },
+    {
+      "file": "engineering.py",
+      "class": "MaterialCalcRequest",
+      "guessed_table": "material_calc_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "CamProgramImport",
+      "guessed_table": "cam_program_imports",
+      "fields_count": 11
+    },
+    {
+      "file": "engineering.py",
+      "class": "ComponentExtractRequest",
+      "guessed_table": "component_extract_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "engineering.py",
+      "class": "SyncCreate",
+      "guessed_table": "sync_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "engineering.py",
+      "class": "CamTemplateCreate",
+      "guessed_table": "cam_template_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "CamTemplateUpdate",
+      "guessed_table": "cam_template_updates",
+      "fields_count": 6
+    },
+    {
+      "file": "engineering.py",
+      "class": "CamExecuteRequest",
+      "guessed_table": "cam_execute_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "PartAnalysisComponent",
+      "guessed_table": "part_analysis_components",
+      "fields_count": 23
+    },
+    {
+      "file": "engineering.py",
+      "class": "ImportAnalysisRequest",
+      "guessed_table": "import_analysis_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "engineering.py",
+      "class": "VisiImportAsyncRequest",
+      "guessed_table": "visi_import_async_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "engineering.py",
+      "class": "ColorStandardCreate",
+      "guessed_table": "color_standard_creates",
+      "fields_count": 12
+    },
+    {
+      "file": "engineering.py",
+      "class": "ColorStandardUpdate",
+      "guessed_table": "color_standard_updates",
+      "fields_count": 12
+    },
+    {
+      "file": "engineering.py",
+      "class": "ColorAnalysisRequest",
+      "guessed_table": "color_analysis_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "BridgeImportComponent",
+      "guessed_table": "bridge_import_components",
+      "fields_count": 13
+    },
+    {
+      "file": "engineering.py",
+      "class": "BridgeImportRequest",
+      "guessed_table": "bridge_import_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "engineering.py",
+      "class": "FullComponentData",
+      "guessed_table": "full_component_datas",
+      "fields_count": 21
+    },
+    {
+      "file": "engineering.py",
+      "class": "FullImportRequest",
+      "guessed_table": "full_import_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "engineering.py",
+      "class": "VisiComponentImport",
+      "guessed_table": "visi_component_imports",
+      "fields_count": 8
+    },
+    {
+      "file": "engineering.py",
+      "class": "ResearchProjectCreate",
+      "guessed_table": "research_project_creates",
+      "fields_count": 14
+    },
+    {
+      "file": "engineering.py",
+      "class": "ResearchProjectUpdate",
+      "guessed_table": "research_project_updates",
+      "fields_count": 10
+    },
+    {
+      "file": "engineering.py",
+      "class": "ExperimentCreate",
+      "guessed_table": "experiment_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "ExperimentUpdate",
+      "guessed_table": "experiment_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "engineering.py",
+      "class": "StampingTrialCreate",
+      "guessed_table": "stamping_trial_creates",
+      "fields_count": 12
+    },
+    {
+      "file": "engineering.py",
+      "class": "MaterialTrialCreate",
+      "guessed_table": "material_trial_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "engineering.py",
+      "class": "InnovationInitiativeCreate",
+      "guessed_table": "innovation_initiative_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "engineering.py",
+      "class": "IntellectualPropertyCreate",
+      "guessed_table": "intellectual_property_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "engineering.py",
+      "class": "TechnologyWatchCreate",
+      "guessed_table": "technology_watch_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "engineering.py",
+      "class": "ProjectBudgetCreate",
+      "guessed_table": "project_budget_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "ProjectTeamCreate",
+      "guessed_table": "project_team_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "engineering.py",
+      "class": "CollaborationCreate",
+      "guessed_table": "collaboration_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "engineering.py",
+      "class": "KnowledgeAssetCreate",
+      "guessed_table": "knowledge_asset_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "engineering.py",
+      "class": "LessonLearnedCreate",
+      "guessed_table": "lesson_learned_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "CreateThreadLinkRequest",
+      "guessed_table": "create_thread_link_requests",
+      "fields_count": 9
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ThreadLinkResponse",
+      "guessed_table": "thread_link_responses",
+      "fields_count": 13
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ThreadGraphResponse",
+      "guessed_table": "thread_graph_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "CreateShiftHandoverRequest",
+      "guessed_table": "create_shift_handover_requests",
+      "fields_count": 9
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ShiftHandoverResponse",
+      "guessed_table": "shift_handover_responses",
+      "fields_count": 15
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ShiftHandoverListResponse",
+      "guessed_table": "shift_handover_list_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "CreateMachineCapabilityRequest",
+      "guessed_table": "create_machine_capability_requests",
+      "fields_count": 10
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "MachineCapabilityResponse",
+      "guessed_table": "machine_capability_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "MachineCapabilityListResponse",
+      "guessed_table": "machine_capability_list_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "CreateProcessParameterRequest",
+      "guessed_table": "create_process_parameter_requests",
+      "fields_count": 12
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ProcessParameterResponse",
+      "guessed_table": "process_parameter_responses",
+      "fields_count": 14
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "ProcessParameterListResponse",
+      "guessed_table": "process_parameter_list_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap10_schemas.py",
+      "class": "SystemCensusResponse",
+      "guessed_table": "system_census_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "OEEMetricsResponse",
+      "guessed_table": "oee_metrics_responses",
+      "fields_count": 20
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "CalculateOEERequest",
+      "guessed_table": "calculate_oee_requests",
+      "fields_count": 10
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "OEESummaryResponse",
+      "guessed_table": "oee_summary_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "OEETrendResponse",
+      "guessed_table": "oee_trend_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "RecordDowntimeEventRequest",
+      "guessed_table": "record_downtime_event_requests",
+      "fields_count": 9
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "DowntimeEventResponse",
+      "guessed_table": "downtime_event_responses",
+      "fields_count": 14
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "DowntimeAnalysisResponse",
+      "guessed_table": "downtime_analysis_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "DowntimeListResponse",
+      "guessed_table": "downtime_list_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "RecordPerformanceIssueRequest",
+      "guessed_table": "record_performance_issue_requests",
+      "fields_count": 10
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "PerformanceIssueResponse",
+      "guessed_table": "performance_issue_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "RecordQualityIssueRequest",
+      "guessed_table": "record_quality_issue_requests",
+      "fields_count": 14
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "QualityIssueResponse",
+      "guessed_table": "quality_issue_responses",
+      "fields_count": 13
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "QualityIssueListResponse",
+      "guessed_table": "quality_issue_list_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "EquipmentHealthResponse",
+      "guessed_table": "equipment_health_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap11_schemas.py",
+      "class": "EquipmentHealthListResponse",
+      "guessed_table": "equipment_health_list_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "RecordEquipmentFailureRequest",
+      "guessed_table": "record_equipment_failure_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "EquipmentFailureResponse",
+      "guessed_table": "equipment_failure_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "EquipmentFailureListResponse",
+      "guessed_table": "equipment_failure_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "CalculateMTBFRequest",
+      "guessed_table": "calculate_mtbf_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "MTBFResponse",
+      "guessed_table": "mtbf_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "FailureForecastResponse",
+      "guessed_table": "failure_forecast_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "FailureForecastListResponse",
+      "guessed_table": "failure_forecast_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "EquipmentHealthScoreResponse",
+      "guessed_table": "equipment_health_score_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "EquipmentHealthListResponse",
+      "guessed_table": "equipment_health_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "ScheduleMaintenanceRequest",
+      "guessed_table": "schedule_maintenance_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "MaintenanceScheduleResponse",
+      "guessed_table": "maintenance_schedule_responses",
+      "fields_count": 13
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "MaintenanceScheduleListResponse",
+      "guessed_table": "maintenance_schedule_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "GetMaintenanceCostsResponse",
+      "guessed_table": "get_maintenance_costs_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap12_schemas.py",
+      "class": "CostAnalysisResponse",
+      "guessed_table": "cost_analysis_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap15_schemas.py",
+      "class": "BudgetVarianceRequest",
+      "guessed_table": "budget_variance_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap15_schemas.py",
+      "class": "BudgetVarianceResponse",
+      "guessed_table": "budget_variance_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap16_schemas.py",
+      "class": "ShiftScheduleRequest",
+      "guessed_table": "shift_schedule_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap16_schemas.py",
+      "class": "ShiftScheduleResponse",
+      "guessed_table": "shift_schedule_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap18_schemas.py",
+      "class": "EventLogRequest",
+      "guessed_table": "event_log_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap18_schemas.py",
+      "class": "EventLogResponse",
+      "guessed_table": "event_log_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "QualityDailyMetric",
+      "guessed_table": "quality_daily_metrics",
+      "fields_count": 9
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "QualityReportRequest",
+      "guessed_table": "quality_report_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "QualityReportResponse",
+      "guessed_table": "quality_report_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ProductionDaily",
+      "guessed_table": "production_daily",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ProductionAnalyticsRequest",
+      "guessed_table": "production_analytics_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ProductionAnalyticsResponse",
+      "guessed_table": "production_analytics_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "SupplierPerformanceRecord",
+      "guessed_table": "supplier_performance_records",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "SupplierPerformanceRequest",
+      "guessed_table": "supplier_performance_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "SupplierPerformanceResponse",
+      "guessed_table": "supplier_performance_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "TraceabilityDaily",
+      "guessed_table": "traceability_daily",
+      "fields_count": 9
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "TraceabilityAnalyticsRequest",
+      "guessed_table": "traceability_analytics_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "TraceabilityAnalyticsResponse",
+      "guessed_table": "traceability_analytics_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ExecutiveSummaryMetrics",
+      "guessed_table": "executive_summary_metrics",
+      "fields_count": 8
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ExecutiveSummaryRequest",
+      "guessed_table": "executive_summary_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "ExecutiveSummaryResponse",
+      "guessed_table": "executive_summary_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "DashboardExportRequest",
+      "guessed_table": "dashboard_export_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "DashboardExportResponse",
+      "guessed_table": "dashboard_export_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "BatchMetricsRequest",
+      "guessed_table": "batch_metrics_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap1_schemas.py",
+      "class": "BatchMetricsResponse",
+      "guessed_table": "batch_metrics_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "LogTraceabilityEventRequest",
+      "guessed_table": "log_traceability_event_requests",
+      "fields_count": 10
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "MapItemToBatchRequest",
+      "guessed_table": "map_item_to_batch_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "LogMachineUsageRequest",
+      "guessed_table": "log_machine_usage_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "LogOperatorActionRequest",
+      "guessed_table": "log_operator_action_requests",
+      "fields_count": 9
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "TraceabilityEventResponse",
+      "guessed_table": "traceability_event_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "TraceabilityChainResponse",
+      "guessed_table": "traceability_chain_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "ItemBatchMappingResponse",
+      "guessed_table": "item_batch_mapping_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "MachineUsageResponse",
+      "guessed_table": "machine_usage_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "OperatorActionResponse",
+      "guessed_table": "operator_action_responses",
+      "fields_count": 10
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "ImpactAnalysisResponse",
+      "guessed_table": "impact_analysis_responses",
+      "fields_count": 10
+    },
+    {
+      "file": "gap3_schemas.py",
+      "class": "LogEventResponse",
+      "guessed_table": "log_event_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "CreateScoringRuleRequest",
+      "guessed_table": "create_scoring_rule_requests",
+      "fields_count": 12
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "UpdateQualityIndicatorRequest",
+      "guessed_table": "update_quality_indicator_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "CreateAlertThresholdRequest",
+      "guessed_table": "create_alert_threshold_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "CalculateScoresRequest",
+      "guessed_table": "calculate_scores_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "ScoringRuleResponse",
+      "guessed_table": "scoring_rule_responses",
+      "fields_count": 17
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "QualityIndicatorResponse",
+      "guessed_table": "quality_indicator_responses",
+      "fields_count": 14
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "SupplierRankingItem",
+      "guessed_table": "supplier_ranking_items",
+      "fields_count": 11
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "SupplierRankingResponse",
+      "guessed_table": "supplier_ranking_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "AlertThresholdResponse",
+      "guessed_table": "alert_threshold_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "ScoreHistoryItem",
+      "guessed_table": "score_history_items",
+      "fields_count": 7
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "SupplierTrendResponse",
+      "guessed_table": "supplier_trend_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap4_schemas.py",
+      "class": "CalculateScoresResponse",
+      "guessed_table": "calculate_scores_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "LogCellChangeRequest",
+      "guessed_table": "log_cell_change_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "CreateAuditSnapshotRequest",
+      "guessed_table": "create_audit_snapshot_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "CreateAlertRuleRequest",
+      "guessed_table": "create_alert_rule_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "SubmitGDPRRequestRequest",
+      "guessed_table": "submit_gdpr_request_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "ApproveAuditChangeRequest",
+      "guessed_table": "approve_audit_change_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "ResolveAlertRequest",
+      "guessed_table": "resolve_alert_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AuditTrailQueryRequest",
+      "guessed_table": "audit_trail_query_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AuditCellChangeResponse",
+      "guessed_table": "audit_cell_change_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AuditSnapshotResponse",
+      "guessed_table": "audit_snapshot_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AlertRuleResponse",
+      "guessed_table": "alert_rule_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AlertQueueResponse",
+      "guessed_table": "alert_queue_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "GDPRRequestResponse",
+      "guessed_table": "gdpr_request_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AuditTrailResponse",
+      "guessed_table": "audit_trail_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "AuditDashboardSummaryResponse",
+      "guessed_table": "audit_dashboard_summary_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap5_schemas.py",
+      "class": "ComplianceStatusResponse",
+      "guessed_table": "compliance_status_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "CreateClusterRequest",
+      "guessed_table": "create_cluster_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "AssignPartToClusterRequest",
+      "guessed_table": "assign_part_to_cluster_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "FindSimilarPartsRequest",
+      "guessed_table": "find_similar_parts_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "RegisterPart3DParametersRequest",
+      "guessed_table": "register_part3_d_parameters_requests",
+      "fields_count": 14
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "ClusterResponse",
+      "guessed_table": "cluster_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "ClusterStatsResponse",
+      "guessed_table": "cluster_stats_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "Part3DParametersResponse",
+      "guessed_table": "part3_d_parameters_responses",
+      "fields_count": 13
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "SimilarPartResponse",
+      "guessed_table": "similar_part_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "FindSimilarPartsResponse",
+      "guessed_table": "find_similar_parts_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "CreateClusterResponse",
+      "guessed_table": "create_cluster_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "AssignPartResponse",
+      "guessed_table": "assign_part_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "RegisterPart3DResponse",
+      "guessed_table": "register_part3_d_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap6_schemas.py",
+      "class": "ErrorResponse",
+      "guessed_table": "error_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "AuditRecordResponse",
+      "guessed_table": "audit_record_responses",
+      "fields_count": 18
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "AuditTrailRequest",
+      "guessed_table": "audit_trail_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "AuditTrailResponse",
+      "guessed_table": "audit_trail_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "ComplianceReportRequest",
+      "guessed_table": "compliance_report_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "ComplianceReportStatistics",
+      "guessed_table": "compliance_report_statistics",
+      "fields_count": 7
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "ComplianceReportResponse",
+      "guessed_table": "compliance_report_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "ComplianceReportListResponse",
+      "guessed_table": "compliance_report_list_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "HashChainVerificationRequest",
+      "guessed_table": "hash_chain_verification_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "HashChainVerificationResponse",
+      "guessed_table": "hash_chain_verification_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "GDPRDataSubjectRequestRequest",
+      "guessed_table": "gdpr_data_subject_request_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "GDPRDataSubjectRequestResponse",
+      "guessed_table": "gdpr_data_subject_request_responses",
+      "fields_count": 10
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "GDPRRequestListResponse",
+      "guessed_table": "gdpr_request_list_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "LogAuditChangeRequest",
+      "guessed_table": "log_audit_change_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "LogAuditChangeResponse",
+      "guessed_table": "log_audit_change_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap7_schemas.py",
+      "class": "AuditComplianceStatsResponse",
+      "guessed_table": "audit_compliance_stats_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "PermissionResponse",
+      "guessed_table": "permission_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "PermissionListResponse",
+      "guessed_table": "permission_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RoleResponse",
+      "guessed_table": "role_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RoleCreateRequest",
+      "guessed_table": "role_create_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RoleUpdateRequest",
+      "guessed_table": "role_update_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RoleListResponse",
+      "guessed_table": "role_list_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserResponse",
+      "guessed_table": "user_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserCreateRequest",
+      "guessed_table": "user_create_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserUpdateRequest",
+      "guessed_table": "user_update_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserDetailResponse",
+      "guessed_table": "user_detail_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserListResponse",
+      "guessed_table": "user_list_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRoleAssignmentResponse",
+      "guessed_table": "user_role_assignment_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "AssignUserRoleRequest",
+      "guessed_table": "assign_user_role_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RevokeUserRoleRequest",
+      "guessed_table": "revoke_user_role_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRoleListResponse",
+      "guessed_table": "user_role_list_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRolesExpandedResponse",
+      "guessed_table": "user_roles_expanded_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRolesExpandedListResponse",
+      "guessed_table": "user_roles_expanded_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserEffectivePermissionResponse",
+      "guessed_table": "user_effective_permission_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserEffectivePermissionsResponse",
+      "guessed_table": "user_effective_permissions_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "PermissionCheckRequest",
+      "guessed_table": "permission_check_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "PermissionCheckResponse",
+      "guessed_table": "permission_check_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRoleAuditResponse",
+      "guessed_table": "user_role_audit_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "UserRoleAuditListResponse",
+      "guessed_table": "user_role_audit_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap8_schemas.py",
+      "class": "RbacStatisticsResponse",
+      "guessed_table": "rbac_statistics_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "CreateMaterialBatchRequest",
+      "guessed_table": "create_material_batch_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "UploadCertificateRequest",
+      "guessed_table": "upload_certificate_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "AllocateMaterialRequest",
+      "guessed_table": "allocate_material_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "CreateMaterialBatchResponse",
+      "guessed_table": "create_material_batch_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "UploadCertificateResponse",
+      "guessed_table": "upload_certificate_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "AllocateMaterialResponse",
+      "guessed_table": "allocate_material_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "MaterialBatchListItem",
+      "guessed_table": "material_batch_list_items",
+      "fields_count": 9
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "PaginationMeta",
+      "guessed_table": "pagination_metas",
+      "fields_count": 4
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "GetBatchesListResponse",
+      "guessed_table": "get_batches_list_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "CertificateDetail",
+      "guessed_table": "certificate_details",
+      "fields_count": 6
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "AllocationDetail",
+      "guessed_table": "allocation_details",
+      "fields_count": 6
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "GetBatchStatusResponse",
+      "guessed_table": "get_batch_status_responses",
+      "fields_count": 10
+    },
+    {
+      "file": "gap9_schemas.py",
+      "class": "ErrorResponse",
+      "guessed_table": "error_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "ProjectCreate",
+      "guessed_table": "project_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "ProjectUpdate",
+      "guessed_table": "project_updates",
+      "fields_count": 12
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "FeasibilityCreate",
+      "guessed_table": "feasibility_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "TryoutCreate",
+      "guessed_table": "tryout_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "ClaimCreate",
+      "guessed_table": "claim_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "IncidentQuickCreate",
+      "guessed_table": "incident_quick_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "ThreeButtonStart",
+      "guessed_table": "three_button_starts",
+      "fields_count": 6
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "DieModificationCreate",
+      "guessed_table": "die_modification_creates",
+      "fields_count": 15
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "DieQualityIncidentCreate",
+      "guessed_table": "die_quality_incident_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "DieImprovementCreate",
+      "guessed_table": "die_improvement_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "lifecycle.py",
+      "class": "TaskQueueCreate",
+      "guessed_table": "task_queue_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "maintenance.py",
+      "class": "ScheduleUpdate",
+      "guessed_table": "schedule_updates",
+      "fields_count": 5
+    },
+    {
+      "file": "maintenance.py",
+      "class": "MaintenanceReorderRequest",
+      "guessed_table": "maintenance_reorder_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "masters.py",
+      "class": "MaterialResponse",
+      "guessed_table": "material_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "masters.py",
+      "class": "CoatingResponse",
+      "guessed_table": "coating_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "masters.py",
+      "class": "SupplierResponse",
+      "guessed_table": "supplier_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "masters.py",
+      "class": "LocationResponse",
+      "guessed_table": "location_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "masters.py",
+      "class": "ProcessTypeCreate",
+      "guessed_table": "process_type_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "masters.py",
+      "class": "ProcessTypeResponse",
+      "guessed_table": "process_type_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "masters.py",
+      "class": "PressLineResponse",
+      "guessed_table": "press_line_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "meetings.py",
+      "class": "MeetingCreate",
+      "guessed_table": "meeting_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "meetings.py",
+      "class": "MeetingUpdate",
+      "guessed_table": "meeting_updates",
+      "fields_count": 7
+    },
+    {
+      "file": "meetings.py",
+      "class": "AttendeeCreate",
+      "guessed_table": "attendee_creates",
+      "fields_count": 5
+    },
+    {
+      "file": "meetings.py",
+      "class": "ActionCreate",
+      "guessed_table": "action_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "meetings.py",
+      "class": "ActionUpdate",
+      "guessed_table": "action_updates",
+      "fields_count": 11
+    },
+    {
+      "file": "meetings.py",
+      "class": "ActionCompleteRequest",
+      "guessed_table": "action_complete_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "meetings.py",
+      "class": "DecisionCreate",
+      "guessed_table": "decision_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "meetings.py",
+      "class": "MeetingLinkCreate",
+      "guessed_table": "meeting_link_creates",
+      "fields_count": 2
+    },
+    {
+      "file": "paveros.py",
+      "class": "ItemCategoryResponse",
+      "guessed_table": "item_category_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "paveros.py",
+      "class": "ManufacturerCreateRequest",
+      "guessed_table": "manufacturer_create_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "paveros.py",
+      "class": "ManufacturerResponse",
+      "guessed_table": "manufacturer_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "paveros.py",
+      "class": "CodeTranslationResponse",
+      "guessed_table": "code_translation_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "paveros.py",
+      "class": "NotificationRouteResponse",
+      "guessed_table": "notification_route_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "paveros.py",
+      "class": "MasterDataRequestCreateRequest",
+      "guessed_table": "master_data_request_create_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "paveros.py",
+      "class": "MasterDataResolveRequest",
+      "guessed_table": "master_data_resolve_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "paveros.py",
+      "class": "MasterDataRequestResponse",
+      "guessed_table": "master_data_request_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "paveros.py",
+      "class": "ComponentInstanceQualityReleaseRequest",
+      "guessed_table": "component_instance_quality_release_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "paveros.py",
+      "class": "ComponentInstanceResponse",
+      "guessed_table": "component_instance_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "paveros.py",
+      "class": "ControlFixtureCreateRequest",
+      "guessed_table": "control_fixture_create_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "paveros.py",
+      "class": "ControlFixtureResponse",
+      "guessed_table": "control_fixture_responses",
+      "fields_count": 11
+    },
+    {
+      "file": "paveros.py",
+      "class": "FixtureLifecycleLogResponse",
+      "guessed_table": "fixture_lifecycle_log_responses",
+      "fields_count": 8
+    },
+    {
+      "file": "paveros.py",
+      "class": "MinimumStockLevelCreateRequest",
+      "guessed_table": "minimum_stock_level_create_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "paveros.py",
+      "class": "MinimumStockLevelResponse",
+      "guessed_table": "minimum_stock_level_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "paveros.py",
+      "class": "InterCompanyLoanCreateRequest",
+      "guessed_table": "inter_company_loan_create_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "paveros.py",
+      "class": "InterCompanyLoanActionRequest",
+      "guessed_table": "inter_company_loan_action_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "paveros.py",
+      "class": "InterCompanyLoanResponse",
+      "guessed_table": "inter_company_loan_responses",
+      "fields_count": 13
+    },
+    {
+      "file": "paveros.py",
+      "class": "ConsumableBatchResponse",
+      "guessed_table": "consumable_batch_responses",
+      "fields_count": 14
+    },
+    {
+      "file": "paveros.py",
+      "class": "ToolsInventoryResponse",
+      "guessed_table": "tools_inventory_responses",
+      "fields_count": 12
+    },
+    {
+      "file": "paveros.py",
+      "class": "ZeroTypingRequestPayload",
+      "guessed_table": "zero_typing_request_payloads",
+      "fields_count": 4
+    },
+    {
+      "file": "paveros.py",
+      "class": "ZeroTypingResolvePayload",
+      "guessed_table": "zero_typing_resolve_payloads",
+      "fields_count": 3
+    },
+    {
+      "file": "paveros.py",
+      "class": "ZeroTypingRequestResponse",
+      "guessed_table": "zero_typing_request_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "paveros.py",
+      "class": "AdminJobResponse",
+      "guessed_table": "admin_job_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "plc.py",
+      "class": "PLCArmRequestCreate",
+      "guessed_table": "plc_arm_request_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "plc.py",
+      "class": "PLCArmRequestResponse",
+      "guessed_table": "plc_arm_request_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "plc.py",
+      "class": "EdgeAIEventCreate",
+      "guessed_table": "edge_ai_event_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "plc.py",
+      "class": "EdgeAIEventResponse",
+      "guessed_table": "edge_ai_event_responses",
+      "fields_count": 5
+    },
+    {
+      "file": "production.py",
+      "class": "ManufacturingOrderCreate",
+      "guessed_table": "manufacturing_order_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "production.py",
+      "class": "ManufacturingOrderUpdate",
+      "guessed_table": "manufacturing_order_updates",
+      "fields_count": 9
+    },
+    {
+      "file": "production.py",
+      "class": "CancelRequest",
+      "guessed_table": "cancel_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "production.py",
+      "class": "CompleteRequest",
+      "guessed_table": "complete_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "TimeSessionCreate",
+      "guessed_table": "time_session_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "OFComponentCreate",
+      "guessed_table": "of_component_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "production.py",
+      "class": "OFComponentUpdate",
+      "guessed_table": "of_component_updates",
+      "fields_count": 10
+    },
+    {
+      "file": "production.py",
+      "class": "OFComponentCompleteRequest",
+      "guessed_table": "of_component_complete_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseTypeCreate",
+      "guessed_table": "phase_type_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseTypeUpdate",
+      "guessed_table": "phase_type_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseTemplateCreate",
+      "guessed_table": "phase_template_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseTemplateUpdate",
+      "guessed_table": "phase_template_updates",
+      "fields_count": 6
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseReorderItem",
+      "guessed_table": "phase_reorder_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "OFPhaseUpdate",
+      "guessed_table": "of_phase_updates",
+      "fields_count": 11
+    },
+    {
+      "file": "production.py",
+      "class": "OFPhaseCreate",
+      "guessed_table": "of_phase_creates",
+      "fields_count": 5
+    },
+    {
+      "file": "production.py",
+      "class": "OFPhaseComplete",
+      "guessed_table": "of_phase_completes",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "CheckinRequest",
+      "guessed_table": "checkin_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "CheckoutRequest",
+      "guessed_table": "checkout_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "production.py",
+      "class": "PhaseDisputeRequest",
+      "guessed_table": "phase_dispute_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "ConsumableCreate",
+      "guessed_table": "consumable_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "ConsumableUpdate",
+      "guessed_table": "consumable_updates",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "ProductionOrderCreate",
+      "guessed_table": "production_order_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "production.py",
+      "class": "ProductionOrderUpdate",
+      "guessed_table": "production_order_updates",
+      "fields_count": 9
+    },
+    {
+      "file": "production.py",
+      "class": "WorkcenterCreate",
+      "guessed_table": "workcenter_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "production.py",
+      "class": "TimeEntryCreate",
+      "guessed_table": "time_entry_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "production.py",
+      "class": "DowntimeCreate",
+      "guessed_table": "downtime_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "production.py",
+      "class": "GrindItem",
+      "guessed_table": "grind_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkGrindRequest",
+      "guessed_table": "bulk_grind_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "production.py",
+      "class": "GrindResultItem",
+      "guessed_table": "grind_result_items",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "GrindErrorItem",
+      "guessed_table": "grind_error_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkGrindResponse",
+      "guessed_table": "bulk_grind_responses",
+      "fields_count": 3
+    },
+    {
+      "file": "production.py",
+      "class": "StockMovementItem",
+      "guessed_table": "stock_movement_items",
+      "fields_count": 4
+    },
+    {
+      "file": "production.py",
+      "class": "BulkStockMovementsRequest",
+      "guessed_table": "bulk_stock_movements_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "StockMovementErrorItem",
+      "guessed_table": "stock_movement_error_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkStockMovementsResponse",
+      "guessed_table": "bulk_stock_movements_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkCloseWorkOrdersRequest",
+      "guessed_table": "bulk_close_work_orders_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "CloseWOErrorItem",
+      "guessed_table": "close_wo_error_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkCloseWorkOrdersResponse",
+      "guessed_table": "bulk_close_work_orders_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkDiscardInstancesRequest",
+      "guessed_table": "bulk_discard_instances_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "DiscardErrorItem",
+      "guessed_table": "discard_error_items",
+      "fields_count": 2
+    },
+    {
+      "file": "production.py",
+      "class": "BulkDiscardInstancesResponse",
+      "guessed_table": "bulk_discard_instances_responses",
+      "fields_count": 2
+    },
+    {
+      "file": "products.py",
+      "class": "CustomerCreate",
+      "guessed_table": "customer_creates",
+      "fields_count": 21
+    },
+    {
+      "file": "products.py",
+      "class": "CustomerUpdate",
+      "guessed_table": "customer_updates",
+      "fields_count": 19
+    },
+    {
+      "file": "products.py",
+      "class": "ProductCreate",
+      "guessed_table": "product_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "products.py",
+      "class": "ProductUpdate",
+      "guessed_table": "product_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "products.py",
+      "class": "VersionCreate",
+      "guessed_table": "version_creates",
+      "fields_count": 17
+    },
+    {
+      "file": "products.py",
+      "class": "VersionUpdate",
+      "guessed_table": "version_updates",
+      "fields_count": 16
+    },
+    {
+      "file": "products.py",
+      "class": "RawMaterialCreate",
+      "guessed_table": "raw_material_creates",
+      "fields_count": 16
+    },
+    {
+      "file": "products.py",
+      "class": "PackagingCreate",
+      "guessed_table": "packaging_creates",
+      "fields_count": 16
+    },
+    {
+      "file": "products.py",
+      "class": "DieMapCreate",
+      "guessed_table": "die_map_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "quality.py",
+      "class": "NcCreate",
+      "guessed_table": "nc_creates",
+      "fields_count": 16
+    },
+    {
+      "file": "quality.py",
+      "class": "NcUpdate",
+      "guessed_table": "nc_updates",
+      "fields_count": 12
+    },
+    {
+      "file": "quality.py",
+      "class": "AqlCreate",
+      "guessed_table": "aql_creates",
+      "fields_count": 5
+    },
+    {
+      "file": "quality.py",
+      "class": "AqlUpdate",
+      "guessed_table": "aql_updates",
+      "fields_count": 4
+    },
+    {
+      "file": "quality.py",
+      "class": "DisciplineUpdate",
+      "guessed_table": "discipline_updates",
+      "fields_count": 1
+    },
+    {
+      "file": "quality.py",
+      "class": "FmeaHeaderCreate",
+      "guessed_table": "fmea_header_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "quality.py",
+      "class": "FmeaHeaderUpdate",
+      "guessed_table": "fmea_header_updates",
+      "fields_count": 6
+    },
+    {
+      "file": "quality.py",
+      "class": "FmeaItemCreate",
+      "guessed_table": "fmea_item_creates",
+      "fields_count": 12
+    },
+    {
+      "file": "quality.py",
+      "class": "FmeaItemUpdate",
+      "guessed_table": "fmea_item_updates",
+      "fields_count": 16
+    },
+    {
+      "file": "quality.py",
+      "class": "ControlPlanHeaderCreate",
+      "guessed_table": "control_plan_header_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "quality.py",
+      "class": "ControlPlanItemCreate",
+      "guessed_table": "control_plan_item_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "quality.py",
+      "class": "SpcChartCreate",
+      "guessed_table": "spc_chart_creates",
+      "fields_count": 14
+    },
+    {
+      "file": "quality.py",
+      "class": "SpcReadingCreate",
+      "guessed_table": "spc_reading_creates",
+      "fields_count": 3
+    },
+    {
+      "file": "quality.py",
+      "class": "Report8DCreate",
+      "guessed_table": "report8_d_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "quality.py",
+      "class": "Report8DStepUpdate",
+      "guessed_table": "report8_d_step_updates",
+      "fields_count": 9
+    },
+    {
+      "file": "quality.py",
+      "class": "CapaCreate",
+      "guessed_table": "capa_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "quality.py",
+      "class": "CapaUpdate",
+      "guessed_table": "capa_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "quality.py",
+      "class": "MsaStudyCreate",
+      "guessed_table": "msa_study_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "quality.py",
+      "class": "MsaStudyResultsUpdate",
+      "guessed_table": "msa_study_results_updates",
+      "fields_count": 13
+    },
+    {
+      "file": "quality.py",
+      "class": "PpapCreate",
+      "guessed_table": "ppap_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "quality.py",
+      "class": "PpapElementValue",
+      "guessed_table": "ppap_element_values",
+      "fields_count": 25
+    },
+    {
+      "file": "quality.py",
+      "class": "CapabilityStudyCreate",
+      "guessed_table": "capability_study_creates",
+      "fields_count": 10
+    },
+    {
+      "file": "quality.py",
+      "class": "CapabilityStudyResultsUpdate",
+      "guessed_table": "capability_study_results_updates",
+      "fields_count": 12
+    },
+    {
+      "file": "rrhh.py",
+      "class": "IluoAssign",
+      "guessed_table": "iluo_assigns",
+      "fields_count": 4
+    },
+    {
+      "file": "rrhh.py",
+      "class": "ILUOQualificationCreate",
+      "guessed_table": "iluo_qualification_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "rrhh.py",
+      "class": "ILUOQualificationUpdate",
+      "guessed_table": "iluo_qualification_updates",
+      "fields_count": 4
+    },
+    {
+      "file": "rrhh.py",
+      "class": "MachineIluoCreate",
+      "guessed_table": "machine_iluo_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "rrhh.py",
+      "class": "MachineIluoUpdate",
+      "guessed_table": "machine_iluo_updates",
+      "fields_count": 3
+    },
+    {
+      "file": "rrhh.py",
+      "class": "FatigueRecordCreate",
+      "guessed_table": "fatigue_record_creates",
+      "fields_count": 12
+    },
+    {
+      "file": "rrhh.py",
+      "class": "GctPersonalUpdate",
+      "guessed_table": "gct_personal_updates",
+      "fields_count": 1
+    },
+    {
+      "file": "rrhh.py",
+      "class": "BadgeCreate",
+      "guessed_table": "badge_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "rrhh.py",
+      "class": "BadgeAward",
+      "guessed_table": "badge_awards",
+      "fields_count": 5
+    },
+    {
+      "file": "rrhh.py",
+      "class": "OnboardingCreate",
+      "guessed_table": "onboarding_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "rrhh.py",
+      "class": "OnboardingUpdate",
+      "guessed_table": "onboarding_updates",
+      "fields_count": 9
+    },
+    {
+      "file": "rrhh.py",
+      "class": "KTCreate",
+      "guessed_table": "kt_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "rrhh.py",
+      "class": "KTUpdate",
+      "guessed_table": "kt_updates",
+      "fields_count": 4
+    },
+    {
+      "file": "rrhh.py",
+      "class": "BiometricCreate",
+      "guessed_table": "biometric_creates",
+      "fields_count": 5
+    },
+    {
+      "file": "rrhh.py",
+      "class": "MedicalProfileCreate",
+      "guessed_table": "medical_profile_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "rrhh.py",
+      "class": "StaffAssignmentCreate",
+      "guessed_table": "staff_assignment_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "rrhh.py",
+      "class": "RecognitionCreate",
+      "guessed_table": "recognition_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "rrhh.py",
+      "class": "KnowledgeShareCreate",
+      "guessed_table": "knowledge_share_creates",
+      "fields_count": 7
+    },
+    {
+      "file": "rrhh.py",
+      "class": "KaizenCreate",
+      "guessed_table": "kaizen_creates",
+      "fields_count": 6
+    },
+    {
+      "file": "rrhh.py",
+      "class": "KaizenStatusUpdate",
+      "guessed_table": "kaizen_status_updates",
+      "fields_count": 4
+    },
+    {
+      "file": "rrhh.py",
+      "class": "CustomerSatisfactionCreate",
+      "guessed_table": "customer_satisfaction_creates",
+      "fields_count": 13
+    },
+    {
+      "file": "rrhh.py",
+      "class": "WorkplaceIncidentCreate",
+      "guessed_table": "workplace_incident_creates",
+      "fields_count": 12
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SafetyIncidentUpdate",
+      "guessed_table": "safety_incident_updates",
+      "fields_count": 11
+    },
+    {
+      "file": "rrhh.py",
+      "class": "RiskAssessmentCreate",
+      "guessed_table": "risk_assessment_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SafetyTrainingCreate",
+      "guessed_table": "safety_training_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SalaryGroupAssign",
+      "guessed_table": "salary_group_assigns",
+      "fields_count": 2
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SalaryGroupCreate",
+      "guessed_table": "salary_group_creates",
+      "fields_count": 11
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SalaryGroupUpdate",
+      "guessed_table": "salary_group_updates",
+      "fields_count": 8
+    },
+    {
+      "file": "rrhh.py",
+      "class": "StaffSalaryAssign",
+      "guessed_table": "staff_salary_assigns",
+      "fields_count": 2
+    },
+    {
+      "file": "rrhh.py",
+      "class": "SalaryBreakdownRow",
+      "guessed_table": "salary_breakdown_rows",
+      "fields_count": 17
+    },
+    {
+      "file": "rrhh.py",
+      "class": "StaffSalaryCalculation",
+      "guessed_table": "staff_salary_calculations",
+      "fields_count": 16
+    },
+    {
+      "file": "rrhh.py",
+      "class": "WellbeingSurveyCreate",
+      "guessed_table": "wellbeing_survey_creates",
+      "fields_count": 8
+    },
+    {
+      "file": "stock.py",
+      "class": "StockLevelResponse",
+      "guessed_table": "stock_level_responses",
+      "fields_count": 15
+    },
+    {
+      "file": "stock.py",
+      "class": "StockMovementCreate",
+      "guessed_table": "stock_movement_creates",
+      "fields_count": 9
+    },
+    {
+      "file": "stock.py",
+      "class": "StockMovementResponse",
+      "guessed_table": "stock_movement_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "stock.py",
+      "class": "StockAlertResponse",
+      "guessed_table": "stock_alert_responses",
+      "fields_count": 9
+    },
+    {
+      "file": "stock.py",
+      "class": "SparePartCreateRequest",
+      "guessed_table": "spare_part_create_requests",
+      "fields_count": 18
+    },
+    {
+      "file": "stock.py",
+      "class": "SparePartUpdateRequest",
+      "guessed_table": "spare_part_update_requests",
+      "fields_count": 23
+    },
+    {
+      "file": "stock.py",
+      "class": "SparePartMoveRequest",
+      "guessed_table": "spare_part_move_requests",
+      "fields_count": 8
+    },
+    {
+      "file": "stock.py",
+      "class": "KioskSpareMove",
+      "guessed_table": "kiosk_spare_moves",
+      "fields_count": 3
+    },
+    {
+      "file": "stock.py",
+      "class": "LocationCreateRequest",
+      "guessed_table": "location_create_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "stock.py",
+      "class": "LocationUpdateRequest",
+      "guessed_table": "location_update_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "stock.py",
+      "class": "MinStockRuleCreateRequest",
+      "guessed_table": "min_stock_rule_create_requests",
+      "fields_count": 6
+    },
+    {
+      "file": "stock.py",
+      "class": "MinStockRuleUpdateRequest",
+      "guessed_table": "min_stock_rule_update_requests",
+      "fields_count": 5
+    },
+    {
+      "file": "stock.py",
+      "class": "CostEntryCreateRequest",
+      "guessed_table": "cost_entry_create_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "stock.py",
+      "class": "CycleCountCreateRequest",
+      "guessed_table": "cycle_count_create_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "stock.py",
+      "class": "CycleCountUpdateRequest",
+      "guessed_table": "cycle_count_update_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "stock.py",
+      "class": "InterchangeableCreateRequest",
+      "guessed_table": "interchangeable_create_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "stock.py",
+      "class": "ApproveInterchangeableRequest",
+      "guessed_table": "approve_interchangeable_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "stock.py",
+      "class": "RejectInterchangeableRequest",
+      "guessed_table": "reject_interchangeable_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "stock.py",
+      "class": "CertificateCreateRequest",
+      "guessed_table": "certificate_create_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "stock.py",
+      "class": "WeibullValidationCreateRequest",
+      "guessed_table": "weibull_validation_create_requests",
+      "fields_count": 7
+    },
+    {
+      "file": "stock.py",
+      "class": "RegisterSharpeningRequest",
+      "guessed_table": "register_sharpening_requests",
+      "fields_count": 4
+    },
+    {
+      "file": "stock.py",
+      "class": "FillRateCalculationRequest",
+      "guessed_table": "fill_rate_calculation_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "stock.py",
+      "class": "ObsolescenceDetectionRequest",
+      "guessed_table": "obsolescence_detection_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "stock.py",
+      "class": "ObsolescenceDecisionRequest",
+      "guessed_table": "obsolescence_decision_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "stock.py",
+      "class": "StrokeCountUpdateRequest",
+      "guessed_table": "stroke_count_update_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "stock.py",
+      "class": "DowntimeSparepartRequest",
+      "guessed_table": "downtime_sparepart_requests",
+      "fields_count": 10
+    },
+    {
+      "file": "stock.py",
+      "class": "AutoConsumeWorkOrderRequest",
+      "guessed_table": "auto_consume_work_order_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "stock.py",
+      "class": "ReorderDraftStatusUpdateRequest",
+      "guessed_table": "reorder_draft_status_update_requests",
+      "fields_count": 1
+    },
+    {
+      "file": "triple_check.py",
+      "class": "TripleCheckEvaluateRequest",
+      "guessed_table": "triple_check_evaluate_requests",
+      "fields_count": 2
+    },
+    {
+      "file": "triple_check.py",
+      "class": "TripleCheckReason",
+      "guessed_table": "triple_check_reasons",
+      "fields_count": 3
+    },
+    {
+      "file": "triple_check.py",
+      "class": "TripleCheckEvaluateResponse",
+      "guessed_table": "triple_check_evaluate_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "triple_check.py",
+      "class": "PlcArmRequest",
+      "guessed_table": "plc_arm_requests",
+      "fields_count": 3
+    },
+    {
+      "file": "triple_check.py",
+      "class": "PlcArmResponse",
+      "guessed_table": "plc_arm_responses",
+      "fields_count": 4
+    },
+    {
+      "file": "visual_management.py",
+      "class": "LEDCommandCreate",
+      "guessed_table": "led_command_creates",
+      "fields_count": 4
+    },
+    {
+      "file": "visual_management.py",
+      "class": "LEDCommandResponse",
+      "guessed_table": "led_command_responses",
+      "fields_count": 7
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WorkOrderBase",
+      "guessed_table": "work_order_bases",
+      "fields_count": 6
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WOComponentAutoLoad",
+      "guessed_table": "wo_component_auto_loads",
+      "fields_count": 2
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WorkOrderCreate",
+      "guessed_table": "work_order_creates",
+      "fields_count": 2
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WorkOrderUpdate",
+      "guessed_table": "work_order_updates",
+      "fields_count": 10
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WorkOrderResponse",
+      "guessed_table": "work_order_responses",
+      "fields_count": 16
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WOComponentAction",
+      "guessed_table": "wo_component_actions",
+      "fields_count": 7
+    },
+    {
+      "file": "work_orders.py",
+      "class": "WOComponentResponse",
+      "guessed_table": "wo_component_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "work_orders.py",
+      "class": "MaintenanceSheetComponent",
+      "guessed_table": "maintenance_sheet_components",
+      "fields_count": 15
+    },
+    {
+      "file": "work_orders.py",
+      "class": "MaintenanceSheetResponse",
+      "guessed_table": "maintenance_sheet_responses",
+      "fields_count": 6
+    },
+    {
+      "file": "work_orders.py",
+      "class": "AvailableReplacement",
+      "guessed_table": "available_replacements",
+      "fields_count": 7
+    }
+  ],
+  "unmapped_bd_tables_sample": [
+    "integration.sage_sync_log",
+    "ai.ai_warmup_models",
+    "ai.v_ai_proposal_dashboard",
+    "dbo.query_plan_optimization",
+    "master.code_position_rules",
+    "compliance.v_reach_rohs_status",
+    "dbo.metrics_rls_performance",
+    "commercial.dna_match_criteria",
+    "docvault.report_templates",
+    "engineering.adjustment_diaries",
+    "materials.material_lots",
+    "rrhh.billetera_pgo",
+    "master.press_adjustments",
+    "sustainability.waste_records",
+    "ai.v_ai_learning_maturity",
+    "ai.claude_session_log",
+    "compliance.audit_findings",
+    "dbo.exception_patterns",
+    "dome_core.shadow_stock_levels",
+    "ai.vision_defect_patterns"
+  ]
+}
