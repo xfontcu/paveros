@@ -82,6 +82,35 @@ class ComponentDefUpdate(BaseModel):
     unit_cost_eur: Optional[Decimal] = None
     min_stock_level: Optional[int] = None
     reorder_quantity: Optional[int] = None
+    # ── V613-V631 Audit fields ─────────────────────────────────────────────
+    # IATF 16949 / AIAG-VDA — tolerancias y clasificación KPC/KCC
+    characteristic_class: Optional[str] = Field(None, pattern=r"^(KPC|KCC|STD)$")
+    nominal_value: Optional[Decimal] = None
+    tolerance_plus_um: Optional[int] = None
+    tolerance_minus_um: Optional[int] = None
+    tolerance_method: Optional[str] = Field(None, pattern=r"^(bilateral|unilateral|limit)$")
+    gd_t_callout: Optional[str] = Field(None, max_length=100)
+    surface_finish_ra_um: Optional[Decimal] = None
+    safe_launch_status: Optional[str] = Field(None, pattern=r"^(pending|in_safe_launch|released|quarantine)$")
+    # Kraljic — gestión estratégica de suministros
+    kraljic_position: Optional[str] = Field(None, pattern=r"^(apalancamiento|estrategico|cuello_botella|rutinario)$")
+    is_dual_sourced: Optional[bool] = None
+    supply_risk_score: Optional[int] = Field(None, ge=0, le=100)
+    profit_impact_score: Optional[int] = Field(None, ge=0, le=100)
+    # Compliance — REACH / Conflict Minerals / CBAM
+    reach_svhc_declared: Optional[bool] = None
+    conflict_minerals_status: Optional[str] = None
+    cbam_applicable: Optional[bool] = None
+    # Fiabilidad — FMECA / MTBF / MTTR (ISO 14224)
+    mtbf_strokes_nominal: Optional[int] = None
+    mttr_minutes_nominal: Optional[int] = None
+    fmeca_severity: Optional[int] = Field(None, ge=1, le=10)
+    fmeca_occurrence: Optional[int] = Field(None, ge=1, le=10)
+    fmeca_detection: Optional[int] = Field(None, ge=1, le=10)
+    action_priority: Optional[str] = Field(None, pattern=r"^[HML]$")
+    # Sostenibilidad — PCF / reciclado (ISO 14067)
+    pcf_carbon_kg_cradle_to_gate: Optional[Decimal] = None
+    recycled_content_pct: Optional[Decimal] = Field(None, ge=0, le=100)
 
 
 class ComponentDefResponse(ComponentDefBase):

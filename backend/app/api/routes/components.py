@@ -37,6 +37,14 @@ _COMPONENT_UPDATE_FIELDS = {
     "material_id", "coating_id", "nominal_length_mm",
     "minimum_safe_length_mm", "max_regrind_cycles", "supplier_id", "supplier_ref",
     "unit_cost_eur", "min_stock_level", "reorder_quantity",
+    # V613-V631 Audit fields — IATF / AIAG-VDA / Kraljic / REACH / CBAM / FMECA / ISO 14224 / ISO 14067
+    "characteristic_class", "nominal_value", "tolerance_plus_um", "tolerance_minus_um",
+    "tolerance_method", "gd_t_callout", "surface_finish_ra_um", "safe_launch_status",
+    "kraljic_position", "is_dual_sourced", "supply_risk_score", "profit_impact_score",
+    "reach_svhc_declared", "conflict_minerals_status", "cbam_applicable",
+    "mtbf_strokes_nominal", "mttr_minutes_nominal",
+    "fmeca_severity", "fmeca_occurrence", "fmeca_detection", "action_priority",
+    "pcf_carbon_kg_cradle_to_gate", "recycled_content_pct",
 }
 
 # ─── MDCT v6.4 §4.3.1 — auto position asignación (Director 2026-05-31) ──────
@@ -1427,6 +1435,186 @@ def delete_regrind(
     )
 
     return {"message": "Rectificado eliminado"}
+
+
+# ─── V613-V631 Audit Readiness + IoT Sensors + Failure History ───────────────
+
+
+@router.get("/{component_id}/audit-readiness")
+@catch_api_errors
+def component_audit_readiness(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Score audit-readiness del componente (0-100) para auditorías automoción.
+
+    Check-list IATF 16949 + AIAG-VDA + Kraljic + REACH + CBAM:
+      - KPC tolerances assigned (15 pts): characteristic_class + nominal_value definidos
+      - Safe launch released (10 pts): safe_launch_status = 'released'
+      - PFMEA AP sin H bloqueante (10 pts): action_priority != 'H'
+      - Dual sourced si Kraljic estratégico (10 pts): is_dual_sourced=True o no estratégico
+      - REACH declared (10 pts): reach_svhc_declared declarado
+      - Conflict minerals verificado (10 pts): conflict_minerals_status declarado
+      - CBAM declared (5 pts): cbam_applicable declarado
+      - MTBF/MTTR calibrados (10 pts): ambos valores asignados
+      - Attachments plano+VISI+STEP (10 pts): al menos 1 attachment activo
+      - paver_internal_code asignado (5 pts): nc.paver_internal_code no nulo
+      - Documentación firmada (5 pts): tiene al menos 1 instancia activa (proxy)
+    """
+    rows = db.execute_query(
+        """SELECT dc.*, nc.paver_internal_code
+           FROM engineering.die_components dc
+           LEFT JOIN master.normalized_components nc ON nc.id = dc.normalized_component_id
+           WHERE dc.id = ? AND dc.is_active = 1""",
+        [str(component_id)],
+    )
+    if not rows:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+    c = rows[0]
+
+    score = 0
+    checks = []
+
+    def _chk(item: str, passed: bool, weight: int, detail: str = "") -> None:
+        nonlocal score
+        if passed:
+            score += weight
+        checks.append({"item": item, "passed": passed, "weight": weight, "detail": detail})
+
+    # 1. KPC tolerances (15 pts)
+    has_kpc = bool(c.get("characteristic_class") and c.get("nominal_value") is not None)
+    _chk("KPC tolerances assigned", has_kpc, 15,
+         "characteristic_class + nominal_value requeridos" if not has_kpc else "")
+
+    # 2. Safe launch (10 pts)
+    sls = c.get("safe_launch_status")
+    _chk("Safe launch released", sls == "released", 10,
+         f"Estado actual: {sls or 'no asignado'}" if sls != "released" else "")
+
+    # 3. PFMEA AP sin H bloqueante (10 pts)
+    ap = c.get("action_priority")
+    pfmea_ok = ap != "H"  # None o M/L son OK
+    _chk("PFMEA AP no bloqueante", pfmea_ok, 10,
+         "action_priority=H requiere acción correctiva antes de auditoría" if not pfmea_ok else "")
+
+    # 4. Dual sourced si estratégico (10 pts)
+    is_strategic = c.get("kraljic_position") == "estrategico"
+    is_dual = bool(c.get("is_dual_sourced"))
+    dual_ok = (not is_strategic) or is_dual
+    _chk("Dual sourced (Kraljic estratégico)", dual_ok, 10,
+         "Componente estratégico requiere dual sourcing" if not dual_ok else "")
+
+    # 5. REACH declared (10 pts)
+    reach_declared = c.get("reach_svhc_declared") is not None
+    _chk("REACH SVHC declared", reach_declared, 10,
+         "reach_svhc_declared no informado" if not reach_declared else "")
+
+    # 6. Conflict minerals (10 pts)
+    cm_ok = bool(c.get("conflict_minerals_status"))
+    _chk("Conflict minerals status verified", cm_ok, 10,
+         "conflict_minerals_status no declarado" if not cm_ok else "")
+
+    # 7. CBAM (5 pts)
+    cbam_ok = c.get("cbam_applicable") is not None
+    _chk("CBAM applicability declared", cbam_ok, 5,
+         "cbam_applicable no informado" if not cbam_ok else "")
+
+    # 8. MTBF/MTTR calibrados (10 pts)
+    mtbf_ok = c.get("mtbf_strokes_nominal") is not None and c.get("mttr_minutes_nominal") is not None
+    _chk("MTBF/MTTR calibrated", mtbf_ok, 10,
+         "mtbf_strokes_nominal y/o mttr_minutes_nominal no asignados" if not mtbf_ok else "")
+
+    # 9. Attachments plano+VISI+STEP (10 pts)
+    att_rows = db.execute_query(
+        "SELECT COUNT(*) AS cnt FROM engineering.die_component_attachments "
+        "WHERE die_component_id = ? AND is_active = 1",
+        [str(component_id)],
+    )
+    att_count = att_rows[0]["cnt"] if att_rows else 0
+    att_ok = att_count >= 1
+    _chk("Attachments (plano/VISI/STEP)", att_ok, 10,
+         f"Sin attachments activos ({att_count})" if not att_ok else f"{att_count} attachment(s)")
+
+    # 10. paver_internal_code (5 pts)
+    pic_ok = bool(c.get("paver_internal_code"))
+    _chk("paver_internal_code asignado", pic_ok, 5,
+         "Sin código interno Páver" if not pic_ok else c["paver_internal_code"])
+
+    # 11. Documentación firmada — proxy: al menos 1 instancia activa (5 pts)
+    inst_rows = db.execute_query(
+        "SELECT COUNT(*) AS cnt FROM engineering.component_instances "
+        "WHERE component_def_id = ? AND is_active = 1",
+        [str(component_id)],
+    )
+    inst_count = inst_rows[0]["cnt"] if inst_rows else 0
+    doc_ok = inst_count >= 1
+    _chk("Documentación / instancia activa", doc_ok, 5,
+         "Sin instancias físicas registradas" if not doc_ok else f"{inst_count} instancia(s)")
+
+    verdict = "READY" if score >= 80 else ("PARTIAL" if score >= 50 else "BLOCKED")
+    return {
+        "component_id": str(component_id),
+        "audit_score": score,
+        "max_score": 100,
+        "verdict": verdict,
+        "checks": checks,
+    }
+
+
+@router.get("/{component_id}/sensors")
+@catch_api_errors
+def component_sensors(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Lista IoT sensor assignments del componente (V627).
+
+    Source: iot.component_sensor_assignments + iot.sensor_profiles.
+    Devuelve solo asignaciones activas con datos completos del perfil de sensor.
+    """
+    rows = db.execute_query(
+        """SELECT a.id, a.sensor_serial_number, a.mount_position, a.mount_orientation,
+                  a.assigned_at, a.last_data_received_at,
+                  sp.code AS sensor_code, sp.sensor_type, sp.manufacturer, sp.model,
+                  sp.measurement_range_min, sp.measurement_range_max, sp.unit,
+                  sp.sampling_rate_hz
+           FROM iot.component_sensor_assignments a
+           INNER JOIN iot.sensor_profiles sp ON sp.id = a.sensor_profile_id
+           WHERE a.die_component_id = ? AND a.is_active = 1
+           ORDER BY a.assigned_at DESC""",
+        [str(component_id)],
+    )
+    return {"items": rows, "total": len(rows)}
+
+
+@router.get("/{component_id}/failure-history")
+@catch_api_errors
+def component_failure_history(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Historial fallos del componente (V618 component_failures + ISO 14224).
+
+    Une engineering.component_failures con el catálogo de modos de fallo
+    (master.failure_modes, ISO 14224) y la taxonomía de causas raíz
+    (master.root_cause_taxonomy). Orden cronológico DESC.
+    """
+    rows = db.execute_query(
+        """SELECT cf.id, cf.detected_at, cf.strokes_at_failure, cf.notes,
+                  fm.code AS failure_mode_code, fm.name_es AS failure_mode_name,
+                  fm.iso_14224_category, fm.typical_severity,
+                  rc.code AS root_cause_code, rc.name_es AS root_cause_name
+           FROM engineering.component_failures cf
+           LEFT JOIN master.failure_modes fm ON fm.id = cf.failure_mode_id
+           LEFT JOIN master.root_cause_taxonomy rc ON rc.code = cf.root_cause_code
+           WHERE cf.die_component_id = ?
+           ORDER BY cf.detected_at DESC""",
+        [str(component_id)],
+    )
+    return {"items": rows, "total": len(rows)}
 
 
 # ─── Attachments (plano/VISI/STEP) — V607 engineering.die_component_attachments ─

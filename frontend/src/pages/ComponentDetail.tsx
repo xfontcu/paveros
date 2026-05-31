@@ -582,13 +582,81 @@ export default function ComponentDetail() {
           )}
         </Section>
 
-        {/* 7. Especificaciones técnicas */}
+        {/* 7. Calidad / Auditoría automotive (V613-V614, V616, V620) */}
+        <Section title="Calidad / Auditoría automotive (IATF 16949 + AIAG-VDA PFMEA)" icon={<Shield className="w-4 h-4" />}>
+          {comp.characteristic_class && (
+            <InfoRow label="Característica" value={comp.characteristic_class} badge={comp.characteristic_class === 'KPC' ? 'red' : 'gray'} mono />
+          )}
+          <InfoRow label="Valor nominal" value={comp.nominal_value} mono />
+          <InfoRow label="Tolerancia (μm)" value={
+            comp.tolerance_plus_um != null && comp.tolerance_minus_um != null
+              ? `+${comp.tolerance_plus_um} / -${comp.tolerance_minus_um}`
+              : null
+          } mono />
+          <InfoRow label="Método tolerancia" value={comp.tolerance_method} mono />
+          <InfoRow label="GD&T ISO 1101" value={comp.gd_t_callout} mono />
+          <InfoRow label="Rugosidad Ra (μm)" value={comp.surface_finish_ra_um != null ? `${comp.surface_finish_ra_um} μm` : null} mono />
+          <InfoRow label="Safe launch (IATF §8.3.4.4)" value={comp.safe_launch_status} badge={comp.safe_launch_status === 'released' ? 'green' : comp.safe_launch_status ? 'yellow' : 'gray'} />
+          <InfoRow label="Safe launch aprobado" value={comp.safe_launch_approved_at ? fmtDate(comp.safe_launch_approved_at) : null} />
+          <InfoRow label="Safe launch hasta" value={comp.safe_launch_until_date ? fmtDate(comp.safe_launch_until_date) : null} />
+          {comp.rpn_calculated != null && (
+            <InfoRow
+              label="PFMEA RPN"
+              value={`${comp.rpn_calculated} (S=${comp.fmeca_severity ?? '—'} O=${comp.fmeca_occurrence ?? '—'} D=${comp.fmeca_detection ?? '—'})`}
+              badge={comp.action_priority === 'H' ? 'red' : comp.action_priority === 'M' ? 'yellow' : 'gray'}
+              mono
+            />
+          )}
+          <InfoRow label="Action priority" value={comp.action_priority} badge={comp.action_priority === 'H' ? 'red' : comp.action_priority === 'M' ? 'yellow' : comp.action_priority ? 'gray' : undefined} mono />
+          <InfoRow label="DFMEA row id" value={comp.dfmea_row_id} mono />
+          <InfoRow label="PFMEA row id" value={comp.pfmea_row_id} mono />
+          <InfoRow label="MTBF nominal (strokes)" value={comp.mtbf_strokes_nominal} mono />
+          <InfoRow label="MTTR nominal (min)" value={comp.mttr_minutes_nominal} mono />
+          <InfoRow label="Reliability score target" value={comp.reliability_score_target} mono />
+        </Section>
+
+        {/* 8. Estrategia compras (V617) */}
+        <Section title="Estrategia compras (Kraljic 1983 + IATF §8.4.1.2)" icon={<Euro className="w-4 h-4" />}>
+          <InfoRow label="Posición Kraljic" value={comp.kraljic_position} badge={comp.kraljic_position === 'estrategico' ? 'red' : comp.kraljic_position === 'cuello_botella' ? 'yellow' : comp.kraljic_position ? 'gray' : undefined} />
+          <InfoRow label="Dual sourced" value={comp.is_dual_sourced != null ? (comp.is_dual_sourced ? 'Sí' : 'No') : null} badge={comp.is_dual_sourced ? 'green' : comp.kraljic_position === 'estrategico' ? 'red' : comp.is_dual_sourced != null ? 'gray' : undefined} />
+          <InfoRow label="Supply risk score" value={comp.supply_risk_score != null ? `${comp.supply_risk_score}/100` : null} mono />
+          <InfoRow label="Profit impact score" value={comp.profit_impact_score != null ? `${comp.profit_impact_score}/100` : null} mono />
+          <InfoRow label="Secondary supplier id" value={comp.secondary_supplier_id} mono />
+          {comp.single_source_risk_flag && (
+            <InfoRow label="⚠️ Single source risk" value="ATENCIÓN" badge="red" />
+          )}
+        </Section>
+
+        {/* 9. Compliance UE (V622-V625) */}
+        <Section title="Compliance UE (REACH + 3TG + CBAM 2026)" icon={<AlertTriangle className="w-4 h-4" />}>
+          <InfoRow label="REACH SVHC declarado" value={comp.reach_svhc_declared != null ? (comp.reach_svhc_declared ? 'Sí' : 'No') : null} badge={comp.reach_svhc_declared ? 'green' : comp.reach_svhc_declared != null ? 'yellow' : undefined} />
+          <InfoRow label="REACH declarado en" value={comp.reach_declared_at ? fmtDate(comp.reach_declared_at) : null} />
+          <InfoRow label="Conflict Minerals 3TG" value={comp.conflict_minerals_status} badge={comp.conflict_minerals_status === 'smelter_verified' ? 'green' : comp.conflict_minerals_status ? 'yellow' : undefined} />
+          <InfoRow label="Última CMRT" value={comp.last_cmrt_update ? fmtDate(comp.last_cmrt_update) : null} />
+          <InfoRow label="CBAM aplicable" value={comp.cbam_applicable != null ? (comp.cbam_applicable ? 'Sí' : 'No') : null} badge={comp.cbam_applicable ? 'yellow' : comp.cbam_applicable != null ? 'gray' : undefined} />
+          {comp.cbam_embedded_carbon_kg != null && (
+            <InfoRow label="Carbono embedded (kg CO₂)" value={comp.cbam_embedded_carbon_kg} mono />
+          )}
+          <InfoRow label="País origen CBAM" value={comp.cbam_country_origin} mono />
+          <InfoRow label="País origen material" value={comp.material_country_of_origin} mono />
+        </Section>
+
+        {/* 10. Sostenibilidad (V626-V630) */}
+        <Section title="Sostenibilidad (ISO 14067 + EN 15804)" icon={<Layers className="w-4 h-4" />}>
+          <InfoRow label="PCF cradle-to-gate" value={comp.pcf_carbon_kg_cradle_to_gate != null ? `${comp.pcf_carbon_kg_cradle_to_gate} kg CO₂eq` : null} mono />
+          <InfoRow label="PCF método" value={comp.pcf_method} />
+          <InfoRow label="PCF data source" value={comp.pcf_data_source} />
+          <InfoRow label="Contenido reciclado" value={comp.recycled_content_pct != null ? `${comp.recycled_content_pct}%` : null} mono />
+          <InfoRow label="Reciclabilidad EOL" value={comp.recyclability_pct_eol != null ? `${comp.recyclability_pct_eol}%` : null} mono />
+        </Section>
+
+        {/* 11. Especificaciones técnicas */}
         <Section title="Especificaciones técnicas" icon={<Shield className="w-4 h-4" />}>
           <InfoRow label="Hardness spec (Tratamiento)" value={comp.hardness_spec} mono />
           <InfoRow label="Surface finish (Acabado)" value={comp.surface_finish_spec} mono />
         </Section>
 
-        {/* 8. Geometría / Medidas Netas */}
+        {/* 12. Geometría / Medidas Netas */}
         <Section title="Geometría (Medidas Netas)" icon={<Ruler className="w-4 h-4" />}>
           <InfoRow label="Bbox X (mm)" value={comp.bbox_x_mm} mono />
           <InfoRow label="Bbox Y (mm)" value={comp.bbox_y_mm} mono />
@@ -599,7 +667,7 @@ export default function ComponentDetail() {
           <InfoRow label="Exterior perimeter (mm)" value={comp.exterior_perimeter_mm} mono />
         </Section>
 
-        {/* 9. Longitudes / Regrind */}
+        {/* 13. Longitudes / Regrind */}
         <Section title="Longitudes / Regrind" icon={<Ruler className="w-4 h-4" />}>
           <InfoRow label="Nominal length (mm)" value={comp.nominal_length_mm} mono />
           <InfoRow label="Minimum safe length (mm)" value={comp.minimum_safe_length_mm} mono />
@@ -607,7 +675,7 @@ export default function ComponentDetail() {
           <InfoRow label="Max regrind cycles" value={comp.max_regrind_cycles} mono />
         </Section>
 
-        {/* 10. Cantidad / Stock / Coste */}
+        {/* 14. Cantidad / Stock / Coste */}
         <Section title="Comercial / Stock" icon={<Euro className="w-4 h-4" />}>
           <InfoRow label="Cantidad" value={comp.quantity} mono />
           <InfoRow label="Unit cost (EUR)" value={comp.unit_cost_eur ? Number(comp.unit_cost_eur).toFixed(2) : null} mono />
@@ -615,7 +683,7 @@ export default function ComponentDetail() {
           <InfoRow label="Reorder quantity" value={comp.reorder_quantity} mono />
         </Section>
 
-        {/* 11. Imagen / extracción */}
+        {/* 15. Imagen / extracción */}
         <Section title="Imagen / Extracción" icon={<ImageIcon className="w-4 h-4" />}>
           <InfoRow label="Image path" value={comp.component_image_path} mono />
           <InfoRow label="Image extracted at" value={fmtDate(comp.image_extracted_at)} />
@@ -624,7 +692,7 @@ export default function ComponentDetail() {
           <InfoRow label="Geometry updated at" value={fmtDate(comp.geometry_updated_at)} />
         </Section>
 
-        {/* 12. Auditoría */}
+        {/* 16. Auditoría */}
         <Section title="Auditoría / Sistema" icon={<Clock className="w-4 h-4" />}>
           <InfoRow label="Is active" value={comp.is_active ? 'Sí' : 'No'} badge={comp.is_active ? 'green' : 'red'} />
           <InfoRow label="Created at" value={fmtDate(comp.created_at)} />
@@ -636,7 +704,7 @@ export default function ComponentDetail() {
           <InfoRow label="Die revision id" value={comp.die_revision_id} mono />
         </Section>
 
-        {/* 13. System-versioning (temporal) */}
+        {/* 17. System-versioning (temporal) */}
         <Section title="Temporal (system-versioning)" icon={<Layers className="w-4 h-4" />}>
           <InfoRow label="Sys start time" value={fmtDate(comp.SysStartTime)} />
           <InfoRow label="Sys end time" value={fmtDate(comp.SysEndTime)} />
