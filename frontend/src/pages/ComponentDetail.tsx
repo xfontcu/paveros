@@ -564,6 +564,22 @@ export default function ComponentDetail() {
           <InfoRow label="Supplier" value={comp.supplier_name} />
           <InfoRow label="Supplier ref" value={comp.supplier_ref} mono />
           <InfoRow label="Normalized component id" value={comp.normalized_component_id} mono />
+          {/* V609 ref interna Páver — Director 2026-05-31 */}
+          {comp.paver_internal_code && (
+            <InfoRow
+              label="Ref interna Páver"
+              value={comp.paver_internal_code}
+              mono
+              badge="blue"
+            />
+          )}
+          {comp.normalized_internal_code && (
+            <InfoRow
+              label="Ref fabricante"
+              value={comp.normalized_internal_code}
+              mono
+            />
+          )}
         </Section>
 
         {/* 7. Especificaciones técnicas */}

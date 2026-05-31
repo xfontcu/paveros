@@ -2,11 +2,42 @@
 
 Convención: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) + [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] — Pending Director apply (8 migrations + 1 helper script)
+## [Unreleased] — Pending Director apply (12 migrations + 1 helper script)
 
-### Sesión maratón cross-fecha 2026-05-30 / 2026-05-31 (87 commits)
+### Sesión maratón cross-fecha 2026-05-30 / 2026-05-31 (101+ commits)
 
-#### Added — BD perfecta + Enjambre
+#### Added — Manual MDCT v6.4 + componentes troquel (2026-05-31 Director feedback)
+
+**Migraciones BD (V606-V609, pending apply, incluidas en apply_bd_perfecta.ps1)**
+- V606 `master.mdct_component_types` tabla maestra Manual MDCT v6.4 + seed 20 tipos canónicos (Placa Base Común, Placa Matriz, Punzón Corte, Postizo Doblado, Tornillería DIN 912, Pasadores DIN 6325, Casquillos Guiado, Columna Guiado, etc.) + FK `engineering.die_components.mdct_component_type_id` + IX_die_components_mdct_type filtered + INV-MDCT-TYPE-RANGE-VALID
+- V607 `engineering.die_component_attachments` (drawing/visi/step) versionado SHA-256 + RLS + audit trigger + 3 invariantes (SHA256-VALID + ONE-CURRENT + FILE-EXT-VALID) + ROWVERSION (ADR-014)
+- V608 ALTER `master.suppliers` ADD country_iso2/website_url/is_visi_catalog/sector_focus/tier + MERGE seed 33 proveedores (32 detectados en C:/Hexagon/VISI2025.2 + Fibro manual) + INV-SUPPLIER-VISI-COUNTRY (LOW)
+- V609 ALTER `master.normalized_components` ADD paver_internal_code VARCHAR(15) UNIQUE filtered + `master.paver_internal_code_counter` (3 prefijos N/F/S) + SP atómico `engineering.fn_next_paver_internal_code` UPDLOCK + backfill cursor secuencial + INV-NORM-PAVER-INTERNAL-FORMAT (HIGH) — formato `PAV-{N|F|S}-NNNNNN`
+
+**Endpoints REST nuevos (`backend/app/api/routes/components.py`)**
+- `GET /components/mdct/ranges` — 10 rangos canónicos MDCT v6.4 §4.3.1 (1001-3999)
+- `GET /components/mdct/types?layer&is_normalized` — tipos del manual
+- `GET /components/next-position?die_id&layer&sub_category` — siguiente posición libre greedy fill (zero-typing)
+- `GET /components/normalized?search&category` — normalizados con ref Páver + ref fabricante
+- `POST /components/normalized/{id}/assign-paver-ref` — asigna PAV-N-NNNNNN idempotente
+- `POST/GET/DELETE /components/{id}/attachments` upload (50MB, multipart, SHA-256, versionado) + listado + soft delete
+- `GET /components/{id}/attachments/{att_id}/download` (StreamingResponse 64KB chunks)
+
+**Frontend (5 archivos)**
+- `components/ui/MdctCodificationPanel.tsx` — desglose POSICIÓN-REVISIÓN-Nº TROQUEL + rango funcional + material canon
+- `components/ComponentAttachmentsPanel.tsx` (~500 LOC) — 3 slots drawing/visi/step con upload+download+replace+delete + WCAG AA dark mode
+- ComponentNew.tsx — dropdown "Tipo MDCT" V606 + position auto via /next-position + Pàver Know-How panel + deriveLegacyCategory mapping
+- ComponentDetail.tsx — header badge name_es MDCT + modal edit MDCT optgroup + InfoRow paver_internal_code + InfoRow normalized_internal_code
+- ComponentList.tsx — badge MDCT name_es + paver_internal_code visible bajo smart-code
+
+**Tests**
+- `backend/tests/test_components_mdct_endpoints.py` — 27 tests (5 clases: MdctEndpoints, NextPosition, NormalizedComponents, Attachments async, AttachmentConstants)
+
+**i18n (4 idiomas × 82 keys = 328 entries)**
+- `frontend/src/locales/{es,en,ca,pt}.json` namespace `components.{mdct,attachments,paverRef,new}`
+- Terminología industrial específica (ca: motlle/posició; pt: cunho/punção; en: die/punch/drawing)
+
+#### Added — BD perfecta + Enjambre (sesión cross-fecha 2026-05-30/31)
 
 **Migraciones BD (V598-V605, pending apply)**
 - V598 10 invariantes vistas analíticas (Tonnage Gate + BCP + Calibration + EPI + Kraljic + ABC-XYZ + Scrap + AI hash SP + VDA aliases + TI energy)

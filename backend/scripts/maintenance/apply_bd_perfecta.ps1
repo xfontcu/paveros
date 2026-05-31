@@ -1,4 +1,4 @@
-# apply_bd_perfecta.ps1 — Helper Director apply V598-V605 secuencial
+# apply_bd_perfecta.ps1 — Helper Director apply V598-V609 secuencial
 #
 # Director 2026-05-31 directiva BD perfecta.
 # Reduce runbook 90min a 1 comando.
@@ -44,7 +44,7 @@ Log "Mode: $(if ($ConfirmApply) { 'APPLY' } else { 'DRY-RUN' })"
 Log "Server: $Server / Database: $Database"
 Log "===================================================="
 
-# Migraciones en orden estricto
+# Migraciones en orden estricto V598-V609
 $Migrations = @(
     "V598_analytics_views_invariants.sql",
     "V599_dies_stamping_material_fk.sql",
@@ -53,7 +53,12 @@ $Migrations = @(
     "V602_cosign_drills_schema.sql",
     "V603_mesh_topology_telemetry_schema.sql",
     "V604_indexes_optimization.sql",
-    "V605_sidebar_items_enjambre_metrics.sql"
+    "V605_sidebar_items_enjambre_metrics.sql",
+    # 2026-05-31 sesión cierre — Manual MDCT v6.4 + attachments + suppliers + ref Páver
+    "V606_master_mdct_component_types.sql",         # tabla maestra tipos MDCT v6.4
+    "V607_die_component_attachments.sql",           # plano + VISI + STEP por componente
+    "V608_seed_visi_normalized_suppliers.sql",      # 33 proveedores VISI + Fibro
+    "V609_paver_internal_code_normalized.sql"       # ref interna Páver PAV-N-NNNNNN
 )
 
 # === Pre-flight ===
@@ -101,7 +106,7 @@ if (-not $ConfirmApply) {
 # === Backup ===
 Log ""
 Log "--- BACKUP PRE-CAMBIO ---"
-$BackupFile = "$ProjectRoot\database\backups\pre_V598_V605_$Date.bak"
+$BackupFile = "$ProjectRoot\database\backups\pre_V598_V609_$Date.bak"
 $BackupQuery = @"
 BACKUP DATABASE [$Database] TO DISK = '$BackupFile'
 WITH FORMAT, INIT, COMPRESSION, STATS = 10
@@ -124,9 +129,9 @@ try {
     Log "[WARN] SHRINKFILE falló (no fatal): $_"
 }
 
-# === Apply secuencial V598-V605 ===
+# === Apply secuencial V598-V609 ===
 Log ""
-Log "--- APPLY SECUENCIAL V598-V605 ---"
+Log "--- APPLY SECUENCIAL V598-V609 ---"
 $ApplyFailed = $false
 foreach ($mig in $Migrations) {
     $path = Join-Path "$ProjectRoot\database\migrations" $mig

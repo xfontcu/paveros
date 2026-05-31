@@ -111,6 +111,11 @@ export default function ComponentList() {
                       {c.position_code}-{c.revisión_code}
                       <ExternalLink size={11} className="inline opacity-50" />
                     </Link>
+                    {(c as any).paver_internal_code && (
+                      <div className="text-[10px] font-mono text-paver-blue mt-0.5">
+                        {(c as any).paver_internal_code}
+                      </div>
+                    )}
                     <div className="mt-0.5">
                       <MdctCodificationPanel positionCode={c.position_code} compact />
                     </div>

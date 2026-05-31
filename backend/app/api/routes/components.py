@@ -310,6 +310,7 @@ def list_components(
                d.die_number, m.name AS material_name, c.name AS coating_name,
                mct.name_es AS mdct_component_type_name_es,
                mct.manual_section AS mdct_component_type_section,
+               nc.paver_internal_code AS paver_internal_code,
                (SELECT COUNT(*) FROM engineering.component_instances ci
                 WHERE ci.component_def_id = dc.id AND ci.is_active = 1) AS instances_count
         FROM engineering.die_components dc
@@ -317,6 +318,7 @@ def list_components(
         LEFT JOIN master.materials m ON m.id = dc.material_id
         LEFT JOIN master.coatings c ON c.id = dc.coating_id
         LEFT JOIN master.mdct_component_types mct ON mct.id = dc.mdct_component_type_id
+        LEFT JOIN master.normalized_components nc ON nc.id = dc.normalized_component_id
         WHERE {where}
         ORDER BY d.die_number, dc.position_code
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
@@ -446,13 +448,17 @@ def get_component(component_id: UUID, db: Database = Depends(get_db), current_us
                mct.code AS mdct_component_type_code,
                mct.name_es AS mdct_component_type_name_es,
                mct.name_en AS mdct_component_type_name_en,
-               mct.manual_section AS mdct_component_type_section
+               mct.manual_section AS mdct_component_type_section,
+               nc.paver_internal_code AS paver_internal_code,
+               nc.internal_code AS normalized_internal_code,
+               nc.description AS normalized_description
         FROM engineering.die_components dc
         JOIN engineering.dies d ON d.id = dc.die_id
         LEFT JOIN master.materials m ON m.id = dc.material_id
         LEFT JOIN master.coatings c ON c.id = dc.coating_id
         LEFT JOIN master.suppliers s ON s.id = dc.supplier_id
         LEFT JOIN master.mdct_component_types mct ON mct.id = dc.mdct_component_type_id
+        LEFT JOIN master.normalized_components nc ON nc.id = dc.normalized_component_id
         WHERE dc.id = ? AND dc.is_active = 1 AND {rls_sql}
     """
     result = db.execute_query(sql, [str(component_id)])
