@@ -136,7 +136,12 @@ def _mark_uploads_processed(uploads: List[Dict[str, Any]], model_id: str | None)
                 (model_id, u.get("upload_id")),
             )
         except Exception:
-            pass
+            # CRITICAL: silenciar este error causaría re-agregación indefinida del mismo
+            # upload en cada ciclo nocturno (status='pending' nunca se actualiza).
+            logger.error(
+                "FedLearn: _mark_uploads_processed falló para upload_id=%s — se reagregará mañana",
+                u.get("upload_id"), exc_info=True,
+            )
 
 
 def _process_federated_cycle() -> Dict[str, Any]:

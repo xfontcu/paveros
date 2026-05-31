@@ -116,7 +116,9 @@ def _mark_propagated(ioc_id: str, boxes_notified: int) -> None:
             (boxes_notified, ioc_id),
         )
     except Exception:
-        pass
+        # CRITICAL: silenciar este error causaría que el IoC se reprocese
+        # indefinidamente en cada ciclo (propagated=0 nunca se actualiza).
+        logger.error("IoC: _mark_propagated falló para ioc_id=%s — IoC se reintentará en próximo ciclo", ioc_id, exc_info=True)
 
 
 def _create_director_alert_if_critical(ioc: Dict[str, Any]) -> None:

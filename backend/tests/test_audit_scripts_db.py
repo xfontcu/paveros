@@ -48,7 +48,8 @@ class TestVerifyAllInvariants(unittest.TestCase):
         cn.cursor.return_value.execute.return_value = None
         cn.cursor.return_value.fetchone.return_value = (100, 0, 0)  # total, missing, bad
         result = self.mod._section_smart_code_mdct(cn)
-        self.assertEqual(result["total_real_spare_parts"], 100)
+        # Fuente: engineering.die_components (no master.spare_parts — BUG-FIX script)
+        self.assertEqual(result["total_real_components"], 100)
         self.assertEqual(result["missing_smart_code"], 0)
         self.assertEqual(result["compliance_pct"], 100.0)
         self.assertEqual(result["status"], "healthy")

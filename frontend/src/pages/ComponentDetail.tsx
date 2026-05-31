@@ -163,11 +163,13 @@ export default function ComponentDetail() {
 
   useEffect(() => {
     if (!id) return
+    let cancelled = false
     setLoading(true)
     components.get(id)
-      .then(setComp)
-      .catch((e: any) => setError(e?.response?.data?.detail || e?.message || 'Error'))
-      .finally(() => setLoading(false))
+      .then(data => { if (!cancelled) setComp(data) })
+      .catch((e: any) => { if (!cancelled) setError(e?.response?.data?.detail || e?.message || 'Error') })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
   }, [id])
 
   // Carga catálogos cuando se abre el modal
@@ -205,29 +207,33 @@ export default function ComponentDetail() {
   // Lazy fetch CSR links cuando el componente principal ya está cargado
   useEffect(() => {
     if (!id || !comp) return
+    let cancelled = false
     setCsrLoading(true)
     setCsrError(null)
     import('../services/api').then(({ default: api }) =>
       api.get(`/components/${id}/csr-links`).then(r => {
-        setCsrLinks(r.data?.items ?? [])
+        if (!cancelled) setCsrLinks(r.data?.items ?? [])
       }).catch((e: any) => {
-        setCsrError(e?.response?.data?.detail || e?.message || 'Error cargando CSR')
-      }).finally(() => setCsrLoading(false))
+        if (!cancelled) setCsrError(e?.response?.data?.detail || e?.message || 'Error cargando CSR')
+      }).finally(() => { if (!cancelled) setCsrLoading(false) })
     )
+    return () => { cancelled = true }
   }, [id, comp])
 
   // Lazy fetch interchangeability groups cuando el componente principal ya está cargado
   useEffect(() => {
     if (!id || !comp) return
+    let cancelled = false
     setInterchangeLoading(true)
     setInterchangeError(null)
     import('../services/api').then(({ default: api }) =>
       api.get(`/components/${id}/interchangeability-groups`).then(r => {
-        setInterchangeGroups(r.data?.items ?? [])
+        if (!cancelled) setInterchangeGroups(r.data?.items ?? [])
       }).catch((e: any) => {
-        setInterchangeError(e?.response?.data?.detail || e?.message || 'Error cargando grupos')
-      }).finally(() => setInterchangeLoading(false))
+        if (!cancelled) setInterchangeError(e?.response?.data?.detail || e?.message || 'Error cargando grupos')
+      }).finally(() => { if (!cancelled) setInterchangeLoading(false) })
     )
+    return () => { cancelled = true }
   }, [id, comp])
 
   const handleSave = async () => {

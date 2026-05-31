@@ -16,7 +16,6 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 import {
   FileText, Box, Layers, Download, RefreshCw, Trash2,
   UploadCloud, AlertTriangle, CheckCircle, Loader2, X,
@@ -576,8 +575,6 @@ interface ToastMsg {
 // ---------------------------------------------------------------------------
 
 export default function ComponentAttachmentsPanel({ componentId, readonly = false }: Props) {
-  useTranslation()
-
   // Mapa tipo → attachment actual
   const [attachments, setAttachments] = useState<Partial<Record<AttachmentType, Attachment>>>({})
   const [loading, setLoading] = useState(true)

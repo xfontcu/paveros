@@ -125,7 +125,12 @@ def _mark_batches_pushed(batches: List[Dict[str, Any]]) -> int:
             )
             count += 1
         except Exception:
-            pass
+            # CRITICAL: silenciar este error causaría que el batch se reprocese
+            # indefinidamente (pushed_to_hub=0 nunca actualizado → datos duplicados).
+            logger.error(
+                "Hub aggregator: _mark_batches_pushed falló para batch id=%s — se duplicará en próximo ciclo",
+                batch.get("id"), exc_info=True,
+            )
     return count
 
 
@@ -149,7 +154,11 @@ def _create_aggregation_alert_if_anomaly(aggregated: Dict[str, Any]) -> None:
                 ),
             )
         except Exception:
-            pass
+            # HIGH: alerta P0 Tonnage CRITICAL no insertada — Director no verá el evento
+            logger.error(
+                "Hub aggregator: alerta P0 TONNAGE_CRITICAL no pudo insertarse (count=%d)",
+                critical_overload_count, exc_info=True,
+            )
 
     # Audit chain breaks cross-caja
     if aggregated["audit_chain_null_hashes_1h"] > 0:
@@ -168,7 +177,11 @@ def _create_aggregation_alert_if_anomaly(aggregated: Dict[str, Any]) -> None:
                 ),
             )
         except Exception:
-            pass
+            # HIGH: alerta P0 audit chain break no insertada — Director no verá el evento
+            logger.error(
+                "Hub aggregator: alerta P0 AUDIT_CHAIN_BREAK no pudo insertarse (null_hashes=%d)",
+                aggregated["audit_chain_null_hashes_1h"], exc_info=True,
+            )
 
 
 def _process_aggregation_cycle() -> Dict[str, Any]:

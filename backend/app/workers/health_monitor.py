@@ -245,7 +245,10 @@ async def _check_deadlocks(pool) -> dict:
                     for r in rows:
                         if r[2] > 60000:  # >60 segundos
                             try:
-                                cursor.execute(f"KILL {r[0]}")
+                                # int() cast defensivo: r[0] es blocking_session_id de
+                                # sys.dm_exec_requests (entero SQL), no input usuario.
+                                # El cast garantiza que nunca se inyecta un string.
+                                cursor.execute(f"KILL {int(r[0])}")
                                 conn.commit()
                                 result["auto_fix"] = f"KILL SID {r[0]} (bloqueaba {r[2] // 1000}s)"
                                 logger.warning("Health Monitor: KILL sesión %d (bloqueaba %ds)",
