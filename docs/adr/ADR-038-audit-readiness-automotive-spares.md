@@ -76,7 +76,7 @@ Auditoría automotive obsesiona sobre **stop-of-production** (SOP). Si un troque
    - Plano + VISI + STEP por componente (V607)
    - SHA-256 inmutable + audit trigger
    - Versionado explícito
-   - PPAP records (parcial — gap V632 pendiente)
+   - PPAP records (V632 — master.ppap_submissions cerrado sesión 2026-05-31)
 
 6. **Calidad dimensional**:
    - Tolerancias KPC/CTQ con method bilateral/unilateral/limit (V613)
