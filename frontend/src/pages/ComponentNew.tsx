@@ -38,6 +38,8 @@ export default function ComponentNew() {
     position_code: '',
     revision_code: '00',
     component_category: 'punch',
+    mdct_layer: '',
+    mdct_sub_category: '',
     material_id: '',
     coating_id: '',
     nominal_length_mm: '',
@@ -49,6 +51,23 @@ export default function ComponentNew() {
     min_stock_level: '0',
     reorder_quantity: '0',
   })
+
+  // MDCT v6.4 §4.3.1 rangos (Director 2026-05-31: tipo→posición auto)
+  interface MdctRange {
+    id: number
+    layer: 'INFERIOR' | 'INTERMEDIA' | 'SUPERIOR'
+    sub_category: string
+    range_min: number
+    range_max: number
+    manual_section: string
+    material_canon: string | null
+    hardness_canon: string | null
+    notes: string | null
+  }
+  const [mdctRanges, setMdctRanges] = useState<MdctRange[]>([])
+  const [nextPosLoading, setNextPosLoading] = useState(false)
+  const [nextPosUsed, setNextPosUsed] = useState<{ used: number; total: number } | null>(null)
+  const [nextPosError, setNextPosError] = useState<string | null>(null)
   const [dies, setDies] = useState<Die[]>([])
   const [materials, setMaterials] = useState<Master[]>([])
   const [coatings, setCoatings] = useState<Master[]>([])
@@ -75,13 +94,44 @@ export default function ComponentNew() {
       api.get('/masters/materials').then(r => r.data),
       api.get('/masters/coatings').then(r => r.data),
       api.get('/masters/suppliers').then(r => r.data),
-    ]).then(([dl, ml, cl, sl]) => {
+      api.get('/components/mdct/ranges').then(r => r.data),
+    ]).then(([dl, ml, cl, sl, mr]) => {
       setDies(norm(dl))
       setMaterials(norm(ml))
       setCoatings(norm(cl))
       setSuppliers(norm(sl))
+      setMdctRanges(norm(mr))
     }).catch(() => { /* silent */ })
   }, [])
+
+  // BD autoasigna position_code cuando user elige die + (layer + sub_category)
+  useEffect(() => {
+    if (!form.die_id || !form.mdct_layer || !form.mdct_sub_category) {
+      setForm(f => ({ ...f, position_code: '' }))
+      setNextPosUsed(null)
+      setNextPosError(null)
+      return
+    }
+    setNextPosLoading(true)
+    setNextPosError(null)
+    const params = new URLSearchParams({
+      die_id: form.die_id,
+      layer: form.mdct_layer,
+      sub_category: form.mdct_sub_category,
+    })
+    api.get(`/components/next-position?${params}`)
+      .then(r => {
+        const d = r.data
+        setForm(f => ({ ...f, position_code: d.next_position_code }))
+        setNextPosUsed({ used: d.used_in_range, total: d.total_in_range })
+      })
+      .catch(e => {
+        const msg = e?.response?.data?.detail || e?.message || 'Error asignando posición'
+        setNextPosError(msg)
+        setForm(f => ({ ...f, position_code: '' }))
+      })
+      .finally(() => setNextPosLoading(false))
+  }, [form.die_id, form.mdct_layer, form.mdct_sub_category])
 
   // Cargar recomendaciones cuando cambia el troquel
   useEffect(() => {
@@ -124,8 +174,10 @@ export default function ComponentNew() {
 
   const isValid =
     form.die_id &&
+    form.mdct_layer &&
+    form.mdct_sub_category &&
     form.position_code &&
-    /^[A-Z0-9][0-9]{3}$/.test(form.position_code) &&
+    /^[0-9]{4}$/.test(form.position_code) &&
     /^[0-9]{2}$/.test(form.revision_code) &&
     form.component_category &&
     form.material_id
@@ -137,7 +189,7 @@ export default function ComponentNew() {
     try {
       const payload: Record<string, unknown> = {
         die_id: form.die_id,
-        position_code: form.position_code.toUpperCase(),
+        position_code: form.position_code,
         revision_code: form.revision_code,
         component_category: form.component_category,
         material_id: form.material_id,
@@ -203,12 +255,81 @@ export default function ComponentNew() {
                 </select>
               )}
             </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">Posición * (formato A001)</span>
-              <input required value={form.position_code} onChange={e => setForm(f => ({ ...f, position_code: e.target.value.toUpperCase() }))}
-                placeholder="A001" maxLength={4}
-                className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300 font-mono uppercase" />
+            <label className="block md:col-span-2">
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Tipo MDCT v6.4 § 4.3.1 *
+                <span className="ml-1 text-[10px] text-gray-500 dark:text-gray-500">
+                  (elige tipo → BD autoasigna posición)
+                </span>
+              </span>
+              {mdctRanges.length === 0 ? (
+                <div className="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                  Catálogo MDCT no disponible — recargar página o verificar BD.
+                </div>
+              ) : (
+                <select
+                  required
+                  disabled={!form.die_id}
+                  value={form.mdct_layer && form.mdct_sub_category ? `${form.mdct_layer}||${form.mdct_sub_category}` : ''}
+                  onChange={e => {
+                    const v = e.target.value
+                    if (!v) {
+                      setForm(f => ({ ...f, mdct_layer: '', mdct_sub_category: '' }))
+                    } else {
+                      const [layer, sub] = v.split('||')
+                      setForm(f => ({ ...f, mdct_layer: layer, mdct_sub_category: sub }))
+                    }
+                  }}
+                  className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                >
+                  <option value="">— elige tipo MDCT —</option>
+                  {(['INFERIOR', 'INTERMEDIA', 'SUPERIOR'] as const).map(layer => (
+                    <optgroup key={layer} label={layer}>
+                      {mdctRanges.filter(r => r.layer === layer).map(r => (
+                        <option key={r.id} value={`${r.layer}||${r.sub_category}`}>
+                          {r.sub_category} ({r.range_min}-{r.range_max}) · §{r.manual_section}
+                          {r.material_canon ? ` · ${r.material_canon}` : ''}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              )}
             </label>
+
+            <label className="block">
+              <span className="text-xs text-gray-600 dark:text-gray-400">
+                Posición * <span className="text-[10px] text-paver-gold">(BD auto)</span>
+              </span>
+              <div className="mt-1 relative">
+                <input
+                  readOnly
+                  value={
+                    nextPosLoading
+                      ? 'asignando…'
+                      : form.position_code
+                      ? form.position_code
+                      : nextPosError
+                      ? '—'
+                      : 'elige tipo MDCT'
+                  }
+                  className={`block w-full border rounded-md text-sm py-1.5 px-2 font-mono cursor-not-allowed ${
+                    form.position_code
+                      ? 'border-paver-gold bg-paver-gold/10 text-paver-gold-dark dark:text-paver-gold font-bold'
+                      : 'border-gray-300 bg-gray-50 dark:bg-gray-800 text-gray-500'
+                  }`}
+                />
+                {nextPosUsed && form.position_code && (
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-gray-500 dark:text-gray-400">
+                    {nextPosUsed.used}/{nextPosUsed.total} ocupadas
+                  </span>
+                )}
+              </div>
+              {nextPosError && (
+                <p className="mt-1 text-[10px] text-red-600 dark:text-red-400">{nextPosError}</p>
+              )}
+            </label>
+
             <label className="block">
               <span className="text-xs text-gray-600">Revisión * (00, 01, …)</span>
               <input required value={form.revision_code} onChange={e => setForm(f => ({ ...f, revision_code: e.target.value }))}

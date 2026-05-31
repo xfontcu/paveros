@@ -37,6 +37,103 @@ _COMPONENT_UPDATE_FIELDS = {
     "unit_cost_eur", "min_stock_level", "reorder_quantity",
 }
 
+# ─── MDCT v6.4 §4.3.1 — auto position asignación (Director 2026-05-31) ──────
+# Flujo: user elige Tipo MDCT (layer + sub_category) → BD asigna posición
+# secuencial libre en el rango del manual. Zero-typing constitucional.
+
+@router.get("/mdct/ranges")
+@catch_api_errors
+def list_mdct_ranges(
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Lista los 10 rangos canónicos MDCT v6.4 §4.3.1.
+
+    Source of truth: engineering.mdct_position_ranges (V476).
+    Frontend lee esto para el dropdown "Tipo MDCT" en ComponentNew.
+    """
+    rows = db.execute_query(
+        """SELECT id, layer, sub_category, range_min, range_max,
+                  manual_section, material_canon, hardness_canon, notes
+           FROM engineering.mdct_position_ranges
+           WHERE is_active = 1
+           ORDER BY range_min"""
+    )
+    return {"items": rows, "total": len(rows), "manual_section": "4.3.1"}
+
+
+@router.get("/next-position")
+@catch_api_errors
+def get_next_position(
+    die_id: UUID = Query(..., description="UUID del troquel"),
+    layer: str = Query(..., pattern=r"^(INFERIOR|INTERMEDIA|SUPERIOR)$"),
+    sub_category: str = Query(..., min_length=2, max_length=40),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Asigna automáticamente el siguiente position_code libre en el rango MDCT.
+
+    Lógica:
+      1. Lee rango (range_min, range_max) de engineering.mdct_position_ranges
+         según layer + sub_category solicitado.
+      2. Lee componentes existentes del troquel con position_code dentro del rango.
+      3. Devuelve el siguiente número entero libre (greedy fill — reusa huecos).
+
+    Director 2026-05-31: posición es responsabilidad BD (autoasignación
+    secuencial). Zero-typing — operario solo elige tipo.
+    """
+    rng_rows = db.execute_query(
+        """SELECT range_min, range_max, manual_section, material_canon, hardness_canon
+           FROM engineering.mdct_position_ranges
+           WHERE is_active = 1 AND layer = ? AND sub_category = ?""",
+        [layer, sub_category],
+    )
+    if not rng_rows:
+        raise HTTPException(
+            404,
+            f"Rango MDCT no encontrado: layer={layer} sub_category={sub_category}. "
+            f"Ver GET /components/mdct/ranges para los 10 rangos canónicos.",
+        )
+    rng = rng_rows[0]
+    rmin, rmax = int(rng["range_min"]), int(rng["range_max"])
+
+    used_rows = db.execute_query(
+        """SELECT TRY_CAST(position_code AS INT) AS pos_int
+           FROM engineering.die_components
+           WHERE die_id = ? AND is_active = 1
+             AND TRY_CAST(position_code AS INT) BETWEEN ? AND ?""",
+        [str(die_id), rmin, rmax],
+    )
+    used = sorted({int(r["pos_int"]) for r in used_rows if r.get("pos_int") is not None})
+
+    next_pos = None
+    for n in range(rmin, rmax + 1):
+        if n not in used:
+            next_pos = n
+            break
+
+    if next_pos is None:
+        raise HTTPException(
+            409,
+            f"Rango MDCT {layer}/{sub_category} ({rmin}-{rmax}) saturado en este "
+            f"troquel ({len(used)}/{rmax - rmin + 1} posiciones ocupadas). "
+            f"Crear sub-rango o revisar manual §{rng['manual_section']}.",
+        )
+
+    return {
+        "next_position_code": str(next_pos),
+        "layer": layer,
+        "sub_category": sub_category,
+        "range_min": rmin,
+        "range_max": rmax,
+        "manual_section": rng["manual_section"],
+        "material_canon": rng.get("material_canon"),
+        "hardness_canon": rng.get("hardness_canon"),
+        "used_in_range": len(used),
+        "total_in_range": rmax - rmin + 1,
+    }
+
+
 @router.get("/")
 @catch_api_errors
 def list_components(

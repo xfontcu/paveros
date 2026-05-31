@@ -1,11 +1,12 @@
 /**
  * MdctCodificationPanel — desglose codificación Manual MDCT v6.4 + rango funcional.
  *
- * Director 2026-05-31: en componentes troqueles debe verse la codificación según
- * Manual MDCT v6.4 (POSICIÓN-DESCAMEL-REVISIÓN-NºTROQUEL). La POSICIÓN clasifica
- * el componente en una familia funcional (capa INFERIOR/INTERMEDIA/SUPERIOR +
- * subcategoría: BASES, GUIAS, PUNZONES, MATRICES, RESORTES, etc).
+ * Director 2026-05-31: la codificación según Manual MDCT v6.4 §4.3.1 debe
+ * verse en componentes troqueles. POSICIÓN es numérica (1001-3999) y clasifica
+ * el componente en una familia funcional (layer INFERIOR/INTERMEDIA/SUPERIOR
+ * + sub-categoría: Placa, Postizo Corte, Postizo Doblado, Punzón, Normalizado).
  *
+ * Fuente autoritativa: engineering.mdct_position_ranges (V476).
  * Aplica en ComponentDetail, ComponentList (badge), ComponentNew (preview).
  */
 import { Hash, Layers, Info } from 'lucide-react'
@@ -24,47 +25,49 @@ interface MdctPanelProps {
 }
 
 /**
- * Rangos POSICIÓN MDCT v6.4 (10 rangos canónicos, fn_mdct_classify_position).
- * Mapea prefijo letra → familia funcional + capa.
- * Fuente: F:/PaverOS/docs/manuals/MDCT-v6.4-codificacion.md
+ * Rangos POSICIÓN MDCT v6.4 §4.3.1 (10 rangos canónicos, V476 BD).
+ * Mapea position_code numérico (1001-3999) → layer + sub-categoría + material canon.
+ * Espejo de engineering.mdct_position_ranges. Mantener sincronizado.
  */
-const MDCT_RANGES: Array<{
-  prefix: RegExp
-  family: string
+export const MDCT_RANGES: Array<{
+  min: number
+  max: number
   layer: 'INFERIOR' | 'INTERMEDIA' | 'SUPERIOR'
+  subcategory: string
+  materialCanon: string
+  hardness?: string
   description: string
+  manualSection: string
 }> = [
-  { prefix: /^A\d{3}/, family: 'BASES INFERIORES', layer: 'INFERIOR', description: 'Placas base, soporte estructural' },
-  { prefix: /^B\d{3}/, family: 'TOPES Y CENTRADORES', layer: 'INFERIOR', description: 'Topes mecánicos posición tira' },
-  { prefix: /^C\d{3}/, family: 'GUÍAS COLUMNA', layer: 'INFERIOR', description: 'Columnas + casquillos guía' },
-  { prefix: /^D\d{3}/, family: 'MATRICES', layer: 'INTERMEDIA', description: 'Insertos matriz corte/embutición' },
-  { prefix: /^E\d{3}/, family: 'PISADORES', layer: 'INTERMEDIA', description: 'Sujetachapas, resortes pisada' },
-  { prefix: /^F\d{3}/, family: 'PUNZONES', layer: 'SUPERIOR', description: 'Punzones corte, embutir, doblar' },
-  { prefix: /^G\d{3}/, family: 'PORTA-PUNZONES', layer: 'SUPERIOR', description: 'Placas porta + sujeción punzones' },
-  { prefix: /^H\d{3}/, family: 'BASES SUPERIORES', layer: 'SUPERIOR', description: 'Placa superior estructura' },
-  { prefix: /^I\d{3}/, family: 'EXPULSORES', layer: 'SUPERIOR', description: 'Sistema expulsión pieza' },
-  { prefix: /^J\d{3}/, family: 'NORMALIZADOS', layer: 'INTERMEDIA', description: 'Tornillería, resortes, pasadores DIN/ISO' },
+  { min: 1001, max: 1099, layer: 'INFERIOR',   subcategory: 'Placa',            materialCanon: 'ST-52',                description: 'Placas inferiores estructurales',                  manualSection: '4.3.5' },
+  { min: 1100, max: 1199, layer: 'INFERIOR',   subcategory: 'Postizo Corte',    materialCanon: '1.2379', hardness: '60-62 HRc', description: 'Postizos corte inferior (placas matriz)',     manualSection: '4.3.7' },
+  { min: 1200, max: 1499, layer: 'INFERIOR',   subcategory: 'Postizo Doblado',  materialCanon: '1.2379', hardness: '60-62 HRc', description: 'Postizos doblado inferior',                   manualSection: '4.3.24' },
+  { min: 1500, max: 1999, layer: 'INFERIOR',   subcategory: 'Normalizado',      materialCanon: 'DIN 912 8.8/12.9',     description: 'Tornillería + pasadores + casquillos guiado',     manualSection: '4.3.28' },
+  { min: 2000, max: 2199, layer: 'INTERMEDIA', subcategory: 'Placa',            materialCanon: 'ST-52',                description: 'Placa intermedia estructural',                    manualSection: '4.3.19' },
+  { min: 2200, max: 2499, layer: 'INTERMEDIA', subcategory: 'Postizo Doblado',  materialCanon: '1.2379', hardness: '60-62 HRc', description: 'Postizos doblado intermedia',                manualSection: '4.3.24' },
+  { min: 2500, max: 2999, layer: 'INTERMEDIA', subcategory: 'Normalizado',      materialCanon: 'DIN 912 8.8/12.9',     description: 'Tornillería + pasadores + guiado intermedia',     manualSection: '4.3.28' },
+  { min: 3000, max: 3199, layer: 'SUPERIOR',   subcategory: 'Placa',            materialCanon: 'ST-52',                description: 'Placa superior / tapa troquel',                   manualSection: '4.3.20' },
+  { min: 3200, max: 3499, layer: 'SUPERIOR',   subcategory: 'Punzón',           materialCanon: '1.2379', hardness: '60-62 HRc', description: 'Punzones corte + doblado',                    manualSection: '4.3.9' },
+  { min: 3500, max: 3999, layer: 'SUPERIOR',   subcategory: 'Normalizado',      materialCanon: 'DIN 912 8.8/12.9',     description: 'Tornillería + punzones normalizados + guiado',    manualSection: '4.3.28' },
 ]
 
-function classifyPosition(positionCode?: string | null) {
+export function classifyPositionMdct(positionCode?: string | null) {
   if (!positionCode) return null
-  const code = positionCode.trim().toUpperCase()
-  for (const r of MDCT_RANGES) {
-    if (r.prefix.test(code)) {
-      return { ...r, prefixLetter: code[0] }
-    }
-  }
-  return null
+  const digits = String(positionCode).replace(/\D/g, '')
+  if (!digits) return null
+  const n = parseInt(digits, 10)
+  if (isNaN(n)) return null
+  return MDCT_RANGES.find((r) => n >= r.min && n <= r.max) || null
 }
 
 const layerColor = {
-  INFERIOR: 'bg-amber-100 text-amber-800 border-amber-300',
-  INTERMEDIA: 'bg-purple-100 text-purple-800 border-purple-300',
-  SUPERIOR: 'bg-sky-100 text-sky-800 border-sky-300',
+  INFERIOR: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/30 dark:text-amber-200',
+  INTERMEDIA: 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-900/30 dark:text-purple-200',
+  SUPERIOR: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-900/30 dark:text-sky-200',
 }
 
 export function MdctCodificationPanel(props: MdctPanelProps) {
-  const range = classifyPosition(props.positionCode)
+  const range = classifyPositionMdct(props.positionCode)
   const smartCode =
     props.smartCodeCanonical ||
     [props.positionCode, props.revisionCode, props.dieNumber].filter(Boolean).join('-')
@@ -73,26 +76,31 @@ export function MdctCodificationPanel(props: MdctPanelProps) {
     return range ? (
       <span
         className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium border ${layerColor[range.layer]}`}
-        title={`${range.family} — ${range.description}`}
+        title={`${range.layer} · ${range.subcategory} (${range.min}-${range.max}) — Manual §${range.manualSection}`}
       >
-        {range.prefixLetter} · {range.family}
+        {range.layer.slice(0, 3)} · {range.subcategory}
       </span>
     ) : null
   }
 
   return (
     <div className="my-3 p-3 border-2 border-paver-gold/40 rounded-lg bg-paver-gold/5 dark:bg-paver-gold/10">
-      <div className="flex items-center gap-2 mb-3">
+      <div className="flex items-center gap-2 mb-3 flex-wrap">
         <Hash className="w-4 h-4 text-paver-gold" />
         <h4 className="font-bold text-sm text-paver-gold-dark dark:text-paver-gold">
           Codificación Manual MDCT v6.4
         </h4>
         <span
           className="text-xs text-gray-600 dark:text-gray-400 inline-flex items-center gap-1"
-          title="POSICIÓN-DESCAMEL-REVISIÓN-NºTROQUEL"
+          title="POSICIÓN-DESCAMEL-REVISIÓN-NºTROQUEL · spec contractual proveedores"
         >
           <Info className="w-3 h-3" /> spec contractual proveedores
         </span>
+        {range && (
+          <span className="text-[10px] text-gray-500 dark:text-gray-400 ml-auto">
+            Manual §{range.manualSection}
+          </span>
+        )}
       </div>
 
       {/* Desglose smart-code en bloques */}
@@ -118,22 +126,40 @@ export function MdctCodificationPanel(props: MdctPanelProps) {
               <Layers className="w-3 h-3" />
               {range.layer}
             </div>
-            <div className="font-mono text-[10px] mt-0.5">prefijo {range.prefixLetter}xxx</div>
+            <div className="font-mono text-[10px] mt-0.5">
+              {range.min}-{range.max}
+            </div>
           </div>
           <div className="flex-1 text-xs">
-            <div className="font-semibold text-gray-900 dark:text-gray-100">{range.family}</div>
+            <div className="font-semibold text-gray-900 dark:text-gray-100">
+              {range.subcategory}
+            </div>
             <div className="text-gray-600 dark:text-gray-400 mt-0.5">{range.description}</div>
-            {props.mdctSubcategory && props.mdctSubcategory !== range.family && (
-              <div className="text-[10px] text-amber-700 dark:text-amber-300 mt-1">
-                BD subcategoría: {props.mdctSubcategory}
-              </div>
-            )}
+            <div className="text-[10px] mt-1">
+              <span className="text-gray-500 dark:text-gray-400">Material canon: </span>
+              <code className="font-mono text-paver-gold-dark dark:text-paver-gold">
+                {range.materialCanon}
+              </code>
+              {range.hardness && (
+                <>
+                  <span className="text-gray-500 dark:text-gray-400"> · Dureza: </span>
+                  <code className="font-mono">{range.hardness}</code>
+                </>
+              )}
+            </div>
+            {props.mdctSubcategory &&
+              props.mdctSubcategory !== range.subcategory &&
+              props.mdctSubcategory !== 'UNKNOWN' && (
+                <div className="text-[10px] text-amber-700 dark:text-amber-300 mt-1">
+                  ⚠️ BD subcategoría difiere: {props.mdctSubcategory}
+                </div>
+              )}
           </div>
         </div>
       ) : (
         <div className="text-xs text-amber-700 dark:text-amber-300">
-          ⚠️ Posición <code className="font-mono">{props.positionCode}</code> no encaja en ningún
-          rango MDCT v6.4 canónico (A-J xxx). Revisar codificación contra Manual MDCT v6.4.
+          ⚠️ Posición <code className="font-mono">{props.positionCode}</code> fuera de rangos MDCT
+          v6.4 §4.3.1 (1001-3999). Drift codificación — revisar contra manual.
         </div>
       )}
 
