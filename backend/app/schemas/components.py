@@ -38,6 +38,7 @@ class ComponentDefBase(BaseModel):
     position_code: str = Field(..., min_length=4, max_length=4, description="Código posición [A-Z][0-9]{3}")
     revision_code: str = Field(default="//", min_length=2, max_length=2)  # MDCT 4.3.35
     component_category: ComponentCategoryEnum
+    mdct_component_type_id: Optional[int] = Field(None, description="FK master.mdct_component_types (V606)")
     material_id: UUID
     coating_id: Optional[UUID] = None
     nominal_length_mm: Optional[Decimal] = None
@@ -70,6 +71,7 @@ class ComponentDefCreate(ComponentDefBase):
 
 class ComponentDefUpdate(BaseModel):
     component_category: Optional[ComponentCategoryEnum] = None
+    mdct_component_type_id: Optional[int] = None  # V606 Director 2026-05-31
     material_id: Optional[UUID] = None
     coating_id: Optional[UUID] = None
     nominal_length_mm: Optional[Decimal] = None

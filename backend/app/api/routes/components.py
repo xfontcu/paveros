@@ -33,7 +33,8 @@ router = APIRouter()
 
 # Campos permitidos en UPDATE para evitar inyección SQL
 _COMPONENT_UPDATE_FIELDS = {
-    "component_category", "material_id", "coating_id", "nominal_length_mm",
+    "component_category", "mdct_component_type_id",
+    "material_id", "coating_id", "nominal_length_mm",
     "minimum_safe_length_mm", "max_regrind_cycles", "supplier_id", "supplier_ref",
     "unit_cost_eur", "min_stock_level", "reorder_quantity",
 }
@@ -212,12 +213,15 @@ def list_components(
                dc.component_category, dc.nominal_length_mm, dc.minimum_safe_length_mm,
                dc.unit_cost_eur, dc.min_stock_level,
                d.die_number, m.name AS material_name, c.name AS coating_name,
+               mct.name_es AS mdct_component_type_name_es,
+               mct.manual_section AS mdct_component_type_section,
                (SELECT COUNT(*) FROM engineering.component_instances ci
                 WHERE ci.component_def_id = dc.id AND ci.is_active = 1) AS instances_count
         FROM engineering.die_components dc
         JOIN engineering.dies d ON d.id = dc.die_id
         LEFT JOIN master.materials m ON m.id = dc.material_id
         LEFT JOIN master.coatings c ON c.id = dc.coating_id
+        LEFT JOIN master.mdct_component_types mct ON mct.id = dc.mdct_component_type_id
         WHERE {where}
         ORDER BY d.die_number, dc.position_code
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
@@ -343,12 +347,17 @@ def get_component(component_id: UUID, db: Database = Depends(get_db), current_us
     rls_sql, rls_params = rls_company_filter(current_user, "dc.")
     sql = f"""
         SELECT dc.*, d.die_number, m.name AS material_name, m.code AS material_code,
-               c.name AS coating_name, s.name AS supplier_name
+               c.name AS coating_name, s.name AS supplier_name,
+               mct.code AS mdct_component_type_code,
+               mct.name_es AS mdct_component_type_name_es,
+               mct.name_en AS mdct_component_type_name_en,
+               mct.manual_section AS mdct_component_type_section
         FROM engineering.die_components dc
         JOIN engineering.dies d ON d.id = dc.die_id
         LEFT JOIN master.materials m ON m.id = dc.material_id
         LEFT JOIN master.coatings c ON c.id = dc.coating_id
         LEFT JOIN master.suppliers s ON s.id = dc.supplier_id
+        LEFT JOIN master.mdct_component_types mct ON mct.id = dc.mdct_component_type_id
         WHERE dc.id = ? AND dc.is_active = 1 AND {rls_sql}
     """
     result = db.execute_query(sql, [str(component_id)])

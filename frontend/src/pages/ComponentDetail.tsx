@@ -74,15 +74,23 @@ function fmtDate(v: unknown): string {
 }
 
 // CMP-EDIT #107 — Director 2026-05-29: gap "no se pueden editar componentes" cerrado.
-// Backend ComponentDefUpdate (11 campos) + frontend modal limpio agrupado por experto ergonomía.
-const CATEGORIES = [
-  'punch', 'die', 'spring', 'guide', 'ejector', 'cutting_edge',
-  'lift_pin', 'ruler', 'centerer', 'holder', 'intermediate_plate',
-  'stripper', 'other',
-]
+// 2026-05-31: CATEGORIES legacy eliminado. Modal edit usa master.mdct_component_types (V606).
+// component_category sigue en BD como legacy (backwards-compat) pero NO se elige manualmente.
+
+interface MdctComponentType {
+  id: number
+  code: string
+  name_es: string
+  manual_section: string
+  mdct_range_id: number
+  layer: 'INFERIOR' | 'INTERMEDIA' | 'SUPERIOR'
+  sub_category: string
+  default_material: string | null
+  default_hardness: string | null
+}
 
 interface EditForm {
-  component_category: string
+  mdct_component_type_id: string
   material_id: string
   coating_id: string
   nominal_length_mm: string
@@ -97,11 +105,28 @@ interface EditForm {
 
 function emptyEditForm(): EditForm {
   return {
-    component_category: '', material_id: '', coating_id: '',
+    mdct_component_type_id: '', material_id: '', coating_id: '',
     nominal_length_mm: '', minimum_safe_length_mm: '', max_regrind_cycles: '',
     supplier_id: '', supplier_ref: '',
     unit_cost_eur: '', min_stock_level: '', reorder_quantity: '',
   }
+}
+
+// Mapeo MDCT v6.4 type code → component_category legacy (backwards-compat BD)
+const deriveLegacyCategory = (typeCode: string): string => {
+  if (typeCode.startsWith('punzon_corte')) return 'cutting_punch'
+  if (typeCode.startsWith('punzon_doblado')) return 'punch'
+  if (typeCode.startsWith('punzon_normalizado')) return 'punch'
+  if (typeCode.startsWith('placa_matriz')) return 'die'
+  if (typeCode.startsWith('placa_base') || typeCode === 'placa_intermedia' || typeCode === 'placa_superior') return 'plate'
+  if (typeCode.startsWith('postizo_doblado')) return 'bending_insert'
+  if (typeCode.startsWith('tornillo')) return 'screw'
+  if (typeCode.startsWith('pasador')) return 'dowel'
+  if (typeCode.startsWith('casquillo_guiado')) return 'guide_bush'
+  if (typeCode === 'casquillo_corte') return 'cutting_bush'
+  if (typeCode === 'casquillo_doblado') return 'bending_bush'
+  if (typeCode === 'columna_guiado') return 'guide_column'
+  return 'other'
 }
 
 export default function ComponentDetail() {
@@ -116,6 +141,7 @@ export default function ComponentDetail() {
   const [materials, setMaterials] = useState<Array<{id: string; name: string}>>([])
   const [coatings, setCoatings] = useState<Array<{id: string; name: string}>>([])
   const [suppliers, setSuppliers] = useState<Array<{id: string; name: string}>>([])
+  const [mdctTypes, setMdctTypes] = useState<MdctComponentType[]>([])
 
   const reload = () => {
     if (!id) return
@@ -143,15 +169,17 @@ export default function ComponentDetail() {
         api.get('/masters/materials').then(r => r.data),
         api.get('/masters/coatings').then(r => r.data),
         api.get('/masters/suppliers').then(r => r.data),
-      ]).then(([mats, coat, sup]) => {
+        api.get('/components/mdct/types').then(r => r.data),
+      ]).then(([mats, coat, sup, mt]) => {
         const norm = (d: any) => Array.isArray(d) ? d : (d?.items ?? [])
         setMaterials(norm(mats))
         setCoatings(norm(coat))
         setSuppliers(norm(sup))
+        setMdctTypes(norm(mt))
       }).catch(() => { /* silent */ })
     })
     setEditForm({
-      component_category: comp.component_category || '',
+      mdct_component_type_id: comp.mdct_component_type_id != null ? String(comp.mdct_component_type_id) : '',
       material_id: comp.material_id || '',
       coating_id: comp.coating_id || '',
       nominal_length_mm: comp.nominal_length_mm != null ? String(comp.nominal_length_mm) : '',
@@ -172,7 +200,11 @@ export default function ComponentDetail() {
     try {
       const payload: Record<string, unknown> = {}
       const f = editForm
-      if (f.component_category) payload.component_category = f.component_category
+      if (f.mdct_component_type_id) {
+        const t = mdctTypes.find(x => String(x.id) === f.mdct_component_type_id)
+        payload.mdct_component_type_id = parseInt(f.mdct_component_type_id, 10)
+        if (t) payload.component_category = deriveLegacyCategory(t.code)
+      }
       if (f.material_id) payload.material_id = f.material_id
       if (f.coating_id) payload.coating_id = f.coating_id
       if (f.supplier_id) payload.supplier_id = f.supplier_id
@@ -236,10 +268,10 @@ export default function ComponentDetail() {
 
             {/* Badges row */}
             <div className="flex items-center gap-2 flex-wrap">
-              {/* Legacy category */}
-              <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 text-xs font-medium">
+              {/* Tipo MDCT v6.4 — Director 2026-05-31 (badge principal) */}
+              <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-paver-gold/20 text-paver-gold-dark dark:text-paver-gold text-xs font-semibold border border-paver-gold/40">
                 <Tag className="w-3 h-3 mr-1" />
-                {comp.component_category}
+                {comp.mdct_component_type_name_es || comp.component_category || 'sin tipo MDCT'}
               </span>
 
               {/* MDCT layer + subcategory */}
@@ -354,12 +386,26 @@ export default function ComponentDetail() {
               <section>
                 <h3 className="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wide mb-2 flex items-center gap-1"><Tag className="w-3 h-3" /> Identidad técnica</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="text-xs text-gray-600">Categoría</span>
-                    <select value={editForm.component_category} onChange={e => setEditForm(f => ({ ...f, component_category: e.target.value }))}
-                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                  <label className="block md:col-span-2">
+                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                      Tipo de componente (Manual MDCT v6.4)
+                    </span>
+                    <select
+                      value={editForm.mdct_component_type_id}
+                      onChange={e => setEditForm(f => ({ ...f, mdct_component_type_id: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border"
+                    >
                       <option value="">— sin cambios —</option>
-                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                      {(['INFERIOR', 'INTERMEDIA', 'SUPERIOR'] as const).map(layer => (
+                        <optgroup key={layer} label={layer}>
+                          {mdctTypes.filter(t => t.layer === layer).map(t => (
+                            <option key={t.id} value={String(t.id)}>
+                              {t.name_es} · §{t.manual_section}
+                              {t.default_material ? ` · ${t.default_material}` : ''}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
                     </select>
                   </label>
                   <label className="block">

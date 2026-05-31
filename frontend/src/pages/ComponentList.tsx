@@ -115,7 +115,9 @@ export default function ComponentList() {
                       <MdctCodificationPanel positionCode={c.position_code} compact />
                     </div>
                   </td>
-                  <td className="py-2 px-3"><Badge value={c.component_category} /></td>
+                  <td className="py-2 px-3">
+                    <Badge value={(c as any).mdct_component_type_name_es || c.component_category} />
+                  </td>
                   <td className="py-2 px-3">{c.material_name}</td>
                   <td className="py-2 px-3 font-mono"><EntityLink type="die" id={c.die_id} label={c.die_number || ''} /></td>
                   <td className="py-2 px-3">

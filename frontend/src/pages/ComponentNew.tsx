@@ -19,11 +19,10 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { MdctCodificationPanel } from '../components/ui/MdctCodificationPanel'
 
-const CATEGORIES = [
-  'punch', 'die', 'spring', 'guide', 'ejector', 'cutting_edge',
-  'lift_pin', 'ruler', 'centerer', 'holder', 'intermediate_plate',
-  'stripper', 'other',
-]
+// LEGACY: CATEGORIES eliminado 2026-05-31 — el component_category se deriva
+// automáticamente del tipo MDCT v6.4 seleccionado (master.mdct_component_types).
+// Mapeo legacy mantenido en BD por backwards-compat con componentes pre-V606.
+// El usuario YA NO elige categoría manualmente (zero-typing constitucional).
 
 interface Die { id: string; die_number: string }
 interface Master { id: string; name: string }
@@ -37,7 +36,7 @@ export default function ComponentNew() {
     die_id: initialDieId,
     position_code: '',
     revision_code: '00',
-    component_category: 'punch',
+    component_category: '',  // se deriva del tipo MDCT seleccionado
     mdct_layer: '',
     mdct_sub_category: '',
     mdct_component_type_id: '',  // V606 Director 2026-05-31: tipo del manual
@@ -52,6 +51,24 @@ export default function ComponentNew() {
     min_stock_level: '0',
     reorder_quantity: '0',
   })
+
+  // Mapeo MDCT v6.4 type code → component_category legacy (backwards-compat BD)
+  // Permite seguir llenando die_components.component_category sin nuevos cambios BD.
+  const deriveLegacyCategory = (typeCode: string): string => {
+    if (typeCode.startsWith('punzon_corte')) return 'cutting_punch'
+    if (typeCode.startsWith('punzon_doblado')) return 'punch'
+    if (typeCode.startsWith('punzon_normalizado')) return 'punch'
+    if (typeCode.startsWith('placa_matriz')) return 'die'
+    if (typeCode.startsWith('placa_base') || typeCode === 'placa_intermedia' || typeCode === 'placa_superior') return 'plate'
+    if (typeCode.startsWith('postizo_doblado')) return 'bending_insert'
+    if (typeCode.startsWith('tornillo')) return 'screw'
+    if (typeCode.startsWith('pasador')) return 'dowel'
+    if (typeCode.startsWith('casquillo_guiado')) return 'guide_bush'
+    if (typeCode === 'casquillo_corte') return 'cutting_bush'
+    if (typeCode === 'casquillo_doblado') return 'bending_bush'
+    if (typeCode === 'columna_guiado') return 'guide_column'
+    return 'other'
+  }
 
   // MDCT v6.4 §4.3.1 rangos (Director 2026-05-31: tipo→posición auto)
   interface MdctRange {
@@ -303,6 +320,7 @@ export default function ComponentNew() {
                         mdct_component_type_id: '',
                         mdct_layer: '',
                         mdct_sub_category: '',
+                        component_category: '',
                       }))
                       return
                     }
@@ -313,6 +331,7 @@ export default function ComponentNew() {
                       mdct_component_type_id: id,
                       mdct_layer: t.layer,
                       mdct_sub_category: t.sub_category,
+                      component_category: deriveLegacyCategory(t.code),
                     }))
                   }}
                   className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed"
@@ -380,13 +399,6 @@ export default function ComponentNew() {
               <input required value={form.revision_code} onChange={e => setForm(f => ({ ...f, revision_code: e.target.value }))}
                 placeholder="00" maxLength={2}
                 className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300 font-mono" />
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">Categoría *</span>
-              <select required value={form.component_category} onChange={e => setForm(f => ({ ...f, component_category: e.target.value }))}
-                className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300">
-                {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
             </label>
           </div>
 
