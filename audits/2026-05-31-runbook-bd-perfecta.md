@@ -17,6 +17,7 @@
 | 5 | V602 | security.cryptographic_keys + compliance.dr_drills | CRITICAL + HIGH | — |
 | 6 | V603 | mesh.peer_topology + telemetry_inverse_buffer | HIGH + MEDIUM | — |
 | 7 | V604 | 7 indexes optimization + INV-PERF | LOW | Todas anteriores |
+| 8 | V605 | 3 sidebar_items nav + INV-SIDEBAR-MIN | MEDIUM | — |
 
 ---
 
@@ -74,6 +75,7 @@ sqlcmd -S localhost -d PaverBD -E -i database\migrations\V601_federated_iocs_sch
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V602_cosign_drills_schema.sql -b
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V603_mesh_topology_telemetry_schema.sql -b
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V604_indexes_optimization.sql -b
+sqlcmd -S localhost -d PaverBD -E -i database\migrations\V605_sidebar_items_enjambre_metrics.sql -b
 ```
 
 Esperado: cada uno PRINT mensajes "creada" + 0 errores.
@@ -87,11 +89,11 @@ Esperado: cada uno PRINT mensajes "creada" + 0 errores.
 ```sql
 SELECT version, script_name, applied_at, success
 FROM dbo.migration_history
-WHERE version IN ('598','599','600','601','602','603','604')
+WHERE version IN ('598','599','600','601','602','603','604','605')
 ORDER BY version;
 ```
 
-Esperado: 7 rows con `success=1`.
+Esperado: 8 rows con `success=1`.
 
 ### 2. Invariantes nuevas activas
 
@@ -117,11 +119,13 @@ WHERE is_active = 1 AND code IN (
   'INV-MESH-TOPOLOGY-SCHEMA','INV-TELEMETRY-BUFFER-SCHEMA',
   'INV-MESH-PEERS-ALL-REACHABLE','INV-TELEMETRY-BUFFER-NOT-STALE',
   -- V604 (1)
-  'INV-PERF-MISSING-INDEX-IMPACT'
+  'INV-PERF-MISSING-INDEX-IMPACT',
+  -- V605 (1)
+  'INV-SIDEBAR-MIN-ENTRIES'
 );
 ```
 
-Esperado: 23 rows.
+Esperado: 24 rows.
 
 ### 3. Comprehensive audit BD PERFECTA
 
