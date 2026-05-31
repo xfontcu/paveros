@@ -62,6 +62,42 @@ def list_mdct_ranges(
     return {"items": rows, "total": len(rows), "manual_section": "4.3.1"}
 
 
+@router.get("/mdct/types")
+@catch_api_errors
+def list_mdct_component_types(
+    layer: Optional[str] = Query(None, pattern=r"^(INFERIOR|INTERMEDIA|SUPERIOR)$"),
+    is_normalized: Optional[bool] = Query(None),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Lista los tipos de componentes MDCT v6.4 (master.mdct_component_types).
+
+    Source of truth: V606 master.mdct_component_types (tabla maestra Director).
+    Frontend lee esto para el dropdown "Tipo componente" en ComponentNew.
+    Cada tipo está vinculado a un rango engineering.mdct_position_ranges.
+    """
+    where = ["t.is_active = 1"]
+    params: list = []
+    if layer:
+        where.append("r.layer = ?")
+        params.append(layer)
+    if is_normalized is not None:
+        where.append("t.is_normalized = ?")
+        params.append(1 if is_normalized else 0)
+    sql = (
+        "SELECT t.id, t.code, t.name_es, t.name_en, t.manual_section, "
+        "       t.mdct_range_id, r.layer, r.sub_category, r.range_min, r.range_max, "
+        "       t.default_material, t.default_hardness, t.is_normalized, "
+        "       t.typical_min_qty, t.notes, t.sort_order "
+        "FROM master.mdct_component_types t "
+        "INNER JOIN engineering.mdct_position_ranges r ON r.id = t.mdct_range_id "
+        "WHERE " + " AND ".join(where) +
+        " ORDER BY t.sort_order, t.manual_section, t.name_es"
+    )
+    rows = db.execute_query(sql, params)
+    return {"items": rows, "total": len(rows), "manual": "MDCT v6.4 §4.3.1+"}
+
+
 @router.get("/next-position")
 @catch_api_errors
 def get_next_position(

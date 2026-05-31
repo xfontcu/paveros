@@ -40,6 +40,7 @@ export default function ComponentNew() {
     component_category: 'punch',
     mdct_layer: '',
     mdct_sub_category: '',
+    mdct_component_type_id: '',  // V606 Director 2026-05-31: tipo del manual
     material_id: '',
     coating_id: '',
     nominal_length_mm: '',
@@ -64,7 +65,26 @@ export default function ComponentNew() {
     hardness_canon: string | null
     notes: string | null
   }
-  const [mdctRanges, setMdctRanges] = useState<MdctRange[]>([])
+  // V606 tabla maestra master.mdct_component_types
+  interface MdctComponentType {
+    id: number
+    code: string
+    name_es: string
+    name_en: string | null
+    manual_section: string
+    mdct_range_id: number
+    layer: 'INFERIOR' | 'INTERMEDIA' | 'SUPERIOR'
+    sub_category: string
+    range_min: number
+    range_max: number
+    default_material: string | null
+    default_hardness: string | null
+    is_normalized: boolean
+    typical_min_qty: number | null
+    notes: string | null
+  }
+  const [, setMdctRanges] = useState<MdctRange[]>([])  // ranges cargados para fallback display
+  const [mdctTypes, setMdctTypes] = useState<MdctComponentType[]>([])
   const [nextPosLoading, setNextPosLoading] = useState(false)
   const [nextPosUsed, setNextPosUsed] = useState<{ used: number; total: number } | null>(null)
   const [nextPosError, setNextPosError] = useState<string | null>(null)
@@ -95,12 +115,14 @@ export default function ComponentNew() {
       api.get('/masters/coatings').then(r => r.data),
       api.get('/masters/suppliers').then(r => r.data),
       api.get('/components/mdct/ranges').then(r => r.data),
-    ]).then(([dl, ml, cl, sl, mr]) => {
+      api.get('/components/mdct/types').then(r => r.data),
+    ]).then(([dl, ml, cl, sl, mr, mt]) => {
       setDies(norm(dl))
       setMaterials(norm(ml))
       setCoatings(norm(cl))
       setSuppliers(norm(sl))
       setMdctRanges(norm(mr))
+      setMdctTypes(norm(mt))
     }).catch(() => { /* silent */ })
   }, [])
 
@@ -174,6 +196,7 @@ export default function ComponentNew() {
 
   const isValid =
     form.die_id &&
+    form.mdct_component_type_id &&
     form.mdct_layer &&
     form.mdct_sub_category &&
     form.position_code &&
@@ -192,6 +215,7 @@ export default function ComponentNew() {
         position_code: form.position_code,
         revision_code: form.revision_code,
         component_category: form.component_category,
+        mdct_component_type_id: parseInt(form.mdct_component_type_id, 10),
         material_id: form.material_id,
         unit_cost_eur: parseFloat(form.unit_cost_eur) || 0,
         min_stock_level: parseInt(form.min_stock_level, 10) || 0,
@@ -257,44 +281,65 @@ export default function ComponentNew() {
             </label>
             <label className="block md:col-span-2">
               <span className="text-xs text-gray-600 dark:text-gray-400">
-                Tipo MDCT v6.4 § 4.3.1 *
+                Tipo de componente (Manual MDCT v6.4) *
                 <span className="ml-1 text-[10px] text-gray-500 dark:text-gray-500">
-                  (elige tipo → BD autoasigna posición)
+                  (elige tipo del manual → BD autoasigna posición + material canónico)
                 </span>
               </span>
-              {mdctRanges.length === 0 ? (
+              {mdctTypes.length === 0 ? (
                 <div className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                  Catálogo MDCT no disponible — recargar página o verificar BD.
+                  Catálogo tipos MDCT no disponible — aplicar V606 o recargar página.
                 </div>
               ) : (
                 <select
                   required
                   disabled={!form.die_id}
-                  value={form.mdct_layer && form.mdct_sub_category ? `${form.mdct_layer}||${form.mdct_sub_category}` : ''}
+                  value={form.mdct_component_type_id}
                   onChange={e => {
-                    const v = e.target.value
-                    if (!v) {
-                      setForm(f => ({ ...f, mdct_layer: '', mdct_sub_category: '' }))
-                    } else {
-                      const [layer, sub] = v.split('||')
-                      setForm(f => ({ ...f, mdct_layer: layer, mdct_sub_category: sub }))
+                    const id = e.target.value
+                    if (!id) {
+                      setForm(f => ({
+                        ...f,
+                        mdct_component_type_id: '',
+                        mdct_layer: '',
+                        mdct_sub_category: '',
+                      }))
+                      return
                     }
+                    const t = mdctTypes.find(x => String(x.id) === id)
+                    if (!t) return
+                    setForm(f => ({
+                      ...f,
+                      mdct_component_type_id: id,
+                      mdct_layer: t.layer,
+                      mdct_sub_category: t.sub_category,
+                    }))
                   }}
                   className="mt-1 block w-full border rounded-md text-sm py-1.5 px-2 border-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed"
                 >
-                  <option value="">— elige tipo MDCT —</option>
+                  <option value="">— elige tipo del manual —</option>
                   {(['INFERIOR', 'INTERMEDIA', 'SUPERIOR'] as const).map(layer => (
-                    <optgroup key={layer} label={layer}>
-                      {mdctRanges.filter(r => r.layer === layer).map(r => (
-                        <option key={r.id} value={`${r.layer}||${r.sub_category}`}>
-                          {r.sub_category} ({r.range_min}-{r.range_max}) · §{r.manual_section}
-                          {r.material_canon ? ` · ${r.material_canon}` : ''}
+                    <optgroup key={layer} label={`${layer} (${mdctTypes.filter(t => t.layer === layer).length})`}>
+                      {mdctTypes.filter(t => t.layer === layer).map(t => (
+                        <option key={t.id} value={String(t.id)}>
+                          {t.name_es} · §{t.manual_section}
+                          {t.default_material ? ` · ${t.default_material}` : ''}
+                          {t.default_hardness ? ` · ${t.default_hardness}` : ''}
                         </option>
                       ))}
                     </optgroup>
                   ))}
                 </select>
               )}
+              {form.mdct_component_type_id && (() => {
+                const t = mdctTypes.find(x => String(x.id) === form.mdct_component_type_id)
+                if (!t?.notes) return null
+                return (
+                  <p className="mt-1 text-[10px] text-gray-500 dark:text-gray-400 italic">
+                    {t.notes}
+                  </p>
+                )
+              })()}
             </label>
 
             <label className="block">
