@@ -70,9 +70,30 @@ foreach ($mig in $Migrations) {
     Log "[OK] $mig"
 }
 
+# === Verify pre-apply (sintaxis SQL sin tocar BD) ===
+Log ""
+Log "--- VERIFY PRE-APPLY (sintaxis SQL) ---"
+Push-Location "$ProjectRoot\backend"
+try {
+    $preApplyExit = 1
+    & python scripts\maintenance\verify_pre_apply_migrations.py 2>&1 | ForEach-Object {
+        Log $_
+    }
+    $preApplyExit = $LASTEXITCODE
+} finally {
+    Pop-Location
+}
+
+if ($preApplyExit -ne 0) {
+    Log "[FAIL] Pre-apply verification falló (issues detectados). ABORT."
+    exit 1
+}
+Log "[OK] Pre-apply verification: READY_TO_APPLY"
+
 if (-not $ConfirmApply) {
     Log ""
-    Log "DRY-RUN: archivos validados. Usar -ConfirmApply para ejecutar."
+    Log "DRY-RUN: archivos validados + pre-apply OK."
+    Log "Usar -ConfirmApply para ejecutar apply real."
     Log "Estimación apply: ~30 min."
     exit 0
 }
