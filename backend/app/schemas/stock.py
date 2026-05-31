@@ -14,7 +14,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Optional, Literal
 from uuid import UUID
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 from .base_schemas import BaseMixin, CompanyMixin, AuditMixin
 
 
@@ -180,8 +180,7 @@ class StockAlertResponse(BaseModel):
     severity: AlertSeverityEnum
     location_name: Optional[str] = Field(None, max_length=100)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -209,8 +208,7 @@ class SparePartCreateRequest(CompanyMixin, BaseModel):
     purchase_cost_eur: Optional[float] = None
     replacement_value_eur: Optional[float] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SparePartUpdateRequest(BaseModel):
@@ -239,8 +237,7 @@ class SparePartUpdateRequest(BaseModel):
     manufacturer_type: Optional[str] = None
     manufacturer_id: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SparePartMoveRequest(BaseModel):
@@ -254,8 +251,7 @@ class SparePartMoveRequest(BaseModel):
     reason: Optional[str] = None
     authorized_by: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class KioskSpareMove(BaseModel):
@@ -264,8 +260,7 @@ class KioskSpareMove(BaseModel):
     quantity: int = Field(default=1, ge=1)
     reason: str = Field(default="Cambio en kiosco")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Warehouse Location Management ──────────────────────────────────────────────
@@ -280,8 +275,7 @@ class LocationCreateRequest(BaseModel):
     description: Optional[str] = Field(None, max_length=500)
     max_capacity: Optional[int] = Field(None, ge=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LocationUpdateRequest(BaseModel):
@@ -290,8 +284,7 @@ class LocationUpdateRequest(BaseModel):
     max_capacity: Optional[int] = Field(None, ge=1)
     is_active: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Minimum Stock Rules ──────────────────────────────────────────────────────
@@ -305,8 +298,7 @@ class MinStockRuleCreateRequest(BaseModel):
     criticality: CriticialityEnum = CriticialityEnum.NORMAL
     lead_time_days: Optional[int] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MinStockRuleUpdateRequest(BaseModel):
@@ -317,8 +309,7 @@ class MinStockRuleUpdateRequest(BaseModel):
     lead_time_days: Optional[int] = Field(None, ge=0)
     is_active: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Cost Tracking ────────────────────────────────────────────────────────────
@@ -333,8 +324,7 @@ class CostEntryCreateRequest(BaseModel):
     source_phase_id: Optional[str] = None
     source_movement_id: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Cycle Count Management ────────────────────────────────────────────────────
@@ -345,8 +335,7 @@ class CycleCountCreateRequest(BaseModel):
     scheduled_date: str  # ISO date
     notes: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CycleCountUpdateRequest(BaseModel):
@@ -356,8 +345,7 @@ class CycleCountUpdateRequest(BaseModel):
     discrepancies: Optional[int] = Field(None, ge=0)
     notes: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Interchangeability Management ──────────────────────────────────────────────
@@ -369,24 +357,21 @@ class InterchangeableCreateRequest(BaseModel):
     compatibility_type: CompatibilityTypeEnum
     notes: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ApproveInterchangeableRequest(BaseModel):
     """Approve interchangeability relationship."""
     verified_by: Optional[str] = Field(None, description="staff_id; if None, uses current user")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RejectInterchangeableRequest(BaseModel):
     """Reject interchangeability relationship."""
     rejection_reason: str = Field(..., min_length=1, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Quality Certificates ────────────────────────────────────────────────────
@@ -401,8 +386,7 @@ class CertificateCreateRequest(BaseModel):
     file_path: Optional[str] = Field(None, max_length=500)
     notes: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Wear Prediction & Lifecycle ──────────────────────────────────────────────
@@ -425,8 +409,7 @@ class WeibullValidationCreateRequest(BaseModel):
             raise ValueError("Must provide either spare_id or component_def_id")
         return v
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RegisterSharpeningRequest(BaseModel):
@@ -436,8 +419,7 @@ class RegisterSharpeningRequest(BaseModel):
     result: SharpeningResultEnum = SharpeningResultEnum.PASS
     notes: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Fill Rate & Obsolescence Management ──────────────────────────────────────
@@ -446,8 +428,7 @@ class FillRateCalculationRequest(BaseModel):
     """Calculate fill rate metric for given date."""
     calc_date: Optional[str] = None  # ISO date; NULL = today
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ObsolescenceDetectionRequest(BaseModel):
@@ -455,8 +436,7 @@ class ObsolescenceDetectionRequest(BaseModel):
     months_threshold: Optional[int] = Field(default=12, ge=1)
     min_value_eur: Optional[float] = Field(default=0.0, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ObsolescenceDecisionRequest(BaseModel):
@@ -464,8 +444,7 @@ class ObsolescenceDecisionRequest(BaseModel):
     decision: ObsolescenceDecisionEnum
     decision_reason: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Stroke Count & Downtime ─────────────────────────────────────────────────
@@ -475,8 +454,7 @@ class StrokeCountUpdateRequest(BaseModel):
     current_strokes: int = Field(..., ge=0)
     strokes_since_sharpening: Optional[int] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DowntimeSparepartRequest(BaseModel):
@@ -492,8 +470,7 @@ class DowntimeSparepartRequest(BaseModel):
     reason: str = Field(..., min_length=1, max_length=500)
     estimated_cost_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Auto-Consumption ────────────────────────────────────────────────────────
@@ -502,8 +479,7 @@ class AutoConsumeWorkOrderRequest(BaseModel):
     """Auto-consume spare parts when closing work order."""
     wo_id: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Reorder Draft Management ────────────────────────────────────────────────
@@ -521,5 +497,4 @@ class ReorderDraftStatusUpdateRequest(BaseModel):
             raise ValueError(f"Status must be one of {valid}")
         return v
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

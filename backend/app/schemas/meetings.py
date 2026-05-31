@@ -5,7 +5,7 @@ Gestión completa: convocatoria → grabación → acta IA → aprobación → a
 
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class MeetingCreate(BaseModel):
@@ -17,8 +17,7 @@ class MeetingCreate(BaseModel):
     location: Optional[str] = Field(None, max_length=200)
     duration_minutes: Optional[int] = Field(None, gt=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MeetingUpdate(BaseModel):
@@ -31,8 +30,7 @@ class MeetingUpdate(BaseModel):
     acta_text: Optional[str] = None
     transcript_text: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AttendeeCreate(BaseModel):
@@ -43,8 +41,7 @@ class AttendeeCreate(BaseModel):
     role: str = Field(default="asistente", max_length=30)
     attended: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ActionCreate(BaseModel):
@@ -61,8 +58,7 @@ class ActionCreate(BaseModel):
     milestone_date: Optional[str] = None
     milestone_description: Optional[str] = Field(None, max_length=300)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ActionUpdate(BaseModel):
@@ -79,8 +75,7 @@ class ActionUpdate(BaseModel):
     milestone_description: Optional[str] = Field(None, max_length=300)
     milestone_completed: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ActionCompleteRequest(BaseModel):
@@ -90,8 +85,7 @@ class ActionCompleteRequest(BaseModel):
     knowhow_title: Optional[str] = Field(None, max_length=300)
     knowhow_domain: Optional[str] = Field(None, max_length=50)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DecisionCreate(BaseModel):
@@ -100,8 +94,7 @@ class DecisionCreate(BaseModel):
     decision_domain: str = Field(..., min_length=1, max_length=50)
     generate_knowhow: bool = Field(default=True, description="Auto-generate know-how")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MeetingLinkCreate(BaseModel):
@@ -109,5 +102,4 @@ class MeetingLinkCreate(BaseModel):
     entity_type: str = Field(..., min_length=1, max_length=50)
     entity_id: UUID
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

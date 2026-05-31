@@ -3,7 +3,7 @@ GAP 4 Schemas - Supplier Qualification + Dynamic Scoring
 Weighted scoring: quality 40%, on-time 30%, price 20%, compliance 10%
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime
 from enum import Enum
@@ -58,25 +58,26 @@ class CreateScoringRuleRequest(BaseModel):
     price_baseline: Optional[float] = Field(None, gt=0, description="Reference price for normalization")
     compliance_threshold_min: float = Field(default=90.0, ge=0, le=100)
 
-    @validator('weight_quality', 'weight_on_time', 'weight_price', 'weight_compliance')
+    @field_validator('weight_quality', 'weight_on_time', 'weight_price', 'weight_compliance')
+    @classmethod
     def validate_individual_weight(cls, v):
         if not (0 <= v <= 100):
             raise ValueError('Weight must be between 0 and 100')
         return v
 
-    @validator('weight_compliance', pre=False, always=True)
-    def validate_weights_sum(cls, v, values):
+    @model_validator(mode="after")
+    def validate_weights_sum(self):
         weights_sum = (
-            values.get('weight_quality', 0) +
-            values.get('weight_on_time', 0) +
-            values.get('weight_price', 0) +
-            v
+            self.weight_quality +
+            self.weight_on_time +
+            self.weight_price +
+            self.weight_compliance
         )
         if not abs(weights_sum - 100.0) < 0.01:
             raise ValueError(f'Weights must sum to 100% (got {weights_sum}%)')
-        return v
+        return self
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "rule_name": "Standard Q1-2026",
@@ -88,7 +89,7 @@ class CreateScoringRuleRequest(BaseModel):
                 "quality_threshold_max": 100
             }
         }
-
+    )
 
 class UpdateQualityIndicatorRequest(BaseModel):
     quality_score: float = Field(..., ge=0, le=100, description="Quality score [0,100]")
@@ -96,7 +97,7 @@ class UpdateQualityIndicatorRequest(BaseModel):
     cost_index: float = Field(..., gt=0, description="Cost index (100=baseline)")
     compliance_rating: float = Field(..., ge=0, le=100, description="Compliance rating")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "quality_score": 92.5,
@@ -105,7 +106,7 @@ class UpdateQualityIndicatorRequest(BaseModel):
                 "compliance_rating": 94.0
             }
         }
-
+    )
 
 class CreateAlertThresholdRequest(BaseModel):
     supplier_id: UUID
@@ -114,7 +115,8 @@ class CreateAlertThresholdRequest(BaseModel):
     severity_level: SeverityLevelEnum
     escalation_emails: List[str] = Field(default=[], description="Email list for escalation")
 
-    @validator('escalation_emails')
+    @field_validator('escalation_emails')
+    @classmethod
     def validate_emails(cls, v):
         if not v:
             return v
@@ -125,7 +127,7 @@ class CreateAlertThresholdRequest(BaseModel):
                 raise ValueError(f'Invalid email: {email}')
         return v
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -135,21 +137,20 @@ class CreateAlertThresholdRequest(BaseModel):
                 "escalation_emails": ["qa@paver.es"]
             }
         }
-
+    )
 
 class CalculateScoresRequest(BaseModel):
     supplier_id: UUID
     trigger_reason: Optional[str] = Field(default="auto_calc")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
                 "trigger_reason": "audit_result"
             }
         }
-
-
+    )
 # ============================================================================
 # RESPONSE MODELS
 # ============================================================================
@@ -172,8 +173,7 @@ class ScoringRuleResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QualityIndicatorResponse(BaseModel):
@@ -192,8 +192,8 @@ class QualityIndicatorResponse(BaseModel):
     last_calculated_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
         json_schema_extra = {
             "example": {
                 "indicator_id": "550e8400-e29b-41d4-a716-446655440001",
@@ -207,7 +207,7 @@ class QualityIndicatorResponse(BaseModel):
                 "performance_tier": "GOLD"
             }
         }
-
+    )
 
 class SupplierRankingItem(BaseModel):
     supplier_id: UUID
@@ -222,8 +222,7 @@ class SupplierRankingItem(BaseModel):
     audit_findings_open: int
     last_calculated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierRankingResponse(BaseModel):
@@ -231,7 +230,7 @@ class SupplierRankingResponse(BaseModel):
     suppliers: List[SupplierRankingItem]
     filters: dict = Field(default_factory=dict)
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "total_suppliers": 45,
@@ -252,7 +251,7 @@ class SupplierRankingResponse(BaseModel):
                 ]
             }
         }
-
+    )
 
 class AlertThresholdResponse(BaseModel):
     threshold_id: UUID
@@ -267,8 +266,7 @@ class AlertThresholdResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ScoreHistoryItem(BaseModel):
@@ -280,8 +278,7 @@ class ScoreHistoryItem(BaseModel):
     change_reason: str
     triggered_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierTrendResponse(BaseModel):
@@ -292,7 +289,7 @@ class SupplierTrendResponse(BaseModel):
     current_tier: PerformanceTierEnum
     trend_direction: str  # "UP", "DOWN", "STABLE"
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -303,7 +300,7 @@ class SupplierTrendResponse(BaseModel):
                 "history": []
             }
         }
-
+    )
 
 class CalculateScoresResponse(BaseModel):
     supplier_id: UUID
@@ -316,8 +313,8 @@ class CalculateScoresResponse(BaseModel):
     calculated_at: datetime
     message: str = "Scores calculated successfully"
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
         json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -331,3 +328,4 @@ class CalculateScoresResponse(BaseModel):
                 "message": "Scores calculated successfully"
             }
         }
+    )

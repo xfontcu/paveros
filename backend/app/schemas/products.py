@@ -7,7 +7,7 @@ Packaging Specs (multi-cliente), Die Production Maps (troquel→producto)
 from typing import Optional
 from datetime import date
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -38,8 +38,7 @@ class CustomerCreate(BaseModel):
     is_active_supplier: bool = Field(default=False)
     company_id: int = Field(..., ge=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CustomerUpdate(BaseModel):
@@ -64,8 +63,7 @@ class CustomerUpdate(BaseModel):
     customer_tier: Optional[str] = Field(None, max_length=30)
     is_active_supplier: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -86,8 +84,7 @@ class ProductCreate(BaseModel):
     image_url: Optional[str] = Field(None, max_length=500)
     company_id: int = Field(..., ge=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProductUpdate(BaseModel):
@@ -101,8 +98,7 @@ class ProductUpdate(BaseModel):
     status: Optional[str] = Field(None, max_length=30)
     image_url: Optional[str] = Field(None, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -129,8 +125,7 @@ class VersionCreate(BaseModel):
     die_cost_delta_eur: Optional[float] = Field(None, ge=0)
     piece_price_delta_eur: Optional[float] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class VersionUpdate(BaseModel):
@@ -152,8 +147,7 @@ class VersionUpdate(BaseModel):
     die_cost_delta_eur: Optional[float] = Field(None, ge=0)
     piece_price_delta_eur: Optional[float] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -179,8 +173,7 @@ class RawMaterialCreate(BaseModel):
     cost_eur_per_kg: Optional[float] = Field(None, ge=0)
     supplier_id: Optional[UUID] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -206,8 +199,7 @@ class PackagingCreate(BaseModel):
     instructions: Optional[str] = None
     is_default: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -226,5 +218,4 @@ class DieMapCreate(BaseModel):
     valid_from: Optional[date] = None
     valid_to: Optional[date] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

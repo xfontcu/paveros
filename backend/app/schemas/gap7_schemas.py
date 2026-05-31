@@ -3,7 +3,7 @@ GAP 7 Schemas - Advanced Audit Log + Compliance System
 Pydantic models for audit trail, compliance reports, and GDPR requests
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Optional, List
 from enum import Enum
@@ -72,8 +72,7 @@ class AuditRecordResponse(BaseModel):
     ip_address: Optional[str]
     session_id: Optional[UUID]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AuditTrailRequest(BaseModel):
@@ -126,8 +125,7 @@ class ComplianceReportResponse(BaseModel):
     file_size_bytes: Optional[int]
     retention_until: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ComplianceReportListResponse(BaseModel):
@@ -177,8 +175,7 @@ class GDPRDataSubjectRequestResponse(BaseModel):
     download_url: Optional[str]
     expiry_timestamp: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class GDPRRequestListResponse(BaseModel):
@@ -225,5 +222,4 @@ class AuditComplianceStatsResponse(BaseModel):
     last_audit_timestamp: datetime
     next_scheduled_report: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

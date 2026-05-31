@@ -26,7 +26,7 @@ CONSOLIDATION PATH:
 from datetime import datetime
 from typing import Optional, List
 from uuid import UUID
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 import uuid
 
 
@@ -62,7 +62,8 @@ class BaseMixin(BaseModel):
         description="staff_id of creator (server-set)",
     )
 
-    @validator("id", pre=True, always=True)
+    @field_validator("id", mode="before")
+    @classmethod
     def validate_id(cls, v):
         """Ensures id is valid UUID or generates new one."""
         if v is None:
@@ -77,13 +78,10 @@ class BaseMixin(BaseModel):
                 raise ValueError(f"Invalid UUID format: {v}")
         return str(uuid.uuid4())
 
-    class Config:
-        from_attributes = True
-        use_enum_values = True
-        json_encoders = {
-            datetime: lambda v: v.isoformat() if v else None,
-            UUID: lambda v: str(v),
-        }
+    model_config = ConfigDict(
+        from_attributes=True,
+        use_enum_values=True,
+    )
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -110,7 +108,8 @@ class CompanyMixin(BaseModel):
         description="Company identifier (10=Grupo, 20=Paver, 30=Relem, 40=Fontime)",
     )
 
-    @validator("company_id", pre=True)
+    @field_validator("company_id", mode="before")
+    @classmethod
     def validate_company_id(cls, v):
         """Ensures company_id is valid integer."""
         if v is None:
@@ -123,8 +122,7 @@ class CompanyMixin(BaseModel):
         except (TypeError, ValueError):
             raise ValueError(f"Invalid company_id: {v}")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -154,7 +152,8 @@ class TimestampMixin(BaseModel):
         description="ISO 8601 soft deletion timestamp (NULL if active)",
     )
 
-    @validator("created_at", "modified_at", "deleted_at", pre=True)
+    @field_validator("created_at", "modified_at", "deleted_at", mode="before")
+    @classmethod
     def parse_datetime(cls, v):
         """Ensures datetime fields are valid ISO 8601 or datetime objects."""
         if v is None:
@@ -167,11 +166,6 @@ class TimestampMixin(BaseModel):
             except ValueError:
                 raise ValueError(f"Invalid ISO 8601 datetime: {v}")
         raise ValueError(f"Invalid datetime type: {type(v)}")
-
-    class Config:
-        json_encoders = {
-            datetime: lambda v: v.isoformat() if v else None,
-        }
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -216,7 +210,8 @@ class AuditMixin(BaseModel):
         description="Record version for optimistic locking",
     )
 
-    @validator("created_by", "modified_by", "deleted_by")
+    @field_validator("created_by", "modified_by", "deleted_by")
+    @classmethod
     def validate_staff_id(cls, v):
         """Ensures staff_id is valid UUID format."""
         if v is None:
@@ -229,8 +224,7 @@ class AuditMixin(BaseModel):
                 raise ValueError(f"Invalid staff_id UUID: {v}")
         return str(v)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -294,15 +288,12 @@ class PaginatedList(BaseModel):
     page_size: int = Field(ge=1, le=100)
     total_pages: Optional[int] = Field(default=None)
 
-    @validator("total_pages", pre=False, always=True)
-    def calculate_total_pages(cls, v, values):
+    @model_validator(mode="after")
+    def calculate_total_pages(self):
         """Auto-calculate total_pages from total and page_size."""
-        if "total" in values and "page_size" in values:
-            total = values["total"]
-            page_size = values["page_size"]
-            if page_size > 0:
-                return (total + page_size - 1) // page_size
-        return v
+        if self.page_size and self.page_size > 0:
+            self.total_pages = (self.total + self.page_size - 1) // self.page_size
+        return self
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -316,8 +307,7 @@ class MasterDataBase(RLSEnabledBase):
     name: str = Field(..., min_length=1, max_length=255, description="Master data name")
     is_active: bool = Field(default=True, description="Logical deletion flag")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TransactionBase(RLSEnabledBase):
@@ -334,8 +324,7 @@ class TransactionBase(RLSEnabledBase):
         description="External reference number",
     )
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AuditableBase(RLSEnabledBase):
@@ -345,5 +334,4 @@ class AuditableBase(RLSEnabledBase):
     reviewed_by: Optional[str] = Field(default=None, max_length=36)
     reviewed_at: Optional[datetime] = Field(default=None)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

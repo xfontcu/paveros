@@ -7,7 +7,7 @@ workcenters, tiempos y paradas.
 from typing import Optional, List
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from app.schemas.base_schemas import CompanyMixin
 
 
@@ -39,8 +39,7 @@ class ManufacturingOrderCreate(BaseModel):
     estimated_hours: Optional[float] = Field(None, ge=0)
     press_line_id: Optional[UUID] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ManufacturingOrderUpdate(BaseModel):
@@ -58,16 +57,14 @@ class ManufacturingOrderUpdate(BaseModel):
     press_line_id: Optional[UUID] = None
     die_id: Optional[UUID] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CancelRequest(BaseModel):
     """Request to cancel manufacturing order with reason."""
     reason: str = Field(..., min_length=5, max_length=500, description="Cancellation reason (required)")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CompleteRequest(BaseModel):
@@ -75,8 +72,7 @@ class CompleteRequest(BaseModel):
     quality_score: float = Field(..., ge=0, le=100, description="Quality score 0-100")
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TimeSessionCreate(BaseModel):
@@ -96,8 +92,7 @@ class TimeSessionCreate(BaseModel):
     press_line_id: Optional[UUID] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -116,8 +111,7 @@ class OFComponentCreate(BaseModel):
     estimated_unit_cost: Optional[float] = Field(None, ge=0)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OFComponentUpdate(BaseModel):
@@ -133,8 +127,7 @@ class OFComponentUpdate(BaseModel):
     line_status: Optional[str] = Field(None, max_length=30)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OFComponentCompleteRequest(BaseModel):
@@ -144,8 +137,7 @@ class OFComponentCompleteRequest(BaseModel):
     internal_hours: Optional[float] = Field(None, ge=0)
     create_instances: bool = Field(True, description="Auto-create physical instances")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -163,8 +155,7 @@ class PhaseTypeCreate(BaseModel):
     can_overlap: bool = Field(False)
     machine_time_pct: float = Field(100.0, ge=0, le=100)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PhaseTypeUpdate(BaseModel):
@@ -178,8 +169,7 @@ class PhaseTypeUpdate(BaseModel):
     can_overlap: Optional[bool] = None
     machine_time_pct: Optional[float] = Field(None, ge=0, le=100)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PhaseTemplateCreate(BaseModel):
@@ -192,8 +182,7 @@ class PhaseTemplateCreate(BaseModel):
     default_supplier_id: Optional[UUID] = None
     material_provided_by_paver: bool = Field(False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PhaseTemplateUpdate(BaseModel):
@@ -205,8 +194,7 @@ class PhaseTemplateUpdate(BaseModel):
     default_supplier_id: Optional[UUID] = None
     material_provided_by_paver: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PhaseReorderItem(BaseModel):
@@ -214,8 +202,7 @@ class PhaseReorderItem(BaseModel):
     id: UUID
     sequence_order: int = Field(..., ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OFPhaseUpdate(BaseModel):
@@ -232,8 +219,7 @@ class OFPhaseUpdate(BaseModel):
     supplier_delivery_date: Optional[str] = None
     supplier_actual_delivery: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OFPhaseCreate(BaseModel):
@@ -244,8 +230,7 @@ class OFPhaseCreate(BaseModel):
     is_subcontracted: bool = Field(False)
     default_supplier_id: Optional[UUID] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OFPhaseComplete(BaseModel):
@@ -253,8 +238,7 @@ class OFPhaseComplete(BaseModel):
     actual_minutes: int = Field(..., gt=0)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CheckinRequest(BaseModel):
@@ -269,8 +253,7 @@ class CheckinRequest(BaseModel):
     work_instruction_version_id: Optional[UUID] = Field(None, description="VDA 6.3 P6.1 - version de instruccion de trabajo")
     phase_segment_type: Optional[str] = Field('production', max_length=20)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CheckoutRequest(BaseModel):
@@ -288,8 +271,7 @@ class CheckoutRequest(BaseModel):
     parts_scrap_count: Optional[int] = Field(None, ge=0)
     interruption_type: Optional[str] = Field(None, max_length=40)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PhaseDisputeRequest(BaseModel):
@@ -298,8 +280,7 @@ class PhaseDisputeRequest(BaseModel):
     log_id: UUID = Field(..., description="ID del phase_time_logs a disputar")
     dispute_reason: str = Field(..., min_length=5, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ConsumableCreate(BaseModel):
@@ -308,8 +289,7 @@ class ConsumableCreate(BaseModel):
     quantity: float = Field(..., gt=0)
     unit_cost_eur: float = Field(..., ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ConsumableUpdate(BaseModel):
@@ -318,8 +298,7 @@ class ConsumableUpdate(BaseModel):
     quantity: Optional[float] = Field(None, gt=0)
     unit_cost_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -355,8 +334,7 @@ class ProductionOrderCreate(CompanyMixin):
     estimated_cost_eur: Optional[float] = Field(None, ge=0)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProductionOrderUpdate(BaseModel):
@@ -371,8 +349,7 @@ class ProductionOrderUpdate(BaseModel):
     notes: Optional[str] = None
     status: Optional[str] = Field(None, max_length=30)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class WorkcenterCreate(CompanyMixin):
@@ -386,8 +363,7 @@ class WorkcenterCreate(CompanyMixin):
     target_strokes_per_hour: Optional[int] = Field(None, ge=1)
     cost_per_hour_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TimeEntryCreate(CompanyMixin):
@@ -400,8 +376,7 @@ class TimeEntryCreate(CompanyMixin):
     machine_id: Optional[UUID] = None
     shift_id: Optional[UUID] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DowntimeCreate(BaseModel):
@@ -415,8 +390,7 @@ class DowntimeCreate(BaseModel):
     start_at: str = Field(...)
     end_at: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -430,16 +404,14 @@ class GrindItem(BaseModel):
     instance_id: str
     amount_mm: float = Field(..., gt=0, description="Material a retirar en mm")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkGrindRequest(BaseModel):
     """Request to grind multiple component instances."""
     instances: List[GrindItem] = Field(..., min_length=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class GrindResultItem(BaseModel):
@@ -448,8 +420,7 @@ class GrindResultItem(BaseModel):
     new_length: float
     remaining_life_pct: float
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class GrindErrorItem(BaseModel):
@@ -457,8 +428,7 @@ class GrindErrorItem(BaseModel):
     instance_id: str
     error: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkGrindResponse(BaseModel):
@@ -467,8 +437,7 @@ class BulkGrindResponse(BaseModel):
     errors: List[GrindErrorItem]
     results: List[GrindResultItem]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Bulk Stock Movements ────────────────────────────────────────────────────
@@ -480,8 +449,7 @@ class StockMovementItem(BaseModel):
     location_id: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkStockMovementsRequest(BaseModel):
@@ -489,8 +457,7 @@ class BulkStockMovementsRequest(BaseModel):
     movement_type: str = Field(..., pattern="^(receipt|issue|transfer)$")
     movements: List[StockMovementItem] = Field(..., min_length=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class StockMovementErrorItem(BaseModel):
@@ -498,8 +465,7 @@ class StockMovementErrorItem(BaseModel):
     component_def_id: str
     error: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkStockMovementsResponse(BaseModel):
@@ -507,8 +473,7 @@ class BulkStockMovementsResponse(BaseModel):
     processed: int
     errors: List[StockMovementErrorItem]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Bulk Work Order Operations ──────────────────────────────────────────────
@@ -518,8 +483,7 @@ class BulkCloseWorkOrdersRequest(BaseModel):
     work_order_ids: List[str] = Field(..., min_length=1)
     labor_hours: Optional[float] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CloseWOErrorItem(BaseModel):
@@ -527,8 +491,7 @@ class CloseWOErrorItem(BaseModel):
     wo_id: str
     error: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkCloseWorkOrdersResponse(BaseModel):
@@ -536,8 +499,7 @@ class BulkCloseWorkOrdersResponse(BaseModel):
     completed: int
     errors: List[CloseWOErrorItem]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Bulk Instance Discard Operations ────────────────────────────────────────
@@ -547,8 +509,7 @@ class BulkDiscardInstancesRequest(BaseModel):
     instance_ids: List[str] = Field(..., min_length=1)
     reason: Optional[str] = Field(default="Descarte masivo")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DiscardErrorItem(BaseModel):
@@ -556,8 +517,7 @@ class DiscardErrorItem(BaseModel):
     instance_id: str
     error: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BulkDiscardInstancesResponse(BaseModel):
@@ -565,5 +525,4 @@ class BulkDiscardInstancesResponse(BaseModel):
     discarded: int
     errors: List[DiscardErrorItem]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

@@ -9,7 +9,7 @@ from enum import Enum
 from uuid import UUID
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 from app.schemas.base_schemas import CompanyMixin
 
 
@@ -78,14 +78,13 @@ class VisiImportComponent(BaseModel):
     material_grade: Optional[str] = Field(None, max_length=50)
     machining_estimate: Optional[dict] = None
 
-    class Config:
-        validate_assignment = True
+    model_config = ConfigDict(validate_assignment=True)
 
 
 class VisiImportRequest(BaseModel):
     die_number: str
     source: str = "visi_bridge"
-    components: list[VisiImportComponent] = Field(default=[], max_items=500)
+    components: list[VisiImportComponent] = Field(default=[], max_length=500)
     strip_study: Optional[dict] = None
 
     @field_validator('die_number')
@@ -350,8 +349,7 @@ class SyncCreate(BaseModel):
     changes_detected: Optional[str] = None  # JSON string
     error_message: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── CAM Template Management ───────────────────────────────────────────────
@@ -366,8 +364,7 @@ class CamTemplateCreate(BaseModel):
     visi_macro_path: Optional[str] = None
     parameters_json: Optional[str] = None  # JSON string
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CamTemplateUpdate(BaseModel):
@@ -379,8 +376,7 @@ class CamTemplateUpdate(BaseModel):
     visi_macro_path: Optional[str] = None
     parameters_json: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CamExecuteRequest(BaseModel):
@@ -393,8 +389,7 @@ class CamExecuteRequest(BaseModel):
     output_file_path: Optional[str] = None
     execution_log: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── VISI Part Analysis ────────────────────────────────────────────────────
@@ -425,8 +420,7 @@ class PartAnalysisComponent(BaseModel):
     wire_cut_thickness_mm: Optional[float] = None
     source_type: str = Field(default="csv", max_length=20)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ImportAnalysisRequest(BaseModel):
@@ -434,8 +428,7 @@ class ImportAnalysisRequest(BaseModel):
     die_number: str = Field(..., min_length=1, max_length=50)
     components: List[PartAnalysisComponent]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class VisiImportAsyncRequest(BaseModel):
@@ -444,8 +437,7 @@ class VisiImportAsyncRequest(BaseModel):
     components: List[Dict[str, Any]] = Field(default_factory=list)
     image_paths: Dict[str, str] = Field(default_factory=dict)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── VISI Color Standards ──────────────────────────────────────────────────
@@ -465,8 +457,7 @@ class ColorStandardCreate(BaseModel):
     description_es: Optional[str] = None
     description_en: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ColorStandardUpdate(BaseModel):
@@ -484,8 +475,7 @@ class ColorStandardUpdate(BaseModel):
     description_en: Optional[str] = None
     is_active: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ColorAnalysisRequest(BaseModel):
@@ -498,8 +488,7 @@ class ColorAnalysisRequest(BaseModel):
     thread_faces_count: int = Field(default=0, ge=0)
     color_analysis_json: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── VISI Bridge Import ────────────────────────────────────────────────────
@@ -520,8 +509,7 @@ class BridgeImportComponent(BaseModel):
     machining_estimate: Dict[str, Any] = Field(default_factory=dict)
     guessed_category: str = Field(default="unknown", max_length=50)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BridgeImportRequest(BaseModel):
@@ -532,8 +520,7 @@ class BridgeImportRequest(BaseModel):
     die_number: Optional[str] = Field(None, max_length=50)
     components: List[BridgeImportComponent] = Field(..., min_length=1)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── VISI Full Import ──────────────────────────────────────────────────────
@@ -566,8 +553,7 @@ class FullComponentData(BaseModel):
     visi_body_name: Optional[str] = None
     image_path: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FullImportRequest(BaseModel):
@@ -578,8 +564,7 @@ class FullImportRequest(BaseModel):
     exported_at: Optional[str] = None
     components: List[FullComponentData]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Legacy VISI Component Import (backward compatibility) ────────────────
@@ -596,8 +581,7 @@ class VisiComponentImport(BaseModel):
     bbox_z_mm: float = Field(..., gt=0, description="Bounding box Z dimension in mm")
     weight_kg: float = Field(..., ge=0, description="Weight in kg")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -776,8 +760,7 @@ class ResearchProjectCreate(CompanyMixin):
     human_impact_assessment: Optional[str] = None
     sdg_tags: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ResearchProjectUpdate(CompanyMixin):
@@ -807,8 +790,7 @@ class ResearchProjectUpdate(CompanyMixin):
     fmea_design_id: Optional[str] = None
     vda_audit_required: Optional[bool] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ExperimentCreate(CompanyMixin):
@@ -832,8 +814,7 @@ class ExperimentCreate(CompanyMixin):
     variables_input: Optional[str] = None
     variables_output: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ExperimentUpdate(CompanyMixin):
@@ -859,8 +840,7 @@ class ExperimentUpdate(CompanyMixin):
     repetitions_count: Optional[int] = Field(None, ge=0)
     duration_hours: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class StampingTrialCreate(CompanyMixin):
@@ -894,8 +874,7 @@ class StampingTrialCreate(CompanyMixin):
     die_concept: Optional[str] = Field(None, max_length=200)
     observations: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MaterialTrialCreate(CompanyMixin):
@@ -927,8 +906,7 @@ class MaterialTrialCreate(CompanyMixin):
     heat_treatment: Optional[str] = Field(None, max_length=200)
     surface_treatment: Optional[str] = Field(None, max_length=200)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class InnovationInitiativeCreate(CompanyMixin):
@@ -954,8 +932,7 @@ class InnovationInitiativeCreate(CompanyMixin):
     expected_roi_pct: Optional[float] = Field(None, ge=0)
     expected_payback_months: Optional[int] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class IntellectualPropertyCreate(CompanyMixin):
@@ -983,8 +960,7 @@ class IntellectualPropertyCreate(CompanyMixin):
     patent_agent: Optional[str] = Field(None, max_length=200)
     law_firm: Optional[str] = Field(None, max_length=200)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TechnologyWatchCreate(CompanyMixin):
@@ -1012,8 +988,7 @@ class TechnologyWatchCreate(CompanyMixin):
     action_required: str = Field(default="monitor", max_length=30)
     source_reference: Optional[str] = Field(None, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProjectBudgetCreate(CompanyMixin):
@@ -1037,8 +1012,7 @@ class ProjectBudgetCreate(CompanyMixin):
     fiscal_year: Optional[int] = Field(None, ge=2000, le=2100)
     justification_notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProjectTeamCreate(CompanyMixin):
@@ -1060,8 +1034,7 @@ class ProjectTeamCreate(CompanyMixin):
     hours_planned: Optional[float] = Field(None, ge=0)
     hourly_cost_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CollaborationCreate(CompanyMixin):
@@ -1089,8 +1062,7 @@ class CollaborationCreate(CompanyMixin):
     funding_source: Optional[str] = Field(None, max_length=50)
     total_funding_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class KnowledgeAssetCreate(CompanyMixin):
@@ -1114,8 +1086,7 @@ class KnowledgeAssetCreate(CompanyMixin):
     research_project_id: Optional[str] = Field(None, min_length=1, max_length=36)
     maturity_level: str = Field(default="draft", min_length=1, max_length=50)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LessonLearnedCreate(CompanyMixin):
@@ -1145,5 +1116,4 @@ class LessonLearnedCreate(CompanyMixin):
     lesson_type: str = Field(default="technical", min_length=1, max_length=50)
     impact_level: str = Field(default="medium", min_length=1, max_length=50)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

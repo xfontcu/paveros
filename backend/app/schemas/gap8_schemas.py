@@ -3,7 +3,7 @@ GAP 8 Schemas - User Management + RBAC System
 Pydantic models for users, roles, permissions, and role assignments
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 EmailStr = str  # email-validator not installed; use plain str as fallback
 from datetime import datetime
 from typing import Optional, List
@@ -52,8 +52,7 @@ class PermissionResponse(BaseModel):
     company_id: UUID
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PermissionListResponse(BaseModel):
@@ -75,8 +74,7 @@ class RoleResponse(BaseModel):
     created_at: datetime
     permission_count: Optional[int] = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RoleCreateRequest(BaseModel):
@@ -113,8 +111,7 @@ class UserResponse(BaseModel):
     last_login: Optional[datetime] = None
     role_count: Optional[int] = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserCreateRequest(BaseModel):
@@ -160,8 +157,7 @@ class UserRoleAssignmentResponse(BaseModel):
     is_active: bool
     status: str = Field(description="ACTIVE or REVOKED")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AssignUserRoleRequest(BaseModel):
@@ -199,8 +195,7 @@ class UserRolesExpandedResponse(BaseModel):
     is_active: bool
     status: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserRolesExpandedListResponse(BaseModel):
@@ -221,8 +216,7 @@ class UserEffectivePermissionResponse(BaseModel):
     action_type: ActionTypeEnum
     granted_by_roles: str = Field(description="Comma-separated role names")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserEffectivePermissionsResponse(BaseModel):
@@ -261,8 +255,7 @@ class UserRoleAuditResponse(BaseModel):
     executed_at: datetime
     reason: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserRoleAuditListResponse(BaseModel):
@@ -284,5 +277,4 @@ class RbacStatisticsResponse(BaseModel):
     last_role_assignment: Optional[datetime]
     last_role_revocation: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

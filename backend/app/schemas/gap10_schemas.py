@@ -3,7 +3,7 @@ GAP 10 Schemas - Digital Thread: Supply Chain & Production Traceability
 Pydantic models for thread links, shift handovers, capabilities, parameters
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 from enum import Enum
@@ -76,8 +76,7 @@ class ThreadLinkResponse(BaseModel):
     last_executed: Optional[datetime]
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ThreadGraphResponse(BaseModel):
@@ -118,8 +117,7 @@ class ShiftHandoverResponse(BaseModel):
     created_by: Optional[str]
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ShiftHandoverListResponse(BaseModel):
@@ -157,8 +155,7 @@ class MachineCapabilityResponse(BaseModel):
     is_active: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MachineCapabilityListResponse(BaseModel):
@@ -201,8 +198,7 @@ class ProcessParameterResponse(BaseModel):
     is_active: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProcessParameterListResponse(BaseModel):
@@ -226,5 +222,4 @@ class SystemCensusResponse(BaseModel):
     total_identities: int
     db_size_mb: Optional[int]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

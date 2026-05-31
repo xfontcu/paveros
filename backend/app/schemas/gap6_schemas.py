@@ -3,7 +3,7 @@ GAP 6: Clustering Geométrico 3D - Pydantic Schemas
 Parametric 3D geometric search for die component reuse
 """
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 from typing import Optional, List
 from decimal import Decimal
 from uuid import UUID
@@ -83,8 +83,7 @@ class ClusterResponse(BaseModel):
     created_at: datetime
     last_recalc_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ClusterStatsResponse(BaseModel):
@@ -100,8 +99,7 @@ class ClusterStatsResponse(BaseModel):
     centroid_volume_mm3: Decimal
     last_recalc_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class Part3DParametersResponse(BaseModel):
@@ -119,8 +117,7 @@ class Part3DParametersResponse(BaseModel):
     num_embosses: int
     parameters_normalized_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SimilarPartResponse(BaseModel):
@@ -133,8 +130,7 @@ class SimilarPartResponse(BaseModel):
     similarity_score: Decimal
     cluster_name: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FindSimilarPartsResponse(BaseModel):
@@ -149,8 +145,7 @@ class CreateClusterResponse(BaseModel):
     cluster_name: str
     message: str = "Cluster created successfully"
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AssignPartResponse(BaseModel):
@@ -161,8 +156,7 @@ class AssignPartResponse(BaseModel):
     assigned_at: datetime
     message: str = "Part assigned to cluster successfully"
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RegisterPart3DResponse(BaseModel):
@@ -173,8 +167,7 @@ class RegisterPart3DResponse(BaseModel):
     normalized_at: datetime
     message: str = "3D parameters registered successfully"
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ErrorResponse(BaseModel):

@@ -6,7 +6,7 @@ Incidentes, Mejoras, Cola de Tareas, Modificaciones Troqueles (Migration 050)
 from typing import Optional
 from datetime import date, datetime
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class ProjectCreate(BaseModel):
@@ -21,8 +21,7 @@ class ProjectCreate(BaseModel):
     sales_rep_id: Optional[UUID] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProjectUpdate(BaseModel):
@@ -40,8 +39,7 @@ class ProjectUpdate(BaseModel):
     risk_level: Optional[str] = Field(None, max_length=30)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FeasibilityCreate(BaseModel):
@@ -56,8 +54,7 @@ class FeasibilityCreate(BaseModel):
     overall_risk: str = Field(default="medium", max_length=30)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TryoutCreate(BaseModel):
@@ -71,8 +68,7 @@ class TryoutCreate(BaseModel):
     planned_date: Optional[date] = None
     observations: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ClaimCreate(BaseModel):
@@ -86,8 +82,7 @@ class ClaimCreate(BaseModel):
     parts_affected: Optional[int] = Field(None, ge=0)
     customer_line_stop: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class IncidentQuickCreate(BaseModel):
@@ -102,8 +97,7 @@ class IncidentQuickCreate(BaseModel):
     manufacturing_order_id: Optional[UUID] = None
     machine_stopped: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ThreeButtonStart(BaseModel):
@@ -115,8 +109,7 @@ class ThreeButtonStart(BaseModel):
     manufacturing_order_id: Optional[UUID] = None
     session_type: str = Field(default="production", max_length=30)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DieModificationCreate(BaseModel):
@@ -137,8 +130,7 @@ class DieModificationCreate(BaseModel):
     estimated_hours: Optional[float] = Field(None, ge=0)
     estimated_cost_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DieQualityIncidentCreate(BaseModel):
@@ -154,8 +146,7 @@ class DieQualityIncidentCreate(BaseModel):
     production_stopped: bool = Field(default=False)
     immediate_action: Optional[str] = Field(None, max_length=1000)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DieImprovementCreate(BaseModel):
@@ -172,8 +163,7 @@ class DieImprovementCreate(BaseModel):
     priority: str = Field(default="normal", max_length=30)
     pgo_pillar: Optional[str] = Field(None, max_length=50)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TaskQueueCreate(BaseModel):
@@ -189,5 +179,4 @@ class TaskQueueCreate(BaseModel):
     due_date: Optional[datetime] = None
     estimated_minutes: Optional[int] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

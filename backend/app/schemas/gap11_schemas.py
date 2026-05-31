@@ -3,7 +3,7 @@ GAP 11 Schemas - OEE Analytics: Overall Equipment Effectiveness + Downtime Track
 Pydantic models for OEE metrics, downtime events, quality/performance issues
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 from enum import Enum
@@ -66,8 +66,7 @@ class OEEMetricsResponse(BaseModel):
     needs_review: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CalculateOEERequest(BaseModel):
@@ -83,17 +82,13 @@ class CalculateOEERequest(BaseModel):
     actual_output_units: int = Field(..., ge=0)
     good_output_units: int = Field(..., ge=0)
 
-    @validator('actual_output_units')
-    def validate_actual_vs_planned(cls, v, values):
-        if 'planned_output_units' in values and v > values['planned_output_units'] * 1.5:
+    @model_validator(mode="after")
+    def validate_output_units(self):
+        if self.actual_output_units > self.planned_output_units * 1.5:
             raise ValueError('actual_output_units cannot exceed planned by more than 50%')
-        return v
-
-    @validator('good_output_units')
-    def validate_good_vs_actual(cls, v, values):
-        if 'actual_output_units' in values and v > values['actual_output_units']:
+        if self.good_output_units > self.actual_output_units:
             raise ValueError('good_output_units cannot exceed actual_output_units')
-        return v
+        return self
 
 
 class OEESummaryResponse(BaseModel):
@@ -107,8 +102,7 @@ class OEESummaryResponse(BaseModel):
     avg_quality: float
     period_count: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OEETrendResponse(BaseModel):
@@ -150,8 +144,7 @@ class DowntimeEventResponse(BaseModel):
     resolved: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DowntimeAnalysisResponse(BaseModel):
@@ -199,8 +192,7 @@ class PerformanceIssueResponse(BaseModel):
     resolved: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -238,8 +230,7 @@ class QualityIssueResponse(BaseModel):
     resolved: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QualityIssueListResponse(BaseModel):
@@ -261,8 +252,7 @@ class EquipmentHealthResponse(BaseModel):
     below_target_days: int
     status: str  # HEALTHY, WARNING, CRITICAL
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class EquipmentHealthListResponse(BaseModel):

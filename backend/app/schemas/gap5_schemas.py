@@ -3,7 +3,7 @@ GAP 5 Schemas - Advanced Audit System + Document Control
 Pydantic models para auditoría avanzada, alertas y compliance GDPR
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator, model_validator, ConfigDict
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 from uuid import UUID
@@ -61,19 +61,13 @@ class LogCellChangeRequest(BaseModel):
     fila_pk: str = Field(..., min_length=1)
     application_name: Optional[str] = None
 
-    @validator('valor_nuevo')
-    def validate_nuevo(cls, v, values):
-        accion = values.get('accion')
-        if accion == AccionEnum.INSERT and v is None:
+    @model_validator(mode="after")
+    def validate_valores_por_accion(self):
+        if self.accion == AccionEnum.INSERT and self.valor_nuevo is None:
             raise ValueError('valor_nuevo required for INSERT')
-        return v
-
-    @validator('valor_anterior')
-    def validate_anterior(cls, v, values):
-        accion = values.get('accion')
-        if accion in [AccionEnum.UPDATE, AccionEnum.DELETE] and v is None:
-            raise ValueError(f'valor_anterior required for {accion}')
-        return v
+        if self.accion in [AccionEnum.UPDATE, AccionEnum.DELETE] and self.valor_anterior is None:
+            raise ValueError(f'valor_anterior required for {self.accion}')
+        return self
 
 
 class CreateAuditSnapshotRequest(BaseModel):
@@ -93,7 +87,8 @@ class CreateAlertRuleRequest(BaseModel):
     severidad: SeveridadAlertaEnum
     escalacion_emails: Optional[List[str]] = None
 
-    @validator('escalacion_emails')
+    @field_validator('escalacion_emails')
+    @classmethod
     def validate_emails(cls, v):
         if v:
             for email in v:
@@ -151,8 +146,7 @@ class AuditCellChangeResponse(BaseModel):
     is_approved: bool
     is_tampered: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AuditSnapshotResponse(BaseModel):
@@ -165,8 +159,7 @@ class AuditSnapshotResponse(BaseModel):
     creado_en: datetime
     hash_snapshot: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AlertRuleResponse(BaseModel):
@@ -179,8 +172,7 @@ class AlertRuleResponse(BaseModel):
     activa: bool
     creada_en: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AlertQueueResponse(BaseModel):
@@ -192,8 +184,7 @@ class AlertQueueResponse(BaseModel):
     estado: EstadoAlertaEnum
     resolucion_nota: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class GDPRRequestResponse(BaseModel):
@@ -206,8 +197,7 @@ class GDPRRequestResponse(BaseModel):
     procesado_en: Optional[datetime] = None
     dias_desde_solicitud: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AuditTrailResponse(BaseModel):
@@ -224,8 +214,7 @@ class AuditTrailResponse(BaseModel):
     is_tampered: bool
     proceso_nombre: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AuditDashboardSummaryResponse(BaseModel):

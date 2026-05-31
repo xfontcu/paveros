@@ -21,7 +21,7 @@ from enum import Enum
 from typing import Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -104,8 +104,7 @@ class ItemCategoryResponse(BaseModel):
     has_lifecycle_log: bool
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -142,8 +141,7 @@ class ManufacturerResponse(BaseModel):
     created_at: Optional[datetime] = None
     modified_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -159,8 +157,7 @@ class CodeTranslationResponse(BaseModel):
     notes: Optional[str] = None
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -178,8 +175,7 @@ class NotificationRouteResponse(BaseModel):
     is_active: bool
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -222,8 +218,7 @@ class MasterDataRequestResponse(BaseModel):
     resolution_notes: Optional[str] = None
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -252,8 +247,7 @@ class ComponentInstanceResponse(BaseModel):
     company_id: int
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -288,8 +282,7 @@ class ControlFixtureResponse(BaseModel):
     company_id: int
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FixtureLifecycleLogResponse(BaseModel):
@@ -303,8 +296,7 @@ class FixtureLifecycleLogResponse(BaseModel):
     from_status: Optional[FixtureLifecycleStatusEnum] = None
     to_status: Optional[FixtureLifecycleStatusEnum] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -339,8 +331,7 @@ class MinimumStockLevelResponse(BaseModel):
     notes: Optional[str] = None
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -385,8 +376,7 @@ class InterCompanyLoanResponse(BaseModel):
     created_at: Optional[datetime] = None
     modified_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -410,8 +400,7 @@ class ConsumableBatchResponse(BaseModel):
     quality_status: Optional[QualityStatusEnum] = None
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -438,8 +427,7 @@ class ToolsInventoryResponse(BaseModel):
     created_at: Optional[datetime] = None
     modified_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════════

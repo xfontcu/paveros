@@ -3,7 +3,7 @@ GAP 1 Schemas - Advanced Reporting + BI System
 Business Intelligence metrics and analytics models
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 from enum import Enum
@@ -47,8 +47,7 @@ class QualityDailyMetric(BaseModel):
     actions_taken: int
     action_rate_percentage: float
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QualityReportRequest(BaseModel):
@@ -57,13 +56,13 @@ class QualityReportRequest(BaseModel):
     include_trends: bool = True
     include_details: bool = False
 
-    @validator("end_date")
-    def validate_date_range(cls, v, values):
-        if "start_date" in values and v < values["start_date"]:
+    @model_validator(mode="after")
+    def validate_date_range(self):
+        if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValueError("end_date must be after start_date")
-        return v
+        return self
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "start_date": "2026-04-09",
@@ -72,7 +71,7 @@ class QualityReportRequest(BaseModel):
                 "include_details": False
             }
         }
-
+    )
 
 class QualityReportResponse(BaseModel):
     report_date: datetime
@@ -82,8 +81,7 @@ class QualityReportResponse(BaseModel):
     summary: dict = Field(default_factory=dict)
     trend_analysis: Optional[dict] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -97,8 +95,7 @@ class ProductionDaily(BaseModel):
     completion_metric: Optional[datetime] = None
     active_operators: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ProductionAnalyticsRequest(BaseModel):
@@ -106,7 +103,7 @@ class ProductionAnalyticsRequest(BaseModel):
     include_forecast: bool = False
     granularity: str = Field(default="daily", pattern="^(hourly|daily|weekly)$")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "days_back": 30,
@@ -114,7 +111,7 @@ class ProductionAnalyticsRequest(BaseModel):
                 "granularity": "daily"
             }
         }
-
+    )
 
 class ProductionAnalyticsResponse(BaseModel):
     report_date: datetime
@@ -124,8 +121,7 @@ class ProductionAnalyticsResponse(BaseModel):
     kpi_summary: dict = Field(default_factory=dict)
     forecast: Optional[dict] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -139,8 +135,7 @@ class SupplierPerformanceRecord(BaseModel):
     score_records: int
     last_evaluation: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SupplierPerformanceRequest(BaseModel):
@@ -148,7 +143,7 @@ class SupplierPerformanceRequest(BaseModel):
     min_tier: Optional[PerformanceTierEnum] = None
     sort_by: str = Field(default="score", pattern="^(score|name|recent)$")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "limit": 100,
@@ -156,7 +151,7 @@ class SupplierPerformanceRequest(BaseModel):
                 "sort_by": "score"
             }
         }
-
+    )
 
 class SupplierPerformanceResponse(BaseModel):
     report_date: datetime
@@ -165,8 +160,7 @@ class SupplierPerformanceResponse(BaseModel):
     suppliers: List[SupplierPerformanceRecord]
     tier_distribution: dict = Field(default_factory=dict)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -183,8 +177,7 @@ class TraceabilityDaily(BaseModel):
     avg_defect_qty: float
     defect_rate_pct: float
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TraceabilityAnalyticsRequest(BaseModel):
@@ -192,7 +185,7 @@ class TraceabilityAnalyticsRequest(BaseModel):
     event_types: Optional[List[str]] = None
     include_impact_analysis: bool = False
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "days_back": 30,
@@ -200,7 +193,7 @@ class TraceabilityAnalyticsRequest(BaseModel):
                 "include_impact_analysis": False
             }
         }
-
+    )
 
 class TraceabilityAnalyticsResponse(BaseModel):
     report_date: datetime
@@ -210,8 +203,7 @@ class TraceabilityAnalyticsResponse(BaseModel):
     defect_analysis: dict = Field(default_factory=dict)
     impact_analysis: Optional[dict] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -230,8 +222,7 @@ class ExecutiveSummaryMetrics(BaseModel):
     gold_suppliers: int
     at_risk_suppliers: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ExecutiveSummaryRequest(BaseModel):
@@ -239,7 +230,7 @@ class ExecutiveSummaryRequest(BaseModel):
     include_recommendations: bool = True
     theme: str = Field(default="light", pattern="^(light|dark)$")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "include_forecast": False,
@@ -247,7 +238,7 @@ class ExecutiveSummaryRequest(BaseModel):
                 "theme": "light"
             }
         }
-
+    )
 
 class ExecutiveSummaryResponse(BaseModel):
     report_date: datetime
@@ -257,8 +248,7 @@ class ExecutiveSummaryResponse(BaseModel):
     recommendations: Optional[List[str]] = None
     kpi_status: dict = Field(default_factory=dict)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -270,7 +260,7 @@ class DashboardExportRequest(BaseModel):
     include_charts: bool = False
     include_raw_data: bool = True
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "report_type": "QUALITY",
@@ -279,7 +269,7 @@ class DashboardExportRequest(BaseModel):
                 "include_raw_data": True
             }
         }
-
+    )
 
 class DashboardExportResponse(BaseModel):
     export_id: str
@@ -290,8 +280,7 @@ class DashboardExportResponse(BaseModel):
     expires_at: datetime
     download_url: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ============================================================================
@@ -303,7 +292,7 @@ class BatchMetricsRequest(BaseModel):
     date_to: date
     group_by: str = Field(default="daily", pattern="^(hourly|daily|weekly|monthly)$")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "metric_types": ["QUALITY", "PRODUCTION"],
@@ -312,7 +301,7 @@ class BatchMetricsRequest(BaseModel):
                 "group_by": "daily"
             }
         }
-
+    )
 
 class BatchMetricsResponse(BaseModel):
     batch_id: str
@@ -322,5 +311,4 @@ class BatchMetricsResponse(BaseModel):
     data: dict = Field(default_factory=dict)
     processing_time_ms: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

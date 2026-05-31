@@ -8,7 +8,7 @@ from typing import Optional, List, Dict, Any
 from uuid import UUID
 from enum import Enum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 from app.schemas.base_schemas import CompanyMixin
 
 
@@ -31,8 +31,7 @@ class IluoAssign(CompanyMixin):
     iluo_level: str = Field(..., pattern=r"^[ILUO]$", max_length=1)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ILUOQualificationCreate(CompanyMixin):
@@ -56,8 +55,7 @@ class ILUOQualificationCreate(CompanyMixin):
     expiry_date: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ILUOQualificationUpdate(BaseModel):
@@ -67,8 +65,7 @@ class ILUOQualificationUpdate(BaseModel):
     expiry_date: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MachineIluoCreate(CompanyMixin):
@@ -92,8 +89,7 @@ class MachineIluoCreate(CompanyMixin):
     valid_from: Optional[str] = None
     valid_to: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MachineIluoUpdate(BaseModel):
@@ -102,8 +98,7 @@ class MachineIluoUpdate(BaseModel):
     restriction_reason: Optional[str] = None
     valid_to: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -140,8 +135,7 @@ class FatigueRecordCreate(BaseModel):
     commute_distance_km: Optional[float] = None
     recommendation: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -152,8 +146,7 @@ class GctPersonalUpdate(BaseModel):
     """Update staff GCT (personal capability/development) with annual training cost."""
     coste_formacion_anual: float = Field(..., ge=0, description="Annual training cost (EUR)")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -170,8 +163,7 @@ class BadgeCreate(BaseModel):
     icon_code: Optional[str] = Field(None, max_length=50)
     points_value: int = Field(0, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BadgeAward(BaseModel):
@@ -182,8 +174,7 @@ class BadgeAward(BaseModel):
     related_entity_type: Optional[str] = Field(None, max_length=50)
     related_entity_id: Optional[str] = Field(None, max_length=36)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -199,8 +190,7 @@ class OnboardingCreate(BaseModel):
     mentor_staff_id: Optional[str] = Field(None, max_length=100)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OnboardingUpdate(BaseModel):
@@ -215,8 +205,7 @@ class OnboardingUpdate(BaseModel):
     mentor_staff_id: Optional[str] = Field(None, max_length=100)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -232,8 +221,7 @@ class KTCreate(BaseModel):
     target_date: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class KTUpdate(BaseModel):
@@ -243,8 +231,7 @@ class KTUpdate(BaseModel):
     target_date: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -259,8 +246,7 @@ class BiometricCreate(BaseModel):
     hash_algorithm: str = Field("SHA-512", max_length=50)
     is_primary: bool = Field(True)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MedicalProfileCreate(BaseModel):
@@ -274,8 +260,7 @@ class MedicalProfileCreate(BaseModel):
     medical_clearance_expires: Optional[str] = None
     has_physical_restrictions: bool = Field(False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -305,8 +290,7 @@ class StaffAssignmentCreate(CompanyMixin):
     approved_by: Optional[str] = Field(None, max_length=100)
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -635,8 +619,7 @@ class FatigueRecordCreate(BaseModel):
     commute_distance_km: Optional[float] = None
     recommendation: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Reputation Badges ─────────────────────────────────────────────────────
@@ -651,8 +634,7 @@ class BadgeCreate(BaseModel):
     icon_code: Optional[str] = None
     points_value: int = Field(default=0, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class BadgeAward(BaseModel):
@@ -663,8 +645,7 @@ class BadgeAward(BaseModel):
     related_entity_type: Optional[str] = None
     related_entity_id: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── PGO Recognitions (Peer-to-peer) ───────────────────────────────────────
@@ -678,8 +659,7 @@ class RecognitionCreate(BaseModel):
     expert_id: Optional[int] = Field(None, ge=1, le=45, description="PGO expert 1-45")
     is_public: bool = Field(default=True)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Knowledge Sharing ─────────────────────────────────────────────────────
@@ -694,8 +674,7 @@ class KnowledgeShareCreate(BaseModel):
     iluo_after: str = Field(..., pattern="^[ILUO]$")
     notes: Optional[str] = Field(None, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Kaizen Improvement Proposals ──────────────────────────────────────────
@@ -709,8 +688,7 @@ class KaizenCreate(BaseModel):
     expected_benefit: str = Field(..., max_length=500)
     estimated_saving_eur: Optional[float] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class KaizenStatusUpdate(BaseModel):
@@ -720,8 +698,7 @@ class KaizenStatusUpdate(BaseModel):
     actual_saving_eur: Optional[float] = Field(None, ge=0)
     points_awarded: Optional[int] = Field(None, ge=0)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Customer Satisfaction ─────────────────────────────────────────────────
@@ -742,8 +719,7 @@ class CustomerSatisfactionCreate(BaseModel):
     action_required: bool = Field(default=False)
     action_notes: Optional[str] = Field(None, max_length=500)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── ISO 45001 Workplace Safety ────────────────────────────────────────────
@@ -763,8 +739,7 @@ class WorkplaceIncidentCreate(BaseModel):
     injury_type: Optional[str] = None
     immediate_cause: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class SafetyIncidentUpdate(BaseModel):
@@ -781,8 +756,7 @@ class SafetyIncidentUpdate(BaseModel):
     notified_authority: Optional[bool] = None
     authority_reference: Optional[str] = Field(None, max_length=100)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class RiskAssessmentCreate(BaseModel):
@@ -799,8 +773,7 @@ class RiskAssessmentCreate(BaseModel):
     control_hierarchy: Optional[str] = None
     proposed_controls: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Biometric Management (L5 only) ────────────────────────────────────────
@@ -813,8 +786,7 @@ class BiometricCreate(BaseModel):
     hash_algorithm: str = Field(default="SHA-512", max_length=20)
     is_primary: bool = Field(default=True)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Medical Profile (L5 only, encrypted) ──────────────────────────────────
@@ -830,8 +802,7 @@ class MedicalProfileCreate(BaseModel):
     medical_clearance_expires: Optional[str] = None
     has_physical_restrictions: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Wellbeing Surveys ─────────────────────────────────────────────────────
@@ -847,5 +818,4 @@ class WellbeingSurveyCreate(BaseModel):
     comments: Optional[str] = None
     is_anonymous: bool = Field(default=False)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

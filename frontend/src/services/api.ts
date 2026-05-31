@@ -2760,4 +2760,12 @@ export const rrhhIluoApi = {
   }) => api.post('/rrhh/iluo/certify', data).then(r => r.data),
 }
 
+// ---- Master Data — CSR Requirements + Interchangeability Groups ----
+export const masterApi = {
+  csrRequirements: () => api.get('/master/csr-requirements').then(r => r.data),
+  interchangeabilityGroups: () => api.get('/engineering/interchangeability-groups').then(r => r.data),
+  interchangeabilityGroupMembers: (groupId: string) =>
+    api.get(`/engineering/interchangeability-groups/${groupId}/members`).then(r => r.data),
+}
+
 export default api

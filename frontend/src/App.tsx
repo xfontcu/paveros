@@ -346,6 +346,10 @@ const GDPRConsentPanel = lazy(() => import('./pages/GDPRConsentPanel'))
 const AIHITLPanel = lazy(() => import('./pages/AIHITLPanel'))
 const ILUODashboard = lazy(() => import('./pages/ILUODashboard'))
 
+// Admin — Master Data (CSR + Interchangeability)
+const CsrRequirementsAdmin = lazy(() => import('./pages/CsrRequirementsAdmin'))
+const InterchangeabilityGroupsAdmin = lazy(() => import('./pages/InterchangeabilityGroupsAdmin'))
+
 // ComponentRedirect eliminado 2026-05-29: ahora /components/:id apunta directamente
 // a ComponentDetail (editor #107). Para vista recambio: ruta /spare-parts/:id.
 
@@ -809,6 +813,10 @@ function AppContent() {
 
         {/* GAP 8: User Management + RBAC System */}
         <Route path="/admin/user-management" element={<RequireAuth minLevel={4}><UserManagementDashboard /></RequireAuth>} />
+
+        {/* Admin — Datos Maestros (CSR + Intercambiabilidad) */}
+        <Route path="/admin/csr" element={<RequireAuth minLevel={3}><CsrRequirementsAdmin /></RequireAuth>} />
+        <Route path="/admin/interchangeability" element={<RequireAuth minLevel={3}><InterchangeabilityGroupsAdmin /></RequireAuth>} />
 
         {/* Sprint 1-4: Paneles industriales y dashboards especializados */}
         <Route path="/production/andon" element={<RequireAuth minLevel={1}><AndonPanel /></RequireAuth>} />

@@ -3,7 +3,7 @@ GAP 3 Schemas - Integrated Traceability (Piece + Batch + Machine)
 Complete supply chain visibility: item → batch → machine → operator
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime
 from enum import Enum
@@ -70,7 +70,7 @@ class LogTraceabilityEventRequest(BaseModel):
     quantity_defect: Optional[int] = Field(None, ge=0)
     notes: Optional[str] = Field(None, max_length=500)
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "item_instance_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -84,6 +84,7 @@ class LogTraceabilityEventRequest(BaseModel):
                 "notes": "Routine processing completed"
             }
         }
+    )
 
 
 class MapItemToBatchRequest(BaseModel):
@@ -92,7 +93,7 @@ class MapItemToBatchRequest(BaseModel):
     quantity_received: int = Field(..., gt=0)
     material_usage_code: str = Field(default="ALLOCATED", description="CONSUMED, RESERVED, ALLOCATED, SCRAPED")
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "item_instance_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -101,6 +102,7 @@ class MapItemToBatchRequest(BaseModel):
                 "material_usage_code": "ALLOCATED"
             }
         }
+    )
 
 
 class LogMachineUsageRequest(BaseModel):
@@ -113,7 +115,7 @@ class LogMachineUsageRequest(BaseModel):
     items_defect: Optional[int] = Field(None, ge=0)
     machine_status: Optional[MachineStatusEnum] = None
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "machine_id": "550e8400-e29b-41d4-a716-446655440002",
@@ -124,6 +126,7 @@ class LogMachineUsageRequest(BaseModel):
                 "machine_status": "RUNNING"
             }
         }
+    )
 
 
 class LogOperatorActionRequest(BaseModel):
@@ -137,7 +140,7 @@ class LogOperatorActionRequest(BaseModel):
     notes: Optional[str] = Field(None, max_length=500)
     performance_rating: Optional[float] = Field(None, ge=1.0, le=5.0)
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "operator_id": "550e8400-e29b-41d4-a716-446655440003",
@@ -147,6 +150,7 @@ class LogOperatorActionRequest(BaseModel):
                 "performance_rating": 4.5
             }
         }
+    )
 
 
 # ============================================================================
@@ -166,9 +170,9 @@ class TraceabilityEventResponse(BaseModel):
     machine_code: Optional[str]
     notes: Optional[str]
 
-    class Config:
-        from_attributes = True
-        json_schema_extra = {
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_extra={
             "example": {
                 "event_id": 12345,
                 "event_type": "PROCESSED",
@@ -182,6 +186,7 @@ class TraceabilityEventResponse(BaseModel):
                 "machine_code": "M-A01"
             }
         }
+    )
 
 
 class TraceabilityChainResponse(BaseModel):
@@ -193,7 +198,7 @@ class TraceabilityChainResponse(BaseModel):
     end_timestamp: Optional[datetime]
     total_duration_hours: Optional[float]
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "events": [],
@@ -205,6 +210,7 @@ class TraceabilityChainResponse(BaseModel):
                 "total_duration_hours": 8.0
             }
         }
+    )
 
 
 class ItemBatchMappingResponse(BaseModel):
@@ -217,8 +223,7 @@ class ItemBatchMappingResponse(BaseModel):
     quantity_scrap: int
     material_usage_code: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MachineUsageResponse(BaseModel):
@@ -234,8 +239,7 @@ class MachineUsageResponse(BaseModel):
     items_defect: Optional[int]
     machine_status: Optional[MachineStatusEnum]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OperatorActionResponse(BaseModel):
@@ -250,8 +254,7 @@ class OperatorActionResponse(BaseModel):
     performance_rating: Optional[float]
     notes: Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ImpactAnalysisResponse(BaseModel):
@@ -267,7 +270,7 @@ class ImpactAnalysisResponse(BaseModel):
     timeline: str
     remediation_status: str
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "source_batch_id": "550e8400-e29b-41d4-a716-446655440001",
@@ -282,6 +285,7 @@ class ImpactAnalysisResponse(BaseModel):
                 "remediation_status": "COMPLETED"
             }
         }
+    )
 
 
 class LogEventResponse(BaseModel):
@@ -290,5 +294,4 @@ class LogEventResponse(BaseModel):
     event_timestamp: datetime
     message: str = "Event logged successfully"
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

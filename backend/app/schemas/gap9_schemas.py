@@ -2,7 +2,7 @@
 Pydantic schemas for GAP 9 - Material Batch Management (Coladas + Certificados 3.1)
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 from enum import Enum
@@ -48,7 +48,7 @@ class CreateMaterialBatchRequest(BaseModel):
     quantity_kg: float = Field(..., gt=0)
     lot_number: Optional[str] = Field(None, max_length=50)
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "supplier_id": "550e8400-e29b-41d4-a716-446655440000",
@@ -58,7 +58,7 @@ class CreateMaterialBatchRequest(BaseModel):
                 "lot_number": "LOT-2026-05-001"
             }
         }
-
+    )
 
 class UploadCertificateRequest(BaseModel):
     """POST /api/gap9/certificates request"""
@@ -69,13 +69,13 @@ class UploadCertificateRequest(BaseModel):
     cert_type: CertTypeEnum = Field(...)
     # Note: certificate_file (PDF) is handled via multipart/form-data, not in this schema
 
-    @validator('cert_expiry')
-    def expiry_after_cert_date(cls, v, values):
-        if 'cert_date' in values and v <= values['cert_date']:
+    @model_validator(mode="after")
+    def expiry_after_cert_date(self):
+        if self.cert_date and self.cert_expiry and self.cert_expiry <= self.cert_date:
             raise ValueError('cert_expiry must be after cert_date')
-        return v
+        return self
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "batch_id": 1,
@@ -85,7 +85,7 @@ class UploadCertificateRequest(BaseModel):
                 "cert_type": "3.1"
             }
         }
-
+    )
 
 class AllocateMaterialRequest(BaseModel):
     """POST /api/gap9/allocations request"""
@@ -94,7 +94,7 @@ class AllocateMaterialRequest(BaseModel):
     allocated_quantity_kg: float = Field(..., gt=0)
     production_line: Optional[str] = Field(None, max_length=100)
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "batch_id": 1,
@@ -103,8 +103,7 @@ class AllocateMaterialRequest(BaseModel):
                 "production_line": "LINE-A1"
             }
         }
-
-
+    )
 # ============ RESPONSE SCHEMAS ============
 
 class CreateMaterialBatchResponse(BaseModel):
@@ -114,7 +113,7 @@ class CreateMaterialBatchResponse(BaseModel):
     traceability_code: str
     message: str = "Material batch created successfully"
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "batch_id": 1,
@@ -123,7 +122,7 @@ class CreateMaterialBatchResponse(BaseModel):
                 "message": "Material batch created successfully"
             }
         }
-
+    )
 
 class UploadCertificateResponse(BaseModel):
     """POST /api/gap9/certificates response (200)"""
@@ -133,7 +132,7 @@ class UploadCertificateResponse(BaseModel):
     validation_status: ValidationStatusEnum
     message: str = "Certificate uploaded successfully. Pending verification."
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "cert_id": 1,
@@ -143,7 +142,7 @@ class UploadCertificateResponse(BaseModel):
                 "message": "Certificate uploaded successfully. Pending verification."
             }
         }
-
+    )
 
 class AllocateMaterialResponse(BaseModel):
     """POST /api/gap9/allocations response (200)"""
@@ -154,7 +153,7 @@ class AllocateMaterialResponse(BaseModel):
     consumption_status: ConsumptionStatusEnum
     message: str = "Material allocated successfully"
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "allocation_id": 1,
@@ -165,7 +164,7 @@ class AllocateMaterialResponse(BaseModel):
                 "message": "Material allocated successfully"
             }
         }
-
+    )
 
 class MaterialBatchListItem(BaseModel):
     """Individual batch in GET /api/gap9/batches response"""
@@ -193,7 +192,7 @@ class GetBatchesListResponse(BaseModel):
     data: List[MaterialBatchListItem]
     pagination: PaginationMeta
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "data": [
@@ -217,7 +216,7 @@ class GetBatchesListResponse(BaseModel):
                 }
             }
         }
-
+    )
 
 class CertificateDetail(BaseModel):
     """Certificate in batch status response"""
@@ -252,7 +251,7 @@ class GetBatchStatusResponse(BaseModel):
     certificates: List[CertificateDetail]
     allocations: List[AllocationDetail]
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "batch_id": 1,
@@ -285,17 +284,18 @@ class GetBatchStatusResponse(BaseModel):
                 ]
             }
         }
-
+    )
 
 class ErrorResponse(BaseModel):
     """Error response (400, 500)"""
     error: str
     code: Optional[int] = None
 
-    class Config:
+    model_config = ConfigDict(
         json_schema_extra = {
             "example": {
                 "error": "Supplier not found",
                 "code": 50001
             }
         }
+    )

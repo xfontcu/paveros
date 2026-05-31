@@ -225,6 +225,7 @@ from app.api.routes import (
     metrics_prometheus,        # ADR-032 Prometheus scrape endpoint 2026-05-31
     constitucion,              # Constitution.md from hub/cupula-cuantica 2026-05-31
     system_health_full,        # On-demand verify+perf audit Director 2026-05-31
+    master,                    # CSR requirements + interchangeability groups 2026-05-31
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -847,6 +848,7 @@ app.include_router(ui_matrix.router, prefix=settings.API_PREFIX, tags=["UI Matri
 app.include_router(ui_layouts.router, prefix=f"{settings.API_PREFIX}/ui", tags=["UI Panel Layouts V513"])
 app.include_router(ai_voice.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Voice V501 BD habla"])
 app.include_router(ai_zero_typing.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Zero-Typing Violations Concilio acción 4"])
+app.include_router(master.router, prefix=settings.API_PREFIX, tags=["Master Data — CSR + Interchangeability"])
 
 
 @app.get(f"{settings.API_PREFIX}/controller/test-alive", tags=["Controller Financiero"])

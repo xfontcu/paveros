@@ -107,6 +107,7 @@ class DataValidationError(PaverBDException):
         detail: str,
         internal_detail: Optional[str] = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
         super().__init__(
@@ -146,6 +147,7 @@ class BusinessLogicError(PaverBDException):
         detail: str,
         internal_detail: Optional[str] = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
         super().__init__(
@@ -179,19 +181,24 @@ class WorkflowStateError(BusinessLogicError):
 
     def __init__(
         self,
-        current_state: str,
-        requested_state: str,
+        current_state: str = None,
+        requested_state: str = None,
         entity: str = None,
         valid_transitions: Optional[list] = None,
+        code: Optional[ErrorCode] = None,
+        detail: Optional[str] = None,
+        internal_detail: Optional[str] = None,
         **kwargs
     ):
-        detail = f"Cannot transition from '{current_state}' to '{requested_state}'"
-        if entity:
-            detail += f" in {entity}"
+        if detail is None:
+            detail = f"Cannot transition from '{current_state}' to '{requested_state}'"
+            if entity:
+                detail += f" in {entity}"
 
-        internal_detail = detail
-        if valid_transitions:
-            internal_detail += f". Valid transitions: {valid_transitions}"
+        if internal_detail is None:
+            internal_detail = detail
+            if valid_transitions:
+                internal_detail += f". Valid transitions: {valid_transitions}"
 
         context = {
             "current_state": current_state,
@@ -231,16 +238,21 @@ class ApprovalRequired(BusinessLogicError):
 
     def __init__(
         self,
-        entity: str,
-        approval_level: int,
+        entity: str = None,
+        approval_level: int = None,
         approval_role: str = None,
         approver_email: Optional[str] = None,
+        code: Optional[ErrorCode] = None,
+        detail: Optional[str] = None,
+        internal_detail: Optional[str] = None,
         **kwargs
     ):
-        detail = f"{entity} requires approval"
-        if approval_role:
-            detail += f" from {approval_role}"
-        detail += f" (security level {approval_level})"
+        if detail is None:
+            detail = f"{entity} requires approval"
+            if approval_role:
+                detail += f" from {approval_role}"
+            if approval_level is not None:
+                detail += f" (security level {approval_level})"
 
         context = {
             "entity": entity,
@@ -252,6 +264,7 @@ class ApprovalRequired(BusinessLogicError):
 
         super().__init__(
             detail=detail,
+            internal_detail=internal_detail or detail,
             context=context,
             **kwargs
         )
@@ -277,6 +290,7 @@ class AuthorizationError(PaverBDException):
         detail: str = "Access denied",
         internal_detail: Optional[str] = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
         super().__init__(
@@ -310,14 +324,18 @@ class RLSViolation(AuthorizationError):
 
     def __init__(
         self,
-        user_company: int,
-        requested_company: int,
+        user_company: int = None,
+        requested_company: int = None,
         resource: str = None,
+        code: Optional[ErrorCode] = None,
+        detail: Optional[str] = None,
+        internal_detail: Optional[str] = None,
         **kwargs
     ):
-        detail = f"Cross-company data access denied"
-        if resource:
-            detail = f"Cannot access {resource} - belongs to different company"
+        if detail is None:
+            detail = f"Cross-company data access denied"
+            if resource:
+                detail = f"Cannot access {resource} - belongs to different company"
 
         context = {
             "user_company": user_company,
@@ -326,7 +344,7 @@ class RLSViolation(AuthorizationError):
         if resource:
             context["resource"] = resource
 
-        super().__init__(detail=detail, context=context, **kwargs)
+        super().__init__(detail=detail, internal_detail=internal_detail or detail, context=context, **kwargs)
         self.code = ErrorCode.RLS_VIOLATION
 
 
@@ -351,16 +369,21 @@ class SecurityLevelInsufficient(AuthorizationError):
 
     def __init__(
         self,
-        user_level: int,
-        required_level: int,
+        user_level: int = None,
+        required_level: int = None,
         endpoint: str = None,
         required_role: Optional[str] = None,
+        code: Optional[ErrorCode] = None,
+        detail: Optional[str] = None,
+        internal_detail: Optional[str] = None,
         **kwargs
     ):
-        detail = f"Insufficient security level"
-        if endpoint:
-            detail += f" for {endpoint}"
-        detail += f" (requires level {required_level}, you have {user_level})"
+        if detail is None:
+            detail = f"Insufficient security level"
+            if endpoint:
+                detail += f" for {endpoint}"
+            if required_level is not None and user_level is not None:
+                detail += f" (requires level {required_level}, you have {user_level})"
 
         context = {
             "user_level": user_level,
@@ -371,7 +394,7 @@ class SecurityLevelInsufficient(AuthorizationError):
         if required_role:
             context["required_role"] = required_role
 
-        super().__init__(detail=detail, context=context, **kwargs)
+        super().__init__(detail=detail, internal_detail=internal_detail or detail, context=context, **kwargs)
         self.code = ErrorCode.SECURITY_LEVEL_INSUFFICIENT
 
 
@@ -399,19 +422,28 @@ class ResourceNotFoundError(PaverBDException):
 
     def __init__(
         self,
-        resource: str,
-        resource_id: Any,
+        resource: str = None,
+        resource_id: Any = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
+        detail: Optional[str] = None,
+        internal_detail: Optional[str] = None,
         **kwargs
     ):
-        detail = f"{resource} with id {resource_id} not found"
-        ctx = {"resource": resource, "resource_id": resource_id}
+        if detail is None:
+            detail = f"{resource} with id {resource_id} not found"
+        ctx = {}
+        if resource is not None:
+            ctx["resource"] = resource
+        if resource_id is not None:
+            ctx["resource_id"] = resource_id
         if context:
             ctx.update(context)
 
         super().__init__(
             code=ErrorCode.RESOURCE_NOT_FOUND,
             detail=detail,
+            internal_detail=internal_detail or detail,
             status_code=404,
             context=ctx,
             **kwargs
@@ -472,12 +504,13 @@ class NetworkFailureError(DependencyFailureError):
 
     def __init__(
         self,
-        service: str,
+        service: str = None,
         detail: str = "Network operation failed",
         internal_detail: Optional[str] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
-        context = {"service": service}
+        context = {"service": service} if service is not None else {}
 
         super().__init__(
             detail=detail,
@@ -513,6 +546,7 @@ class DatabaseFailureError(DependencyFailureError):
         detail: str = "Database operation failed",
         internal_detail: Optional[str] = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
         if context is None:
@@ -552,6 +586,7 @@ class FileIOError(DependencyFailureError):
         detail: str = "File operation failed",
         internal_detail: Optional[str] = None,
         context: Optional[Dict[str, Any]] = None,
+        code: Optional[ErrorCode] = None,
         **kwargs
     ):
         if context is None:

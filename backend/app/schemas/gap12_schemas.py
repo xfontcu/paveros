@@ -3,7 +3,7 @@ GAP 12 Schemas - Predictive Maintenance: Equipment failure forecasting, MTBF cal
 Pydantic models for predictive maintenance operations
 """
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, validator, ConfigDict
 from typing import Optional, List
 from datetime import datetime, date
 from enum import Enum
@@ -72,8 +72,7 @@ class EquipmentFailureResponse(BaseModel):
     is_predicted: bool
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class EquipmentFailureListResponse(BaseModel):
@@ -103,8 +102,7 @@ class MTBFResponse(BaseModel):
     confidence_level: float
     last_recalculation: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FailureForecastResponse(BaseModel):
@@ -120,8 +118,7 @@ class FailureForecastResponse(BaseModel):
     confidence_level: float
     risk_level: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class FailureForecastListResponse(BaseModel):
@@ -141,8 +138,7 @@ class EquipmentHealthScoreResponse(BaseModel):
     avg_mtbf: float
     health_score: float
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class EquipmentHealthListResponse(BaseModel):
@@ -177,8 +173,7 @@ class MaintenanceScheduleResponse(BaseModel):
     notes: Optional[str]
     created_date: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class MaintenanceScheduleListResponse(BaseModel):

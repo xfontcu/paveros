@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Any, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.schemas.common import AuditMixin
 from app.schemas.base_schemas import CompanyMixin
@@ -63,8 +63,7 @@ class DieCreate(CompanyMixin):
     notes: Optional[str] = Field(default=None, max_length=2000)
     die_number: Optional[str] = Field(default=None, max_length=30, description="Die number (auto-generated if empty)")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DieUpdate(BaseModel):
