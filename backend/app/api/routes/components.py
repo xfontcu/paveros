@@ -5,6 +5,7 @@ import os
 import hashlib
 import logging
 from datetime import datetime
+from enum import Enum
 from typing import Optional
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -22,6 +23,25 @@ from app.services.smart_coding import generate_smart_code_base, generate_instanc
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter
 from app.api.error_handler_fixed import catch_api_errors
 from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
+
+_logger = logging.getLogger(__name__)
+
+
+class DiscardReason(str, Enum):
+    """Razones válidas de descarte — Zero-Typing constitucional (BUG-R06)."""
+    fin_vida_util = "fin_vida_util"
+    fallo_critico = "fallo_critico"
+    rotura = "rotura"
+    obsolescencia = "obsolescencia"
+    calidad_no_conforme = "calidad_no_conforme"
+    otro_con_justificacion = "otro_con_justificacion"
+
+
+class DiscardRequest(BaseModel):
+    """Datos para descartar una instancia."""
+    reason: DiscardReason = DiscardReason.fin_vida_util
+    notes: Optional[str] = Field(None, max_length=500, description="Justificación obligatoria si reason=otro_con_justificacion")
+
 
 class GrindRequest(BaseModel):
     """Datos para registrar un rectificado."""
@@ -230,22 +250,40 @@ def get_next_position(
         [layer, sub_category],
     )
     if not rng_rows:
+        # BUG-R05 fix: mensaje genérico al cliente; detalles solo en log server-side.
+        _logger.warning(
+            "get_next_position: rango MDCT no encontrado — layer=%r sub_category=%r die_id=%s",
+            layer, sub_category, str(die_id),
+        )
         raise HTTPException(
             404,
-            f"Rango MDCT no encontrado: layer={layer} sub_category={sub_category}. "
-            f"Ver GET /components/mdct/ranges para los 10 rangos canónicos.",
+            "Rango MDCT no encontrado para los parámetros indicados. "
+            "Ver GET /components/mdct/ranges para los 10 rangos canónicos.",
         )
     rng = rng_rows[0]
     rmin, rmax = int(rng["range_min"]), int(rng["range_max"])
 
-    used_rows = db.execute_query(
-        """SELECT TRY_CAST(position_code AS INT) AS pos_int
+    # BUG-R04 fix: también recuperar posiciones no-numéricas para poder loguearlas.
+    # TRY_CAST devuelve NULL silenciosamente; las contamos para advertir al operador.
+    all_pos_rows = db.execute_query(
+        """SELECT position_code,
+                  TRY_CAST(position_code AS INT) AS pos_int
            FROM engineering.die_components
-           WHERE die_id = ? AND is_active = 1
-             AND TRY_CAST(position_code AS INT) BETWEEN ? AND ?""",
-        [str(die_id), rmin, rmax],
+           WHERE die_id = ? AND is_active = 1""",
+        [str(die_id)],
     )
-    used = sorted({int(r["pos_int"]) for r in used_rows if r.get("pos_int") is not None})
+    non_numeric = [r["position_code"] for r in all_pos_rows if r.get("pos_int") is None]
+    if non_numeric:
+        _logger.warning(
+            "get_next_position: %d position_code(s) no numéricas descartadas de die_id=%s — valores: %s",
+            len(non_numeric), str(die_id), non_numeric[:20],
+        )
+    used_rows = [
+        r for r in all_pos_rows
+        if r.get("pos_int") is not None
+        and rmin <= int(r["pos_int"]) <= rmax
+    ]
+    used = sorted({int(r["pos_int"]) for r in used_rows})
 
     next_pos = None
     for n in range(rmin, rmax + 1):
@@ -389,7 +427,18 @@ def warehouse_inventory(
     total = count_result[0]["total"] if count_result else 0
 
     # Data
-    safe_sort = sort_by if sort_by in ("barcode_id", "status", "regrind_count", "current_length_mm", "total_strokes", "installed_at", "created_at") else "barcode_id"
+    # BUG-R03 fix: dict-mapping explícito para sort_by/sort_dir — sin f-string directo
+    # sobre input de usuario. Solo valores del dict pueden llegar al ORDER BY.
+    _SORT_COLUMN_MAP = {
+        "barcode_id": "ci.barcode_id",
+        "status": "ci.status",
+        "regrind_count": "ci.regrind_count",
+        "current_length_mm": "ci.current_length_mm",
+        "total_strokes": "ci.total_strokes",
+        "installed_at": "ci.installed_at",
+        "created_at": "ci.created_at",
+    }
+    safe_sort_col = _SORT_COLUMN_MAP.get(sort_by or "barcode_id", "ci.barcode_id")
     safe_dir = "DESC" if sort_dir == "desc" else "ASC"
 
     sql = f"""
@@ -436,9 +485,12 @@ def warehouse_inventory(
         LEFT JOIN master.coatings co ON co.id = dc.coating_id
         LEFT JOIN box00_adn.staff sb ON sb.id = ci.installed_by
         WHERE {where}
-        ORDER BY ci.{safe_sort} {safe_dir}
+        ORDER BY {safe_sort_col} {safe_dir}
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
     """
+    # BUG-R02 fix: rls_params del subquery correlated (fabrication_of_number)
+    # deben insertarse en params ANTES de [offset, page_size].
+    params.extend(rls_params)
     params.extend([offset, page_size])
     items = db.execute_query(sql, params)
 
@@ -835,8 +887,17 @@ def grind_instance(instance_id: UUID, data: GrindRequest, db: Database = Depends
 
 @router.post("/instances/{instance_id}/discard")
 @catch_api_errors
-def discard_instance(instance_id: UUID, reason: str = "Fin de vida útil", db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
-    """Descartar instancia (marcar como discarded)."""
+def discard_instance(
+    instance_id: UUID,
+    data: DiscardRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+):
+    """Descartar instancia (marcar como discarded).
+
+    BUG-R06 fix: reason ahora es enum DiscardReason (Zero-Typing constitucional).
+    Si reason=otro_con_justificacion, se recomienda incluir notes con justificación.
+    """
     inst = db.execute_query(
         "SELECT status, current_die_id FROM engineering.component_instances WHERE id = ? AND is_active = 1",
         [str(instance_id)]
@@ -845,6 +906,15 @@ def discard_instance(instance_id: UUID, reason: str = "Fin de vida útil", db: D
         raise HTTPException(status_code=404, detail="Instancia no encontrada")
     if inst[0]["status"] == "installed":
         raise HTTPException(status_code=400, detail="No se puede descartar una instancia instalada. Retírela primero.")
+
+    # Validación adicional: "otro_con_justificacion" requiere notes
+    if data.reason == DiscardReason.otro_con_justificacion and not (data.notes or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Si el motivo es 'otro_con_justificacion', el campo 'notes' es obligatorio.",
+        )
+
+    event_notes = f"{data.reason.value}" + (f" — {data.notes}" if data.notes else "")
 
     db.execute_non_query("""
         UPDATE engineering.component_instances
@@ -856,9 +926,9 @@ def discard_instance(instance_id: UUID, reason: str = "Fin de vida útil", db: D
         INSERT INTO maintenance.component_lifecycle_log
             (component_instance_id, event_type, performed_by, event_notes)
         VALUES (?, 'discarded', ?, ?)
-    """, [str(instance_id), current_user["staff_id"], reason])
+    """, [str(instance_id), current_user["staff_id"], event_notes])
 
-    return {"message": "Instancia descartada", "status": "discarded"}
+    return {"message": "Instancia descartada", "status": "discarded", "reason": data.reason.value}
 
 @router.get("/instances/{instance_id}/wear-history")
 @catch_api_errors
@@ -867,9 +937,9 @@ def get_instance_wear_history(
     current_user: dict = Depends(get_current_user),
     db: Database = Depends(get_db),
 ):
+    """Historial de desgaste de una instancia — para grafico curva de vida."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "cl.")
-    f"""Historial de desgaste de una instancia — para grafico curva de vida."""
     sql_events = (
         "SELECT cl.event_type, cl.created_at AS event_date, cl.event_notes,"
         " cl.length_at_event_mm, cl.strokes_at_event,"
@@ -1046,8 +1116,6 @@ def instance_history(instance_id: UUID, db: Database = Depends(get_db), current_
     return db.execute_query(sql, [str(instance_id)] + rls_params)
 
 # ─── Modelos 3D ─────────────────────────────────────────────────────────
-
-_logger = logging.getLogger(__name__)
 
 @router.post("/{component_id}/3d-models", status_code=201)
 @catch_api_errors

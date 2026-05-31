@@ -308,7 +308,7 @@ def run_backfill(
                     f"(rowcount={rows_affected}). ¿La fila ya tenía current_hash?"
                 )
             updated += 1
-            print(f"  [UPDATE] audit_id={item['audit_id']} → {item['new_hash']}")
+            print(f"  [UPDATE] audit_id={item['audit_id']} -> {item['new_hash']}")
 
         # 7. Verificación post-update en BD (consulta SQL de encadenamiento)
         min_id = results[0]["audit_id"]

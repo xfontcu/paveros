@@ -36,7 +36,12 @@ class ComponentStatusEnum(str, Enum):
 
 class ComponentDefBase(BaseModel):
     position_code: str = Field(..., min_length=4, max_length=4, description="Código posición [A-Z][0-9]{3}")
-    revision_code: str = Field(default="//", min_length=2, max_length=2)  # MDCT 4.3.35
+    revision_code: str = Field(
+        default="00",
+        min_length=2,
+        max_length=2,
+        description="Código revisión MDCT 4.3.35: '00' = pieza original; '01'..'99' = revisión sucesiva. Formato [0-9]{2}.",
+    )  # MDCT 4.3.35 — default '00' (pieza original); '//' era inválido (no cumple regex ^[0-9]{2}$)
     component_category: ComponentCategoryEnum
     mdct_component_type_id: Optional[int] = Field(None, description="FK master.mdct_component_types (V606)")
     material_id: UUID
@@ -99,7 +104,13 @@ class ComponentDefUpdate(BaseModel):
     profit_impact_score: Optional[int] = Field(None, ge=0, le=100)
     # Compliance — REACH / Conflict Minerals / CBAM
     reach_svhc_declared: Optional[bool] = None
-    conflict_minerals_status: Optional[str] = None
+    conflict_minerals_status: Optional[str] = Field(
+        None,
+        pattern=r"^(smelter_verified|pending|exempt|not_applicable)$",
+        description="Estado due-diligence minerales de conflicto (EU 2017/821 / Dodd-Frank 3TG). "
+                    "Valores: smelter_verified | pending | exempt | not_applicable. "
+                    "CHECK constraint CK_dc_cm_status (V623).",
+    )
     cbam_applicable: Optional[bool] = None
     # Fiabilidad — FMECA / MTBF / MTTR (ISO 14224)
     mtbf_strokes_nominal: Optional[int] = None

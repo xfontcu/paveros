@@ -1,0 +1,43 @@
+
+  [ROLLBACK] Error � se deshicieron todos los cambios.
+Traceback (most recent call last):
+  File "F:\PaverOS\backend\scripts\maintenance\backfill_audit_hashes.py", line 311, in run_backfill
+    print(f"  [UPDATE] audit_id={item['audit_id']} \u2192 {item['new_hash']}")
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 28: character maps to <undefined>
+
+[2026-05-31T17:11:25.474893+00:00] backfill_audit_hashes.py V639
+  Servidor : localhost
+  BD       : PaverBD
+
+======================================================================
+  BACKFILL AUDIT HASH CHAIN � V639
+  Modo: APPLY (escritura en BD)
+  Filas con current_hash IS NULL: 13
+======================================================================
+
+  Hash-ancla (audit_id < 5698796): A9B2FAF5FDADC9EC0F7DB8829712CDAAF9B169C09BF23B86F90B5A1BA4871E1E
+
+----------------------------------------------------------------------
+    audit_id  table_name               op  calculated_hash                                                 
+----------------------------------------------------------------------
+     5698796  dies                 INSERT  98B6741D7B183E4E77872BCFC53C6E9AEED5FDCD15C29294CF2F0AAC409AE663
+     5698797  dies                 INSERT  C48970DEE8BDCBF13C3E3E0C7AB6121AEF35CB369145EC595EF30D377413AD24
+     5698798  dies                 INSERT  172A5517F57BA9F59B2B32A068098CAFC4AECBD1373591E3FBE8F79E268F36B5
+     5698799  dies                 INSERT  CE5C58D3EBDA0969A6CE7BC083B7DE34FD30A857C20F00BA81B970EE872B6BD3
+     5698800  dies                 INSERT  AC4D5C1B973F5007FFFAE4FE7E28992D1F431238B40A07D62B11C8D414A4C4B7
+     5698801  dies                 INSERT  558A8454DD63B3C144B3D435135CA0452AB80D646E44EE718B46F5AB3B8C6132
+     5698802  die_components       INSERT  DB2E066184E5D73FD88DA885BC2C2AFAC59C64D1B2BA561B4E74B918FB08E4A7
+     5698803  die_components       UPDATE  FDE0D20949F8211330553246F820EE70D55CA1B1F89EC37061719D066F4F0A1E
+     5698804  staff                INSERT  2F8C2C64F278A0ECAF382A6D36F261C27B8BE6FADF25548915D051C10372A6EF
+     5698805  staff                INSERT  812BD0FDF49E11041F19090C2B86F15B3D5EA19B13187987F1BEF9C457172607
+     5698806  ai_interactions      INSERT  A22758D2DA555DE2B57C58942651AD92320C68CE78944099822FF51E4140607C
+     5698807  audit_anomalies      INSERT  272BAEB1EE964C70F4CC57717661363ECF3009E2483AC518D27137B776887BCE
+     5698808  staff                INSERT  39F2ED957586FE6CF0A442219B01E2AEED0DFBBE78BBB5644841E6205CE40362
+----------------------------------------------------------------------
+
+  [OK] Encadenamiento calculado �ntegro (13 eslabones).
+
+  Iniciando transacci�n...
