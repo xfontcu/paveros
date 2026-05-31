@@ -1,0 +1,123 @@
+{
+  "verdict": "ready_to_apply",
+  "results": [
+    {
+      "filename": "V598_analytics_views_invariants.sql",
+      "size_bytes": 11996,
+      "issues": [],
+      "warnings": [
+        "BEGIN_END_IMBALANCE (10 vs 23)"
+      ],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_13",
+        "idempotent_pattern_11",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V599_dies_stamping_material_fk.sql",
+      "size_bytes": 5935,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_8",
+        "idempotent_pattern_5",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V600_material_coating_compatibility_matrix.sql",
+      "size_bytes": 7918,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_6",
+        "idempotent_pattern_4",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V601_federated_iocs_schema_stub.sql",
+      "size_bytes": 8901,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_9",
+        "idempotent_pattern_7",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V602_cosign_drills_schema.sql",
+      "size_bytes": 10901,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_8",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V603_mesh_topology_telemetry_schema.sql",
+      "size_bytes": 7604,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_10",
+        "idempotent_pattern_8",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V604_indexes_optimization.sql",
+      "size_bytes": 6714,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_12",
+        "idempotent_pattern_9",
+        "print_audit_trail"
+      ]
+    },
+    {
+      "filename": "V605_sidebar_items_enjambre_metrics.sql",
+      "size_bytes": 3631,
+      "issues": [],
+      "warnings": [],
+      "checks_pass": [
+        "size_ok",
+        "migration_history_insert",
+        "quoted_identifier_on",
+        "go_terminators_7",
+        "idempotent_pattern_5",
+        "print_audit_trail"
+      ]
+    }
+  ],
+  "summary": {
+    "total_issues": 0,
+    "total_warns": 1
+  }
+}
