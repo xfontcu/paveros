@@ -304,6 +304,7 @@ const BiometricCredentials = lazy(() => import('./pages/BiometricCredentials'))
 const EnjambreDashboard = lazy(() => import('./pages/EnjambreDashboard'))
 const EnjambreCajaDetail = lazy(() => import('./pages/EnjambreCajaDetail'))
 const SystemMetrics = lazy(() => import('./pages/SystemMetrics'))
+const DirectorDashboard = lazy(() => import('./pages/DirectorDashboard'))
 
 // M147: 45 Experts
 const TVDisplay = lazy(() => import('./pages/TVDisplay'))
@@ -826,6 +827,7 @@ function AppContent() {
         <Route path="/enjambre" element={<RequireAuth minLevel={5}><EnjambreDashboard /></RequireAuth>} />
         <Route path="/enjambre/:empresa/:cajaSlug" element={<RequireAuth minLevel={5}><EnjambreCajaDetail /></RequireAuth>} />
         <Route path="/system/metrics" element={<RequireAuth minLevel={5}><SystemMetrics /></RequireAuth>} />
+        <Route path="/director" element={<RequireAuth minLevel={7}><DirectorDashboard /></RequireAuth>} />
         <Route path="/ai/hitl" element={<RequireAuth minLevel={3}><AIHITLPanelWrapper /></RequireAuth>} />
         <Route path="/ai-dashboard" element={<RequireAuth minLevel={3}><IADashboard /></RequireAuth>} />
         <Route path="/rrhh/iluo" element={<RequireAuth minLevel={3}><ILUODashboard /></RequireAuth>} />
