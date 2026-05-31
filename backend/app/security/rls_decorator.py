@@ -252,8 +252,9 @@ def rls_required(
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def wrapper(*args, **kwargs):
-            # Extract current_user from kwargs (FastAPI dependency injection)
-            current_user = kwargs.get("current_user")
+            # Extract current_user from kwargs — FIX 2026-05-31: accept dual key
+            # (some endpoints declare `user`, others `current_user`)
+            current_user = kwargs.get("current_user") or kwargs.get("user")
             if not current_user:
                 # Search in args (positional)
                 for arg in args:
