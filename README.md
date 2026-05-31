@@ -1,5 +1,23 @@
 # PaverOS
 
+[![Status](https://img.shields.io/badge/status-BD%20Perfecta%20Ready-emerald)](audits/2026-05-31-runbook-bd-perfecta.md)
+[![Migrations](https://img.shields.io/badge/migrations-V584--V605-blue)](database/migrations/)
+[![Tests](https://img.shields.io/badge/tests-133%2F133-green)](backend/tests/)
+[![Workers](https://img.shields.io/badge/workers-27-purple)](backend/app/workers/)
+[![Enjambre](https://img.shields.io/badge/enjambre-88%20cajas-orange)](enjambre/)
+
+**Última actualización**: 2026-05-31 — Sesión maratón ÉPICA cross-fecha 91 commits.
+**Director apply pendiente**: `pwsh -File backend/scripts/maintenance/apply_bd_perfecta.ps1 -ConfirmApply` (~30min).
+
+Ver:
+- [CHANGELOG.md](CHANGELOG.md) — Cambios sesión 2026-05-30/31
+- [Runbook BD Perfecta](audits/2026-05-31-runbook-bd-perfecta.md) — Apply 8 migraciones V598-V605
+- [Estado Final Sesión](audits/2026-05-31-estado-final-sesion.md)
+- [Roadmap H1→H2→H3](audits/2026-05-30-roadmap-h1-h2-h3-enjambre.md)
+- [ADR Index](docs/adr/README.md) — 37 ADRs
+
+---
+
 **PaverOS** (Paver Operating System) es la plataforma industrial completa del Grupo Páver para la fabricación de matrices y troqueles. Sucede arquitectónicamente al proyecto **PaverBD**, ampliando el alcance de "base de datos" a "sistema operativo industrial integrado": ERP, MES, observabilidad, IA, visión, telemetría y trazabilidad legal.
 
 ## Empresas operadas
