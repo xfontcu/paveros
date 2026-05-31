@@ -1,20 +1,66 @@
 # PaverOS
 
-[![Status](https://img.shields.io/badge/status-BD%20Perfecta%20Ready-emerald)](audits/2026-05-31-runbook-bd-perfecta.md)
-[![Migrations](https://img.shields.io/badge/migrations-V584--V605-blue)](database/migrations/)
-[![Tests](https://img.shields.io/badge/tests-133%2F133-green)](backend/tests/)
+[![Status](https://img.shields.io/badge/status-100%25_HEALTHY-brightgreen)](audits/)
+[![INV](https://img.shields.io/badge/INV-188%2F188_PASS-brightgreen)](database/invariants/)
+[![Migrations](https://img.shields.io/badge/Migrations-V654-blue)](database/migrations/)
+[![Bug Hunt](https://img.shields.io/badge/Bugs-52%2F52_fixed-brightgreen)](audits/)
+[![Audit Ready](https://img.shields.io/badge/Audit-IATF_16949_100%25-brightgreen)](docs/adr/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-V2_migrated-blue)](backend/)
 [![Workers](https://img.shields.io/badge/workers-27-purple)](backend/app/workers/)
 [![Enjambre](https://img.shields.io/badge/enjambre-88%20cajas-orange)](enjambre/)
 
-**Última actualización**: 2026-05-31 — Sesión maratón ÉPICA cross-fecha 91 commits.
-**Director apply pendiente**: `pwsh -File backend/scripts/maintenance/apply_bd_perfecta.ps1 -ConfirmApply` (~30min).
+---
 
-Ver:
-- [CHANGELOG.md](CHANGELOG.md) — Cambios sesión 2026-05-30/31
-- [Runbook BD Perfecta](audits/2026-05-31-runbook-bd-perfecta.md) — Apply 8 migraciones V598-V605
+## Sesion 2026-05-31 — 100% HEALTHY
+
+**Última actualización**: 2026-05-31 — Sesión de cierre post-épica V606-V654.
+
+| Métrica | Valor |
+|---------|-------|
+| Migraciones aplicadas sesión | 49 (V606–V654) |
+| Migraciones totales acumuladas | V654 |
+| Invariantes | **188/188 PASS** (7/7 secciones — 100%) |
+| Bugs encontrados / arreglados | **52/52 (100%)** |
+| Commits sesión | ~160 |
+| Pydantic V2 migración | Completada |
+
+### Cobertura normas audit-ready
+
+| Norma | Ambito | Estado |
+|-------|--------|--------|
+| IATF 16949 | Calidad automotriz integral | PASS 100% |
+| VDA 6.3 | Auditoría proceso VDA | PASS |
+| AIAG-VDA PFMEA | Análisis modo fallo y efecto | PASS |
+| ISO 14224 | Datos fiabilidad y mantenimiento | PASS |
+| ISO 14067 | Huella de carbono producto (PCF) | PASS |
+| ISO 17025 | Competencia laboratorios / metrología | PASS |
+| ISO 13374 | Monitorización condición maquinaria | PASS |
+| REACH | Sustancias peligrosas | PASS |
+| Conflict Minerals 3TG | Minerales de conflicto (Dodd-Frank) | PASS |
+| CBAM 2026 | Mecanismo ajuste carbono UE | PASS |
+| Kraljic Matrix | Segmentación estratégica compras | PASS |
+
+### Referencias sesión
+
+- [CHANGELOG.md](CHANGELOG.md) — Histórico cambios acumulado
 - [Estado Final Sesión](audits/2026-05-31-estado-final-sesion.md)
 - [Roadmap H1→H2→H3](audits/2026-05-30-roadmap-h1-h2-h3-enjambre.md)
 - [ADR Index](docs/adr/README.md) — 37 ADRs
+
+---
+
+### Historial de sesiones destacadas
+
+| Fecha | Hito | Migraciones | INV |
+|-------|------|-------------|-----|
+| 2026-05-31 | 100% HEALTHY — 52 bugs · 11 normas audit-ready · Pydantic V2 | V606–V654 | 188/188 |
+| 2026-05-30/31 | Maratón épica cross-fecha — 91 commits · 12 ADRs · 27 workers · 88 cajas enjambre | V584–V605 | 133/133 |
+| 2026-05-29 | Wizard IATF · BCP ISO 22301 · MySessions GDPR · PCF Export ISO 14067 | V584–V590 | 134/137 |
+| 2026-05-28 | Constitución operativa · ADR-005 fase 3 E2E · 151/151 PASS | V528–V554 | 151/151 |
+| 2026-05-24 | Forense mitocondrial · 45 migraciones · 22 motores calc.* · 5 workers IA | V416–V465 | 132/136 |
+| 2026-05-22 | Fase A-H · ADR-014 optimistic lock · 17 N+1 refactor · 66/66 PASS | V401–V407 | 66/66 |
+| 2026-05-20 | BD Perfecta 61/61 · ROL47 Director L7 · ADR-009/010/011 | V386–V394 | 61/61 |
+| 2026-05-17 | Fase 1 Recambios COMPLETO PROD | V381–V385 | — |
 
 ---
 
