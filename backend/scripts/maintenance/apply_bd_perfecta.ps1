@@ -1,4 +1,4 @@
-# apply_bd_perfecta.ps1 — Helper Director apply V598-V630 secuencial
+# apply_bd_perfecta.ps1 — Helper Director apply V598-V638 secuencial
 #
 # Director 2026-05-31 directiva BD perfecta.
 # Reduce runbook 90min a 1 comando.
@@ -44,7 +44,7 @@ Log "Mode: $(if ($ConfirmApply) { 'APPLY' } else { 'DRY-RUN' })"
 Log "Server: $Server / Database: $Database"
 Log "===================================================="
 
-# Migraciones en orden estricto V598-V630
+# Migraciones en orden estricto V598-V638
 $Migrations = @(
     "V598_analytics_views_invariants.sql",
     "V599_dies_stamping_material_fk.sql",
@@ -89,7 +89,19 @@ $Migrations = @(
     "V627_component_sensor_assignments_health.sql", # health_score per instancia
     "V628_iot_telemetry_ai_features.sql",           # telemetry_raw + ai.features
     "V629_pcf_cradle_to_gate.sql",                  # ISO 14067 PCF cradle-to-gate
-    "V630_material_pcf_epd_library.sql"             # PCF defaults + EPD library
+    "V630_material_pcf_epd_library.sql",            # PCF defaults + EPD library
+
+    # 2026-05-31 fix post-apply V615/V619 tablas base + V631
+    "V631_create_missing_tables_for_v615_v619.sql", # component_supplier_alternatives + component_lifecycle_log
+
+    # Sprint Concilio H3 — audit-ready 100% (V632-V637)
+    "V632_ppap_die_component_link.sql",             # PPAP component-level
+    "V633_control_plan_die_component_link.sql",     # control_plan_characteristic FK
+    "V634_change_orders_dfmea_pfmea_bases.sql",     # ECR/ECN + dfmea/pfmea base
+    "V635_msa_die_component_link.sql",              # MSA gauge R&R link
+    "V636_interchangeability_groups.sql",           # Grupos N:N
+    "V637_csr_customer_requirements.sql",           # CSR (VW/BMW/Stellantis/Ford/Toyota)
+    "V638_fix_inv_v632_v633.sql"                    # Fix INV drift V632+V633
 )
 
 # === Pre-flight ===
@@ -137,7 +149,7 @@ if (-not $ConfirmApply) {
 # === Backup ===
 Log ""
 Log "--- BACKUP PRE-CAMBIO ---"
-$BackupFile = "$ProjectRoot\database\backups\pre_V598_V630_$Date.bak"
+$BackupFile = "$ProjectRoot\database\backups\pre_V598_V638_$Date.bak"
 $BackupQuery = @"
 BACKUP DATABASE [$Database] TO DISK = '$BackupFile'
 WITH FORMAT, INIT, COMPRESSION, STATS = 10
@@ -160,9 +172,9 @@ try {
     Log "[WARN] SHRINKFILE falló (no fatal): $_"
 }
 
-# === Apply secuencial V598-V630 ===
+# === Apply secuencial V598-V638 ===
 Log ""
-Log "--- APPLY SECUENCIAL V598-V630 ---"
+Log "--- APPLY SECUENCIAL V598-V638 ---"
 $ApplyFailed = $false
 foreach ($mig in $Migrations) {
     $path = Join-Path "$ProjectRoot\database\migrations" $mig

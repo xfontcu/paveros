@@ -1,5 +1,5 @@
 """
-verify_pre_apply_migrations.py — Validación pre-apply V598-V609.
+verify_pre_apply_migrations.py — Validación pre-apply V598-V638.
 
 Verifica antes de apply real:
   1. Archivos existen + readable
@@ -42,6 +42,42 @@ TARGET_MIGRATIONS = [
     "V607_die_component_attachments.sql",
     "V608_seed_visi_normalized_suppliers.sql",
     "V609_paver_internal_code_normalized.sql",
+    # 2026-05-31 fixes post-apply
+    "V610_fix_v606_v608_v609_post_apply.sql",
+    "V611_fix_seed_v606_v608.sql",
+    "V612_seed_suppliers_visi_final.sql",
+    # 2026-05-31 Sprint H1A quick wins
+    "V613_kpc_ctq_tolerances.sql",
+    "V614_safe_launch_status.sql",
+    "V615_supplier_lead_time_real.sql",
+    "V616_dfmea_pfmea_action_priority.sql",
+    # 2026-05-31 Sprint H1B estructurales
+    "V617_kraljic_dual_sourcing.sql",
+    "V618_failure_modes_iso14224.sql",
+    "V619_intervention_type_lifecycle.sql",
+    "V620_mtbf_mttr_oee_contribution.sql",
+    "V621_quality_component_measurements.sql",
+    # 2026-05-31 Sprint H2 Legal
+    "V622_reach_svhc_declaration.sql",
+    "V623_conflict_minerals_3tg.sql",
+    "V624_cbam_carbon_border.sql",
+    "V625_country_origin_cn_code.sql",
+    # 2026-05-31 Sprint H2 IoT + PCF
+    "V626_iot_sensor_profiles.sql",
+    "V627_component_sensor_assignments_health.sql",
+    "V628_iot_telemetry_ai_features.sql",
+    "V629_pcf_cradle_to_gate.sql",
+    "V630_material_pcf_epd_library.sql",
+    # 2026-05-31 fix tablas base
+    "V631_create_missing_tables_for_v615_v619.sql",
+    # 2026-05-31 Sprint H3 audit 100%
+    "V632_ppap_die_component_link.sql",
+    "V633_control_plan_die_component_link.sql",
+    "V634_change_orders_dfmea_pfmea_bases.sql",
+    "V635_msa_die_component_link.sql",
+    "V636_interchangeability_groups.sql",
+    "V637_csr_customer_requirements.sql",
+    "V638_fix_inv_v632_v633.sql",
 ]
 
 DANGEROUS_PATTERNS = [
@@ -135,7 +171,7 @@ def main():
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
 
-    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V609 (read-only sin BD)...")
+    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V638 (read-only sin BD)...")
     print()
 
     all_results = []
