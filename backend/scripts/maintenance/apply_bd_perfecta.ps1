@@ -136,7 +136,7 @@ foreach ($mig in $Migrations) {
         sqlcmd -S $Server -d $Database -E -i $path -b 2>&1 | ForEach-Object { Log $_ }
         Log "[OK] $mig applied"
     } catch {
-        Log "[FAIL] $mig: $_"
+        Log "[FAIL] ${mig}: $_"
         $ApplyFailed = $true
         break
     }
