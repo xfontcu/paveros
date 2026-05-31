@@ -1,5 +1,5 @@
 """
-verify_pre_apply_migrations.py — Validación pre-apply V598-V605.
+verify_pre_apply_migrations.py — Validación pre-apply V598-V609.
 
 Verifica antes de apply real:
   1. Archivos existen + readable
@@ -37,6 +37,11 @@ TARGET_MIGRATIONS = [
     "V603_mesh_topology_telemetry_schema.sql",
     "V604_indexes_optimization.sql",
     "V605_sidebar_items_enjambre_metrics.sql",
+    # 2026-05-31 Manual MDCT v6.4 + componentes troquel
+    "V606_master_mdct_component_types.sql",
+    "V607_die_component_attachments.sql",
+    "V608_seed_visi_normalized_suppliers.sql",
+    "V609_paver_internal_code_normalized.sql",
 ]
 
 DANGEROUS_PATTERNS = [
@@ -130,7 +135,7 @@ def main():
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
 
-    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V605 (read-only sin BD)...")
+    print(f"Validando {len(TARGET_MIGRATIONS)} migraciones V598-V609 (read-only sin BD)...")
     print()
 
     all_results = []
