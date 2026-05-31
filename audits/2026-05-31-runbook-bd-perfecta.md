@@ -16,6 +16,7 @@
 | 4 | V601 | ai.federated_uploads + compliance.iocs schemas | HIGH | — |
 | 5 | V602 | security.cryptographic_keys + compliance.dr_drills | CRITICAL + HIGH | — |
 | 6 | V603 | mesh.peer_topology + telemetry_inverse_buffer | HIGH + MEDIUM | — |
+| 7 | V604 | 7 indexes optimization + INV-PERF | LOW | Todas anteriores |
 
 ---
 
@@ -72,6 +73,7 @@ sqlcmd -S localhost -d PaverBD -E -i database\migrations\V600_material_coating_c
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V601_federated_iocs_schema_stub.sql -b
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V602_cosign_drills_schema.sql -b
 sqlcmd -S localhost -d PaverBD -E -i database\migrations\V603_mesh_topology_telemetry_schema.sql -b
+sqlcmd -S localhost -d PaverBD -E -i database\migrations\V604_indexes_optimization.sql -b
 ```
 
 Esperado: cada uno PRINT mensajes "creada" + 0 errores.
@@ -85,11 +87,11 @@ Esperado: cada uno PRINT mensajes "creada" + 0 errores.
 ```sql
 SELECT version, script_name, applied_at, success
 FROM dbo.migration_history
-WHERE version IN ('598','599','600','601','602','603')
+WHERE version IN ('598','599','600','601','602','603','604')
 ORDER BY version;
 ```
 
-Esperado: 6 rows con `success=1`.
+Esperado: 7 rows con `success=1`.
 
 ### 2. Invariantes nuevas activas
 
@@ -113,17 +115,20 @@ WHERE is_active = 1 AND code IN (
   'INV-CERT-NOT-EXPIRED-30D','INV-DR-DRILL-RECENT-30D',
   -- V603 (4)
   'INV-MESH-TOPOLOGY-SCHEMA','INV-TELEMETRY-BUFFER-SCHEMA',
-  'INV-MESH-PEERS-ALL-REACHABLE','INV-TELEMETRY-BUFFER-NOT-STALE'
+  'INV-MESH-PEERS-ALL-REACHABLE','INV-TELEMETRY-BUFFER-NOT-STALE',
+  -- V604 (1)
+  'INV-PERF-MISSING-INDEX-IMPACT'
 );
 ```
 
-Esperado: 22 rows.
+Esperado: 23 rows.
 
 ### 3. Comprehensive audit BD PERFECTA
 
 ```bash
 cd F:/PaverOS/backend
 python scripts/invariants/verify_all_invariants.py
+python scripts/invariants/audit_query_performance.py
 ```
 
 Output: `audits/2026-05-31-verify-all-invariants.json` + `.sha256`.
