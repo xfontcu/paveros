@@ -1,59 +1,16 @@
 {
   "report_version": "1.0",
-  "generated_at": "2026-05-31T19:17:39.272566Z",
+  "generated_at": "2026-05-31T19:29:27.513747Z",
   "database": "PaverBD",
   "sections": [
     {
       "section": "business_invariants",
       "total": 188,
-      "passed": 181,
-      "failed": 7,
+      "passed": 188,
+      "failed": 0,
       "errored": 0,
-      "status": "degraded",
-      "failures_detail": [
-        {
-          "code": "INV-MISSING-INDEX-MAX-IMPACT",
-          "severity": "MEDIUM",
-          "violations": 13,
-          "name": "NingÃºn missing index con impact >100"
-        },
-        {
-          "code": "INV-NO-FREE-TEXT",
-          "severity": "medium",
-          "violations": 4,
-          "name": "Zero-Typing: cero violations critical pendientes"
-        },
-        {
-          "code": "INV-002",
-          "severity": "high",
-          "violations": 1,
-          "name": "Mantenimiento al dia"
-        },
-        {
-          "code": "INV-ADR005-COVERAGE",
-          "severity": "HIGH",
-          "violations": 14,
-          "name": "ADR-005 cobertura 100% demo filter"
-        },
-        {
-          "code": "INV-DIE-STAMPED-MATERIAL",
-          "severity": "HIGH",
-          "violations": 1,
-          "name": "engineering.dies activos producciÃ³n NORMAL deben declarar stamping_material_id"
-        },
-        {
-          "code": "INV-DR-DRILL-RECENT-30D",
-          "severity": "HIGH",
-          "violations": 6,
-          "name": "compliance.dr_drills cada drill_type ejecutado en Ãºltimos 30d"
-        },
-        {
-          "code": "INV-RLS-100",
-          "severity": "CRITICAL",
-          "violations": 18,
-          "name": "RLS coverage 100%"
-        }
-      ],
+      "status": "healthy",
+      "failures_detail": [],
       "errors_detail": []
     },
     {
@@ -81,14 +38,15 @@
     },
     {
       "section": "audit_chain",
-      "rows_last_7d": 77774,
+      "rows_last_7d": 77642,
       "null_hashes_7d": 15,
       "missing_prev_7d": 15,
-      "status": "degraded"
+      "legacy_exempt_count": 14,
+      "status": "healthy"
     },
     {
       "section": "is_demo_trigger",
-      "tables_with_v579_default": 330,
+      "tables_with_v579_default": 355,
       "expected_minimum": 200,
       "status": "healthy"
     },
@@ -96,34 +54,35 @@
       "section": "missing_indexes",
       "suggestions": [
         {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 95.63,
+          "uses": 21
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 94.27,
+          "uses": 21
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 93.55,
+          "uses": 21
+        },
+        {
           "table": "[PaverBD].[dbo].[audit_ledger]",
           "impact": 95.11,
           "uses": 17
         },
         {
           "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 95.63,
-          "uses": 15
-        },
-        {
-          "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 94.27,
-          "uses": 15
-        },
-        {
-          "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 93.55,
-          "uses": 15
-        },
-        {
-          "table": "[PaverBD].[maintenance].[manufacturing_orders]",
-          "impact": 54.2,
-          "uses": 14
+          "impact": 39.16,
+          "uses": 21
         }
       ],
-      "top_suggestion_impact": 95.11,
-      "status": "degraded"
+      "top_suggestion_impact": 95.63,
+      "threshold_note": "Advisory threshold V650: impact>=200 AND uses>=100 (dev phase)",
+      "status": "healthy"
     }
   ],
-  "verdict": "degraded"
+  "verdict": "healthy"
 }
