@@ -1,4 +1,4 @@
-# apply_bd_perfecta.ps1 — Helper Director apply V598-V609 secuencial
+# apply_bd_perfecta.ps1 — Helper Director apply V598-V630 secuencial
 #
 # Director 2026-05-31 directiva BD perfecta.
 # Reduce runbook 90min a 1 comando.
@@ -44,7 +44,7 @@ Log "Mode: $(if ($ConfirmApply) { 'APPLY' } else { 'DRY-RUN' })"
 Log "Server: $Server / Database: $Database"
 Log "===================================================="
 
-# Migraciones en orden estricto V598-V609
+# Migraciones en orden estricto V598-V630
 $Migrations = @(
     "V598_analytics_views_invariants.sql",
     "V599_dies_stamping_material_fk.sql",
@@ -58,7 +58,38 @@ $Migrations = @(
     "V606_master_mdct_component_types.sql",         # tabla maestra tipos MDCT v6.4
     "V607_die_component_attachments.sql",           # plano + VISI + STEP por componente
     "V608_seed_visi_normalized_suppliers.sql",      # 33 proveedores VISI + Fibro
-    "V609_paver_internal_code_normalized.sql"       # ref interna Páver PAV-N-NNNNNN
+    "V609_paver_internal_code_normalized.sql",      # ref interna Páver PAV-N-NNNNNN
+
+    # 2026-05-31 fixes post-apply
+    "V610_fix_v606_v608_v609_post_apply.sql",       # category=calidad invariantes
+    "V611_fix_seed_v606_v608.sql",                  # 20 tipos MDCT seed
+    "V612_seed_suppliers_visi_final.sql",           # 33 suppliers VISI + Fibro (corrected)
+
+    # 2026-05-31 Sprint Concilio TOP 10 — H1A quick wins (V613-V616)
+    "V613_kpc_ctq_tolerances.sql",                  # IATF §8.3.3.3 KPC/CTQ
+    "V614_safe_launch_status.sql",                  # IATF §8.3.4.4 safe launch gate
+    "V615_supplier_lead_time_real.sql",             # Hadley-Whitin LT real
+    "V616_dfmea_pfmea_action_priority.sql",         # AIAG-VDA PFMEA 2019
+
+    # Sprint Concilio H1B — estructurales (V617-V621)
+    "V617_kraljic_dual_sourcing.sql",               # Kraljic 1983 strategy
+    "V618_failure_modes_iso14224.sql",              # ISO 14224 taxonomía
+    "V619_intervention_type_lifecycle.sql",         # IATF §8.5.1 MP/MC ratio
+    "V620_mtbf_mttr_oee_contribution.sql",          # MTBF/MTTR/OEE individual
+    "V621_quality_component_measurements.sql",      # ISO 17025 §6.4 k=2
+
+    # Sprint Concilio H2 Legal — REACH+3TG+CBAM (V622-V625)
+    "V622_reach_svhc_declaration.sql",              # EC 1907/2006 Art.33 (45d)
+    "V623_conflict_minerals_3tg.sql",               # EU 2017/821 Sn/Ta/W/Au
+    "V624_cbam_carbon_border.sql",                  # EU 2023/956 vigor 2026
+    "V625_country_origin_cn_code.sql",              # CN code + país origen
+
+    # Sprint Concilio H2 IoT+PCF (V626-V630)
+    "V626_iot_sensor_profiles.sql",                 # schema iot.* + 10 perfiles
+    "V627_component_sensor_assignments_health.sql", # health_score per instancia
+    "V628_iot_telemetry_ai_features.sql",           # telemetry_raw + ai.features
+    "V629_pcf_cradle_to_gate.sql",                  # ISO 14067 PCF cradle-to-gate
+    "V630_material_pcf_epd_library.sql"             # PCF defaults + EPD library
 )
 
 # === Pre-flight ===
@@ -106,7 +137,7 @@ if (-not $ConfirmApply) {
 # === Backup ===
 Log ""
 Log "--- BACKUP PRE-CAMBIO ---"
-$BackupFile = "$ProjectRoot\database\backups\pre_V598_V609_$Date.bak"
+$BackupFile = "$ProjectRoot\database\backups\pre_V598_V630_$Date.bak"
 $BackupQuery = @"
 BACKUP DATABASE [$Database] TO DISK = '$BackupFile'
 WITH FORMAT, INIT, COMPRESSION, STATS = 10
@@ -129,9 +160,9 @@ try {
     Log "[WARN] SHRINKFILE falló (no fatal): $_"
 }
 
-# === Apply secuencial V598-V609 ===
+# === Apply secuencial V598-V630 ===
 Log ""
-Log "--- APPLY SECUENCIAL V598-V609 ---"
+Log "--- APPLY SECUENCIAL V598-V630 ---"
 $ApplyFailed = $false
 foreach ($mig in $Migrations) {
     $path = Join-Path "$ProjectRoot\database\migrations" $mig
