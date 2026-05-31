@@ -1,32 +1,20 @@
 {
   "report_version": "1.0",
-  "generated_at": "2026-05-31T13:25:03.864160Z",
+  "generated_at": "2026-05-31T13:55:21.431736Z",
   "database": "PaverBD",
   "sections": [
     {
       "section": "business_invariants",
       "total": 166,
-      "passed": 150,
-      "failed": 13,
+      "passed": 153,
+      "failed": 10,
       "errored": 3,
       "status": "degraded",
       "failures_detail": [
         {
-          "code": "INV-AUTO-IS-DEMO-DEFAULT",
-          "severity": "MEDIUM",
-          "violations": 3,
-          "name": "Tablas con is_demo_data deben usar DEFAULT con UDF session"
-        },
-        {
-          "code": "INV-MASTER-CATALOG-EXEMPT",
-          "severity": "MEDIUM",
-          "violations": 1,
-          "name": "master.* catÃ¡logos globales exempt RLS por diseÃ±o"
-        },
-        {
           "code": "INV-MISSING-INDEX-MAX-IMPACT",
           "severity": "MEDIUM",
-          "violations": 3,
+          "violations": 7,
           "name": "NingÃºn missing index con impact >100"
         },
         {
@@ -44,7 +32,7 @@
         {
           "code": "INV-ADR005-COVERAGE",
           "severity": "HIGH",
-          "violations": 15,
+          "violations": 14,
           "name": "ADR-005 cobertura 100% demo filter"
         },
         {
@@ -52,12 +40,6 @@
           "severity": "high",
           "violations": 1,
           "name": "Backups cifrados con AES_256"
-        },
-        {
-          "code": "INV-COMP-SAFELAUNCH-APPROVED",
-          "severity": "HIGH",
-          "violations": 1269,
-          "name": "Safe Launch released requiere aprobador y timestamp"
         },
         {
           "code": "INV-COMP-SHARED-OK",
@@ -86,7 +68,7 @@
         {
           "code": "INV-RLS-BLOCK-COV",
           "severity": "CRITICAL",
-          "violations": 11,
+          "violations": 4,
           "name": "Todas las tablas company_id tienen BLOCK predicate RLS"
         }
       ],
@@ -124,8 +106,8 @@
     {
       "section": "rls_coverage",
       "tables_with_company_id": 449,
-      "tables_with_rls_policy": 535,
-      "coverage_pct": 119.15,
+      "tables_with_rls_policy": 542,
+      "coverage_pct": 120.71,
       "status": "healthy"
     },
     {
@@ -137,13 +119,28 @@
     },
     {
       "section": "is_demo_trigger",
-      "tables_with_v579_default": 327,
+      "tables_with_v579_default": 330,
       "expected_minimum": 200,
       "status": "healthy"
     },
     {
       "section": "missing_indexes",
       "suggestions": [
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 95.63,
+          "uses": 6
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 94.27,
+          "uses": 6
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 93.55,
+          "uses": 6
+        },
         {
           "table": "[PaverBD].[production].[production_orders]",
           "impact": 88.19,
@@ -153,24 +150,9 @@
           "table": "[PaverBD].[quality].[lot_certificates]",
           "impact": 78.9,
           "uses": 5
-        },
-        {
-          "table": "[PaverBD].[maintenance].[manufacturing_orders]",
-          "impact": 52.54,
-          "uses": 4
-        },
-        {
-          "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 95.63,
-          "uses": 2
-        },
-        {
-          "table": "[PaverBD].[engineering].[die_components]",
-          "impact": 94.27,
-          "uses": 2
         }
       ],
-      "top_suggestion_impact": 88.19,
+      "top_suggestion_impact": 95.63,
       "status": "healthy"
     }
   ],

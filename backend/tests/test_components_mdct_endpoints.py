@@ -432,10 +432,14 @@ class TestNormalizedComponents(unittest.TestCase):
     def test_assign_paver_ref_calls_sp_when_null(self):
         """Fila sin code → llama fn_next_paver_internal_code y hace UPDATE."""
         normalized_id = uuid.uuid4()
-        # 1ª query: SELECT (sin código), 2ª query: EXEC SP
+        # El endpoint hace 3 execute_query en orden:
+        #   1ª: SELECT paver_internal_code (devuelve None → sin código asignado)
+        #   2ª: EXEC engineering.fn_next_paver_internal_code (devuelve new_code)
+        #   3ª: UPDATE normalized_components SET paver_internal_code = ? (devuelve [])
         db = _make_db(query_returns=[
-            [{"paver_internal_code": None}],          # SELECT existente
-            [{"new_code": "PAV-N-000001"}],           # EXEC fn_next_paver_internal_code
+            [{"paver_internal_code": None}],          # 1ª: SELECT existente
+            [{"new_code": "PAV-N-000001"}],           # 2ª: EXEC fn_next_paver_internal_code
+            [],                                        # 3ª: UPDATE (sin retorno de filas)
         ])
 
         from app.api.routes.components import AssignPaverRefRequest
@@ -502,39 +506,51 @@ class TestAttachments(unittest.IsolatedAsyncioTestCase):
         return uf
 
     def _make_db_with_component(self, scalar_ver=0):
-        """DB mock con componente existente y version=scalar_ver."""
+        """DB mock con componente existente y version=scalar_ver.
+
+        Orden real de llamadas BD en upload_attachment:
+          execute_query   1ª: SELECT id, company_id FROM engineering.die_components
+          execute_scalar  1ª: SELECT ISNULL(MAX(version), 0) (→ scalar_ver)
+          execute_non_query 1ª: UPDATE is_current=0  (y 2ª en _audit_attachment)
+          execute_query   2ª: INSERT ... OUTPUT INSERTED.id (→ devuelve [{id: ...}])
+        """
+        new_att_id = str(uuid.uuid4())
         db = MagicMock()
         db.execute_query.side_effect = [
-            # 1ª: SELECT componente (existe)
+            # 1ª execute_query: SELECT componente (existe)
             [{"id": str(self.component_id), "company_id": self.company_id}],
-            # 2ª: UPDATE is_current=0
-            None,
-            # 3ª: INSERT nuevo attachment
-            [{"id": str(uuid.uuid4()), "version": scalar_ver + 1,
-              "sha256_hash": "abc123", "file_size_bytes": 100,
-              "storage_path": "components/xxx/drawing/v1_abc.pdf"}],
+            # 2ª execute_query: INSERT → devuelve id del registro creado
+            [{"id": new_att_id}],
         ]
-        db.execute_scalar.return_value = scalar_ver
-        db.execute_non_query.return_value = None
+        db.execute_scalar.return_value = scalar_ver   # MAX(version)
+        db.execute_non_query.return_value = None       # UPDATE is_current + audit
         return db
 
     # ── Extensiones permitidas ─────────────────────────────────────────────────
 
     @patch("app.api.routes.components.settings")
-    @patch("app.api.routes.components.open", create=True)
-    @patch("app.api.routes.components.Path.mkdir")
+    @patch("builtins.open", create=True)
+    @patch("pathlib.Path.mkdir")
     async def test_attachment_ext_validation_drawing_pdf_ok(
         self, mock_mkdir, mock_open, mock_settings
     ):
-        """type=drawing + archivo.pdf → validación pasa (no 400)."""
+        """type=drawing + archivo.pdf → validación pasa (no 400).
+
+        Mockea builtins.open y Path.mkdir para no tocar el disco real.
+        execute_query side_effect: [SELECT_componente, INSERT_attachment]
+        execute_scalar: MAX(version)=0
+        execute_non_query: UPDATE is_current=0 + audit (ambos ignorados)
+        """
         mock_settings.STORAGE_ROOT = "F:/PaverOS/storage"
-        mock_open.return_value.__enter__ = MagicMock(return_value=MagicMock())
+        # Configurar open como context manager válido
+        mock_file_handle = MagicMock()
+        mock_open.return_value.__enter__ = MagicMock(return_value=mock_file_handle)
         mock_open.return_value.__exit__ = MagicMock(return_value=False)
 
-        db = self._make_db_with_component()
+        db = self._make_db_with_component(scalar_ver=0)
         file = self._make_upload_file("plano_troquel_M2395.pdf", content=b"PDF" * 100)
 
-        # No debe lanzar excepción
+        # No debe lanzar excepción — si valida bien, llega al INSERT y devuelve {version, ...}
         result = await self.mod.upload_attachment(
             component_id=self.component_id,
             attachment_type="drawing",
@@ -545,6 +561,7 @@ class TestAttachments(unittest.IsolatedAsyncioTestCase):
         )
         # Respuesta debe incluir version y sha256_hash
         self.assertIn("version", result)
+        self.assertEqual(result["version"], 1)   # scalar_ver=0 → new_version=1
 
     async def test_attachment_ext_validation_drawing_wkf_400(self):
         """type=drawing + archivo.wkf → 400 (extensión incompatible con drawing)."""
@@ -588,56 +605,69 @@ class TestAttachments(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ctx.exception.status_code, 400)
         self.assertIn(".pdf", ctx.exception.detail)
 
-    async def test_attachment_step_accepts_step_and_stp(self):
-        """type=step acepta .step y .stp; rechaza .wkf."""
-        # .step OK — llegará a leer el fichero (error OSError si no hay disco, no 400)
+    @patch("app.api.routes.components.settings")
+    @patch("builtins.open", create=True)
+    @patch("pathlib.Path.mkdir")
+    async def test_attachment_step_accepts_step_and_stp(
+        self, mock_mkdir, mock_open, mock_settings
+    ):
+        """type=step acepta .step y .stp; rechaza .wkf.
+
+        Mockea builtins.open y Path.mkdir para aislar del disco real.
+        Para .step y .stp: la validación de extensión pasa → endpoint completa OK.
+        Para .wkf: la validación de extensión rechaza con 400.
+        """
+        mock_settings.STORAGE_ROOT = "F:/PaverOS/storage"
+        mock_file_handle = MagicMock()
+        mock_open.return_value.__enter__ = MagicMock(return_value=mock_file_handle)
+        mock_open.return_value.__exit__ = MagicMock(return_value=False)
+
+        new_att_id = str(uuid.uuid4())
+
+        # ── .step OK — validación de extensión pasa, endpoint completa con éxito ──
         db_step = MagicMock()
-        db_step.execute_query.return_value = [
-            {"id": str(self.component_id), "company_id": self.company_id}
+        db_step.execute_query.side_effect = [
+            [{"id": str(self.component_id), "company_id": self.company_id}],  # SELECT
+            [{"id": new_att_id}],                                              # INSERT
         ]
         db_step.execute_scalar.return_value = 0
         db_step.execute_non_query.return_value = None
         file_step = self._make_upload_file("pieza.step", content=b"ISO-10303-21" * 10)
 
-        # Debe pasar la validación de tipo/ext y llegar al mkdir/open
-        # (fallará en OSError porque no hay disco real, pero eso NO es 400)
-        with self.assertRaises((HTTPException, OSError, Exception)) as ctx:
-            await self.mod.upload_attachment(
-                component_id=self.component_id,
-                attachment_type="step",
-                file=file_step,
-                notes=None,
-                db=db_step,
-                current_user=self.user,
-            )
-        # Si falla, NO debe ser un 400 de extensión inválida
-        if isinstance(ctx.exception, HTTPException):
-            self.assertNotEqual(ctx.exception.status_code, 400,
-                                "No debe rechazar .step como extensión inválida")
+        result_step = await self.mod.upload_attachment(
+            component_id=self.component_id,
+            attachment_type="step",
+            file=file_step,
+            notes=None,
+            db=db_step,
+            current_user=self.user,
+        )
+        # Validación pasó → endpoint devuelve dict con version
+        self.assertIn("version", result_step,
+                      ".step debe pasar validación de extensión y devolver resultado")
 
-        # .stp también permitido
+        # ── .stp también permitido — mismo patrón ─────────────────────────────────
         db_stp = MagicMock()
-        db_stp.execute_query.return_value = [
-            {"id": str(self.component_id), "company_id": self.company_id}
+        db_stp.execute_query.side_effect = [
+            [{"id": str(self.component_id), "company_id": self.company_id}],  # SELECT
+            [{"id": new_att_id}],                                              # INSERT
         ]
         db_stp.execute_scalar.return_value = 0
         db_stp.execute_non_query.return_value = None
         file_stp = self._make_upload_file("pieza.stp", content=b"ISO-10303-21" * 10)
 
-        with self.assertRaises((HTTPException, OSError, Exception)) as ctx2:
-            await self.mod.upload_attachment(
-                component_id=self.component_id,
-                attachment_type="step",
-                file=file_stp,
-                notes=None,
-                db=db_stp,
-                current_user=self.user,
-            )
-        if isinstance(ctx2.exception, HTTPException):
-            self.assertNotEqual(ctx2.exception.status_code, 400,
-                                "No debe rechazar .stp como extensión inválida")
+        result_stp = await self.mod.upload_attachment(
+            component_id=self.component_id,
+            attachment_type="step",
+            file=file_stp,
+            notes=None,
+            db=db_stp,
+            current_user=self.user,
+        )
+        self.assertIn("version", result_stp,
+                      ".stp debe pasar validación de extensión y devolver resultado")
 
-        # .wkf sí debe rechazarse con 400
+        # ── .wkf sí debe rechazarse con 400 ──────────────────────────────────────
         db_wkf = MagicMock()
         db_wkf.execute_query.return_value = [
             {"id": str(self.component_id), "company_id": self.company_id}

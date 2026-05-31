@@ -7,9 +7,9 @@ Verificaciones:
   V1 — Gaps NULL: audit_ledger.current_hash IS NULL (debe ser 0 si V580 backfilled)
   V2 — Encadenamiento roto: existe row donde previous_hash NO coincide con
        current_hash de la row anterior por audit_id
-  V3 — Hash recalcular: SHA-256 de (audit_id || event_type || actor_id ||
-       timestamp || previous_hash || payload_signature) NO coincide con
-       current_hash registrado (manipulación)
+  V3 — Hash recalcular: SHA-256-UTF16LE de (previous_hash || audit_id ||
+       table_name || operation || user_name || created_at) NO coincide con
+       current_hash registrado (manipulación). Algoritmo: fn_audit_compute_hash V580
 
 Si detecta violación crea action_item P0 asignado al Director.
 
@@ -51,7 +51,7 @@ def _fetch_null_hash_count() -> int:
         rows = db.execute_query(
             """SELECT COUNT_BIG(*) AS n
                FROM dbo.audit_ledger
-               WHERE timestamp >= DATEADD(HOUR, -?, GETDATE())
+               WHERE created_at >= DATEADD(HOUR, -?, GETDATE())
                  AND (current_hash IS NULL OR current_hash = '')""",
             (LOOKBACK_HOURS,),
         )
@@ -70,7 +70,7 @@ def _fetch_chain_breaks(limit: int = 100) -> List[Dict[str, Any]]:
                           audit_id, previous_hash, current_hash,
                           LAG(current_hash) OVER (ORDER BY audit_id) AS prev_row_hash
                    FROM dbo.audit_ledger WITH (NOLOCK)
-                   WHERE timestamp >= DATEADD(HOUR, -?, GETDATE())
+                   WHERE created_at >= DATEADD(HOUR, -?, GETDATE())
                      AND current_hash IS NOT NULL
                    ORDER BY audit_id
                )
@@ -86,29 +86,31 @@ def _fetch_chain_breaks(limit: int = 100) -> List[Dict[str, Any]]:
 
 
 def _recompute_hash(row: Dict[str, Any]) -> str:
-    """Recalcula SHA-256 esperado de la row. Patrón V580:
-    SHA256(audit_id || event_type || actor_id || timestamp || previous_hash || payload_signature)
+    """Recalcula SHA-256 esperado de la row. Algoritmo autoritativo fn_audit_compute_hash (V580):
+    SHA256_UTF16LE( previous_hash | audit_id | table_name | operation | user_name | created_at )
+    Encoding UTF-16-LE requerido: SQL Server HASHBYTES sobre NVARCHAR usa UTF-16-LE.
     """
     parts = [
-        str(row.get("audit_id") or ""),
-        str(row.get("event_type") or ""),
-        str(row.get("actor_id") or ""),
-        str(row.get("timestamp") or ""),
         str(row.get("previous_hash") or ""),
-        str(row.get("payload_signature") or ""),
+        str(row.get("audit_id") or ""),
+        str(row.get("table_name") or ""),
+        str(row.get("operation") or ""),
+        str(row.get("user_name") or ""),
+        str(row.get("created_at_str") or ""),
     ]
-    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
+    return hashlib.sha256("|".join(parts).encode("utf-16-le")).hexdigest().upper()
 
 
 def _fetch_hash_mismatches(sample_size: int = 50) -> List[Dict[str, Any]]:
-    """V3 — Muestra aleatoria: recalcular hash y comparar."""
+    """V3 — Muestra aleatoria: recalcular hash y comparar con fn_audit_compute_hash (V580)."""
     try:
         rows = db.execute_query(
             """SELECT TOP (?)
-                      audit_id, event_type, actor_id, timestamp,
-                      previous_hash, payload_signature, current_hash
+                      audit_id, table_name, operation, user_name,
+                      CONVERT(NVARCHAR(50), created_at, 121) AS created_at_str,
+                      previous_hash, current_hash
                FROM dbo.audit_ledger WITH (NOLOCK)
-               WHERE timestamp >= DATEADD(HOUR, -?, GETDATE())
+               WHERE created_at >= DATEADD(HOUR, -?, GETDATE())
                  AND current_hash IS NOT NULL
                ORDER BY NEWID()""",
             (sample_size, LOOKBACK_HOURS),
@@ -119,8 +121,8 @@ def _fetch_hash_mismatches(sample_size: int = 50) -> List[Dict[str, Any]]:
     mismatches = []
     for row in rows:
         recomputed = _recompute_hash(row)
-        stored = (row.get("current_hash") or "").strip().lower()
-        if stored and recomputed.lower() != stored:
+        stored = (row.get("current_hash") or "").strip().upper()
+        if stored and recomputed.upper() != stored:
             mismatches.append({
                 "audit_id": row.get("audit_id"),
                 "stored": stored,

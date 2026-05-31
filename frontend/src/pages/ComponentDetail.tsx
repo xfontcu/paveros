@@ -131,7 +131,7 @@ const deriveLegacyCategory = (typeCode: string): string => {
 }
 
 export default function ComponentDetail() {
-  useTranslation()
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const [comp, setComp] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -620,25 +620,25 @@ export default function ComponentDetail() {
         </Section>
 
         {/* 7. Calidad / Auditoría automotive (V613-V614, V616, V620) */}
-        <Section title="Calidad / Auditoría automotive (IATF 16949 + AIAG-VDA PFMEA)" icon={<Shield className="w-4 h-4" />}>
+        <Section title={t('components.audit.qualityAutomotive')} icon={<Shield className="w-4 h-4" />}>
           {comp.characteristic_class && (
-            <InfoRow label="Característica" value={comp.characteristic_class} badge={comp.characteristic_class === 'KPC' ? 'red' : 'gray'} mono />
+            <InfoRow label={t('components.audit.characteristic')} value={comp.characteristic_class} badge={comp.characteristic_class === 'KPC' ? 'red' : 'gray'} mono />
           )}
-          <InfoRow label="Valor nominal" value={comp.nominal_value} mono />
-          <InfoRow label="Tolerancia (μm)" value={
+          <InfoRow label={t('components.audit.nominalValue')} value={comp.nominal_value} mono />
+          <InfoRow label={t('components.audit.toleranceUm')} value={
             comp.tolerance_plus_um != null && comp.tolerance_minus_um != null
               ? `+${comp.tolerance_plus_um} / -${comp.tolerance_minus_um}`
               : null
           } mono />
           <InfoRow label="Método tolerancia" value={comp.tolerance_method} mono />
-          <InfoRow label="GD&T ISO 1101" value={comp.gd_t_callout} mono />
-          <InfoRow label="Rugosidad Ra (μm)" value={comp.surface_finish_ra_um != null ? `${comp.surface_finish_ra_um} μm` : null} mono />
-          <InfoRow label="Safe launch (IATF §8.3.4.4)" value={comp.safe_launch_status} badge={comp.safe_launch_status === 'released' ? 'green' : comp.safe_launch_status ? 'yellow' : 'gray'} />
-          <InfoRow label="Safe launch aprobado" value={comp.safe_launch_approved_at ? fmtDate(comp.safe_launch_approved_at) : null} />
+          <InfoRow label={t('components.audit.gdtIso1101')} value={comp.gd_t_callout} mono />
+          <InfoRow label={t('components.audit.surfaceFinishRa')} value={comp.surface_finish_ra_um != null ? `${comp.surface_finish_ra_um} μm` : null} mono />
+          <InfoRow label={t('components.audit.safeLaunch')} value={comp.safe_launch_status} badge={comp.safe_launch_status === 'released' ? 'green' : comp.safe_launch_status ? 'yellow' : 'gray'} />
+          <InfoRow label={t('components.audit.approvedBy')} value={comp.safe_launch_approved_at ? fmtDate(comp.safe_launch_approved_at) : null} />
           <InfoRow label="Safe launch hasta" value={comp.safe_launch_until_date ? fmtDate(comp.safe_launch_until_date) : null} />
           {comp.rpn_calculated != null && (
             <InfoRow
-              label="PFMEA RPN"
+              label={t('components.audit.pfmeaRpn')}
               value={`${comp.rpn_calculated} (S=${comp.fmeca_severity ?? '—'} O=${comp.fmeca_occurrence ?? '—'} D=${comp.fmeca_detection ?? '—'})`}
               badge={comp.action_priority === 'H' ? 'red' : comp.action_priority === 'M' ? 'yellow' : 'gray'}
               mono
@@ -647,48 +647,48 @@ export default function ComponentDetail() {
           <InfoRow label="Action priority" value={comp.action_priority} badge={comp.action_priority === 'H' ? 'red' : comp.action_priority === 'M' ? 'yellow' : comp.action_priority ? 'gray' : undefined} mono />
           <InfoRow label="DFMEA row id" value={comp.dfmea_row_id} mono />
           <InfoRow label="PFMEA row id" value={comp.pfmea_row_id} mono />
-          <InfoRow label="MTBF nominal (strokes)" value={comp.mtbf_strokes_nominal} mono />
-          <InfoRow label="MTTR nominal (min)" value={comp.mttr_minutes_nominal} mono />
+          <InfoRow label={t('components.audit.mtbfStrokes')} value={comp.mtbf_strokes_nominal} mono />
+          <InfoRow label={t('components.audit.mttrMinutes')} value={comp.mttr_minutes_nominal} mono />
           <InfoRow label="Reliability score target" value={comp.reliability_score_target} mono />
         </Section>
 
         {/* 8. Estrategia compras (V617) */}
-        <Section title="Estrategia compras (Kraljic 1983 + IATF §8.4.1.2)" icon={<Euro className="w-4 h-4" />}>
-          <InfoRow label="Posición Kraljic" value={comp.kraljic_position} badge={comp.kraljic_position === 'estrategico' ? 'red' : comp.kraljic_position === 'cuello_botella' ? 'yellow' : comp.kraljic_position ? 'gray' : undefined} />
-          <InfoRow label="Dual sourced" value={comp.is_dual_sourced != null ? (comp.is_dual_sourced ? 'Sí' : 'No') : null} badge={comp.is_dual_sourced ? 'green' : comp.kraljic_position === 'estrategico' ? 'red' : comp.is_dual_sourced != null ? 'gray' : undefined} />
-          <InfoRow label="Supply risk score" value={comp.supply_risk_score != null ? `${comp.supply_risk_score}/100` : null} mono />
-          <InfoRow label="Profit impact score" value={comp.profit_impact_score != null ? `${comp.profit_impact_score}/100` : null} mono />
+        <Section title={t('components.kraljic.title')} icon={<Euro className="w-4 h-4" />}>
+          <InfoRow label={t('components.kraljic.position')} value={comp.kraljic_position} badge={comp.kraljic_position === 'estrategico' ? 'red' : comp.kraljic_position === 'cuello_botella' ? 'yellow' : comp.kraljic_position ? 'gray' : undefined} />
+          <InfoRow label={t('components.kraljic.dualSourced')} value={comp.is_dual_sourced != null ? (comp.is_dual_sourced ? 'Sí' : 'No') : null} badge={comp.is_dual_sourced ? 'green' : comp.kraljic_position === 'estrategico' ? 'red' : comp.is_dual_sourced != null ? 'gray' : undefined} />
+          <InfoRow label={t('components.kraljic.supplyRisk')} value={comp.supply_risk_score != null ? `${comp.supply_risk_score}/100` : null} mono />
+          <InfoRow label={t('components.kraljic.profitImpact')} value={comp.profit_impact_score != null ? `${comp.profit_impact_score}/100` : null} mono />
           <InfoRow label="Secondary supplier id" value={comp.secondary_supplier_id} mono />
           {comp.single_source_risk_flag && (
-            <InfoRow label="⚠️ Single source risk" value="ATENCIÓN" badge="red" />
+            <InfoRow label={t('components.kraljic.singleSourceRisk')} value={t('components.kraljic.attention')} badge="red" />
           )}
         </Section>
 
         {/* 9. Compliance UE (V622-V625) */}
-        <Section title="Compliance UE (REACH + 3TG + CBAM 2026)" icon={<AlertTriangle className="w-4 h-4" />}>
-          <InfoRow label="REACH SVHC declarado" value={comp.reach_svhc_declared != null ? (comp.reach_svhc_declared ? 'Sí' : 'No') : null} badge={comp.reach_svhc_declared ? 'green' : comp.reach_svhc_declared != null ? 'yellow' : undefined} />
+        <Section title={t('components.compliance.title')} icon={<AlertTriangle className="w-4 h-4" />}>
+          <InfoRow label={t('components.compliance.reachSvhc')} value={comp.reach_svhc_declared != null ? (comp.reach_svhc_declared ? 'Sí' : 'No') : null} badge={comp.reach_svhc_declared ? 'green' : comp.reach_svhc_declared != null ? 'yellow' : undefined} />
           <InfoRow label="REACH declarado en" value={comp.reach_declared_at ? fmtDate(comp.reach_declared_at) : null} />
-          <InfoRow label="Conflict Minerals 3TG" value={comp.conflict_minerals_status} badge={comp.conflict_minerals_status === 'smelter_verified' ? 'green' : comp.conflict_minerals_status ? 'yellow' : undefined} />
+          <InfoRow label={t('components.compliance.conflictMinerals')} value={comp.conflict_minerals_status} badge={comp.conflict_minerals_status === 'smelter_verified' ? 'green' : comp.conflict_minerals_status ? 'yellow' : undefined} />
           <InfoRow label="Última CMRT" value={comp.last_cmrt_update ? fmtDate(comp.last_cmrt_update) : null} />
-          <InfoRow label="CBAM aplicable" value={comp.cbam_applicable != null ? (comp.cbam_applicable ? 'Sí' : 'No') : null} badge={comp.cbam_applicable ? 'yellow' : comp.cbam_applicable != null ? 'gray' : undefined} />
+          <InfoRow label={t('components.compliance.cbamApplicable')} value={comp.cbam_applicable != null ? (comp.cbam_applicable ? 'Sí' : 'No') : null} badge={comp.cbam_applicable ? 'yellow' : comp.cbam_applicable != null ? 'gray' : undefined} />
           {comp.cbam_embedded_carbon_kg != null && (
-            <InfoRow label="Carbono embedded (kg CO₂)" value={comp.cbam_embedded_carbon_kg} mono />
+            <InfoRow label={t('components.compliance.embeddedCarbon')} value={comp.cbam_embedded_carbon_kg} mono />
           )}
           <InfoRow label="País origen CBAM" value={comp.cbam_country_origin} mono />
-          <InfoRow label="País origen material" value={comp.material_country_of_origin} mono />
+          <InfoRow label={t('components.compliance.countryOrigin')} value={comp.material_country_of_origin} mono />
         </Section>
 
         {/* 10. Sostenibilidad (V626-V630) */}
-        <Section title="Sostenibilidad (ISO 14067 + EN 15804)" icon={<Layers className="w-4 h-4" />}>
-          <InfoRow label="PCF cradle-to-gate" value={comp.pcf_carbon_kg_cradle_to_gate != null ? `${comp.pcf_carbon_kg_cradle_to_gate} kg CO₂eq` : null} mono />
-          <InfoRow label="PCF método" value={comp.pcf_method} />
-          <InfoRow label="PCF data source" value={comp.pcf_data_source} />
-          <InfoRow label="Contenido reciclado" value={comp.recycled_content_pct != null ? `${comp.recycled_content_pct}%` : null} mono />
-          <InfoRow label="Reciclabilidad EOL" value={comp.recyclability_pct_eol != null ? `${comp.recyclability_pct_eol}%` : null} mono />
+        <Section title={t('components.sustainability.title')} icon={<Layers className="w-4 h-4" />}>
+          <InfoRow label={t('components.sustainability.pcfCradleToGate')} value={comp.pcf_carbon_kg_cradle_to_gate != null ? `${comp.pcf_carbon_kg_cradle_to_gate} kg CO₂eq` : null} mono />
+          <InfoRow label={t('components.sustainability.pcfMethod')} value={comp.pcf_method} />
+          <InfoRow label={t('components.sustainability.pcfDataSource')} value={comp.pcf_data_source} />
+          <InfoRow label={t('components.sustainability.recycledContent')} value={comp.recycled_content_pct != null ? `${comp.recycled_content_pct}%` : null} mono />
+          <InfoRow label={t('components.sustainability.recyclabilityEol')} value={comp.recyclability_pct_eol != null ? `${comp.recyclability_pct_eol}%` : null} mono />
         </Section>
 
         {/* 11. Customer Specific Requirements (IATF Annex B) */}
-        <Section title="Customer Specific Requirements (IATF Annex B)" icon={<CheckSquare className="w-4 h-4" />}>
+        <Section title={t('components.csr.title')} icon={<CheckSquare className="w-4 h-4" />}>
           {csrLoading && (
             <div className="flex items-center gap-2 py-2 text-xs text-gray-500">
               <div className="w-3 h-3 border-2 border-gray-300 border-t-paver-gold rounded-full animate-spin" />
@@ -699,7 +699,7 @@ export default function ComponentDetail() {
             <p className="text-xs text-red-600 py-1">{csrError}</p>
           )}
           {!csrLoading && !csrError && csrLinks.length === 0 && (
-            <p className="text-xs text-gray-500 py-1 italic">Sin CSR vinculados — añadir desde admin</p>
+            <p className="text-xs text-gray-500 py-1 italic">{t('components.csr.empty')}</p>
           )}
           {!csrLoading && !csrError && csrLinks.length > 0 && (
             <div className="overflow-x-auto -mx-1">
@@ -715,6 +715,18 @@ export default function ComponentDetail() {
                 </thead>
                 <tbody>
                   {csrLinks.map((row: any, i: number) => {
+                    const severityKeyMap: Record<string, string> = {
+                      mandatory: t('components.csr.severityMandatory'),
+                      strong: t('components.csr.severityStrong'),
+                      recommended: t('components.csr.severityRecommended'),
+                      optional: t('components.csr.severityOptional'),
+                    }
+                    const complianceKeyMap: Record<string, string> = {
+                      compliant: t('components.csr.complianceCompliant'),
+                      non_compliant: t('components.csr.complianceNonCompliant'),
+                      pending_review: t('components.csr.compliancePending'),
+                      exempt: t('components.csr.complianceExempt'),
+                    }
                     const severityClass = clsx(
                       'inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold',
                       row.severity === 'mandatory' && 'bg-red-100 text-red-700',
@@ -735,12 +747,12 @@ export default function ComponentDetail() {
                         <td className="py-1 px-1 text-gray-700">{row.customer_name || '—'}</td>
                         <td className="py-1 px-1 font-mono text-gray-600">{row.requirement_code || '—'}</td>
                         <td className="py-1 px-1 text-gray-700 max-w-[120px] truncate" title={row.title}>{row.title || '—'}</td>
-                        <td className="py-1 px-1"><span className={severityClass}>{row.severity || '—'}</span></td>
+                        <td className="py-1 px-1"><span className={severityClass}>{severityKeyMap[row.severity] ?? row.severity ?? '—'}</span></td>
                         <td className="py-1 px-1">
-                          <span className={complianceClass}>{row.compliance_status || '—'}</span>
+                          <span className={complianceClass}>{complianceKeyMap[row.compliance_status] ?? row.compliance_status ?? '—'}</span>
                           {isAlarm && (
                             <span className="ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white">
-                              ALARMA
+                              {t('components.csr.alarm')}
                             </span>
                           )}
                         </td>
@@ -754,7 +766,7 @@ export default function ComponentDetail() {
         </Section>
 
         {/* 12. Interchangeability Groups */}
-        <Section title="Grupos Intercambiabilidad (engineering)" icon={<GitMerge className="w-4 h-4" />}>
+        <Section title={t('components.interchange.title')} icon={<GitMerge className="w-4 h-4" />}>
           {interchangeLoading && (
             <div className="flex items-center gap-2 py-2 text-xs text-gray-500">
               <div className="w-3 h-3 border-2 border-gray-300 border-t-paver-gold rounded-full animate-spin" />
@@ -765,7 +777,7 @@ export default function ComponentDetail() {
             <p className="text-xs text-red-600 py-1">{interchangeError}</p>
           )}
           {!interchangeLoading && !interchangeError && interchangeGroups.length === 0 && (
-            <p className="text-xs text-gray-500 py-1 italic">Sin grupos de intercambiabilidad asignados</p>
+            <p className="text-xs text-gray-500 py-1 italic">{t('components.interchange.empty')}</p>
           )}
           {!interchangeLoading && !interchangeError && interchangeGroups.length > 0 && (
             <div className="space-y-2 pt-1">
@@ -787,14 +799,14 @@ export default function ComponentDetail() {
                       <span className="text-xs text-gray-700 truncate" title={g.name_es}>{g.name_es || '—'}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className={scoreBg}>
+                      <span className={scoreBg} title={t('components.interchange.compatibilityScore')}>
                         {score !== null ? `${score}/100` : '—'}
                       </span>
                       <Link
                         to={`/interchangeability/groups/${g.group_id}`}
                         className="text-[10px] text-paver-gold hover:underline whitespace-nowrap"
                       >
-                        Ver grupo
+                        {t('components.interchange.viewGroup')}
                       </Link>
                     </div>
                   </div>
