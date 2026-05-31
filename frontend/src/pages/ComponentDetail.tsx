@@ -24,6 +24,7 @@ import { components } from '../services/api'
 import { Card } from '../components/ui'
 import EntityLink from '../components/ui/EntityLink'
 import { EntityImageHero } from '../components/ui/EntityImageHero'
+import { MdctCodificationPanel } from '../components/ui/MdctCodificationPanel'
 import clsx from 'clsx'
 
 interface Row { label: string; value: unknown; mono?: boolean; badge?: 'green' | 'red' | 'yellow' | 'gray' | 'blue' }
@@ -306,6 +307,18 @@ export default function ComponentDetail() {
                 </span>
               )}
             </div>
+
+            {/* Codificación Manual MDCT v6.4 (Director 2026-05-31) */}
+            <MdctCodificationPanel
+              positionCode={comp.position_code}
+              revisionCode={comp.revision_code}
+              dieNumber={comp.die_number || comp.die_number_cache}
+              smartCodeCanonical={comp.smart_code_canonical}
+              smartCodeBase={comp.smart_code_base}
+              mdctLayer={comp.mdct_layer}
+              mdctSubcategory={comp.mdct_subcategory}
+              lotId={comp.lot_id}
+            />
           </div>
         </div>
 

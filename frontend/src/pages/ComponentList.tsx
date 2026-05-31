@@ -10,6 +10,7 @@ import type { ComponentDef } from '../services/types'
 import PhaseTemplateEditor from '../components/PhaseTemplateEditor'
 import DocumentPanel from '../components/DocumentPanel'
 import EntityLink from '../components/ui/EntityLink'
+import { MdctCodificationPanel } from '../components/ui/MdctCodificationPanel'
 
 export default function ComponentList() {
   const { t } = useTranslation()
@@ -110,6 +111,9 @@ export default function ComponentList() {
                       {c.position_code}-{c.revisión_code}
                       <ExternalLink size={11} className="inline opacity-50" />
                     </Link>
+                    <div className="mt-0.5">
+                      <MdctCodificationPanel positionCode={c.position_code} compact />
+                    </div>
                   </td>
                   <td className="py-2 px-3"><Badge value={c.component_category} /></td>
                   <td className="py-2 px-3">{c.material_name}</td>

@@ -12,7 +12,7 @@ import EntityLink from '../components/ui/EntityLink'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import Table, { type Column } from '../components/ui/Table'
 import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle } from '../hooks/useApi'
-import { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
+import api, { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
@@ -556,6 +556,14 @@ function DieCreateForm() {
                 El material a estampar condiciona el steel grade y coating de los componentes del troquel.
                 Cuando lo declares, ComponentNew sugerirá combinaciones compatibles automáticamente.
               </p>
+
+              {/* Pàver Know-How panel (Director 2026-05-31) */}
+              {form.stamping_material_id && (
+                <PaverKnowHowPanel
+                  stampingMaterialCode={form.stamping_material_id}
+                  stampingMaterials={stampingMaterials}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -1261,6 +1269,127 @@ function StampingMaterialEditor({
               {saving ? 'Guardando…' : 'Guardar'}
             </button>
           </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ─── Pàver Know-How panel (Director 2026-05-31) ─────────────────────────────
+// Saber-hacer Pàver validado: BD recomienda activamente combinaciones
+// material+coating constatadas empíricamente. Source: V600 + priority_rank=1.
+// IATF §8.3 design control + ISO 9001 §7.1.6 organizational knowledge.
+interface KnowHowRecommendation {
+  component_steel_grade: string
+  coating_code: string | null
+  coating_name: string | null
+  operation: string
+  priority_rank: number
+  rationale: string
+  validated_by: string | null
+  is_paver_validated: boolean
+}
+
+function PaverKnowHowPanel({
+  stampingMaterialCode,
+  stampingMaterials,
+}: {
+  stampingMaterialCode: string
+  stampingMaterials: Array<{ code: string; name: string; material_family: string }>
+}) {
+  const [recs, setRecs] = useState<KnowHowRecommendation[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const material = stampingMaterials.find((m) => m.code === stampingMaterialCode)
+
+  useEffect(() => {
+    if (!stampingMaterialCode || !material) return
+    setLoading(true)
+    setError(null)
+    const params = new URLSearchParams({
+      stamped_material_family: material.material_family,
+      paver_validated_only: '1',
+    })
+    api
+      .get(`/engineering/material-recommendations?${params}`)
+      .then((r) => setRecs(r.data || []))
+      .catch((e) => setError(e?.message || 'Error'))
+      .finally(() => setLoading(false))
+  }, [stampingMaterialCode, material])
+
+  if (!material) return null
+
+  return (
+    <div className="mt-3 p-3 border-2 border-paver-gold rounded bg-yellow-50 dark:bg-yellow-900/20">
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-xl">🧠</span>
+        <h4 className="font-bold text-sm text-paver-gold-dark dark:text-paver-gold">
+          Pàver Know-How (saber-hacer constatado)
+        </h4>
+      </div>
+
+      {loading && (
+        <p className="text-xs text-gray-600 dark:text-gray-400">Consultando know-how Pàver…</p>
+      )}
+
+      {error && (
+        <p className="text-xs text-red-600 dark:text-red-400">
+          Error consultando recomendaciones: {error}
+        </p>
+      )}
+
+      {!loading && !error && recs.length === 0 && (
+        <div className="text-xs">
+          <p className="text-amber-700 dark:text-amber-300 font-semibold">
+            ⚠️ No hay combinaciones Pàver validadas para {material.name} ({material.material_family})
+          </p>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">
+            Cuando los componentes se definan, el sistema registrará la elección como{' '}
+            <strong>"experimentación fuera del know-how"</strong> (audit_ledger). Tras producción
+            estable, IATF §8.3 incorporará la combinación al know-how Pàver.
+          </p>
+        </div>
+      )}
+
+      {!loading && recs.length > 0 && (
+        <div>
+          <p className="text-xs text-gray-700 dark:text-gray-300 mb-2">
+            Combinaciones <strong>{recs.length}</strong> que Pàver ha constatado funcionar para{' '}
+            <strong>{material.name}</strong>. Acéptalas en componentes del troquel o documenta
+            experimentación.
+          </p>
+          <table className="w-full text-xs">
+            <thead className="bg-yellow-100 dark:bg-yellow-900/40">
+              <tr>
+                <th className="px-2 py-1 text-left">Steel grade</th>
+                <th className="px-2 py-1 text-left">Coating</th>
+                <th className="px-2 py-1 text-left">Operación</th>
+                <th className="px-2 py-1 text-left">Rationale</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recs.map((r, i) => (
+                <tr
+                  key={i}
+                  className={
+                    r.priority_rank === 1
+                      ? 'bg-green-50 dark:bg-green-900/20 border-l-4 border-paver-gold'
+                      : ''
+                  }
+                >
+                  <td className="px-2 py-1 font-mono">{r.component_steel_grade}</td>
+                  <td className="px-2 py-1">{r.coating_name || r.coating_code || '—'}</td>
+                  <td className="px-2 py-1">{r.operation}</td>
+                  <td className="px-2 py-1 text-gray-600 dark:text-gray-400">{r.rationale}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 italic">
+            Los componentes que crees verán este know-how por defecto (priority_rank=1
+            preseleccionado).
+          </p>
         </div>
       )}
     </div>

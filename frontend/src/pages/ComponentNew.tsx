@@ -17,6 +17,7 @@ import { Save, X, Plus } from 'lucide-react'
 import api, { components } from '../services/api'
 import { PageHeader } from '../components/ui/PageHeader'
 import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
+import { MdctCodificationPanel } from '../components/ui/MdctCodificationPanel'
 
 const CATEGORIES = [
   'punch', 'die', 'spring', 'guide', 'ejector', 'cutting_edge',
@@ -222,6 +223,15 @@ export default function ComponentNew() {
               </select>
             </label>
           </div>
+
+          {/* Preview codificación MDCT v6.4 (Director 2026-05-31) */}
+          {form.position_code && form.die_id && (
+            <MdctCodificationPanel
+              positionCode={form.position_code}
+              revisionCode={form.revision_code}
+              dieNumber={dies.find(d => d.id === form.die_id)?.die_number}
+            />
+          )}
         </section>
 
         {/* Material */}
