@@ -38,6 +38,11 @@ docs/*
 # Excepción: ADRs son corpus de gobierno crítico → tracking obligatorio
 !docs/adr/
 !docs/adr/**
+# Excepción: SSoT documental rescatado del enjambre (ADR-044) → tracking obligatorio
+!docs/constitucion/
+!docs/constitucion/**
+!docs/enjambre-contracts/
+!docs/enjambre-contracts/**
 # Excepción si quieres tracking selectivo de otros sub-paths:
 # !docs/README.md
 
