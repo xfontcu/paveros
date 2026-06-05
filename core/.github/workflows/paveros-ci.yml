@@ -1,0 +1,89 @@
+# PaverOS CI workflow — BD perfecta + enjambre coherente
+# Trigger: push + PR a master
+# Sin BD requerida (sandbox: tests + lints + syntax)
+
+name: PaverOS CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint-enjambre:
+    name: Lint enjambre manifests + runbooks
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install pyyaml
+      - name: Lint MANIFEST.yaml 88 cajas
+        run: python backend/scripts/maintenance/lint_enjambre_manifests.py
+      - name: Lint runbooks markdown
+        run: python backend/scripts/maintenance/lint_runbooks_markdown.py
+
+  backend-syntax:
+    name: Backend Python syntax + tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requirements
+        run: |
+          cd backend
+          pip install -r requirements.txt
+      - name: Syntax check all .py
+        run: |
+          cd backend
+          python -m compileall app/ -q
+      - name: Run E2E smoke composite test
+        run: |
+          cd backend
+          python -m pytest tests/test_e2e_smoke_composite.py -v --tb=short
+      - name: Run analytics workers tests
+        run: |
+          cd backend
+          python -m pytest tests/test_analytics_workers.py tests/test_hub_telemetry_aggregator.py tests/test_mesh_workers_25_26.py -v
+
+  frontend-tsc:
+    name: Frontend TypeScript check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install deps
+        run: |
+          cd frontend
+          npm install
+      - name: TypeScript no-emit check
+        run: |
+          cd frontend
+          npx tsc --noEmit
+
+  secrets-leak-check:
+    name: Secrets leak detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check no .priv keys
+        run: |
+          if git ls-files | grep -E '\.(priv|pem|key|pfx|p12)$' | grep -v 'placeholder' | grep -v '.cosign$'; then
+            echo "ERROR: Possible private key files committed"
+            exit 1
+          fi
+      - name: Check no hardcoded secrets in code
+        run: |
+          if git grep -iE 'password\s*=\s*["\047][^"\047]{4,}["\047]' -- 'backend/**/*.py' 'frontend/**/*.tsx' | grep -v test | grep -v example | grep -v placeholder; then
+            echo "WARNING: Possible hardcoded passwords detected"
+            exit 1
+          fi

@@ -1,5 +1,0 @@
-# CAJA 09: MÓDULO DE RRHH (RECURSOS HUMANOS)
-# ESPECIFICACIÓN FUNCIONAL MAESTRA - VERSIÓN CONSOLIDADA
-# PaverBD V23 Omega | Filosofía PGO | Visión 50 Años (2025-2075)
-
-(Contenido de RRHH renombrado a Caja 09 según Blueprint...)

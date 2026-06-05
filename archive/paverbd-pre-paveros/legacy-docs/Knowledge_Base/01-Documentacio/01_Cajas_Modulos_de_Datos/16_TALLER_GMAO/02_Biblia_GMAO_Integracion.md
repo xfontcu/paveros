@@ -1,3 +1,0 @@
-# MÓDULO GMAO — INTEGRACIÓN EN LA BIBLIA PAVER v8.0
-...
-(Contenido de la Biblia GMAO integrado en Caja 16...)

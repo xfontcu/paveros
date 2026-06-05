@@ -1,15 +1,26 @@
 # PaverOS — Sistema Principal
 
-> **Nota constitucional (2026-05-19)**: `PaverOS` ≡ `PaverBD`. Son el mismo sistema. La BD SQL Server sigue llamándose `PaverBD`; la carpeta del proyecto es `F:/PaverOS/` (post Big Bang ADR-002 del 2026-05-18). Decisión Director: aceptar la equivalencia, no crear BD nueva. Ver `~/.claude/projects/.../memory/feedback_paveros_vs_paverbd_constitutional.md`.
+> **Nota constitucional (2026-05-19)**: `PaverOS` ≡ `PaverBD`. Son el mismo sistema. La BD SQL Server sigue llamándose `PaverBD`; el monorepo vive en `F:\PaverOS\GrupoPaver\` (post Big Bang ADR-002 + ADR-043 reorganización 2026-06-02). Ver `~/.claude/projects/.../memory/feedback_paveros_vs_paverbd_constitutional.md` + ADR-043.
 
-## Carpeta de trabajo: F:\PaverOS\
-Carpeta activa única tras Big Bang 2026-05-18. `F:\PaverBD\` quedó legacy read-only (`LEGACY_DO_NOT_EDIT.md`). NO editar nada en `F:\PaverBD\`.
+## Carpeta de trabajo: F:\PaverOS\GrupoPaver\
+Monorepo único tras ADR-043 (2026-06-02). Estructura raíz:
+- `PaverBD\` — BD SQL Server física (.mdf/.ldf, 8 filegroups, 17 GB)
+- `llm-32b\` — LLM Hub `paverbd-unified:72b` + ollama-runtime + conocimiento-hub + federation
+- `core\` — backend, frontend, database, infrastructure, tooling, services, bootstrap
+- `Paver\` — Empresa 1 (caja Ingeniería piloto LLM + Calidad/Producción/Administración)
+- `Relem\` — Empresa 2 (Adm/Cal/Mant/Prod)
+- `Fontime\` — Empresa 3 (Adm/Cal/Mant/Prod)
+- `docs\`, `audits\`, `Normas\`, `evidence\`, `ai\`, `storage\`, `logs\`, `security\`, `.secrets\`, `.git\`
+
+Material legacy/histórico movido a `D:\PaverBD\PaverOS\historico\2026-06-02-pre-grupopaver-reorg\` (norma "nunca borrar - mover a obsoleto/").
 
 ## Arquitectura
-- **Backend**: FastAPI (Python 3.11) en puerto 8012 — `F:\PaverOS\backend`
-- **Frontend**: React 18 + Vite + TypeScript en puerto 3001 — `F:\PaverOS\frontend`
-- **BD**: SQL Server `PaverBD` en servidor `PAVER-TEC-6` (Windows Auth) — nombre del catálogo NO cambia
-- **56 schemas**, 827 tablas (verificado 2026-05-19) — 13 categorías de invariantes, 60/60 activas en verde 2026-05-15
+- **Backend**: FastAPI (Python 3.11) en puerto 8012 — `F:\PaverOS\GrupoPaver\core\backend\`
+- **Frontend**: React 18 + Vite + TypeScript en puerto 3001 — `F:\PaverOS\GrupoPaver\core\frontend\`
+- **BD**: SQL Server `PaverBD` en servidor `PAVER-TEC-6` (Windows Auth), archivos físicos en `F:\PaverOS\GrupoPaver\PaverBD\data\` y `\logs\`
+- **Ollama**: puerto **11435** (no 11434 — evita colisión wslrelay+docker), modelos en `F:\PaverOS\GrupoPaver\llm-32b\ollama-runtime\models\` (12 modelos incl. paverbd-security:8b)
+- **56 schemas**, 827 tablas — 189 invariantes activas (post-V660 2026-06-01)
+- **Auth 3 capas cascade** (ADR-043): Dept → Empresa → Grupo, cada token cosign-signed TTL 8h
 
 ## Credenciales (2026-05-19)
 - **Admin Director**: `xfontcuberta@paver.es` — único usuario operativo. ROL24 Administrador Sistema (security_level 5). Único con permiso para crear usuarios y asignar roles.
@@ -49,10 +60,12 @@ Carpeta activa única tras Big Bang 2026-05-18. `F:\PaverBD\` quedó legacy read
 - Falta Pydantic schemas en 100+ endpoints
 
 ## Configuración
-- `.env`: `F:\PaverOS\backend\.env`
+- `.env`: `F:\PaverOS\GrupoPaver\core\backend\.env`
 - `DB_SERVER=PAVER-TEC-6`, `DB_NAME=PaverBD` (nombre catálogo SQL no cambia)
 - Vite proxy: `/api` → `http://127.0.0.1:8012`
 - Frontend port: 3001, Backend port: 8012
+- Ollama: `OLLAMA_HOST=127.0.0.1:11435`, `OLLAMA_MODELS=F:\PaverOS\GrupoPaver\llm-32b\ollama-runtime\models`
+- Boot: `powershell -ExecutionPolicy Bypass -File F:\PaverOS\GrupoPaver\boot.ps1` (v4 ADR-043)
 
 ## Workers background
 - `event_worker_loop` (nexus.event_bus, 30s)
@@ -75,7 +88,7 @@ Carpeta activa única tras Big Bang 2026-05-18. `F:\PaverBD\` quedó legacy read
 
 ### Migración 038 + 038b: Spare Parts & Die Maintenance
 - 3 CHECK constraints (`stock_levels`, `stock_movements`)
-- ~~Tabla `maintenance.stock_reservations` (5 FKs)~~ → **NUNCA SE CREÓ EN V038**. Bug detectado 2026-05-19. Recuperada por **V381 + ADR-006** (`F:/PaverOS/docs/adr/ADR-006-stock-reservations-recovery.md`).
+- ~~Tabla `maintenance.stock_reservations` (5 FKs)~~ → **NUNCA SE CREÓ EN V038**. Bug detectado 2026-05-19. Recuperada por **V381 + ADR-006** (`F:/PaverOS/GrupoPaver/docs/adr/ADR-006-stock-reservations-recovery.md`).
 - 4 columnas trazabilidad en `component_instances`
 - 3 columnas especificación en `die_components`
 - 4 vistas operativas (`v_stock_by_die`, `v_stock_coverage_days`, `v_dies_maintenance_due`, `v_component_wear_status`)

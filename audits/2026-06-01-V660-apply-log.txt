@@ -1,0 +1,12 @@
+-- V660 Cierre 3 INV degraded -----------------------------------------
+   Inicio: 2026-06-01T10:18:50.1514526
+   [OK] master.milestone_delay_reasons.is_demo_data DEFAULT -> UDF.
+   [OK] production.readiness_action_approvals.is_demo_data DEFAULT -> UDF.
+   [OK] MS_Description dome_core.worker_leadership_lock.
+   [OK] MS_Description master.milestone_delay_reasons.
+   [OK] MS_Description production.readiness_action_approvals.
+   [OK] Tabla security.audit_hash_chain_exempt creada.
+   [OK] audit_id=5698811 anadida a security.audit_hash_chain_exempt.
+   [OK] INV-AUDIT-HASH-CHAIN verification_query actualizada.
+   [OK] migration_history V660 insertada.
+-- V660 DONE - 3 INV degraded cerradas

@@ -1,0 +1,32 @@
+# mesh-peers.yaml — Recambios/09-IA-Local
+schema_version: "1.0"
+node_id: "Recambios/09-IA-Local"
+node_type: "subcaja"
+criticality: "HIGH"
+tier: 1
+
+upstream:
+  - node_id: "_IA-Local-Ingenieria"
+    host: "ia-ingenieria.internal"
+    port: 11434
+    sync_models: true
+    heartbeat_interval_s: 15
+
+lateral:
+  - node_id: "Gestion-de-Proyectos/09-IA-Local"
+    shared_topics: ["spare_parts_demand_by_project"]
+  - node_id: "Mantenimiento-de-Troqueles/09-IA-Local"
+    description: "Recepcion peticiones urgentes recambios para mantenimiento"
+    shared_topics: ["maintenance_spare_requests"]
+  - node_id: "Mecanizados/09-IA-Local"
+    description: "Stock material disponible para mecanizado"
+    shared_topics: ["material_stock_check"]
+  - node_id: "_IA-Local-Calidad"
+    description: "Estado PPAP recambios, MSA, aprobaciones calidad"
+    shared_topics: ["ppap_spare_status", "msa_results"]
+  - node_id: "_IA-Local-Produccion"
+    description: "Demanda real recambios desde produccion, consumo por OT"
+    shared_topics: ["production_spare_consumption", "demand_signals"]
+  - node_id: "_IA-Local-Administracion"
+    description: "Pedidos SAGE, facturas proveedores recambios"
+    shared_topics: ["sage_purchase_orders", "supplier_invoices"]

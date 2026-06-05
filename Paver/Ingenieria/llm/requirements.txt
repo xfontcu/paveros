@@ -1,0 +1,3 @@
+# Dependencias rag_pipeline.py (Paver/Ingenieria LLM stack)
+# Python 3.11+. Stdlib cubre todo lo demas (sqlite3, struct, hashlib, json, argparse, logging).
+requests>=2.31,<3

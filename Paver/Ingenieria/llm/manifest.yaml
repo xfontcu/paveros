@@ -1,0 +1,99 @@
+# Stack LLM - Paver/Ingenieria
+# ADR-043 reorganizacion + Director 2026-06-02 directiva "solo Ingenieria primero, clonamos despues"
+# Modelo de uso: cada caja departamental tiene su stack LLM clonico (TIER 0+1) + conocimiento propio.
+# Cuando Ingenieria valide perfecta + conectada a 32b, se clona stack a resto deptos.
+
+version: 1
+empresa: Paver
+departamento: Ingenieria
+estado: piloto-en-validacion
+fecha_inicio: 2026-06-02
+
+# Stack TIER 0 base (obligatorio segun [[feedback-ia-secundaria-todas-cajas-tier-completo]])
+tier_0:
+  - modelo: paverbd-experts:7b-v3.1
+    proposito: Razonamiento de dominio PaverOS (corpus especifico)
+    base: qwen2.5:7b fine-tuned
+    size_gb: 4.4
+  - modelo: paverbd-vision:11b
+    proposito: Vision para planos VISI + fotos forenses + OCR instrucciones
+    base: llava-based
+    size_gb: 7.8
+  - modelo: paverbd-security:8b
+    proposito: Anomaly detection mesh + IoC + validacion cosign + respuesta incidente HITL
+    base: granite3.1-dense:8b (5.0 GB) + Modelfile + SYSTEM prompt + corpus security
+    modelfile_path: F:\PaverOS\GrupoPaver\llm-32b\conocimiento-hub\security\Modelfile.paverbd-security
+    estado: operativo
+    build_fecha: 2026-06-02
+    id: 1c71bb3c933a
+    size_gb: 5.0
+  - modelo: llama-guard3:8b
+    proposito: Capa safety classification adicional (defensa en profundidad) - prompt injection, contenido peligroso
+    base: meta-llama Llama-Guard 3 8B
+    estado: operativo
+    size_gb: 4.9
+  - modelo: mistral:7b
+    proposito: Translator + completion general (es/en/ca/pt)
+    base: mistral
+    size_gb: 4.4
+  - modelo: nomic-embed-text:latest
+    proposito: Embeddings RAG vector DB local
+    base: nomic
+    size_gb: 0.27
+
+# Stack TIER 1 especializado Ingenieria
+tier_1:
+  - modelo: qwen2.5-coder:7b
+    proposito: Scripts CNC, automatizacion VISI Python, SQL helpers, debugging
+    size_gb: 4.7
+
+# Conexion conocimiento dept
+conocimiento:
+  carpeta_local: F:\PaverOS\GrupoPaver\Paver\Ingenieria\conocimiento\
+  subcarpetas:
+    - memoria/              # historico operativo dept
+    - embeddings-vector-db/ # RAG local vector DB
+    - lecciones-aprendidas/ # patron V366/V376 ADR-042
+    - security-local/       # replica mesh del corpus seguridad Hub
+  rag_index: embeddings-vector-db/index.bin
+  modelo_embeddings: nomic-embed-text:latest
+
+# Conexion Hub bidireccional (ADR-036 Flower/FedProx)
+hub_federation:
+  hub_url: http://127.0.0.1:11435  # puerto 11435 evita colision con wslrelay+docker en 11434 (2026-06-02)
+  modelo_hub: paverbd-unified:72b
+  conocimiento_hub: F:\PaverOS\GrupoPaver\llm-32b\conocimiento-hub\
+  protocolo: Flower/FedProx
+  sentido: bidireccional
+  sla_propagacion_ms: 60000   # <60s ADR-036
+  frecuencia_federacion: nightly  # batch nocturno + emergencia <30min
+  weights_no_raw: true        # GDPR preserved
+
+# Conexion mesh peer-to-peer (cuando haya otras cajas dept)
+mesh_peers:
+  estado: solo-1-caja-activa  # Ingenieria piloto, resto pendiente
+  peers_futuros:
+    - Paver/Calidad
+    - Paver/Produccion
+    - Relem/Administracion
+    - Relem/Calidad
+    - Relem/Produccion
+    - Fontime/Administracion
+    - Fontime/Calidad
+    - Fontime/Produccion
+  protocolo: WireGuard VPN mesh + mTLS + cosign verify
+
+# Seguridad (primordial)
+seguridad:
+  cosign_verify: obligatorio  # toda llamada API cosign-signed (ADR-031)
+  ttl_token: 8h               # auth 3 capas Dept->Empresa->Grupo (ADR-043)
+  log_acceso_sensible: ADR-042 PATRON-5
+  btg_mesh_bound: ADR-042 PATRON-4
+  outbox_offline: ADR-042 PATRON-1
+
+# Continuidad sin Hub (ADR-042 PATRON-6 Mesh Degraded-But-Operational)
+degraded_mode:
+  enabled: true
+  heartbeat_hub_threshold_s: 30
+  outbox_local: F:\PaverOS\GrupoPaver\Paver\Ingenieria\outbox\
+  reconciliation_sla_s: 60

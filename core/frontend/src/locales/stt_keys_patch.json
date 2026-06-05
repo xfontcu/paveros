@@ -1,0 +1,201 @@
+{
+  "_meta": {
+    "description": "STT (Speech-to-Text) i18n keys — V710 speech.heard_audio. Patch para mergear en es.json/ca.json/en.json/pt.json post-recovery.",
+    "author": "Opus 2026-06-03",
+    "namespace_root": "stt",
+    "keys_count": 27,
+    "merge_strategy": "Insertar el objeto bajo la key 'stt' en cada archivo locales/<lang>.json"
+  },
+  "es": {
+    "stt": {
+      "title": "Escucha (Speech-to-Text)",
+      "subtitle": "Transcripción automática de audio con Whisper local",
+      "upload": {
+        "title": "Subir audio",
+        "drop_hint": "Arrastra archivo o haz clic para seleccionar",
+        "supported_formats": "Formatos: WAV, MP3, M4A · Tamaño máx 5 MB",
+        "button": "Subir y transcribir",
+        "uploading": "Subiendo...",
+        "queued": "En cola — el worker procesará en breve"
+      },
+      "list": {
+        "title": "Audios recientes",
+        "filter_status": "Filtrar por estado",
+        "filter_all": "Todos",
+        "empty": "Aún no hay audios procesados",
+        "loading": "Cargando..."
+      },
+      "status": {
+        "PENDING": "Pendiente",
+        "PROCESSING": "Procesando",
+        "DONE": "Completado",
+        "FAILED": "Fallido",
+        "RETRY": "Reintentando",
+        "DELETED": "Eliminado"
+      },
+      "detail": {
+        "title": "Detalle audio",
+        "transcript": "Transcripción",
+        "confidence": "Confianza",
+        "language": "Idioma detectado",
+        "duration": "Duración (ms)",
+        "recorded_at": "Grabado el",
+        "smart_code": "Código",
+        "back": "Volver",
+        "delete": "Eliminar",
+        "confirm_delete": "¿Eliminar este audio? Acción reversible (soft delete con registro audit)."
+      },
+      "errors": {
+        "upload_failed": "Error al subir audio",
+        "file_too_large": "Archivo demasiado grande (máx 5 MB)",
+        "invalid_format": "Formato no soportado",
+        "model_unavailable": "Modelo Whisper no disponible. Reintentaremos automáticamente.",
+        "not_found": "Audio no encontrado"
+      }
+    }
+  },
+  "ca": {
+    "stt": {
+      "title": "Escolta (Speech-to-Text)",
+      "subtitle": "Transcripció automàtica d'àudio amb Whisper local",
+      "upload": {
+        "title": "Pujar àudio",
+        "drop_hint": "Arrossega fitxer o fes clic per seleccionar",
+        "supported_formats": "Formats: WAV, MP3, M4A · Mida màx 5 MB",
+        "button": "Pujar i transcriure",
+        "uploading": "Pujant...",
+        "queued": "A la cua — el worker el processarà aviat"
+      },
+      "list": {
+        "title": "Àudios recents",
+        "filter_status": "Filtrar per estat",
+        "filter_all": "Tots",
+        "empty": "Encara no hi ha àudios processats",
+        "loading": "Carregant..."
+      },
+      "status": {
+        "PENDING": "Pendent",
+        "PROCESSING": "Processant",
+        "DONE": "Completat",
+        "FAILED": "Fallit",
+        "RETRY": "Reintentant",
+        "DELETED": "Eliminat"
+      },
+      "detail": {
+        "title": "Detall àudio",
+        "transcript": "Transcripció",
+        "confidence": "Confiança",
+        "language": "Idioma detectat",
+        "duration": "Durada (ms)",
+        "recorded_at": "Gravat el",
+        "smart_code": "Codi",
+        "back": "Tornar",
+        "delete": "Eliminar",
+        "confirm_delete": "Eliminar aquest àudio? Acció reversible (soft delete amb registre audit)."
+      },
+      "errors": {
+        "upload_failed": "Error en pujar l'àudio",
+        "file_too_large": "Fitxer massa gran (màx 5 MB)",
+        "invalid_format": "Format no suportat",
+        "model_unavailable": "Model Whisper no disponible. Ho reintentarem automàticament.",
+        "not_found": "Àudio no trobat"
+      }
+    }
+  },
+  "en": {
+    "stt": {
+      "title": "Listen (Speech-to-Text)",
+      "subtitle": "Automatic audio transcription with local Whisper",
+      "upload": {
+        "title": "Upload audio",
+        "drop_hint": "Drag file or click to select",
+        "supported_formats": "Formats: WAV, MP3, M4A · Max size 5 MB",
+        "button": "Upload and transcribe",
+        "uploading": "Uploading...",
+        "queued": "Queued — worker will process shortly"
+      },
+      "list": {
+        "title": "Recent audios",
+        "filter_status": "Filter by status",
+        "filter_all": "All",
+        "empty": "No audios processed yet",
+        "loading": "Loading..."
+      },
+      "status": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "DONE": "Completed",
+        "FAILED": "Failed",
+        "RETRY": "Retrying",
+        "DELETED": "Deleted"
+      },
+      "detail": {
+        "title": "Audio detail",
+        "transcript": "Transcript",
+        "confidence": "Confidence",
+        "language": "Detected language",
+        "duration": "Duration (ms)",
+        "recorded_at": "Recorded at",
+        "smart_code": "Code",
+        "back": "Back",
+        "delete": "Delete",
+        "confirm_delete": "Delete this audio? Reversible action (soft delete with audit log)."
+      },
+      "errors": {
+        "upload_failed": "Error uploading audio",
+        "file_too_large": "File too large (max 5 MB)",
+        "invalid_format": "Unsupported format",
+        "model_unavailable": "Whisper model unavailable. Will retry automatically.",
+        "not_found": "Audio not found"
+      }
+    }
+  },
+  "pt": {
+    "stt": {
+      "title": "Escutar (Speech-to-Text)",
+      "subtitle": "Transcrição automática de áudio com Whisper local",
+      "upload": {
+        "title": "Enviar áudio",
+        "drop_hint": "Arraste o arquivo ou clique para selecionar",
+        "supported_formats": "Formatos: WAV, MP3, M4A · Tamanho máx 5 MB",
+        "button": "Enviar e transcrever",
+        "uploading": "Enviando...",
+        "queued": "Na fila — o worker processará em breve"
+      },
+      "list": {
+        "title": "Áudios recentes",
+        "filter_status": "Filtrar por estado",
+        "filter_all": "Todos",
+        "empty": "Ainda não há áudios processados",
+        "loading": "Carregando..."
+      },
+      "status": {
+        "PENDING": "Pendente",
+        "PROCESSING": "Processando",
+        "DONE": "Concluído",
+        "FAILED": "Falhou",
+        "RETRY": "Reintentando",
+        "DELETED": "Excluído"
+      },
+      "detail": {
+        "title": "Detalhe áudio",
+        "transcript": "Transcrição",
+        "confidence": "Confiança",
+        "language": "Idioma detectado",
+        "duration": "Duração (ms)",
+        "recorded_at": "Gravado em",
+        "smart_code": "Código",
+        "back": "Voltar",
+        "delete": "Excluir",
+        "confirm_delete": "Excluir este áudio? Ação reversível (soft delete com registro audit)."
+      },
+      "errors": {
+        "upload_failed": "Erro ao enviar áudio",
+        "file_too_large": "Arquivo muito grande (máx 5 MB)",
+        "invalid_format": "Formato não suportado",
+        "model_unavailable": "Modelo Whisper não disponível. Tentaremos novamente automaticamente.",
+        "not_found": "Áudio não encontrado"
+      }
+    }
+  }
+}

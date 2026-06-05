@@ -319,7 +319,7 @@ Convención: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) + [Semanti
 #### Director apply pendiente
 
 ```powershell
-pwsh -File F:\PaverOS\backend\scripts\maintenance\apply_bd_perfecta.ps1 -ConfirmApply
+pwsh -File F:\PaverOS\GrupoPaver\core\backend\scripts\maintenance\apply_bd_perfecta.ps1 -ConfirmApply
 ```
 
 Esto ejecuta: backup + SHRINKFILE log (libera 19 GB F:\) + apply V598-V605 + verify_all_invariants + audit_query_performance + tests subset → BD PERFECTA verdict `healthy`.

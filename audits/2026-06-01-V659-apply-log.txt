@@ -1,0 +1,7 @@
+-- V659 production.readiness_action_approvals -----------------------------
+   Inicio: 2026-06-01T07:58:54.3534956
+   [OK] Tabla production.readiness_action_approvals creada.
+   [OK] RLS policy rls_production_readiness_action_approvals creada.
+   [OK] INV-READINESS-APPROVAL-INTEGRITY registrada.
+   [OK] migration_history V659 insertada.
+-- V659 DONE — production.readiness_action_approvals + RLS + INV

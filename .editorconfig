@@ -18,9 +18,15 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
-# PowerShell: CRLF nativo Windows + UTF-8 (sin BOM para compat PS 7, con BOM solo si se requiere PS 5.1 con caracteres no-ASCII)
+# PowerShell: CRLF nativo Windows.
+# Encoding: ASCII puro O UTF-8 con BOM. NORMA CONSTITUCIONAL 2026-06-01 (Concilio ADR-041)
+# Ver memoria: feedback-powershell-ascii-puro-o-bom-utf8
+# Bug PS 5.1 sin BOM lee como Win1252 y corrompe em-dashes/tildes/n/box-drawing,
+# rompiendo el parser. NO usar caracteres especiales en .ps1 salvo si se guarda
+# explicitamente con BOM via [System.IO.File]::WriteAllText(path, content, [System.Text.UTF8Encoding]::new($true)).
 [*.ps1]
 end_of_line = crlf
+charset = utf-8
 
 # Batch: CRLF
 [*.{bat,cmd}]

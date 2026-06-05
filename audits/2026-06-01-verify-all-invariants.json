@@ -1,0 +1,88 @@
+{
+  "report_version": "1.0",
+  "generated_at": "2026-06-01T10:19:55.527911Z",
+  "database": "PaverBD",
+  "sections": [
+    {
+      "section": "business_invariants",
+      "total": 189,
+      "passed": 189,
+      "failed": 0,
+      "errored": 0,
+      "status": "healthy",
+      "failures_detail": [],
+      "errors_detail": []
+    },
+    {
+      "section": "fk_trust",
+      "fk_disabled_count": 0,
+      "fk_untrusted_count": 0,
+      "status": "healthy",
+      "untrusted_sample": []
+    },
+    {
+      "section": "smart_code_mdct",
+      "source_table": "engineering.die_components",
+      "total_real_components": 0,
+      "missing_smart_code": 0,
+      "bad_format_count": 0,
+      "compliance_pct": 0,
+      "status": "healthy"
+    },
+    {
+      "section": "rls_coverage",
+      "tables_with_company_id": 450,
+      "tables_with_rls_policy": 546,
+      "coverage_pct": 121.33,
+      "status": "healthy"
+    },
+    {
+      "section": "audit_chain",
+      "rows_last_7d": 77434,
+      "null_hashes_7d": 16,
+      "missing_prev_7d": 16,
+      "legacy_exempt_count": 14,
+      "status": "healthy"
+    },
+    {
+      "section": "is_demo_trigger",
+      "tables_with_v579_default": 357,
+      "expected_minimum": 200,
+      "status": "healthy"
+    },
+    {
+      "section": "missing_indexes",
+      "suggestions": [
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 67.45,
+          "uses": 41
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 56.45,
+          "uses": 32
+        },
+        {
+          "table": "[PaverBD].[ai].[schema_catalog]",
+          "impact": 92.03,
+          "uses": 10
+        },
+        {
+          "table": "[PaverBD].[mesh].[peer_topology]",
+          "impact": 17.05,
+          "uses": 21
+        },
+        {
+          "table": "[PaverBD].[engineering].[die_components]",
+          "impact": 96.04,
+          "uses": 3
+        }
+      ],
+      "top_suggestion_impact": 67.45,
+      "threshold_note": "Advisory threshold V650: impact>=200 AND uses>=100 (dev phase)",
+      "status": "healthy"
+    }
+  ],
+  "verdict": "healthy"
+}

@@ -1,0 +1,9 @@
+-- V657 Worker Leadership Lock ----------------------------------------
+   Iniciando migracion en 2026-06-01T07:56:49.2107705
+   [SKIP] Tabla dome_core.worker_leadership_lock ya existe.
+   [OK] SP dome_core.sp_TryAcquireWorkerLock creado.
+   [OK] SP dome_core.sp_HeartbeatWorkerLock creado.
+   [OK] SP dome_core.sp_ReleaseWorkerLock creado.
+   [OK] INV-WORKER-LOCK-STALE creada (is_active=0).
+   [OK] Registro en dbo.migration_history version=657.
+-- V657 DONE -----------------------------------------------------------

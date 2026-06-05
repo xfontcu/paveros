@@ -108,11 +108,11 @@ ORDER BY backup_finish_date DESC;
 -- PASO 4: instalar política backup log (Windows Task Scheduler)
 -- Cadencia recomendada: cada 15 min
 -- Retención: 7 días de logs + 30 días de fulls
--- Script: F:\PaverOS\infrastructure\backup\backup_log.ps1 (a crear)
+-- Script: F:\PaverOS\GrupoPaver\core\infrastructure\backup\backup_log.ps1 (a crear)
 
 -- PASO 5: instalar política backup FULL diario
 -- Cadencia: 02:00 AM daily
--- Script: F:\PaverOS\infrastructure\backup\backup_full.ps1 (a crear)
+-- Script: F:\PaverOS\GrupoPaver\core\infrastructure\backup\backup_full.ps1 (a crear)
 
 -- PASO 6: monitorización
 -- Alerta si último backup log > 30 min antiguo
@@ -165,5 +165,5 @@ ORDER BY backup_finish_date DESC;
 - [[feedback-cero-parches]] — motiva opción A con plan completo, no parche
 - [[feedback-perfection-paveros]] — diseño 50 años
 - [[project-paveros-recovery-model-strategy]] — memoria operativa con criterio
-- `F:/PaverOS/docs/adr/ADR-002-monorepo-paveros.md` — Big Bang del que viene la falta de política backups
+- `F:/PaverOS/GrupoPaver/docs/adr/ADR-002-monorepo-paveros.md` — Big Bang del que viene la falta de política backups
 - ADR-007.1 (a crear cuando se ejecute transición a FULL)

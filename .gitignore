@@ -46,6 +46,23 @@ docs/*
 # Excepción si quieres tracking selectivo de otros sub-paths:
 # !docs/README.md
 
+# ── Datos físicos BD / backups / modelos IA / binarios (NUNCA a git) ─────────
+# Barrida de seguridad 2026-06-05: el working tree traía 3.2GB .ndf + 483MB modelo
+# Whisper + 167 .trn de log que un `git add -A` habria commiteado. Excluir de raiz.
+PaverBD/data/
+*.mdf
+*.ndf
+*.ldf
+*.trn
+*.bak
+**/backups/
+ai/whisper/models/
+**/models/**/blobs/
+*.exe
+**/embeddings-vector-db/
+# Script de reset con credencial hardcodeada (hallazgo forense C2) — jamas a git
+**/_emergency_reset_1111.py
+
 # ── Python ───────────────────────────────────────────────────────────────────
 **/.venv/
 **/venv/

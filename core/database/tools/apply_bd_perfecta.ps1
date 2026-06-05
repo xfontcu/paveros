@@ -1,0 +1,1 @@
+F:/PaverOS/backend/scripts/maintenance/apply_bd_perfecta.ps1

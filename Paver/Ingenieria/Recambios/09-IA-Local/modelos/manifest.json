@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "node": "Recambios/09-IA-Local",
+  "empresa": "Paver",
+  "caja": "Ingenieria",
+  "subcaja": "Recambios",
+  "tier": 1,
+  "criticality": "HIGH",
+  "ollama_host": "http://localhost:11434",
+  "total_ram_gb_estimated": 8.5,
+  "models": [
+    {
+      "name": "paverbd-spare-parts",
+      "tag": "latest",
+      "base": "qwen2.5:7b",
+      "purpose": "Gestion recambios: stock, BOM, demanda Hadley-Whitin, reposicion, catalogo PAV-N/F/S",
+      "ram_gb": 4.0,
+      "quantization": "Q4_K_M",
+      "context_tokens": 8192,
+      "always_loaded": true,
+      "domains": ["spare-parts", "stock", "demand-forecast", "bom", "reordering"]
+    },
+    {
+      "name": "paverbd-experts",
+      "tag": "latest",
+      "base": "qwen2.5:14b",
+      "purpose": "Know-how material+coating Paver (priority_rank=1), validacion MDCT v6.4, IATF",
+      "ram_gb": 4.0,
+      "quantization": "Q4_K_M",
+      "context_tokens": 8192,
+      "always_loaded": true,
+      "domains": ["material-coating", "mdct", "iatf", "quality"]
+    },
+    {
+      "name": "nomic-embed-text",
+      "tag": "latest",
+      "purpose": "Embeddings para deduplicacion, busqueda semantica catalogo, similitud referencias",
+      "ram_gb": 0.5,
+      "quantization": "F16",
+      "context_tokens": 8192,
+      "always_loaded": true,
+      "domains": ["search", "deduplication", "similarity"]
+    }
+  ],
+  "warmup_order": ["nomic-embed-text", "paverbd-spare-parts", "paverbd-experts"],
+  "upstream": "_IA-Local-Ingenieria",
+  "sync_models": true,
+  "heartbeat_interval_s": 15
+}

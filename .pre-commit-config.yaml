@@ -44,3 +44,20 @@ repos:
         entry: bash -c 'git diff --cached --name-only | grep -E "\.(priv|pem|key|pfx|p12)$" | grep -v placeholder | grep -v cosign && echo "PRIV KEY DETECTED ABORT" && exit 1 || exit 0'
         language: system
         pass_filenames: false
+
+      # 5S Shitsuke 2026-06-01 (ADR-041): impide commits con archivos chatarra en raiz.
+      # Solo se permiten los 7 archivos canonicos + carpetas en STRUCTURE.md.
+      - id: check-root-clutter
+        name: 5S Seiketsu - raiz solo canonicos (ADR-041)
+        description: Bloquea archivos sueltos en raiz que no sean canonicos. Documentos sueltos van a audits/. Logs a logs/. Backups a database/backups/. Lo sobrante a obsoleto/.
+        entry: bash -c 'allowed="^(README\.md|CHANGELOG\.md|CLAUDE\.md|boot\.ps1|\.editorconfig|\.gitignore|\.pre-commit-config\.yaml)$"; bad=$(git diff --cached --name-only --diff-filter=A | grep -E "^[^/]+$" | grep -vE "$allowed" || true); if [ -n "$bad" ]; then echo "[ERROR] 5S: archivos sueltos en raiz no canonicos:"; echo "$bad"; echo "Mover a audits/, logs/, database/backups/ u obsoleto/<YYYY-MM-DD-evento>/from-X/. Ver docs/STRUCTURE.md"; exit 1; fi; exit 0'
+        language: system
+        pass_filenames: false
+
+      # 5S Shitsuke 2026-06-01: impide borrar archivos (norma constitucional "nada se borra, mover a obsoleto/")
+      - id: no-delete-files
+        name: 5S nada se borra - mover a obsoleto/
+        description: Bloquea git delete. Si quieres deshacerte de un archivo, muevelo a F:\PaverOS\obsoleto\YYYY-MM-DD-evento\from-X\. Ver memoria feedback-nunca-borrar-mover-a-obsoleto.
+        entry: bash -c 'deleted=$(git diff --cached --name-status --diff-filter=D | awk "{print \$2}" | grep -vE "^(dist/|node_modules/|__pycache__/|\.pytest_cache/|.*\.pyc$|frontend/dist/)" || true); if [ -n "$deleted" ]; then echo "[ERROR] 5S: nada se borra en PaverOS - mover a obsoleto/. Archivos eliminados:"; echo "$deleted"; echo "Ver memoria feedback-nunca-borrar-mover-a-obsoleto + ADR-041"; exit 1; fi; exit 0'
+        language: system
+        pass_filenames: false
