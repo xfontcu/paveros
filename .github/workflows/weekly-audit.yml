@@ -17,12 +17,12 @@ jobs:
       - run: pip install ruff safety
       - name: Check bare exceptions
         run: |
-          count=$(grep -rc "except Exception" backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
+          count=$(grep -rc "except Exception" core/backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
           echo "Bare exceptions: $count"
           if [ "$count" -gt 50 ]; then echo "::warning::$count bare exceptions found (threshold: 50)"; fi
       - name: Check SELECT *
         run: |
-          count=$(grep -rc "SELECT \*" backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
+          count=$(grep -rc "SELECT \*" core/backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
           echo "SELECT *: $count"
       - name: Python dependency audit
-        run: pip install -r backend/requirements.txt && safety check --short-report || true
+        run: pip install -r core/backend/requirements.txt && safety check --short-report || true

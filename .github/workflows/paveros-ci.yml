@@ -22,9 +22,9 @@ jobs:
       - name: Install deps
         run: pip install pyyaml
       - name: Lint MANIFEST.yaml 88 cajas
-        run: python backend/scripts/maintenance/lint_enjambre_manifests.py
+        run: python core/backend/scripts/maintenance/lint_enjambre_manifests.py
       - name: Lint runbooks markdown
-        run: python backend/scripts/maintenance/lint_runbooks_markdown.py
+        run: python core/backend/scripts/maintenance/lint_runbooks_markdown.py
 
   backend-syntax:
     name: Backend Python syntax + tests
@@ -36,19 +36,19 @@ jobs:
           python-version: "3.11"
       - name: Install requirements
         run: |
-          cd backend
+          cd core/backend
           pip install -r requirements.txt
       - name: Syntax check all .py
         run: |
-          cd backend
+          cd core/backend
           python -m compileall app/ -q
       - name: Run E2E smoke composite test
         run: |
-          cd backend
+          cd core/backend
           python -m pytest tests/test_e2e_smoke_composite.py -v --tb=short
       - name: Run analytics workers tests
         run: |
-          cd backend
+          cd core/backend
           python -m pytest tests/test_analytics_workers.py tests/test_hub_telemetry_aggregator.py tests/test_mesh_workers_25_26.py -v
 
   frontend-tsc:
@@ -61,11 +61,11 @@ jobs:
           node-version: "20"
       - name: Install deps
         run: |
-          cd frontend
+          cd core/frontend
           npm install
       - name: TypeScript no-emit check
         run: |
-          cd frontend
+          cd core/frontend
           npx tsc --noEmit
 
   secrets-leak-check:
@@ -83,7 +83,7 @@ jobs:
           fi
       - name: Check no hardcoded secrets in code
         run: |
-          if git grep -iE 'password\s*=\s*["\047][^"\047]{4,}["\047]' -- 'backend/**/*.py' 'frontend/**/*.tsx' | grep -v test | grep -v example | grep -v placeholder; then
+          if git grep -iE 'password\s*=\s*["\047][^"\047]{4,}["\047]' -- 'core/backend/**/*.py' 'core/frontend/**/*.tsx' | grep -v test | grep -v example | grep -v placeholder; then
             echo "WARNING: Possible hardcoded passwords detected"
             exit 1
           fi
