@@ -8,7 +8,8 @@ import {
   ExclamationCircleOutlined, WarningOutlined, InfoOutlined
 } from '@ant-design/icons';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import axiosLib from 'axios';
+const axios = axiosLib.create({ baseURL: '/api', withCredentials: true });
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/es';
@@ -16,7 +17,7 @@ import 'dayjs/locale/es';
 dayjs.extend(relativeTime);
 dayjs.locale('es');
 
-const API_BASE = 'http://127.0.0.1:8012/api';
+const API_BASE = '';
 
 interface Notification {
   notification_id: number;

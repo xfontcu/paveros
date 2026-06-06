@@ -11,10 +11,11 @@ import {
   Legend, ResponsiveContainer, PieLabelRenderProps
 } from 'recharts';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import axiosLib from 'axios';
+const axios = axiosLib.create({ baseURL: '/api', withCredentials: true });
 import dayjs from 'dayjs';
 
-const API_BASE = 'http://127.0.0.1:8012/api';
+const API_BASE = '';
 
 interface QualityMetric {
   metric_date: string;
