@@ -85,6 +85,7 @@ from app.api.routes import (
     users,
     bulk,
     crud_generic,
+    db_explorer,
     i18n,
     sidebar,
     traceability,
@@ -956,6 +957,7 @@ app.include_router(maintenance_bd.router, prefix=f"{settings.API_PREFIX}/mainten
 app.include_router(maintenance_reports.router, prefix=f"{settings.API_PREFIX}", tags=["Reportes de Mantenimiento"])
 app.include_router(maintenance.router, prefix=f"{settings.API_PREFIX}", tags=["Programa Mantenimiento (V712 T73)"])
 app.include_router(stt.router, prefix=f"{settings.API_PREFIX}", tags=["Speech-to-Text (V710)"])
+app.include_router(db_explorer.router, prefix=f"{settings.API_PREFIX}/db", tags=["Explorador de Datos (read-only)"])
 app.include_router(cam_integration.router, prefix=f"{settings.API_PREFIX}/cam", tags=["CAM Integration PEW/WorkNC"])
 app.include_router(isa95_vda.router, prefix=settings.API_PREFIX, tags=["ISA-95 & VDA 6.3 & ISO 55001 & MFA"])
 app.include_router(gmao.router, prefix=settings.API_PREFIX, tags=["GMAO / CMMS"])
