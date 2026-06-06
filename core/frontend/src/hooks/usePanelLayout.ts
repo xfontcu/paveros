@@ -67,7 +67,7 @@ export default function usePanelLayout() {
     initialFetchDoneRef.current = true
     ;(async () => {
       try {
-        const resp = await api.get<{ layout: PanelLayout }>('/api/v1/ui/layouts')
+        const resp = await api.get<{ layout: PanelLayout }>('/ui/layouts')
         const fromDb = resp.data?.layout ?? {}
         if (Object.keys(fromDb).length > 0) {
           const merged = { ...defaultLayout, ...fromDb }
@@ -87,7 +87,7 @@ export default function usePanelLayout() {
       writeLocalStorage(next)
       if (debounceRef.current) clearTimeout(debounceRef.current)
       debounceRef.current = setTimeout(() => {
-        api.put('/api/v1/ui/layouts', { layout: next }).catch(() => {
+        api.put('/ui/layouts', { layout: next }).catch(() => {
           // sync BD failed → mantener local OK
         })
       }, 2000)

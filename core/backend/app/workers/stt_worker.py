@@ -296,7 +296,7 @@ def _dequeue_batch(batch_size: int) -> list[dict[str, Any]]:
             FROM speech.heard_audio WITH (UPDLOCK, READPAST, ROWLOCK)
             WHERE processing_status = 'PENDING'
               AND (retry_count IS NULL OR retry_count < 5)
-            ORDER BY heard_at ASC
+            ORDER BY recorded_at ASC
         )
         UPDATE cte
         SET processing_status = 'PROCESSING',
