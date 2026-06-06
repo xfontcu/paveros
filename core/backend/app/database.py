@@ -517,6 +517,18 @@ class Database:
         """
         conn = self.get_connection()
         try:
+            # FIX 2026-06-07 (error 3930 "transacción condenada"): limpiar cualquier
+            # transacción heredada del uso anterior de esta conexión del pool. Una
+            # conexión devuelta con la tx en estado doomed (XACT_STATE=-1) envenena la
+            # siguiente petición: los SELECT siguen funcionando pero INSERT/UPDATE fallan
+            # con 3930 ("la transacción actual no admite operaciones que escriban en el
+            # log"). Eso causaba 500 sólo en endpoints de escritura (PUT /auth/language,
+            # POST /auth/change-password) mientras los GET seguían 200. Higiene estándar
+            # de pool: rollback en checkout = pizarra limpia, sin tocar la lógica RLS.
+            try:
+                conn.rollback()
+            except Exception:
+                pass
             # FIX #1: Enable QUOTED_IDENTIFIER for SQL Server compatibility
             cur = conn.cursor()
             cur.execute("SET QUOTED_IDENTIFIER ON")
