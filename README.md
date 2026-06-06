@@ -1,13 +1,15 @@
 # PaverOS
 
-[![Status](https://img.shields.io/badge/status-100%25_HEALTHY-brightgreen)](audits/)
-[![INV](https://img.shields.io/badge/INV-188%2F188_PASS-brightgreen)](database/invariants/)
-[![Migrations](https://img.shields.io/badge/Migrations-V654-blue)](database/migrations/)
-[![Bug Hunt](https://img.shields.io/badge/Bugs-52%2F52_fixed-brightgreen)](audits/)
-[![Audit Ready](https://img.shields.io/badge/Audit-IATF_16949_100%25-brightgreen)](docs/adr/)
-[![Pydantic](https://img.shields.io/badge/Pydantic-V2_migrated-blue)](backend/)
-[![Workers](https://img.shields.io/badge/workers-27-purple)](backend/app/workers/)
-[![Enjambre](https://img.shields.io/badge/enjambre-88%20cajas-orange)](enjambre/)
+[![Estado](https://img.shields.io/badge/estado-auditado_2026--06-blue)](audits/)
+[![INV](https://img.shields.io/badge/INV-236%2F238_PASS-brightgreen)](database/migrations/)
+[![Migrations](https://img.shields.io/badge/Migrations-V748-blue)](database/migrations/)
+[![Forense](https://img.shields.io/badge/forense-completado_2026--06-blue)](audits/)
+[![Remediación](https://img.shields.io/badge/remediación-en_curso-orange)](docs/adr/ADR-044-enjambre-rescate-archivo.md)
+[![Pydantic](https://img.shields.io/badge/Pydantic-V2-blue)](backend/)
+[![Workers](https://img.shields.io/badge/workers-33-purple)](backend/app/workers/)
+[![Enjambre](https://img.shields.io/badge/enjambre-archivado_ADR--044-lightgrey)](docs/enjambre-contracts/)
+
+> **Estado verificado (2026-06):** auditoría forense + SSMS. Invariantes reales **236/238** (no «188/188»). Enjambre archivado (ADR-044), mesh = concepto H3. Remediación de seguridad/IATF en curso bajo supervisión del Director. Detalle interno en `F:\PaverOS\Informes\2026-06-*`.
 
 ---
 
