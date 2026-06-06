@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { api } from '../api/common/httpClient'
 
-interface TableInfo { schema_name: string; table_name: string; description: string; row_count: number }
+interface TableInfo { schema_name: string; table_name: string; description: string }
 interface ColumnMeta {
   column_id: number; column_name: string; data_type: string; max_length: number
   is_nullable: boolean; description: string; is_pk: number; is_fk: number; fk_references: string
@@ -133,7 +133,6 @@ export default function DataExplorer() {
                     <div className="flex items-center gap-1.5">
                       <Table2 size={12} className="text-gray-400 flex-shrink-0" />
                       <span className="text-xs font-medium truncate">{t.table_name}</span>
-                      <span className="ml-auto text-[10px] text-gray-400 flex-shrink-0">{t.row_count}</span>
                     </div>
                     <div className="text-[10px] text-gray-400 truncate pl-4">{t.schema_name}</div>
                   </button>

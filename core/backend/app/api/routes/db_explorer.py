@@ -1,7 +1,7 @@
 """Explorador de Datos (read-only) — apartado 'Datos' tipo Access (#11, 2026-06-06).
 
 Tres endpoints SOLO LECTURA para el explorador del Frontend:
-  GET /db/tables                              -> esquemas+tablas con MS_Description y nº filas
+  GET /db/tables                              -> esquemas+tablas con MS_Description
   GET /db/table-meta/{schema}/{table}         -> columnas (MS_Description), PK, FKs (in/out)
   GET /db/table-data/{schema}/{table}?page=N  -> filas paginadas (RLS via execute_query)
 
@@ -11,6 +11,13 @@ SEGURIDAD:
   - SELECT exclusivamente. Sin INSERT/UPDATE/DELETE/DDL.
   - execute_query aplica SESSION_CONTEXT -> las RLS policies filtran por tenant del usuario.
   - Columnas binarias (varbinary/image/timestamp) se serializan como marcador (no JSON-safe).
+
+RENDIMIENTO (medido en SSMS, 1001 tablas):
+  - JOIN a sys.extended_properties POR FILA = 36 s (nested-loop sobre vista de metadatos).
+  - row_count via sys.dm_db_partition_stats GROUP BY = +8 s.
+  -> Patron: tablas/columnas SIN ep (174ms / 403ms) + descripciones en UNA query (68ms / 8ms),
+     merge en Python por object_id / column_id. row_count NO en la lista (aparece al abrir
+     la tabla via 'total' de table-data, estilo Access). Lista completa ~250 ms.
 """
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, HTTPException
@@ -19,8 +26,6 @@ from app.api.dependencies import get_current_user, require_security_level
 from app.api.error_handler_fixed import catch_api_errors
 
 router = APIRouter()
-
-_BINARY_TYPES = {"varbinary", "binary", "image", "timestamp", "rowversion"}
 
 
 def _validate_table(db: Database, schema: str, table: str) -> bool:
@@ -57,28 +62,36 @@ def list_tables(
     current_user: dict = Depends(get_current_user),
     _lvl=Depends(require_security_level(5)),
 ):
-    """Lista esquemas+tablas con su MS_Description y nº de filas (fisico, sys.partitions)."""
+    """Lista esquemas+tablas con su MS_Description (merge en Python; sin ep JOIN por fila)."""
     rows = db.execute_query(
-        """SELECT s.name AS schema_name, t.name AS table_name,
-                  CAST(ISNULL(ep.value, '') AS NVARCHAR(500)) AS description,
-                  ISNULL(SUM(CASE WHEN p.index_id IN (0,1) THEN p.rows ELSE 0 END), 0) AS row_count
+        """SELECT t.object_id AS oid, s.name AS schema_name, t.name AS table_name
            FROM sys.tables t
            JOIN sys.schemas s ON t.schema_id = s.schema_id
-           LEFT JOIN sys.extended_properties ep
-                  ON ep.major_id = t.object_id AND ep.minor_id = 0 AND ep.name = 'MS_Description'
-           LEFT JOIN sys.partitions p ON p.object_id = t.object_id
            WHERE t.is_ms_shipped = 0
-           GROUP BY s.name, t.name, CAST(ISNULL(ep.value, '') AS NVARCHAR(500))
            ORDER BY s.name, t.name"""
     )
+    descs = db.execute_query(
+        """SELECT major_id AS oid, CAST(value AS NVARCHAR(500)) AS description
+           FROM sys.extended_properties
+           WHERE class = 1 AND minor_id = 0 AND name = 'MS_Description'"""
+    )
+    dmap = {d["oid"]: d["description"] for d in descs}
+    tables = [
+        {
+            "schema_name": r["schema_name"],
+            "table_name": r["table_name"],
+            "description": dmap.get(r["oid"], ""),
+        }
+        for r in rows
+    ]
     if search:
         s = search.lower()
-        rows = [
-            r for r in rows
-            if s in f"{r['schema_name']}.{r['table_name']}".lower()
-            or s in (r.get("description") or "").lower()
+        tables = [
+            t for t in tables
+            if s in f"{t['schema_name']}.{t['table_name']}".lower()
+            or s in (t["description"] or "").lower()
         ]
-    return {"tables": rows, "total": len(rows)}
+    return {"tables": tables, "total": len(tables)}
 
 
 @router.get("/table-meta/{schema_name}/{table_name}")
@@ -90,22 +103,19 @@ def table_meta(
     current_user: dict = Depends(get_current_user),
     _lvl=Depends(require_security_level(5)),
 ):
-    """Columnas (con MS_Description), PK y FKs (salientes) de la tabla."""
+    """Columnas (con MS_Description), PK y FKs (in/out). Descripciones via merge (sin ep JOIN)."""
     if not _validate_table(db, schema_name, table_name):
         raise HTTPException(status_code=404, detail="Tabla no encontrada")
     obj = f"{schema_name}.{table_name}"
     columns = db.execute_query(
         """SELECT c.column_id, c.name AS column_name, ty.name AS data_type,
                   c.max_length, c.is_nullable,
-                  CAST(ISNULL(ep.value, '') AS NVARCHAR(1000)) AS description,
                   CASE WHEN pk.column_id IS NOT NULL THEN 1 ELSE 0 END AS is_pk,
                   CASE WHEN fk.parent_column_id IS NOT NULL THEN 1 ELSE 0 END AS is_fk,
                   ISNULL(OBJECT_SCHEMA_NAME(fk.referenced_object_id) + '.'
                          + OBJECT_NAME(fk.referenced_object_id), '') AS fk_references
            FROM sys.columns c
            JOIN sys.types ty ON c.user_type_id = ty.user_type_id
-           LEFT JOIN sys.extended_properties ep
-                  ON ep.major_id = c.object_id AND ep.minor_id = c.column_id AND ep.name = 'MS_Description'
            LEFT JOIN (
                 SELECT ic.object_id, ic.column_id
                 FROM sys.index_columns ic
@@ -118,11 +128,16 @@ def table_meta(
            ORDER BY c.column_id""",
         [obj],
     )
-    table_desc = db.execute_scalar(
-        """SELECT CAST(value AS NVARCHAR(1000)) FROM sys.extended_properties
-           WHERE major_id = OBJECT_ID(?) AND minor_id = 0 AND name = 'MS_Description'""",
+    # Descripciones de tabla (minor_id=0) y columnas (minor_id=column_id) en UNA query.
+    descs = db.execute_query(
+        """SELECT minor_id, CAST(value AS NVARCHAR(1000)) AS description
+           FROM sys.extended_properties
+           WHERE major_id = OBJECT_ID(?) AND class = 1 AND name = 'MS_Description'""",
         [obj],
     )
+    dmap = {d["minor_id"]: d["description"] for d in descs}
+    for c in columns:
+        c["description"] = dmap.get(c["column_id"], "")
     fk_in = db.execute_query(
         """SELECT OBJECT_SCHEMA_NAME(fk.parent_object_id) + '.'
                   + OBJECT_NAME(fk.parent_object_id) AS referencing_table
@@ -133,7 +148,7 @@ def table_meta(
     return {
         "schema": schema_name,
         "table": table_name,
-        "description": table_desc or "",
+        "description": dmap.get(0, ""),
         "columns": columns,
         "referenced_by": [r["referencing_table"] for r in fk_in],
     }
