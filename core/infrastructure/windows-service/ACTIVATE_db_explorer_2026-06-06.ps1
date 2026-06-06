@@ -1,28 +1,22 @@
 <#
 .SYNOPSIS
-    Activa el Explorador de Datos (#11) reiniciando el servicio PaverOS-Backend y
-    verificando que los endpoints /api/v1/db/* quedan registrados.
+    Activa el Explorador de Datos (#11): reinicia PaverOS-Backend y verifica que
+    los endpoints /api/v1/db/* quedan registrados.
 
 .DESCRIPTION
-    El codigo de db_explorer.py ya esta commiteado (c37eb24) y en disco, pero el
-    proceso uvicorn en ejecucion es ANTERIOR -> /api/v1/db/tables devuelve 404.
-    Un reinicio del servicio carga el codigo nuevo. El cambio es PURAMENTE ADITIVO
-    (3 endpoints read-only nuevos; no toca nada existente) -> riesgo minimo.
+    db_explorer.py ya esta commiteado (c37eb24) y en disco, pero el proceso uvicorn
+    en ejecucion es ANTERIOR -> /api/v1/db/tables devuelve 404. Un reinicio carga el
+    codigo nuevo. El cambio es PURAMENTE ADITIVO (3 endpoints read-only nuevos) ->
+    riesgo minimo.
 
-    Pasos:
-      1. Comprueba elevacion (los procesos uvicorn corren como LocalSystem).
-      2. Pre-flight: db_explorer.py presente + py_compile OK + registrado en main.py.
-      3. Reinicia el servicio PaverOS-Backend.
-      4. Espera a que /health responda 200 (servicio arrancado).
-      5. Verifica registro via /openapi.json (busca las 3 rutas /api/v1/db/*).
-      6. Informe PASS/FAIL.
+    Pasos: 1) elevacion  2) pre-flight (py_compile + registrado en main.py)
+           3) restart     4) espera /health 200   5) verifica rutas via /openapi.json
 
-    Si algo falla tras el reinicio, basta con investigar el log
-    (F:\PaverOS\GrupoPaver\logs\) y, en su caso, revertir db_explorer del commit:
+    Si algo falla tras el reinicio, revisa F:\PaverOS\GrupoPaver\logs\ y, en su caso:
         git -C F:\PaverOS\GrupoPaver revert --no-edit c37eb24   (y reiniciar de nuevo)
 
 .NOTES
-    Requiere PowerShell ELEVADO. 2026-06-06.
+    Requiere PowerShell ELEVADO (uvicorn corre como LocalSystem). 2026-06-06. ASCII-only.
 #>
 [CmdletBinding()]
 param(
@@ -40,7 +34,7 @@ $route   = Join-Path $backend "app\api\routes\db_explorer.py"
 $mainPy  = Join-Path $backend "app\main.py"
 $ok = $true
 
-function Say($msg, $color = "Gray") { Write-Host $msg -ForegroundColor $color }
+function Say([string]$msg, [string]$color = "Gray") { Write-Host $msg -ForegroundColor $color }
 
 Say "=== ACTIVAR Explorador de Datos (#11) ===" "Cyan"
 
@@ -77,24 +71,29 @@ while ((Get-Date) -lt $deadline) {
         if ($r.StatusCode -eq 200) { $healthy = $true; break }
     } catch { Start-Sleep -Seconds 3 }
 }
-if ($healthy) { Say "[OK] /health 200 — servicio arrancado." "Green" }
+if ($healthy) { Say "[OK] /health 200. Servicio arrancado." "Green" }
 else { Say "[X] /health no respondio 200 en $VerifySeconds s. Revisa logs." "Red"; $ok = $false }
 
 # 5) Verificar registro de rutas via OpenAPI (sin auth)
 if ($healthy) {
     try {
-        $spec = Invoke-RestMethod -Uri $OpenApiUrl -TimeoutSec 10
+        $spec  = Invoke-RestMethod -Uri $OpenApiUrl -TimeoutSec 10
         $paths = $spec.paths.PSObject.Properties.Name
-        $want = @("/api/v1/db/tables", "/api/v1/db/table-meta/{schema_name}/{table_name}", "/api/v1/db/table-data/{schema_name}/{table_name}")
+        $want  = @(
+            "/api/v1/db/tables",
+            "/api/v1/db/table-meta/{schema_name}/{table_name}",
+            "/api/v1/db/table-data/{schema_name}/{table_name}"
+        )
         foreach ($w in $want) {
             $present = $paths -contains $w
-            Say ("    {0} {1}" -f $(if ($present) { "[OK]" } else { "[X] " }), $w) $(if ($present) { "Green" } else { "Red" })
-            if (-not $present) { $ok = $false }
+            if ($present) { Say "    [OK] $w" "Green" }
+            else          { Say "    [X]  $w" "Red"; $ok = $false }
         }
     } catch {
-        Say "[!] /openapi.json no accesible (docs quizas deshabilitados). Verifica /datos en el navegador." "Yellow"
+        Say "[i] /openapi.json no accesible (docs quizas deshabilitados). Verifica /datos en el navegador." "Yellow"
     }
 }
 
-Say ("=== RESULTADO: " + $(if ($ok) { "PASS — /datos ya muestra las 1001 tablas." } else { "REVISAR (ver lineas [X])." }) + " ===") $(if ($ok) { "Green" } else { "Red" })
-exit $(if ($ok) { 0 } else { 1 })
+if ($ok) { Say "=== RESULTADO: PASS. /datos ya muestra las 1001 tablas. ===" "Green" }
+else     { Say "=== RESULTADO: REVISAR (ver lineas [X]). ===" "Red" }
+exit ([int](-not $ok))
