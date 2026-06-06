@@ -32,6 +32,15 @@ def setup_logging(debug: bool = False, log_file: str = "paverbd.log"):
     root = logging.getLogger()
     root.setLevel(logging.DEBUG if debug else logging.INFO)
 
+    # Forzar UTF-8 en stdout/stderr: Windows usa cp1252 por defecto y los mensajes
+    # con caracteres como '→' provocaban UnicodeEncodeError en el StreamHandler
+    # ("--- Logging error ---" en health_monitor). reconfigure() es seguro en 3.7+.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
     # Clear existing handlers
     root.handlers.clear()
 

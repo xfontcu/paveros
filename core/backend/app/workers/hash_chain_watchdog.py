@@ -173,9 +173,9 @@ def _create_breach_alert(check_code: str, severity: str, details: str) -> None:
                 (id, title, priority, status, source_table, source_id,
                  assigned_to_staff_id, metadata_json, created_at, created_by)
                VALUES (NEWID(), ?, 'P0', 'open',
-                       'dbo.audit_ledger', NULL, ?, ?, GETDATE(),
+                       'dbo.audit_ledger', ?, ?, ?, GETDATE(),
                        'hash_chain_watchdog')""",
-            (title, director_id, metadata),
+            (title, check_code, director_id, metadata),
         )
         logger.warning("Hash chain breach detected: %s — alerta Director creada.",
                        check_code)
