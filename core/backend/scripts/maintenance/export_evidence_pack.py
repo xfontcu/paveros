@@ -30,7 +30,7 @@ from pathlib import Path
 import yaml
 
 
-BASE_ENJAMBRE = Path("F:/PaverOS/enjambre")
+BASE_ENJAMBRE = Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts")
 OUTPUT_DIR = Path("F:/PaverOS/audits/evidence-packs")
 
 

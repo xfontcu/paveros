@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import List
 
-BASE_ENJAMBRE = Path("F:/PaverOS/enjambre")
+BASE_ENJAMBRE = Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts")
 
 REQUIRED_HEADINGS = ["# ", "## "]
 GENERIC_TODO_PATTERNS = [

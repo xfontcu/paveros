@@ -235,9 +235,9 @@ def populate_caja(
 
 def main():
     parser = argparse.ArgumentParser(description="Replicar caja template")
-    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/enjambre"))
+    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts"))
     parser.add_argument("--template", type=Path,
-                        default=Path("F:/PaverOS/enjambre/paver/caja-16-recambios"))
+                        default=Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts/paver/caja-16-recambios"))
     parser.add_argument("--empresa", choices=EMPRESAS + ["grupo", "all"], default="all")
     parser.add_argument("--caja", type=int, default=None, help="Solo una caja (1-30)")
     parser.add_argument("--tier", choices=["full", "standard", "minimal"],

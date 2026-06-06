@@ -47,8 +47,8 @@ CORPUS_SOURCES = {
     "biblias": "F:/PaverOS/docs/biblias",
     "adrs": "F:/PaverOS/docs/adr",
     "audits": "F:/PaverOS/audits",
-    "enjambre_experts": "F:/PaverOS/enjambre",
-    "enjambre_runbooks": "F:/PaverOS/enjambre",
+    "enjambre_experts": "F:/PaverOS/GrupoPaver/docs/enjambre-contracts",
+    "enjambre_runbooks": "F:/PaverOS/GrupoPaver/docs/enjambre-contracts",
 }
 
 

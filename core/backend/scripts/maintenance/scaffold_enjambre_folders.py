@@ -1,5 +1,5 @@
 """
-Scaffolder estructura F:/PaverOS/enjambre/ — Tarea #130 Director 2026-05-30
+Scaffolder estructura F:/PaverOS/GrupoPaver/docs/enjambre-contracts/ — Tarea #130 Director 2026-05-30
 
 Genera estructura inicial folder enjambre simulando arquitectura objetivo
 Hub-Cajas air-gapped (ADR-025 + ADR-036 mesh).
@@ -15,7 +15,7 @@ Uso:
 Opciones:
   --dry-run  Lista cambios sin escribir (default seguro)
   --apply    Aplica los cambios
-  --base     Path base (default F:/PaverOS/enjambre)
+  --base     Path base (default F:/PaverOS/GrupoPaver/docs/enjambre-contracts)
   --empresa  Solo una empresa: paver | relem | fontime | grupo | all (default all)
   --caja     Solo una caja específica (numero) — opcional
 
@@ -340,7 +340,7 @@ def scaffold(base: Path, empresa_filter: str, caja_filter: int | None, apply: bo
 
 def main():
     parser = argparse.ArgumentParser(description="Scaffolder enjambre PaverOS")
-    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/enjambre"))
+    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts"))
     parser.add_argument("--empresa", choices=["paver", "relem", "fontime", "grupo", "all"], default="all")
     parser.add_argument("--caja", type=int, default=None)
     g = parser.add_mutually_exclusive_group(required=False)

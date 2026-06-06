@@ -217,7 +217,7 @@ def lint_enjambre(base: Path, empresa_filter: str | None, strict: bool) -> int:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/enjambre"))
+    parser.add_argument("--base", type=Path, default=Path("F:/PaverOS/GrupoPaver/docs/enjambre-contracts"))
     parser.add_argument("--empresa", default=None,
                         help="Solo una empresa (paver/relem/fontime/grupo/hub)")
     parser.add_argument("--strict", action="store_true",
