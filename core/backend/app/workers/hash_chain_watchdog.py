@@ -132,14 +132,47 @@ def _fetch_hash_mismatches(sample_size: int = 50) -> List[Dict[str, Any]]:
 
 
 def _director_staff_id() -> str | None:
+    # dbo.staff NO existe: la fuente real es box00_adn.staff; security_level vive en
+    # dome_iam.roles via staff_assignments. El worker no tiene JWT -> execute_query_no_rls
+    # (la RLS de staff es fail-closed sin contexto y devolveria 0 filas).
     try:
-        rows = db.execute_query(
-            """SELECT TOP 1 id FROM dbo.staff
-               WHERE security_level = 7 AND is_active = 1
-               ORDER BY created_at"""
+        rows = db.execute_query_no_rls(
+            """SELECT TOP 1 CAST(s.id AS NVARCHAR(36)) AS id
+               FROM box00_adn.staff s
+               JOIN box00_adn.staff_assignments sa ON sa.staff_id = s.id AND sa.is_active = 1
+               JOIN dome_iam.roles r ON r.id = sa.role_id AND r.security_level >= 7 AND r.is_active = 1
+               WHERE s.is_active = 1
+               ORDER BY s.created_at"""
         )
         if rows:
             return rows[0].get("id")
+    except Exception:
+        pass
+    return None
+
+
+def _alert_company_id() -> str | None:
+    # company_id es NOT NULL en knowledge.action_items. Worker sin contexto -> no_rls.
+    # Prefiere la compania de un admin L7; fallback a cualquier staff activo con company.
+    try:
+        rows = db.execute_query_no_rls(
+            """SELECT TOP 1 CAST(s.company_id AS NVARCHAR(36)) AS company_id
+               FROM box00_adn.staff s
+               JOIN box00_adn.staff_assignments sa ON sa.staff_id = s.id AND sa.is_active = 1
+               JOIN dome_iam.roles r ON r.id = sa.role_id AND r.security_level >= 7 AND r.is_active = 1
+               WHERE s.is_active = 1 AND s.company_id IS NOT NULL
+               ORDER BY s.created_at"""
+        )
+        if rows and rows[0].get("company_id"):
+            return rows[0]["company_id"]
+        rows = db.execute_query_no_rls(
+            """SELECT TOP 1 CAST(company_id AS NVARCHAR(36)) AS company_id
+               FROM box00_adn.staff
+               WHERE is_active = 1 AND company_id IS NOT NULL
+               ORDER BY created_at"""
+        )
+        if rows and rows[0].get("company_id"):
+            return rows[0]["company_id"]
     except Exception:
         pass
     return None
@@ -161,6 +194,7 @@ def _action_item_already_open(check_code: str) -> bool:
 
 def _create_breach_alert(check_code: str, severity: str, details: str) -> None:
     director_id = _director_staff_id()
+    company_id = _alert_company_id()
     metadata = (
         f'{{"check_code":"{check_code}","severity":"{severity}",'
         f'"detection_worker":"hash_chain_watchdog","timestamp":"runtime"}}'
@@ -171,11 +205,11 @@ def _create_breach_alert(check_code: str, severity: str, details: str) -> None:
         db.execute_non_query(
             """INSERT INTO knowledge.action_items
                 (id, title, priority, status, source_table, source_id,
-                 assigned_to_staff_id, metadata_json, created_at, created_by)
+                 assigned_to_staff_id, company_id, metadata_json, created_at, created_by)
                VALUES (NEWID(), ?, 'P0', 'open',
-                       'dbo.audit_ledger', ?, ?, ?, GETDATE(),
+                       'dbo.audit_ledger', ?, ?, ?, ?, GETDATE(),
                        'hash_chain_watchdog')""",
-            (title, check_code, director_id, metadata),
+            (title, check_code, director_id, company_id, metadata),
         )
         logger.warning("Hash chain breach detected: %s — alerta Director creada.",
                        check_code)
