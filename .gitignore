@@ -43,6 +43,9 @@ docs/*
 !docs/constitucion/**
 !docs/enjambre-contracts/
 !docs/enjambre-contracts/**
+# Excepción: docs de seguridad (specs RLS rescatadas, remediación) → tracking
+!docs/security/
+!docs/security/**
 # Excepción si quieres tracking selectivo de otros sub-paths:
 # !docs/README.md
 

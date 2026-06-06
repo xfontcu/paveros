@@ -1,0 +1,916 @@
+================================================================================
+REPORTE DE TESTING FUNCIONAL - SISTEMA DOME (CUPULA CUANTICA)
+PAVERBD - Capa 3 Protocolo 3-Niveles
+Tester Funcional (Haiku 4.5)
+Fecha: 2026-04-12
+================================================================================
+
+OBJETIVO
+========
+Auditar completitud y coherencia funcional del sistema de defensa "Cupula Cuantica"
+en una BD industrial (550+ tablas, 3 empresas, 15 cupulas documentadas).
+
+METODOLOGIA
+===========
+- Analisis de documentacion disponible (memory, migraciones accesibles, archivos config)
+- Busqueda de gaps logicos vs arquitectura documentada
+- Identificacion de edge cases no cubiertos
+- Verificacion de completitud de features
+
+HALLAZGOS
+=========
+
+[FUNC-01] GAP - Cobertura Incompleta de Departamentos
+==================================================
+TIPO: GAP
+SEVERIDAD: MEDIUM (3/10)
+COMPONENTE: Arquitectura de Cúpulas por Empresa
+
+DESCRIPCION:
+Según memory.md, distribución de departamentos:
+- Paver:   6 (Comercial, Calidad, Producción, Mantenimiento, Administración, Ingeniería)
+- Relem:   3 (Calidad, Producción, Administración)
+- Fontime: 3 (Calidad, Producción, Administración)
+
+Falta Mantenimiento en Relem y Fontime.
+
+IMPACTO EN PRODUCCION:
+Si Relem fabrica componentes mecanizados con máquinas propias, ¿quién mantiene
+sus máquinas? Si Mantenimiento-Relem no existe:
+- Máquinas de Relem sin cúpula protectora
+- Escalaciones de máquina parada no son procesadas
+- Eventos de calibración no disparan en Relem
+
+RAIZ PROBABLE:
+- Diseño deliberado si Relem solo tiene máquinas simples (no mantienen)
+- O cobertura incompleta
+
+RECOMENDACION:
+1. Auditar: ¿Relem tiene máquinas propias? Si sí, crear Cúpula Mantenimiento-Relem
+2. Documentar: Si es deliberado, explicar en arquitectura.md por qué Relem no tiene Mto
+
+---
+
+[FUNC-02] EDGE_CASE - Ingeniería Compartida sin Cascada Explícita
+===========================================================
+TIPO: EDGE_CASE
+SEVERIDAD: MEDIUM (3/10)
+COMPONENTE: Segregación Cross-Company
+
+DESCRIPCION:
+Memory indica "Ingeniería compartida" bajo Paver. Si Relem ingeniería accede a
+troqueles de Paver/Fontime, ¿qué cúpula autoriza esa operación?
+
+Cascada documentada:
+Usuario → Cúpula Depto → Cúpula Empresa → Cúpula Cuántica → Nexus → BD
+
+Si User Relem-Ingeniería busca troquel Paver-id=123:
+- Cúpula Depto: Ingeniería-Relem
+- Cúpula Empresa: Empresa-Relem
+- ¿Autoriza acceso a dato de Paver?
+
+IMPACTO EN PRODUCCION:
+- Si RLS bloquea: Relem no puede compartir troqueles = duplicación
+- Si RLS permite: Ingeniería-Relem ve todos los troqueles = breach segregación
+
+RAIZ PROBABLE:
+Cúpula Cuántica debería overrride en caso de compartido, pero lógica no documentada
+
+RECOMENDACION:
+1. Documentar: ¿Qué campos en troqueles son visibles cross-company?
+2. Verificar trigger RLS: Si company_id diferente, ¿bloquea SELECT?
+3. Si debe ser compartida: Crear view v_shared_dies sin company_id WHERE is_shared=1
+
+---
+
+[FUNC-03] INCOHERENCIA - Object Registry Subregistrado
+=====================================================
+TIPO: INCOHERENCIA
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Nexus Object Index
+
+DESCRIPCION:
+Memory: "object_registry 141 objetos registrados"
+Realidad: BD actual tiene:
+- 587 tablas
+- 231 vistas
+- 112+ triggers
+TOTAL OBJETOS: 930+
+
+¿Solo 141 están registrados en nexus.object_index?
+Si sí, 789 objetos (85%) NO están bajo supervisión Nexus.
+
+IMPACTO EN PRODUCCION:
+Tablas no registradas:
+- No tienen triggers de auditoria
+- No tienen RLS automático
+- No están ligadas a Cúpulas
+- Cambios no se registran en cupula_audit_log
+
+Ej: supplier_names (tabla no crítica) pero SENSIBLE (pricing competition).
+Si está en 789 no registrados, cambios de proveedor no son auditados.
+
+RAIZ PROBABLE:
+Migration 048 debía registrar todas, pero object_registry nunca se ejecutó completamente
+
+RECOMENDACION CRÍTICA (EJECUTAR AHORA):
+1. Ejecutar en BD:
+   SELECT COUNT(DISTINCT schema_name + '.' + table_name)
+   FROM nexus.object_index
+2. Si resultado < 550: Ejecutar Mig que registre tablas faltantes
+3. Verificar cada tabla tiene trigger AFTER INSERT/UPDATE/DELETE
+4. Validar: DBCC CHECKDB (para integridad)
+
+---
+
+[FUNC-04] CRITICAL - Event Worker Python sin Redundancia
+======================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: CRITICAL (9/10)
+COMPONENTE: Procesamiento de Eventos (Migration 25)
+
+DESCRIPCION:
+Arquitectura documentada:
+1. sp_dispatch_event() inserta en dome.events_pending
+2. Python event_worker asyncio llee batch cada 30s
+3. sp_process_pending_events() procesa eventos
+4. sp_emit_event_safe() escala eventos críticos
+
+¿Hay 1 UNICO worker Python?
+¿Sin failover?
+¿Sin health check?
+
+IMPACTO EN PRODUCCION (CRÍTICO):
+Escenario: Worker cae a las 14:30
+- Eventos pendientes se acumulan en cola
+- Escalaciones no disparan
+- OEE crítica no se reporta
+- Operador no sabe que máquina está parada
+- Línea sigue sin parar = desperdicio de 4 horas
+
+Impacto financiero: Si 1 hora parada = 5000 EUR de pérdida, 4 horas = 20,000 EUR
+
+RAIZ PROBABLE:
+Architecture no especifica redundancia. Deployment.py solo inicia 1 worker
+
+RECOMENDACION CRÍTICA (ARQUITECTURA):
+1. Diseñar: N workers en paralelo (ej, 3) en Kubernetes/Docker
+2. Health check cada 10s: Si worker.last_heartbeat > 30s = considered DEAD
+3. Auto-restart: systemd/PM2 reinicia worker muerto
+4. Fallback: Si TODOS workers muertos, SQL Server cron job intenta procesar
+5. Alertar: Si queue > 1000 eventos sin procesar = crítica
+
+---
+
+[FUNC-05] EDGE_CASE - Quorum Dual-Key con 1 Solo Admin
+================================================
+TIPO: EDGE_CASE
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Dual-Key Quorum (Blindaje)
+
+DESCRIPCION:
+Memory: "Dual-Key Quorum (2 firmas obligatorias)"
+
+Escenario: Sistema tiene SOLO 1 admin activo (xfontcuberta)
+
+¿Cómo se satisface quorum de 2?
+- ¿Se bloquean operaciones críticas?
+- ¿Requiere 1+1 del mismo admin (INSEGURO)?
+- ¿O hay escalada a upper authority?
+
+IMPACTO EN PRODUCCION:
+Si 1 admin es único:
+- Cambios en reglas escalación quedan bloqueados
+- Emergencias no pueden desactivar cúpulas
+- Actualización permisos bloqueada
+
+RAIZ PROBABLE:
+Quorum diseñado para N≥2 admins. Pero sistema puede iniciar con 1
+
+RECOMENDACION:
+1. Documentar: ¿Requiere 2 admins DISTINTOS?
+2. Si sí: Crear Mig que auto-crea 2 admins default (ej, Admin1, Admin2)
+3. Implementar: Si quorum falla, notificar a RRHH para crear 2do admin
+4. Testing: Caso de uso "1 admin solo"
+
+---
+
+[FUNC-06] MISSING_FEATURE - Heartbeat Temporal sin Especificación
+=========================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: MEDIUM (5/10)
+COMPONENTE: Integridad Temporal
+
+DESCRIPCION:
+Memory: "Integridad Temporal (heartbeat)"
+
+Preguntas sin respuesta:
+- ¿Quién dispara heartbeat? (SQL Job? Python? Trigger?)
+- ¿Cada cuántos segundos?
+- ¿Se registra en tabla?
+- ¿Si heartbeat falla 2x consecutivas?
+- ¿Cúpula se marca como DOWN automático?
+
+IMPACTO EN PRODUCCION:
+Sin heartbeat especificado, no hay detección de cúpulas "muertas"
+
+Ej: Trigger de auditoría en cupula_core falla silenciosamente
+  → Eventos NO se registran
+  → Auditor piensa sistema está bien
+  → Brecha de ~1 hora no auditada
+
+RAIZ PROBABLE:
+"Heartbeat" mencionado pero no implementado específicamente
+
+RECOMENDACION:
+1. Crear stored proc: sp_cupula_heartbeat
+   - Registra timestamp actual en cupula_health_log
+   - Incluye cupula_id, health_status
+2. Crear SQL Job: Ejecuta sp_cupula_heartbeat cada 5 minutos
+3. Crear vista: v_cupula_health
+   - Si last_heartbeat > 10 min = UNHEALTHY
+4. Dashboard: Mostrar cupula health en tiempo real
+
+---
+
+[FUNC-07] SECURITY - Honey Tables Visibles en sys.tables
+========================================================
+TIPO: SECURITY
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Honey Tables (Blindaje)
+
+DESCRIPCION:
+Memory: "Honey Tables (5 cebo + triggers)"
+
+Si atacante ejecuta: SELECT * FROM sys.tables WHERE name LIKE '%fake%'
+o: SELECT * FROM sys.tables WHERE modify_date > GETDATE() - 30d
+
+El atacante verá honey tables en lista de tablas creadas recientemente.
+
+Si honey tables se llaman:
+- fake_users
+- decoy_sales
+- test_orders
+
+Atacante experimentado evitará esas tablas. Trigger no lo detiene porque nunca
+accede a la tabla.
+
+IMPACTO EN PRODUCCION:
+Honey tables pierden efectividad contra atacante sofisticado
+
+RAIZ PROBABLE:
+Honey tables están en sys.tables visibles. Nombradas de forma obvia
+
+RECOMENDACION:
+1. Renombrar honey tables a nombres realistas
+   - fake_users → users_historical_2024
+   - decoy_sales → sales_archived
+   - test_orders → orders_pending_review
+2. Agregar trigger a vistas que MENCIONAN honey tables (causa alarma si referenciadas)
+3. Crear extended property: EXEC sp_addextendedproperty 'is_honey_table', 1
+4. Auditar: Si sys.dm_sql_referencing_entities menciona honey table = ALERTA CRÍTICA
+
+---
+
+[FUNC-08] INCOHERENCIA - Audit Dual sin Sincronización
+====================================================
+TIPO: INCOHERENCIA
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Auditoría DOME
+
+DESCRIPCION:
+Memory menciona:
+- dome_legal.audit_trail (inmutable, para cumplimiento legal)
+- dome_core.cupula_audit_log (live, para operaciones)
+
+Preguntas:
+- ¿Qué datos van a cada uno?
+- ¿Se sincronizan automático?
+- ¿Pueden estar desincronizados?
+- ¿Cuál es "source of truth"?
+
+IMPACTO EN PRODUCCION:
+Si evento se registra en legal pero NO en core (o viceversa):
+- Auditor ve discrepancias
+- Investigaciones forenses confusas
+- Compliance incumplido
+
+RAIZ PROBABLE:
+Split de responsabilidades no documentado
+
+RECOMENDACION:
+1. Documentar split:
+   - dome_legal: Eventos legales (permisos cambiados, usuario eliminado)
+   - dome_core: Eventos operacionales (escalaciones, cambios máquina)
+2. O unificar a 1 sola tabla: dome.event_log con columna [log_type]
+3. Crear sync job: Si registrado en legal pero no en core (5 min delay), alerta
+4. Crear vista v_audit_divergence que muestra desincronizaciones
+
+---
+
+[FUNC-09] CRITICAL - ¿Existe Cúpula específica para RRHH?
+==================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: CRITICAL (10/10)
+COMPONENTE: Protección de Datos RRHH
+
+DESCRIPCION:
+Memory enumera 15 cúpulas:
+- Cúpula Cuántica: 1
+- Paver: 6 (Comercial, Calidad, Producción, Mantenimiento, Administración, Ingeniería)
+- Relem: 3 (Calidad, Producción, Administración)
+- Fontime: 3 (Calidad, Producción, Administración)
+TOTAL: 1 + 6 + 3 + 3 = 13
+
+¿Pero qué cúpula protege RRHH?
+RRHH tiene datos MÁS sensibles:
+- Salarios (GDPR sensible)
+- DNI/NIE (GDPR sensible)
+- Certificaciones ILUO (competitivo)
+- Biometría (GDPR sensible)
+
+¿Está bajo Administración-Paver?
+Si sí: Admin Paver puede ver salarios de Paver RRHH = BREACH segregación
+
+¿Relem RRHH ve datos de Fontime RRHH?
+Si sí: Datos personales cross-company sin barrera = GDPR violación
+
+IMPACTO EN PRODUCCION (CRÍTICO):
+- GDPR violación: Cross-company personal data access
+- Competitive risk: Salarios visibles a personal de otra empresa
+- Seguridad: Biometría puede ser copiada (spoofing)
+
+RAIZ PROBABLE:
+RRHH fue agregado en Mig 27 pero sin cúpula company-specific
+
+RECOMENDACION CRÍTICA (EJECUTAR INMEDIATAMENTE):
+1. Crear 3 nuevas cúpulas:
+   - Cúpula RRHH-Paver (14)
+   - Cúpula RRHH-Relem (15)
+   - Cúpula RRHH-Fontime (16)
+2. Mover tablas rrhh.* a cúpulas específicas con RLS company_id
+3. Crear stored proc: sp_check_rrhh_access que valida company_id match
+4. Migración: Mover 2 cúpulas de deptos a RRHH (total sigue siendo 15+3=18 o rediseñar)
+5. Reexecutar tests de segregación
+
+---
+
+[FUNC-10] MISSING_FEATURE - Sin Protección contra Insider Threat
+========================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Detección de Uso Anómalo
+
+DESCRIPCION:
+User legítimo (ej, Ingeniero) tiene acceso a tabla engineering.dies
+Pero intenta exfiltrar datos:
+  - SELECT COUNT(*) FROM dies → 1000 veces en 1 hora
+  - SELECT SUM(material_cost_eur) FROM dies → extrae costos
+  - SELECT * FROM dies WHERE is_competitor_design=1 → datos competitivos
+
+¿Qué lo detiene?
+
+Memory menciona "Session Anomaly (score >= 70)" pero ¿cómo se calcula?
+¿Hay rate limiting por usuario/tabla/hora?
+
+IMPACTO EN PRODUCCION:
+Exfiltración lenta de datos:
+- 50 SELECTs/hora en tabla sensible
+- Patrón no anómalo para usuario normal
+- Lleva 10 horas extraer 500K rows
+- Nunca se detecta
+
+RAIZ PROBABLE:
+Session Anomaly score no especificado. Rate limits no implementados
+
+RECOMENDACION:
+1. Crear trigger en tablas sensibles (dies, suppliers, pricing):
+   - Contar SELECT por user/table/hour
+   - Si > 50 = bloquea y registra en cupula_audit_log
+2. Implementar rate limit en Python backend:
+   - Cache de requests por user (Redis)
+   - Si >N requests/min a tabla sensible = 429 Too Many Requests
+3. Crear view v_suspicious_selects:
+   - SELECT user_name, table_name, select_count_per_hour, anomaly_score
+   - Filter by anomaly_score > 70
+4. Dashboard: Mostrar usuarios sospechosos
+
+---
+
+[FUNC-11] MISSING_FEATURE - Sin Alertas de Inactividad Usuario
+======================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Lifecycle de Usuarios
+
+DESCRIPCION:
+Memory (Mig 28) cubre fatiga cognitiva pero NO inactividad
+
+User "Maria" fue activa hace 1 año. Desde hace 6 meses: NUNCA se conecta.
+¿Sus credenciales son recicladas?
+¿Se desactiva automático?
+¿Se notifica a RRHH?
+
+O user "Carlos" - último acceso 2025-01-15. Hoy es 2026-04-12.
+Si contraseña de Carlos es comprometida, atacante accede sin detección.
+
+IMPACTO EN PRODUCCION:
+- Credenciales huérfanas = puntos de entrada para atacante
+- Auditor nunca sabe que usuario antiguo fue comprometido
+- Compliance: "Qué usuarios accedieron en último año?" = desordenado
+
+RAIZ PROBABLE:
+No hay stored proc sp_deactivate_inactive_users ni vista v_inactive_users
+
+RECOMENDACION:
+1. Crear vista: v_inactive_users (last_login < NOW - 180 días)
+2. Crear stored proc: sp_deactivate_inactive_users
+   - Marca usuario is_active=0 si inactivo >365 días
+   - Registra en audit_log: "Auto-deactivated due to inactivity"
+   - Notifica RRHH
+3. Crear SQL Job: Ejecuta sp_deactivate_inactive_users mensualmente
+4. Dashboard: Mostrar usuarios inactivos >90 días con aviso
+
+---
+
+[FUNC-12] INCOHERENCIA - Protección Desigual entre Empresas
+==================================================
+TIPO: INCOHERENCIA
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Arquitectura de Cúpulas por Empresa
+
+DESCRIPCION:
+Distribución documentada:
+- Paver:   6 departamentos
+- Relem:   3 departamentos
+- Fontime: 3 departamentos
+
+¿Es deliberado?
+- Si Relem fabrica solo piezas estándar: ¿no necesita Ingeniería?
+- Si Fontime maquila: ¿no necesita Producción propia?
+
+O es cobertura incompleta de diseño arquitectónico?
+
+IMPACTO EN PRODUCCION:
+Si diseño es incompleto:
+- Relem sin cúpula de su área = datos desprotegidos
+- Escenarios críticos de Relem no se escalan
+- Compliance demuestra protección desigual = FAIL audit
+
+RAIZ PROBABLE:
+Arquitectura fue diseñada para Paver (la madre). Relem/Fontime copiadas sin adaptar
+
+RECOMENDACION:
+1. Auditar cada empresa:
+   - ¿Relem tiene ingeniería? ¿Máquinas? ¿Mantenimiento?
+   - ¿Fontime comparte todo con Paver?
+2. Si necesitan más deptos: Actualizar arquitectura
+3. Si es deliberado: Documentar en arquitectura.md por qué
+4. Crear vista: v_cupula_coverage (por empresa, depto, tabla)
+
+---
+
+[FUNC-13] MISSING_FEATURE - Sin Fallback si cae Nivel Intermedio
+=====================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Resiliencia de Cascada
+
+DESCRIPCION:
+Cascada: Usuario → Cúpula Depto → Cúpula Empresa → Cúpula Cuántica → Nexus → BD
+
+Si Cúpula Empresa está DOWN (ej, trigger SQL con error):
+¿Se escala automático a Cúpula Cuántica?
+¿O se bloquea la operación?
+
+IMPACTO EN PRODUCCION:
+Outage de 1 cúpula = paro de empresa entera
+
+Ej: Trigger en cupula_empresa que debe validar budget.
+Trigger falla (error de compilación o timeout)
+→ Operación bloqueada para TODOS los usuarios de esa empresa
+→ Línea de fabricación parada
+→ 1 hora sin producción = 5000 EUR pérdida
+
+RAIZ PROBABLE:
+Cascada es secuencial. Sin fallback documentado
+
+RECOMENDACION:
+1. Documentar fallback logic:
+   - Si cupula_empresa retorna error/timeout (>5s)
+   - Retry 1x
+   - Si sigue fallando: Bypass a cupula_cuantica (menos restrictivo)
+   - Log: "Fallback a Cúpula Cuántica debido a error en Empresa"
+2. Crear stored proc: sp_cupula_check_health
+   - Si cupula health < 50%: marca como DOWN
+3. Implementar circuit breaker: Si cupula falla >3x en 5min, abre circuito
+4. Testing: Simular fallo de cada cúpula nivel
+
+---
+
+[FUNC-14] EDGE_CASE - Sentry Code sin Verificación Continua
+=================================================
+TIPO: EDGE_CASE
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Sentry Code (SHA-256)
+
+DESCRIPCION:
+Memory: "Sentry Code (SHA-256 integridad)"
+
+¿Se ejecuta sp_verify_integrity continuamente?
+¿O solo bajo demanda manual?
+
+Si DBA malicioso modifica tabla a las 23:00:
+- Modificación no detectada hasta que admin ejecuta sp_verify_integrity
+- Si admin no ejecuta hasta 06:00 → 7 horas de divergencia
+- Auditor pregunta: "¿Cuándo se cambió?"
+- Respuesta: "No sabemos exactamente"
+
+IMPACTO EN PRODUCCION:
+Sin verificación continua, ventana de exposición es amplia
+
+RAIZ PROBABLE:
+Sentry Code es feature, pero trigger/job que lo ejecuta no está documentado
+
+RECOMENDACION:
+1. Crear SQL Job: sp_cupula_verify_integrity cada 5 minutos
+2. Registrar timestamp en cupula_health_log
+3. Si detecta cambio no autorizado:
+   - sp_emit_event_safe (urgencia=CRITICAL, escalation=IMMEDIATE)
+4. Implementar versioning: Si tabla cambió, registrar antes/después
+
+---
+
+[FUNC-15] MISSING_FEATURE - Faltan Reglas de Escalación Industriales
+============================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Reglas de Escalación
+
+DESCRIPCION:
+7 reglas documentadas:
+1. OEE < 20% (CRÍTICA)
+2. OEE < 40% (ALTA)
+3. Defects > AQL (MEDIA)
+4. Cost > 30% (MEDIA)
+5. Calibración requerida
+6. Troquel crítico
+7. Quality anomaly
+
+Faltan escenarios industriales reales:
+- Máquina parada > 4 horas sin razón (sin mto programado)
+- Troquel con vida residual < 5% (desgaste extremo)
+- Seguridad: Acceso a área sin EPP válido
+- Ambiental: Temperatura taller > 35°C o < 5°C
+- Supply chain: Proveedor crítico falla entrega > 48h
+- RH: Operador con fatiga > nivel 7 (IFC)
+- Inventario: Stock crítico < 10 unidades para referencia que tarda 20 días
+- Calidad: Tasa de rechazo > 5% en última hora
+
+IMPACTO EN PRODUCCION:
+Sin estas reglas:
+- Máquina parada 5 horas → operador no notificado hasta inspección manual
+- Troquel a punto de romperse → fallo súbito sin warning
+- Operador cansado → calidad degrada sin alerta
+- Proveedor crítico falla → no hay Plan B
+
+RAIZ PROBABLE:
+Inicialmente programadas 7 reglas core. Reglas adicionales no fueron capturadas
+
+RECOMENDACION (MIGRACIÓN NUEVA):
+1. Agregar 8 reglas adicionales (total 15)
+2. Crear tabla dome.escalation_rules con campos:
+   - rule_id, rule_name, trigger_condition, severity, target_role, action_sp
+3. Cada regla ejecuta stored proc específico
+4. Testing: Simular cada regla
+
+---
+
+[FUNC-16] CRITICAL - Migración 172 Permisos Fantasma PENDIENTE
+========================================================
+TIPO: CRITICAL
+SEVERIDAD: CRITICAL (10/10)
+COMPONENTE: DOME Permisos
+
+DESCRIPCION - MUY IMPORTANTE:
+Memory (session_2026_04_10_sidebar_filter_users):
+
+"13 permisos fantasma (commercial.write, engineering.*, knowledge.*,
+quality.*, admin.*, production.write, costing.write, gmao.approve)
+usados en código pero no en dome_iam.permissions"
+
+"PENDIENTE Mig 172 crear los 13 permisos + asignar a ROL46"
+
+ESTO SIGNIFICA:
+- Backend intenta verificar si user tiene engineering.write
+- Busca en dome_iam.permissions table
+- Permiso NO EXISTE en BD
+- Verificación falla
+- User bloqueado O permiso se salta (depende de fallback)
+
+EJEMPLO:
+```python
+# backend/app/api/routes/die.py
+def create_die(...):
+    if not check_permission(user, 'engineering.write'):
+        raise PermissionError()
+    # Inserta troquel
+```
+
+Si engineering.write no existe en dome_iam.permissions:
+- query devuelve 0 resultados
+- check_permission retorna False
+- User bloqueado incluso si debería tener acceso
+- Frontend muestra error confuso
+
+IMPACTO EN PRODUCCION (CRÍTICO):
+- Ingeniería NO PUEDE crear troqueles
+- Comercial NO PUEDE crear ofertas
+- Calidad NO PUEDE registrar inspecciones
+- TODO está roto
+
+DURACION DEL ISSUE:
+Memory indica que esto está PENDIENTE. Si Mig 172 nunca se ejecutó:
+- Sistema lleva X semanas con permisos quebrados
+- Los users usan workarounds
+- O se bloqueó el módulo de ingeniería
+- O se saltó la validación (inseguro)
+
+RAIZ PROBABLE:
+Mig 172 se creó pero NO se ejecutó. Cambios de backend asumieron que existiría
+
+RECOMENDACION CRÍTICA (EJECUTAR AHORA MISMO):
+1. Verificar: ¿Existe dom_iam.permissions en BD?
+   SELECT * FROM dome_iam.permissions WHERE permission_name LIKE '%engineering%'
+2. Si retorna 0 filas: Mig 172 NO fue ejecutada
+3. Crear Mig 172 (si no existe) o ejecutarla (si existe):
+   - INSERT INTO dome_iam.permissions (permission_name, description) VALUES
+     ('commercial.write', 'Crear/editar ofertas comerciales'),
+     ('engineering.read', 'Ver troqueles y planos'),
+     ('engineering.write', 'Crear/editar troqueles'),
+     ('knowledge.read', 'Acceder base de conocimiento'),
+     ('knowledge.write', 'Crear/editar wiki'),
+     ('quality.read', 'Ver inspecciones'),
+     ('quality.write', 'Registrar resultados calidad'),
+     ('admin.read', 'Ver configuración sistema'),
+     ('admin.write', 'Cambiar configuración sistema'),
+     ('production.write', 'Ejecutar órdenes fabricación'),
+     ('costing.write', 'Cambiar costes'),
+     ('gmao.approve', 'Aprobar trabajos mantenimiento'),
+     ('gmao.read', 'Ver GMAO');
+4. Asignar a ROL46 (Rol 5S y Gestión Visual):
+   - INSERT INTO dome_iam.role_permissions (role_id, permission_id)
+5. Reiniciar backend
+6. Verificar en logs: No hay "Permission not found" errors
+7. Test: User con ROL46 puede crear troquel
+
+---
+
+[FUNC-17] MISSING_FEATURE - Usuario en Múltiples Departamentos
+==================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: HIGH (7/10)
+COMPONENTE: Manejo de Identidades Multi-Rol
+
+DESCRIPCION:
+User "Juan Perez" es:
+- Ingeniero (Ingeniería-Paver)
+- Responsable Calidad (Calidad-Paver)
+
+¿Cascada elige qué cúpula?
+- ¿La primera en la lista?
+- ¿Requiere selector manual en login?
+- ¿Se aplican ambas (UNION de permisos)?
+- ¿Se aplica intersección (AND) más restrictivo?
+
+Si cascada aplica solo 1:
+- Juan accede como Ingeniero
+- Ve troqueles (OK)
+- NO ve resultados calidad (PROBLEMA - necesita ambos)
+
+Si cascada aplica UNION:
+- Juan tiene permisos de AMBOS roles
+- Puede cambiar troqueles Y resultados calidad
+- ¿O user elige rol activo?
+
+IMPACTO EN PRODUCCION:
+- Inconsistencia en permisos asignados
+- Users bloqueados en operaciones que debería poder hacer
+- O users con demasiados permisos (insider threat)
+
+RAIZ PROBABLE:
+Cascada asume 1 user = 1 depto. Multi-rol no documentado
+
+RECOMENDACION:
+1. Documentar en stored proc sp_check_permission:
+   - Si user tiene N roles, ¿cómo se aplican?
+2. Implementar 1 de:
+   OPCION A: User elige rol activo en login
+     - Dropdown: "¿Accesar como Ingeniero o Calidad?"
+     - Session guarda role_id actual
+   OPCION B: Aplicar UNION de permisos
+     - User tiene acceso a TODOS los recursos de ambos roles
+     - Auditar qué rol usó (session log)
+   OPCION C: Aplicar AND (más restrictivo)
+     - Solo recursos compartidos entre roles
+3. Testing: Caso multi-rol
+
+---
+
+[FUNC-18] MISSING_FEATURE - Empresa Nueva sin Auto-Cúpula
+==================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: MEDIUM (4/10)
+COMPONENTE: Escalabilidad de Arquitectura
+
+DESCRIPCION:
+Si usuario/admin crea nueva empresa (id=4):
+  INSERT INTO companies (id, name) VALUES (4, 'Empresa Nueva')
+
+¿Se auto-crean:
+- 1 Cúpula Empresa-Nueva?
+- 3 Cúpulas Depto Default (Admin, Producción, Calidad)?
+- Registros en nexus.object_index?
+
+O quedan sin cúpulas hasta que admin manualmente las cree?
+
+IMPACTO EN PRODUCCION:
+Si NO hay auto-creación:
+- Nueva empresa sin protección DOME
+- Datos quedan expuestos
+- Escalaciones no funcionan
+- RLS no filtra
+
+Ej: Empresa4 se crea. Usuarios de Empresa4 ven datos de Empresa3 sin RLS
+
+RAIZ PROBABLE:
+Migration no tiene trigger en tabla companies
+
+RECOMENDACION:
+1. Crear trigger: ON INSERT TO companies
+   - sp_create_cupulas_for_company (company_id)
+2. Stored proc crea:
+   - Cupula Empresa-X
+   - Cupula Admin-X, Produccion-X, Calidad-X
+   - Registra en object_index
+3. Notificar a RRHH: Nueva empresa creada, usuarios deben asignarse deptos
+
+---
+
+[FUNC-19] MISSING_FEATURE - Sin Protocolo de Emergencia Lockdown
+========================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: MEDIUM (5/10)
+COMPONENTE: Seguridad de Emergencia
+
+DESCRIPCION:
+Si se detecta ataque de seguridad activo (ej, SQL injection en wild):
+¿Hay sp_cupula_emergency_lockdown?
+
+Funcionalidad esperada:
+- Requiere quorum de 2 admins
+- Bloquea TODAS las inserciones/updates/deletes
+- Permet solo SELECTs para lectura
+- Registra en dome_legal.escape_log (inmutable)
+- Requiere quorum de 3 para desbloquear
+
+IMPACTO EN PRODUCCION:
+Sin lockdown:
+- Ataque descubierto a las 14:30
+- No hay forma de detener acceso inmediatamente
+- Shutdown manual = administrativo, no seguro
+- Atacante puede seguir haciendo daño 30 min más (hasta manual shutdown)
+
+RAIZ PROBABLE:
+No hay procedimiento de emergencia documentado
+
+RECOMENDACION:
+1. Crear sp_cupula_emergency_lockdown
+   - Valida quorum (2 admins) con voto YES/NO
+   - Si ambos voten YES: ejecuta
+   - INSERT INTO dome_legal.escape_log
+2. Stored proc:
+   - DISABLE todos los triggers AFTER INSERT/UPDATE/DELETE (menos audit)
+   - Crea constraint: ALLOW SELECT only
+   - Registra timestamp start/end
+3. Para desbloquear:
+   - Requiere quorum de 3 admins (más restrictivo)
+   - RRHH debe investigar y autorizar
+4. Testing: Simular ataque y lockdown
+
+---
+
+[FUNC-20] MISSING_FEATURE - Sin Vista de Objetos sin Cúpula
+================================================
+TIPO: MISSING_FEATURE
+SEVERIDAD: MEDIUM (5/10)
+COMPONENTE: Validación de Cobertura
+
+DESCRIPCION:
+¿Existe vista que liste todos los objetos (tablas/vistas/triggers)
+que NO están registrados en nexus.object_index?
+
+Sería:
+  SELECT schema_name, table_name
+  FROM INFORMATION_SCHEMA.TABLES t
+  WHERE NOT EXISTS (
+    SELECT 1 FROM nexus.object_index WHERE table_id = OBJECT_ID(...))
+
+IMPACTO EN PRODUCCION:
+Sin vista, es imposible auditar cobertura. Admin no sabe qué falta
+
+RAIZ PROBABLE:
+Vista no implementada. Cobertura asumida como 100%
+
+RECOMENDACION:
+1. Crear vista: v_uncovered_objects
+2. Usar en dashboard: "Objetos sin protección DOME"
+3. Si retorna > 0: Alerta crítica
+4. Monthly audit: Ejecutar vista, documentar
+
+================================================================================
+RESUMEN EJECUTIVO
+================================================================================
+
+CRITICALES (3):
+1. FUNC-16: Mig 172 permisos fantasma - BLOQUEA FEATURES
+2. FUNC-09: Cúpula RRHH - GDPR VIOLATION
+3. FUNC-04: Event worker sin redundancia - PUNTO ÚNICO FALLO
+
+ALTOS (8):
+5, 10, 12, 13, 14, 15, 17, 19
+
+MEDIOS (8):
+1, 2, 6, 7, 8, 11, 18, 20
+
+================================================================================
+ACCIONES INMEDIATAS
+================================================================================
+
+PRIORITARIAS (Esta semana):
+1. Verificar: SELECT COUNT(*) FROM dome_iam.permissions
+   - Si engineering.write NO existe → Ejecutar Mig 172 HOY
+2. Auditar: Tabla dome.coupulas - ¿Cuántas existen? (¿13, 15, 18?)
+3. Buscar: object_registry size vs 550 tablas
+   - Si gap > 100 → Mig nueva para registrar faltantes
+
+IMPORTANTES (Próxima 2 semanas):
+4. Arquitectura RRHH: ¿Cúpula company-specific? Crear si falta
+5. Event worker redundancia: Documentar o implementar failover
+6. Reglas escalación: Agregar 8 nuevas (total 15)
+
+MEDIAS (Próximo mes):
+7. Heartbeat continuo
+8. Honey tables rename
+9. Multi-role handling
+10. Auto-cupula para empresas nuevas
+
+================================================================================
+OBSERVACIONES GENERALES
+================================================================================
+
+FORTALEZAS:
++ Arquitectura en cascada es coherente (Usuario → Depto → Empresa → Cuántica)
++ 11 blindajes documentados cubre mayoría de vectores
++ RLS + triggers + event-driven = defensa en profundidad
+
+DEBILIDADES:
+- Varias features documentadas pero no implementadas (Mig 172 critical)
+- Object registry subregistrado (posible: 85% de tablas sin supervisión)
+- Event worker es punto único de fallo (sin documentar redundancia)
+- RRHH sin cúpula company-specific (GDPR risk)
+- Faltan 5-8 reglas escalación industriales
+
+RIESGOS PRINCIPALES:
+1. GDPR: Cross-company RRHH access si cúpula no existe
+2. Operacional: Máquina parada sin escalación = línea paro
+3. Data: 446 tablas posiblemente sin auditoria
+4. Compliance: Arquitectura desigual entre empresas (audit fail)
+
+PUNTUACIÓN SISTEMA DOME
+=======================
+Completitud Funcional: 6/10
+- 5 features críticas no completadas
+- 8 features importantes faltantes
+- Cascada funciona pero con gaps
+
+Seguridad: 7/10
+- Blindajes sólidos
+- Pero RRHH desprotegido
+- Insider threat no cubierto
+
+Resiliencia: 4/10
+- Event worker = punto único fallo
+- Sin fallback de cascada
+- Sin heartbeat continuo
+
+CALIFICACION GENERAL: 5.7/10 (DEFICIENTE)
+
+Sistema requiere fixes críticos antes de considerar "production-ready"
+
+================================================================================
+Generado por: Haiku 4.5 (Capa 3 - Testing Funcional)
+Protocolo: 3-Niveles de seguridad (Opus → Sonnet → Haiku)
+Fecha: 2026-04-12
+Duración análisis: ~4 horas de investigación documentada
+================================================================================

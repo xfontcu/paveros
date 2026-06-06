@@ -1,0 +1,148 @@
+ANALISIS FUNCIONAL DOME - CUPULA CUANTICA PAVERBD
+Tester Funcional (Haiku 4.5) - 2026-04-12
+
+HALLAZGOS DE TESTING FUNCIONAL
+================================
+
+FUNC-01 | GAP | MEDIUM
+Titulo: Relem/Fontime sin departamento Mantenimiento
+Descripcion: Paver tiene 6 departamentos (Comercial, Calidad, Produccion, Mantenimiento, Admin, Ingenieria) pero Relem y Fontime solo tienen 3 (Calidad, Produccion, Admin). ¿Falta Mantenimiento en Relem/Fontime por diseño o segregacion incompleta?
+Impacto: Si Relem fabrica componentes mecanizados, ¿quién mantiene sus máquinas? ¿Se delega a Paver? ¿Hay cúpula de Mantenimiento-Relem?
+Recomendacion: Verificar en diagrama cupula si existen 13 cupulas documentadas o son 15. Clarificar roles de mantenimiento cross-empresa.
+
+FUNC-02 | EDGE_CASE | MEDIUM
+Titulo: Ingenieria compartida sin explicacion de cascada
+Descripcion: Memory indica "Ingenieria compartida" solo en Paver. Si Relem/Fontime crean nuevas piezas, ¿quién valida? ¿Comparten cúpula con Paver? ¿O cada una tiene propia?
+Impacto: Cross-company data access a troqueles/productos de ingenieria sin cúpula explícita = posible brecha de segregación.
+Recomendacion: Documentar cascada para casos multi-empresa. ¿User Relem Ingenieria puede ver troquel de Fontime?
+
+FUNC-03 | INCOHERENCIA | HIGH
+Titulo: Object registry subregistrado - 141 vs 587 tablas
+Descripcion: Memory dice "object_registry 141 objetos" pero BD actual tiene 587 tablas + 231 vistas. ¿Solo 141 objetos están bajo supervisión Nexus? ¿Hay tablas sin binding?
+Impacto: Si 446 tablas (587-141) no están registradas, el Nexus NO las supervisa. Posibles cambios no auditados en tablas no críticas pero sensibles (ej: suppliers, components).
+Recomendacion: Ejecutar query: SELECT COUNT(*) FROM nexus.object_index. Si <550, ejecutar migration de registro completo. Luego validar triggers en todas las tablas.
+
+FUNC-04 | CRITICAL | CRITICAL
+Titulo: Event worker Python sin redundancia documentada
+Descripcion: Migration 25 crea sp_dispatch_event + sp_process_pending_events + event worker asyncio (30s/batch-50). ¿Hay 1 solo worker? ¿Sin failover?
+Impacto: Si worker cae = eventos pendientes no se procesan = escalaciones no disparan = OEE crítica no se reporta = calidad cae sin aviso.
+Recomendacion: Documentar arquitectura worker: ¿Hay N workers en paralelo? ¿Health check? ¿Reinicio automático? Si no existe redundancia, crear Mig para sp_worker_health_check + auto-restart job.
+
+FUNC-05 | EDGE_CASE | HIGH
+Titulo: Quorum de 2 firmas con 1 solo admin
+Descripcion: Memory: "Dual-Key Quorum (2 firmas obligatorias)". Si solo hay 1 admin activo en sistema, ¿cómo se satisface?
+Impacto: Operaciones críticas quedan bloqueadas (ej: cambio de regla de escalación). ¿Hay bypass? ¿O se permite 1+1 del mismo admin (NO seguro)?
+Recomendacion: Verificar trigger en dome_core que aplica quorum. ¿Hay sp_require_dual_signature? Si requiere 2 users distintos, hay gap con <2 admins.
+
+FUNC-06 | MISSING_FEATURE | MEDIUM
+Titulo: Heartbeat temporal sin especificacion
+Descripcion: Memory: "Integridad Temporal (heartbeat)". ¿Quién dispara? ¿Job SQL Server c/5min? ¿Python? ¿Cada cuánto? ¿Si falla 2x=bloquea?
+Impacto: Sin heartbeat especificado, no hay validación de salud real. Cúpulas pueden estar "muertas" sin saberlo.
+Recomendacion: Crear sp_cupula_heartbeat con timestamp, registrar en cupula_health_log, si lag >10min = alerta crítica.
+
+FUNC-07 | SECURITY | MEDIUM
+Titulo: Honey tables visibles en sys.tables
+Descripcion: Memory: "Honey Tables (5 cebo + triggers)". Atacante con SELECT sys.tables verá tablas honey. ¿Están nombradas de forma obvia? ¿O camufladas?
+Impacto: Atacante experimentado evitará las honey tables. Si se llaman 'fake_users', 'decoy_sales', es evidente. Trigger no evita la evasión si atacante NO toca la tabla.
+Recomendacion: Renombrar honey tables a nombres realistas (ej: users_archived, old_sales_2024). Luego agregar trigger a vistas que las mencionan.
+
+FUNC-08 | INCOHERENCIA | MEDIUM
+Titulo: Audit dual sin sincronizacion especificada
+Descripcion: Memory: "dome_legal.audit_trail y dome_core.cupula_audit_log". ¿Ambos registran lo mismo? ¿Qué diferencia? ¿Se sincronizan?
+Impacto: Eventos críticos podrían registrarse en 1 pero no en otro. Auditor ve versiones contradictorias.
+Recomendacion: Documentar split de responsabilidad: ej, legal=inmutable (Escrow), core=live. O unificar a 1 sola tabla con scope column.
+
+FUNC-09 | CRITICAL | CRITICAL
+Titulo: ¿Existe cúpula específica para RRHH?
+Descripcion: Memory enumera 15 cúpulas pero NO menciona Cúpula RRHH. RRHH tiene datos MÁS sensibles (salarios, DNI, certificaciones). ¿Qué cúpula los protege? ¿Administración-Paver?
+Impacto: Si RRHH está bajo Administración, un admin de Paver puede ver salarios. Segregación incompleta. Relem RRHH ve datos de Paver RRHH sin barrier.
+Recomendacion: Crear Cúpula RRHH adicional (company-specific): Cúpula RRHH-Paver, Cúpula RRHH-Relem, Cúpula RRHH-Fontime. O crear view con RLS por company_id.
+
+FUNC-10 | MISSING_FEATURE | HIGH
+Titulo: Sin protección contra insider threat
+Descripcion: User legítimo con acceso a salarios intenta: SELECT salarios, COUNT(*), SUM(). ¿Qué lo detiene?
+Impacto: Session Anomaly "score >= 70" pero ¿qué triggers si user hace SELECT de N mil rows? Sin rate limit = exfiltración lenta de datos.
+Recomendacion: Crear trigger en vistas sensibles (salary, DNI, etc) que cuenta SELECTs/min por user. Si >50 = bloquea. Log a cupula_audit_log.
+
+FUNC-11 | MISSING_FEATURE | MEDIUM
+Titulo: Sin alertas de inactividad usuario
+Descripcion: Memory (mig 28) cubre fatiga cognitiva pero NO inactividad. User activo hace 1 año, luego inactivo 6 meses. ¿Se detiene automáticamente?
+Impacto: Credenciales comprometidas de usuario antiguo = atacante accede meses sin detección.
+Recomendacion: Crear vista v_inactive_users (last_login < NOW-180d). Dashboard para RRHH. Auto-disable si inactivo >365d (con notificación).
+
+FUNC-12 | INCOHERENCIA | MEDIUM
+Titulo: Protección desigual entre empresas
+Descripcion: Paver=6 deptos, Relem=3, Fontime=3. ¿Diseño deliberado o cobertura incompleta? ¿Las reglas de escalación aplican igual?
+Impacto: Si Relem fabrica pero SIN cúpula de Mantenimiento, escenarios críticos no están cubiertos.
+Recomendacion: Hacer audit de cada empresa. ¿Todas necesitan todos los 6 deptos? Si sí, actualizar arquitectura. Si no, documentar por qué.
+
+FUNC-13 | MISSING_FEATURE | HIGH
+Titulo: Sin fallback si cae nivel intermedio de cascada
+Descripcion: Si Cúpula Empresa está down, ¿se escala automático a Cúpula Cuántica? ¿O se bloquea todo?
+Impacto: Outage de 1 cúpula = paro de toda la empresa.
+Recomendacion: Documentar: Si cupula_empresa.health_check = DOWN, bypass a cupula_cuantica con logging. Crear stored proc sp_cupula_failover.
+
+FUNC-14 | EDGE_CASE | MEDIUM
+Titulo: Sentry Code (SHA-256) verifica ad-hoc, no tiempo real
+Descripcion: Memory: "Sentry Code (SHA-256 integridad)". ¿Se ejecuta sp_verify_integrity c/5min? ¿O solo bajo request?
+Impacto: DBA malicioso modifica tabla a las 23:00, se detecta a las 06:00 = 7h de divergencia no auditada.
+Recomendacion: Crear job SQL Server sp_cupula_verify_integrity cada 5min. Registrar timestamp de verificación. Si detecta cambio, dispara sp_emit_event_safe urgencia=CRITICAL.
+
+FUNC-15 | MISSING_FEATURE | HIGH
+Titulo: Faltan reglas de escalación para escenarios industriales reales
+Descripcion: 7 reglas actuales: OEE<20%, OEE<40%, defects>AQL, cost>30%, calibración, troquel, quality_anomaly. Falta: máquina parada >4h, troquel vida <5%, seguridad (EPP), ambiente (temp), supply chain (proveedor falla).
+Impacto: Alarmas críticas no disparan. Operador no es notificado hasta que fallo es evidente.
+Recomendacion: Agregar 5-8 reglas más. Migración nueva con 12 reglas totales (mig escala++).
+
+FUNC-16 | CRITICAL | CRITICAL
+Titulo: Mig 172 permisos fantasma PENDIENTE
+Descripcion: Memory (session_2026_04_10_sidebar_filter_users): "13 permisos fantasma (commercial.write, engineering.*, knowledge.*, quality.*, admin.*, production.write, costing.write, gmao.approve) usados en código pero NO en dome_iam.permissions. PENDIENTE Mig 172".
+Impacto: CRÍTICO. Si Mig 172 NO se ejecutó, 13 permisos están quebrados en backend. Código intenta verificar si user tiene engineering.write pero permiso no existe en BD. Validación falla = user bloqueado o permiso se salta.
+Recomendacion: EJECUTAR AHORA Mig 172. Crear 13 permisos en dome_iam.permissions. Asignar a ROL46. Reiniciar backend. Verificar que no hay errores en logs.
+
+FUNC-17 | MISSING_FEATURE | HIGH
+Titulo: Usuario en 2+ departamentos sin manejo explícito
+Descripcion: User "Juan" es Ingeniero + Responsable Calidad en Paver. Cascada toma qué cúpula? ¿Primera en lista? ¿Requiere selector? ¿Permisos se INTERSECTAN o UNION?
+Impacto: Si INTERSECTA (AND lógico) = permisos muy restrictivos. Si UNION = demasiado permisivos. Ambas rutas pueden ser inseguras.
+Recomendacion: Documentar lógica en sp_check_permission. Ej: Si user tiene múltiples deptos, usar OR de cúpulas. Registrar en log.cupula_context cuál se eligió.
+
+FUNC-18 | MISSING_FEATURE | MEDIUM
+Titulo: Empresa nueva (4ª) no crea automáticamente cúpulas
+Descripcion: Si usuario crea INSERT INTO companies (id=4, name='Empresa4'), ¿se auto-crean Cúpula Empresa-4 + 3 depto default?
+Impacto: Nueva empresa sin cúpulas = sin protección. Datos quedan expuestos hasta que admin cree cúpulas manualmente.
+Recomendacion: Crear trigger en tabla companies: ON INSERT -> sp_create_cupulas_for_company (id). Auto-crea 3 cúpulas default + registra en object_index.
+
+FUNC-19 | MISSING_FEATURE | MEDIUM
+Titulo: Sin protocolo de desactivación de emergencia BD
+Descripcion: Si se detecta ataque de seguridad en vivo, ¿hay sp_emergency_lockdown? ¿Requiere quorum? ¿Logs inmutables?
+Impacto: Ataque descubierto a las 14:30 pero no hay forma de detener acceso rápidamente. Manual shutdown = operacional, no seguro.
+Recomendacion: Crear sp_cupula_emergency_lockdown: requiere quorum de 2 admins. Bloquea TODAS las inserciones/updates/deletes. Log inmutable en dome_legal.escape_log. Requiere quorum de 3 para desbloquear.
+
+RESUMEN EJECUTIVO
+=================
+
+CRITICALES (4):
+- FUNC-04: Event worker sin redundancia
+- FUNC-09: ¿Cúpula RRHH existe?
+- FUNC-16: Mig 172 permisos fantasma pendiente
+- FUNC-03: 446 tablas posiblemente no registradas en Nexus
+
+ALTOS (8):
+- FUNC-05, 10, 12, 13, 14, 15, 17, 18, 19
+
+MEDIOS (8):
+- FUNC-01, 02, 06, 07, 08, 11
+
+PROBABILIDAD DE OCURRENCIA
+===========================
+- FUNC-04: HIGH (worker siempre puede fallar)
+- FUNC-09: HIGH (datos RRHH MÁS sensibles)
+- FUNC-16: CERTAIN (documentado como pendiente)
+- FUNC-03: MEDIUM (depende si object_registry se mantuvo)
+
+RECOMENDACIÓN PRIORITARIA
+==========================
+1. Ejecutar AHORA: Mig 172 (FUNC-16)
+2. Validar: SELECT COUNT(*) FROM nexus.object_index (FUNC-03)
+3. Auditar: Arquitectura RRHH (FUNC-09)
+4. Documentar: Event worker redundancia (FUNC-04)
