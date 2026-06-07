@@ -29,6 +29,7 @@ const PasswordlessLogin = lazy(() => import('./pages/PasswordlessLogin'))
 const Portal = lazy(() => import('./pages/Portal'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const DataExplorer = lazy(() => import('./pages/DataExplorer'))
+const PreAudit = lazy(() => import('./pages/PreAudit'))
 const DashboardRouter = lazy(() => import('./pages/DashboardRouter'))
 const RrhhOperatorProfile = lazy(() => import('./pages/RrhhOperatorProfile'))
 const StaffProfile = lazy(() => import('./pages/StaffProfile'))
@@ -486,6 +487,7 @@ function AppContent() {
         <Route path="/portal" element={<RequireAuth minLevel={1}><Portal /></RequireAuth>} />
         <Route path="/dashboard" element={<RequireAuth minLevel={1}><Dashboard /></RequireAuth>} />
         <Route path="/datos" element={<RequireAuth minLevel={5}><DataExplorer /></RequireAuth>} />
+        <Route path="/pre-auditoria" element={<RequireAuth minLevel={5}><PreAudit /></RequireAuth>} />
         <Route path="/biometric-verify" element={<RequireAuth minLevel={1}><BiometricVerify /></RequireAuth>} />
         <Route path="/dies" element={<RequireAuth minLevel={2}><DieList /></RequireAuth>} />
         <Route path="/dies/:id" element={<RequireAuth minLevel={2}><DieDetail /></RequireAuth>} />

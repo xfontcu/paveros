@@ -410,6 +410,7 @@ const navGroups: NavGroup[] = [
         minLevel: 2,
         items: [
           { to: '/compliance', icon: ShieldCheck, labelKey: 'nav.compliance', minLevel: 3 },
+          { to: '/pre-auditoria', icon: ShieldCheck, labelKey: 'nav.preAudit', minLevel: 5 },
           { to: '/audit-portal', icon: ClipboardList, labelKey: 'nav.auditPortal', minLevel: 2 },
           { to: '/sustainability', icon: Leaf, labelKey: 'nav.sustainability', minLevel: 2 },
           { to: '/esg', icon: Leaf, labelKey: 'nav.esg', minLevel: 2 },

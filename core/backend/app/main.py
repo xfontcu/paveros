@@ -149,6 +149,7 @@ from app.api.routes import (
     rdi,
     him,
     audit_portal,
+    preaudit,
     suggestions,
     notifications,
     sage,
@@ -909,6 +910,7 @@ app.include_router(ai_dashboard.router, prefix=f"{settings.API_PREFIX}/ai", tags
 app.include_router(rdi.router, prefix=f"{settings.API_PREFIX}/rdi", tags=["I+D+i Investigación"])
 app.include_router(him.router, prefix=f"{settings.API_PREFIX}/him", tags=["HIM Intervenciones Matricería"])
 app.include_router(audit_portal.router, prefix=f"{settings.API_PREFIX}/audit-portal", tags=["Portal de Auditorias"])
+app.include_router(preaudit.router, prefix=f"{settings.API_PREFIX}/preaudit", tags=["Pre-Auditoria"])
 app.include_router(suggestions.router, prefix=f"{settings.API_PREFIX}/suggestions", tags=["Buzon de Sugerencias"])
 app.include_router(notifications.router, prefix=settings.API_PREFIX, tags=["Notificaciones In-App"])
 app.include_router(sage.router, prefix=f"{settings.API_PREFIX}/sage", tags=["Sage ERP Integration"])
