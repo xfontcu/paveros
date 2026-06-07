@@ -14,6 +14,7 @@ import { useState, useEffect, lazy, Suspense } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { clsx } from 'clsx'
 import { useTranslation } from 'react-i18next'
+import { Tooltip } from 'antd'
 import { useAuth } from '../contexts/AuthContext'
 import { useApp } from '../contexts/AppContext'
 import { changeLanguage } from '../i18n'
@@ -677,35 +678,58 @@ export default function MainLayout() {
               prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
             )
 
-            const renderNavItem = (item: NavItem, indent: number) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setSidebarOpen(false)}
-                title={sidebarCollapsed ? t(item.labelKey) : undefined}
-                data-tour={`nav-${item.to.replace(/\//g, '-').replace(/^-/, '')}`}
-                {...(item.to === '/work-orders' ? { 'data-tutorial': 'sidebar-ots' } : {})}
-                className={({ isActive }) => clsx(
-                  'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-colors text-[12px]',
-                  isActive
-                    ? 'bg-paver-gold/15 text-paver-gold font-semibold'
-                    : 'text-gray-500 dark:text-gray-400 hover:bg-white/5 hover:text-gray-200',
-                  sidebarCollapsed && 'justify-center px-0',
-                  !sidebarCollapsed && (indent === 1 ? 'pl-5' : 'pl-8')
-                )}
-              >
-                <item.icon size={15} className="flex-shrink-0" />
-                {!sidebarCollapsed && (
-                  <EditableLabel
-                    entityType="sidebar.item"
-                    fieldKey={item.labelKey}
-                    fallback={t(item.labelKey)}
-                    className="truncate"
-                  />
-                )}
-              </NavLink>
-            )
+            const renderNavItem = (item: NavItem, indent: number) => {
+              // Tooltip ("ayuda del raton"): clave tip.<suffix> derivada del labelKey.
+              // Si aun no hay texto traducido, degrada con elegancia (sin tooltip rico).
+              const tipKey = item.labelKey.startsWith('nav.') ? 'tip.' + item.labelKey.slice(4) : null
+              const tipText = tipKey ? t(tipKey) : ''
+              const hasTip = !!tipKey && tipText !== tipKey
+              const link = (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => setSidebarOpen(false)}
+                  title={sidebarCollapsed && !hasTip ? t(item.labelKey) : undefined}
+                  data-tour={`nav-${item.to.replace(/\//g, '-').replace(/^-/, '')}`}
+                  {...(item.to === '/work-orders' ? { 'data-tutorial': 'sidebar-ots' } : {})}
+                  className={({ isActive }) => clsx(
+                    'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg transition-colors text-[12px]',
+                    isActive
+                      ? 'bg-paver-gold/15 text-paver-gold font-semibold'
+                      : 'text-gray-500 dark:text-gray-400 hover:bg-white/5 hover:text-gray-200',
+                    sidebarCollapsed && 'justify-center px-0',
+                    !sidebarCollapsed && (indent === 1 ? 'pl-5' : 'pl-8')
+                  )}
+                >
+                  <item.icon size={15} className="flex-shrink-0" />
+                  {!sidebarCollapsed && (
+                    <EditableLabel
+                      entityType="sidebar.item"
+                      fieldKey={item.labelKey}
+                      fallback={t(item.labelKey)}
+                      className="truncate"
+                    />
+                  )}
+                </NavLink>
+              )
+              if (!hasTip) return link
+              return (
+                <Tooltip
+                  key={item.to}
+                  placement="right"
+                  mouseEnterDelay={0.45}
+                  title={(
+                    <div style={{ maxWidth: 260 }}>
+                      <div style={{ fontWeight: 600, marginBottom: 2 }}>{t(item.labelKey)}</div>
+                      <div style={{ fontSize: 12, opacity: 0.85 }}>{tipText}</div>
+                    </div>
+                  )}
+                >
+                  {link}
+                </Tooltip>
+              )
+            }
 
             return (
               <div key={group.titleKey} className="mb-0.5">
