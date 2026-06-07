@@ -18,6 +18,7 @@ import {
 import { FILE_ACCEPT, formatFileSize, moduleLabels } from './AiPanel/types'
 import MessageBubble from './AiPanel/MessageBubble'
 import useAiChat from './AiPanel/useAiChat'
+import PreAuditCard from './AiPanel/PreAuditCard'
 
 export default function AiPanel() {
   const { aiPanelOpen, setAiPanelOpen } = useApp()
@@ -51,6 +52,7 @@ export default function AiPanel() {
     { label: 'Stock bajo componentes', query: '¿Qué componentes tienen stock bajo mínimo?' },
     { label: 'Tutorial: Visión general', query: 'Quiero aprender qué módulos tiene PaverBD' },
     { label: 'Esquema: engineering.dies', query: '¿Qué campos tiene engineering.dies?' },
+    { label: '¿Listos para auditoría?', query: '¿Cómo vamos de preparación para auditoría? Muestra el cumplimiento declarado vs real por norma desde compliance.v_preaudit_real (standard_code, declared_pct, real_pct) donde checks_total > 0' },
   ] : [
     { label: 'Resumen general', query: 'Dame un resumen del estado actual del sistema' },
     { label: 'Alertas activas', query: '¿Hay alertas o problemas que requieran atención?' },
@@ -142,6 +144,9 @@ export default function AiPanel() {
           </button>
         </div>
       </div>
+
+      {/* Preparacion auditoria (compacta, solo L5+) */}
+      <PreAuditCard />
 
       {/* Messages area */}
       <div className="flex-1 overflow-y-auto px-3 py-2.5 space-y-2.5 bg-gray-50/50">

@@ -1430,6 +1430,21 @@ class NL2SQLService:
                 "8D (quality.problem_reports_8d): problem_description, root_cause, status. "
                 "quality.corrective_actions: action_type, responsible, due_date, status"
             )
+        if any(w in q for w in ['auditoria', 'auditoría', 'preauditoria', 'pre-auditoria', 'pre-auditoría',
+                                'cumplimiento', 'compliance', 'iatf', 'iso 9001', 'iso 14001', 'iso 27001',
+                                'norma', 'certificacion', 'certificación', 'preparados', 'listos para']):
+            context_parts.append(
+                "PRE-AUDITORIA / CUMPLIMIENTO (declarado vs evidencia REAL viva, motor V754):\n"
+                "- compliance.v_preaudit_real: una fila por norma. Columnas: standard_code, standard_name, "
+                "declared_pct (cumplimiento DECLARADO en la matriz), real_pct (cumplimiento REAL demostrable con "
+                "evidencia viva is_demo_data=0), checks_total, checks_pass, checks_gap, checks_error, "
+                "certificate_number, next_certification_date. Filtra WHERE checks_total>0 para las normas con verificacion automatica.\n"
+                "- compliance.v_preaudit_detail: una fila por clausula comprobada. Columnas: standard_code, clause_reference, "
+                "rule_description, last_status (PASS/GAP/ERROR), last_violations, data_source (de donde sale la evidencia), "
+                "help_suggestion (como cerrar el hueco).\n"
+                "NOTA: real_pct=0 significa que aun no hay evidencia real cargada (todo es demo), NO que la norma este mal modelada. "
+                "Para '¿listos para X?' compara declared_pct vs real_pct de esa norma y enumera las clausulas en GAP."
+            )
         if any(w in q for w in ['ppap', 'msa', 'homologacion', 'capabilidad']):
             context_parts.append(
                 "PPAP (quality.ppap_submissions): level, status, customer_id, die_id. "
