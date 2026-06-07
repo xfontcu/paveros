@@ -177,6 +177,20 @@ class TestApplySessionContextLegacy:
         pairs = dict(_executed_session_keys(cur))
         assert pairs["see_demo_data"] == "true"
 
+    def test_see_demo_false_for_real_user_in_real_mode(self):
+        """V752 (2026-06-07): Xavier real (is_demo_data=False) + REAL -> see_demo_data='false'.
+        'REAL' es el modo de produccion del endpoint update_system_state; debe ocultar
+        datos demo igual que 'NORMAL' (naming alineado: ambos = produccion)."""
+        set_dome_session_context(
+            user_id="u", company_id="c", security_level=7,
+            user_is_demo_data=False, system_mode="REAL",
+        )
+        conn, cur = _make_mock_conn()
+        _apply_session_context(conn)
+
+        pairs = dict(_executed_session_keys(cur))
+        assert pairs["see_demo_data"] == "false"
+
 
 # ── V703 fix: user_security_level alias ─────────────────────────────────────
 
