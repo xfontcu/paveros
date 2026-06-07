@@ -171,7 +171,9 @@ def _apply_session_context(conn: pyodbc.Connection) -> None:
         # (sandbox / debug context — visible todo hasta middleware setea correcto).
         user_is_demo = ctx.get("user_is_demo_data", True)
         system_mode = ctx.get("system_mode", "IMPLEMENTACION")
-        see_demo = "false" if (user_is_demo is False and system_mode == "NORMAL") else "true"
+        # 2026-06-07: 'REAL' es el modo de producción del endpoint; 'NORMAL' es legacy.
+        # Ambos = producción → usuarios reales NO ven datos demo (see_demo=false).
+        see_demo = "false" if (user_is_demo is False and system_mode in ("NORMAL", "REAL")) else "true"
         cur.execute(
             "EXEC sp_set_session_context @key=N'see_demo_data', @value=?",
             [see_demo],

@@ -50,7 +50,8 @@ def _enforcement_mode() -> str:
     if explicit in ("strict", "permissive"):
         return explicit
     system_mode = os.environ.get("SYSTEM_MODE", "").lower().strip()
-    return "strict" if system_mode == "normal" else "permissive"
+    # 2026-06-07: producción = 'normal' (legacy) o 'real' (valor del endpoint) → strict.
+    return "strict" if system_mode in ("normal", "real") else "permissive"
 
 
 def encode_token(token_bytes: bytes) -> str:
