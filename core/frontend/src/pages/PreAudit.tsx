@@ -29,7 +29,8 @@ interface StandardRow {
   last_run_at: string | null
 }
 
-const API_BASE = '/api/v1/preaudit'
+const API_BASE = '/preaudit'  // httpClient ya prefija /api/v1
+const REPORT_URL = '/api/v1/preaudit/report'  // window.open: URL absoluta del navegador
 
 function pct(v: number | null): string {
   return v == null ? 'n/d' : `${Number(v).toFixed(1)}%`
@@ -84,7 +85,7 @@ export default function PreAudit() {
   }, [load])
 
   const openReport = (std?: string) => {
-    window.open(std ? `${API_BASE}/report?standard=${encodeURIComponent(std)}` : `${API_BASE}/report`, '_blank')
+    window.open(std ? `${REPORT_URL}?standard=${encodeURIComponent(std)}` : REPORT_URL, '_blank')
   }
 
   const withChecks = rows.filter(r => (r.checks_total || 0) > 0)
