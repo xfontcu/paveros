@@ -121,9 +121,10 @@ def update_system_state(
 ):
     """Cambia el modo del sistema. Solo security_level >= 5 (Soberano/Admin).
 
-    Modos validos: IMPLEMENTACION, SIMULACION, REAL
+    Modos validos: IMPLEMENTACION, REAL. (2026-06-07: SIMULACION NO es un state_mode;
+    es la herramienta de escenarios what-if dentro de REAL — ver simulations.py.)
     """
-    valid_modes = ("IMPLEMENTACION", "SIMULACION", "REAL")
+    valid_modes = ("IMPLEMENTACION", "REAL")
     if data.state_mode not in valid_modes:
         raise HTTPException(
             status_code=400,
