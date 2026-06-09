@@ -297,11 +297,20 @@ def list_companies(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Lista empresas activas (para selectores)."""
-    rls_sql, rls_params = rls_company_filter(current_user)
+    """Lista empresas activas (para selectores).
+
+    NOTA (2026-06-08): box00_adn.companies tiene PK `id` (NO `company_id`).
+    El filtro RLS estandar inyecta `company_id = ?`, inexistente aqui; se aplica
+    el filtro sobre la columna real `id`."""
+    from app.api.dependencies import SecurityLevel
+    level = current_user.get("security_level", 0)
+    if level >= SecurityLevel.SOVEREIGN:
+        return db.execute_query(
+            "SELECT id AS company_id, name FROM box00_adn.companies WHERE is_active = 1 ORDER BY name"
+        )
     return db.execute_query(
-        f"SELECT company_id, name FROM box00_adn.companies WHERE is_active = 1 AND {rls_sql} ORDER BY name",
-        rls_params or None
+        "SELECT id AS company_id, name FROM box00_adn.companies WHERE is_active = 1 AND id = ? ORDER BY name",
+        [current_user["company_id"]],
     )
 
 

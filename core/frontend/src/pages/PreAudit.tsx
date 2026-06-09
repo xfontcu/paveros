@@ -10,7 +10,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import {
-  ShieldCheck, FileText, RefreshCw, Play, Loader2, AlertTriangle, CheckCircle2, XCircle,
+  ShieldCheck, FileText, RefreshCw, Play, Loader2, AlertTriangle, CheckCircle2,
 } from 'lucide-react'
 import { api } from '../api/common/httpClient'
 
@@ -37,11 +37,19 @@ function pct(v: number | null): string {
 }
 
 function Certifiable({ real }: { real: number | null }) {
-  const ok = real != null && real >= 80
+  // Directriz Director 2026-06-08: lo vacio NO es error, es "pendiente / falta informacion".
+  if (real == null || real === 0) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+        <AlertTriangle size={12} /> Pendiente · falta evidencia
+      </span>
+    )
+  }
+  const ok = real >= 80
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${ok ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-      {ok ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
-      {ok ? 'Certificable' : 'No certificable'}
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${ok ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+      {ok ? <CheckCircle2 size={12} /> : <AlertTriangle size={12} />}
+      {ok ? 'Certificable' : 'En progreso'}
     </span>
   )
 }
@@ -142,9 +150,9 @@ export default function PreAudit() {
             <div className="text-xs uppercase tracking-wide text-blue-500">Promedio declarado (estructura)</div>
             <div className="text-3xl font-bold text-blue-700">{avgDecl.toFixed(1)}%</div>
           </div>
-          <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-            <div className="text-xs uppercase tracking-wide text-red-500">Promedio REAL (evidencia viva)</div>
-            <div className="text-3xl font-bold text-red-700">{avgReal.toFixed(1)}%</div>
+          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4">
+            <div className="text-xs uppercase tracking-wide text-amber-600">Evidencia REAL completada · resto pendiente</div>
+            <div className="text-3xl font-bold text-amber-700">{avgReal.toFixed(1)}%</div>
           </div>
         </div>
       )}

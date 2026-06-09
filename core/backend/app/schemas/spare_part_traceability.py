@@ -21,6 +21,10 @@ class SparePartLotTraceCreate(BaseModel):
 
     spare_part_id: UUID = Field(..., description="FK maintenance.spare_part_inventory.id")
     customer_id: Optional[UUID] = Field(None, description="FK commercial.customers.id (opcional)")
+    material_lot_id: Optional[UUID] = Field(
+        None,
+        description="FK opcional engineering.raw_material_lots.id (V759, trazabilidad §8.5.2 IATF)",
+    )
     production_lot: str = Field(
         ...,
         min_length=1,
@@ -76,6 +80,7 @@ class SparePartLotTraceResponse(BaseModel):
     lot_trace_id: UUID
     spare_part_id: UUID
     customer_id: Optional[UUID] = None
+    material_lot_id: Optional[UUID] = None
     production_lot: str
     customer_po_number: Optional[str] = None
     quantity_shipped: int

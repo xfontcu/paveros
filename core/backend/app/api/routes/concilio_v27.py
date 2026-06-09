@@ -767,13 +767,9 @@ async def list_knowledge_transfers(
     where_clause = " AND ".join(conditions)
     query = """
         SELECT TOP(?) kt.id, kt.mentor_id, kt.mentee_id, kt.domain,
-               kt.topic, kt.session_date, kt.duration_minutes, kt.notes,
-               kt.knowledge_area, kt.skill_level, kt.company_id, kt.created_at,
-               mentor.display_name as mentor_name,
-               mentee.display_name as mentee_name
+               kt.topic, kt.session_date, kt.duration_min, kt.content_summary,
+               kt.key_insights, kt.status, kt.company_id, kt.created_at
         FROM rrhh.knowledge_transfer_sessions kt
-        LEFT JOIN dome_iam.users mentor ON kt.mentor_id = mentor.id
-        LEFT JOIN dome_iam.users mentee ON kt.mentee_id = mentee.id
         WHERE """ + where_clause + """
         ORDER BY kt.session_date DESC
     """
@@ -916,11 +912,9 @@ async def list_lessons_learned(
     where_clause = " AND ".join(conditions)
     query = """
         SELECT TOP(?) ll.id, ll.title, ll.category, ll.source_type,
-               ll.status, ll.description, ll.keywords, ll.impact_area,
-               ll.implementation_notes, ll.author_id, ll.created_at,
-               ll.is_active, u.display_name as author_name
+               ll.status, ll.problem_desc, ll.solution, ll.recommendation,
+               ll.impact_level, ll.keywords, ll.author_id, ll.created_at, ll.is_active
         FROM rdi.lessons_learned ll
-        LEFT JOIN dome_iam.users u ON ll.author_id = u.id
         WHERE """ + where_clause + """
         ORDER BY ll.created_at DESC
     """

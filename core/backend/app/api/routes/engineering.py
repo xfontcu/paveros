@@ -48,7 +48,7 @@ async def list_ecos(
     rls_sql, rls_params = rls_company_filter(current_user, "")
     base = """SELECT id, eco_number, title, change_type, priority,
                      status, requested_by, approved_by,
-                     created_at, approved_at, implemented_at
+                     created_at, approved_at, actual_completion_date
               FROM engineering.change_orders
               WHERE is_active = 1 AND """ + rls_sql
     params = list(rls_params)

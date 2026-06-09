@@ -333,7 +333,7 @@ async def list_inspections(
         SELECT v.id, v.inspection_uuid, v.inspection_type, v.verdict,
                v.confidence, v.summary, v.image_filename,
                v.die_id, v.manufacturing_order_id,
-               st.full_name AS inspector_name,
+               (st.first_name + ' ' + st.last_name) AS inspector_name,
                FORMAT(v.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM quality.vision_inspections v
         LEFT JOIN box00_adn.staff st ON st.id = v.staff_id
@@ -364,7 +364,7 @@ async def get_inspection(
                v.defects_json, v.summary, v.recommendations_json,
                v.die_id, v.manufacturing_order_id,
                v.raw_response, v.error_detail,
-               st.full_name AS inspector_name,
+               (st.first_name + ' ' + st.last_name) AS inspector_name,
                FORMAT(v.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM quality.vision_inspections v
         LEFT JOIN box00_adn.staff st ON st.id = v.staff_id

@@ -90,9 +90,9 @@ async def list_inventory(
     if search:
         q += " AND (fgi.lot_code LIKE ? OR p.name LIKE ?)"
         params.extend([f"%{search}%", f"%{search}%"])
-    q += " ORDER BY fgi.received_at DESC"
     q += f" AND {rls_sql}"
     params.extend(rls_params)
+    q += " ORDER BY fgi.received_at DESC"
     rows = db.execute_query(q, params)
     return {"items": rows or [], "total": len(rows or [])}
 
@@ -208,9 +208,9 @@ async def list_picking_orders(
     if status:
         q += " AND po.status = ?"
         params.append(status)
-    q += " ORDER BY po.created_at DESC"
     q += f" AND {rls_sql}"
     params.extend(rls_params)
+    q += " ORDER BY po.created_at DESC"
     rows = db.execute_query(q, params)
     return {"items": rows or [], "total": len(rows or [])}
 
@@ -363,18 +363,19 @@ async def warehouse_dashboard(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     """Warehouse KPIs."""
+    # RLS: company_id filter — injected into each subquery's WHERE (no outer FROM here)
+    rls_sql, rls_params = rls_company_filter(user, "")
+    inv_filter = f" AND {rls_sql}"
     sql_warehouse_dashboard = (
         "SELECT"
-        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS items_available,"
-        " (SELECT SUM(quantity) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible') AS qty_available,"
-        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'reservado') AS items_reserved,"
-        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'pendiente') AS picking_pending,"
-        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'en_preparacion') AS picking_in_progress,"
-        " (SELECT SUM(ISNULL(weight_kg,0)) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status IN ('disponible','reservado')) AS total_weight_kg"
-        " AND " + rls_sql
+        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible'" + inv_filter + ") AS items_available,"
+        " (SELECT SUM(quantity) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'disponible'" + inv_filter + ") AS qty_available,"
+        " (SELECT COUNT(*) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status = 'reservado'" + inv_filter + ") AS items_reserved,"
+        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'pendiente'" + inv_filter + ") AS picking_pending,"
+        " (SELECT COUNT(*) FROM logistics.picking_orders WHERE is_active = 1 AND status = 'en_preparacion'" + inv_filter + ") AS picking_in_progress,"
+        " (SELECT SUM(ISNULL(weight_kg,0)) FROM logistics.finished_goods_inventory WHERE is_active = 1 AND status IN ('disponible','reservado')" + inv_filter + ") AS total_weight_kg"
     )
-    rows = db.execute_query(sql_warehouse_dashboard, rls_params)
+    params = list(rls_params) * 6
+    rows = db.execute_query(sql_warehouse_dashboard, params)
     return rows[0] if rows else {}

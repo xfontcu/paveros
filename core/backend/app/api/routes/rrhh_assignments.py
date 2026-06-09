@@ -88,8 +88,8 @@ def list_staff_assignments(
                sa.notes, sa.is_active, sa.created_at
         FROM box00_adn.staff_assignments sa
         INNER JOIN box00_adn.staff s ON s.id=sa.staff_id
-        INNER JOIN box00_adn.companies hc ON hc.company_id=sa.home_company_id
-        INNER JOIN box00_adn.companies wc ON wc.company_id=sa.working_company_id
+        INNER JOIN box00_adn.companies hc ON hc.id=sa.home_company_id
+        INNER JOIN box00_adn.companies wc ON wc.id=sa.working_company_id
         WHERE sa.is_active=1 {base_filter}
         ORDER BY sa.start_date DESC
     """, params if params else None)

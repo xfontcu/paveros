@@ -54,17 +54,14 @@ class GRLineCreate(BaseModel):
 async def list_suppliers(
     current_user: dict = Depends(require_security_level(2)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Lista proveedores con ratings."""
+    """Lista proveedores con ratings (desde master.suppliers)."""
     rows = db.execute_query(
-        """SELECT id, supplier_code, supplier_name, tax_id, country, category,
-                  quality_score, delivery_score, price_score, communication_score,
+        """SELECT id, supplier_code, name AS supplier_name, tax_id, country_code AS country,
+                  supplier_type AS category, quality_score, delivery_score, price_score,
                   overall_score, is_approved, is_active
-           FROM procurement.supplier_ratings
+           FROM master.suppliers
            WHERE is_active = 1
-           AND {rls_sql}
-           ORDER BY supplier_name"""
+           ORDER BY name"""
     )
     return {"suppliers": rows, "count": len(rows)}
 
@@ -128,14 +125,14 @@ async def list_purchase_orders(
     status: Optional[str] = None,
     current_user: dict = Depends(require_security_level(2)),
 ):
+    """Lista pedidos de compra con filtro por estado."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "po.")
-    f"""Lista pedidos de compra con filtro por estado."""
-    base = """SELECT po.id, po.po_number, po.supplier_id, sr.supplier_name,
-                     po.order_date, po.expected_delivery, po.status,
+    base = """SELECT po.id, po.po_number, po.supplier_id, s.name AS supplier_name,
+                     po.order_date, po.expected_delivery_date, po.status,
                      po.currency, po.total_amount, po.company_id
               FROM procurement.purchase_orders po
-              JOIN procurement.supplier_ratings sr ON sr.id = po.supplier_id
+              LEFT JOIN master.suppliers s ON s.id = po.supplier_id
               WHERE po.is_active = 1"""
     params = []
     if status:
@@ -205,14 +202,14 @@ async def list_goods_receipts(
     po_id: Optional[str] = None,
     current_user: dict = Depends(require_security_level(2)),
 ):
+    """Lista recepciones de mercancía."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Lista recepciones de mercancía."""
-    base = """SELECT id, purchase_order_id, receipt_date, received_by, status, notes
+    base = """SELECT id, receipt_number, po_id, supplier_id, receipt_date, received_by, status, notes
               FROM procurement.goods_receipts WHERE is_active = 1"""
     params = []
     if po_id:
-        base += " AND purchase_order_id = ?"
+        base += " AND po_id = ?"
         params.append(po_id)
     base += f" AND {rls_sql}"
     params.extend(rls_params)
@@ -229,8 +226,9 @@ async def list_price_formulas(
 ):
     """Lista fórmulas de revisión de precios contractuales."""
     rows = db.execute_query(
-        """SELECT id, formula_code, formula_name, base_index, current_index,
-                  revision_pct, max_annual_increase, contract_reference, valid_from, valid_to
+        """SELECT id, formula_name, supplier_id, material_category, base_index_name,
+                  revision_frequency, formula_expression, pct_increase_cap, pct_decrease_floor,
+                  effective_from, effective_to
            FROM procurement.price_revision_formulas
            WHERE is_active = 1
            ORDER BY formula_name"""
@@ -246,8 +244,8 @@ async def list_vendor_references(
     current_user: dict = Depends(require_security_level(2)),
 ):
     """Lista referencias de proveedor."""
-    base = """SELECT id, supplier_id, vendor_part_number, internal_part_number,
-                     description, moq, lead_time_days, last_price, currency
+    base = """SELECT id, supplier_id, vendor_part_number, internal_ref,
+                     vendor_description, min_order_qty, lead_time_days, price_per_unit, currency
               FROM procurement.vendor_references WHERE is_active = 1"""
     params = []
     if supplier_id:

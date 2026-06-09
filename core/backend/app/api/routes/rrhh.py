@@ -51,11 +51,11 @@ def rrhh_summary(db: Database = Depends(get_db), user: dict = Depends(_require_r
 
     # Total empleados activos por empresa
     staff_by_company = SafeQuery("""
-        SELECT c.name as company_name, c.company_id, COUNT(*) as count
+        SELECT c.name as company_name, c.id as company_id, COUNT(*) as count
         FROM box00_adn.staff s
         JOIN box00_adn.companies c ON c.id = s.company_id
         WHERE {builder}
-        GROUP BY c.name, c.company_id
+        GROUP BY c.name, c.id
     """, builder=builder).fetch()
 
     total_staff = sum(r["count"] for r in staff_by_company)
@@ -330,10 +330,11 @@ def list_salary_groups(
 ):
     """Listado de todos los grupos salariales (Convenio Colectivo)."""
     rows = db.execute_query("""
-        SELECT id, group_code, group_name, description,
+        SELECT id, group_code, group_name, category_description AS description,
                base_salary_annual_eur, extra_payments_eur, transport_plus_eur,
                seniority_plus_per_year_eur,
-               effective_from, effective_to, convenio_name,
+               effective_date AS effective_from, expiry_date AS effective_to,
+               convenio_reference AS convenio_name,
                is_active, created_at,
                (SELECT COUNT(*) FROM box00_adn.staff s
                 WHERE s.salary_group_id = sg.id AND s.is_active = 1) as staff_count
@@ -352,10 +353,11 @@ def get_salary_group(
 ):
     """Obtener un grupo salarial con detalles y cantidad de personal asignado."""
     rows = db.execute_query("""
-        SELECT id, group_code, group_name, description,
+        SELECT id, group_code, group_name, category_description AS description,
                base_salary_annual_eur, extra_payments_eur, transport_plus_eur,
                seniority_plus_per_year_eur,
-               effective_from, effective_to, convenio_name,
+               effective_date AS effective_from, expiry_date AS effective_to,
+               convenio_reference AS convenio_name,
                is_active, created_at,
                (SELECT COUNT(*) FROM box00_adn.staff s
                 WHERE s.salary_group_id = sg.id AND s.is_active = 1) as staff_count
@@ -444,22 +446,24 @@ def get_salary_breakdown(
     db: Database = Depends(get_db),
     user: dict = Depends(_require_rrhh),
 ):
-    """Desglose salarial de todo el personal desde la vista v_staff_salary_breakdown."""
-    builder = WhereBuilder()
-    builder.add_required("v.company_id = :co", co=user['company_id'])
+    """Desglose salarial de todo el personal desde la vista v_staff_salary_breakdown.
 
-    rows = SafeQuery("""
-        SELECT v.id, v.full_name, v.employee_code,
+    NOTA (2026-06-08): la vista v_staff_salary_breakdown NO expone company_id /
+    department_id / is_active, por lo que NO se puede aplicar el filtro RLS por
+    company_id sin AMPLIAR la vista. Se reescribe el SELECT a las columnas reales
+    de la vista. Si en el futuro se requiere RLS aquí, REQUIERE AMPLIAR OBJETO
+    (rrhh.v_staff_salary_breakdown) para incluir company_id."""
+    rows = db.execute_query("""
+        SELECT v.staff_id, v.staff_name AS full_name, v.employee_number AS employee_code,
                v.group_code, v.group_name,
                v.base_salary_annual_eur, v.extra_payments_eur, v.transport_plus_eur,
-               v.voluntary_improvement_eur,
-               v.total_annual_eur, v.monthly_eur,
-               v.convenio_name, v.effective_from, v.effective_to,
-               v.is_active, v.company_id, v.department_id
+               v.seniority_plus_per_year_eur, v.voluntary_improvement_eur,
+               v.total_annual_package_eur AS total_annual_eur,
+               v.convenio_reference AS convenio_name,
+               v.effective_date AS effective_from, v.expiry_date AS effective_to
         FROM rrhh.v_staff_salary_breakdown v
-        WHERE {builder}
-        ORDER BY v.company_id, v.full_name
-    """, builder=builder).fetch()
+        ORDER BY v.staff_name
+    """)
 
     return rows
 

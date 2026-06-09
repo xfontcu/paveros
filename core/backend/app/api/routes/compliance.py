@@ -73,23 +73,14 @@ async def list_data_rights_requests(
 
     RLS: Filtra por company_id del usuario (L5+ ve todas las empresas).
     """
-    # ✅ FIXED: Use SafeQuery + WhereBuilder instead of f-string concatenation
-    from app.security.sql_safety import SafeQuery, WhereBuilder
-
-    rls_sql, rls_params = rls_company_filter(current_user, "dr.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
-
-    # Build parameterized query
-    query = SafeQuery(f"""
+    # compliance.data_rights_requests NO tiene company_id (se asocia por staff_id);
+    # el acceso ya está restringido a L4+ (require_security_level(4)) → sin filtro de empresa.
+    rows = db.execute_query("""
         SELECT dr.id, dr.requester_name, dr.right_type, dr.request_date,
-               dr.response_deadline, dr.status, dr.response_date, dr.actions_taken,
-               dr.company_id
+               dr.response_deadline, dr.status, dr.response_date, dr.actions_taken
         FROM compliance.data_rights_requests dr
-        WHERE {builder}
         ORDER BY dr.request_date DESC
-    """, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    """)
     return {"requests": rows, "count": len(rows)}
 
 

@@ -1140,13 +1140,13 @@ export const safety = {
 // ---- IATF 16949 + VDA 6.3: Automotive Quality ----
 export const automotive = {
   readiness: () => api.get('/quality-advanced/automotive-readiness').then(r => r.data),
-  // MSA Studies
+  // MSA Studies (ruta real backend: /api/v1/msa-studies; antes apuntaba mal a /quality-advanced/* → 404)
   msaStudies: (params?: { study_type?: string; verdict?: string }) =>
-    api.get('/quality-advanced/msa-studies', { params }).then(r => r.data),
+    api.get('/msa-studies', { params }).then(r => r.data),
   createMsa: (data: Record<string, unknown>) =>
-    api.post('/quality-advanced/msa-studies', data).then(r => r.data),
+    api.post('/msa-studies', data).then(r => r.data),
   updateMsaResults: (id: string, data: Record<string, unknown>) =>
-    api.put(`/quality-advanced/msa-studies/${id}/results`, data).then(r => r.data),
+    api.put(`/msa-studies/${id}/results`, data).then(r => r.data),
   // PPAP
   ppapList: (params?: { status?: string; customer?: string }) =>
     api.get('/quality-advanced/ppap', { params }).then(r => r.data),
@@ -1155,13 +1155,13 @@ export const automotive = {
     api.post('/quality-advanced/ppap', data).then(r => r.data),
   updatePpapElements: (id: string, data: Record<string, unknown>) =>
     api.put(`/quality-advanced/ppap/${id}/elements`, data).then(r => r.data),
-  // Capability Studies
+  // Capability Studies (ruta real backend: /api/v1/capability-studies)
   capabilityStudies: (params?: { study_type?: string; verdict?: string }) =>
-    api.get('/quality-advanced/capability-studies', { params }).then(r => r.data),
+    api.get('/capability-studies', { params }).then(r => r.data),
   createCapability: (data: Record<string, unknown>) =>
-    api.post('/quality-advanced/capability-studies', data).then(r => r.data),
+    api.post('/capability-studies', data).then(r => r.data),
   updateCapabilityResults: (id: string, data: Record<string, unknown>) =>
-    api.put(`/quality-advanced/capability-studies/${id}/results`, data).then(r => r.data),
+    api.put(`/capability-studies/${id}/results`, data).then(r => r.data),
 }
 
 // ---- Motor Hermes / Costing ----

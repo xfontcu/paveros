@@ -74,12 +74,12 @@ def create_validation(
     # Obtener hash de la entrada anterior para encadenar
     prev_row = db.execute_query(
         """
-        SELECT TOP 1 curr_hash
+        SELECT TOP 1 chain_current_hash
         FROM security.notary_validations
-        ORDER BY created_at DESC
+        ORDER BY validated_at DESC
         """
     )
-    prev_hash = prev_row[0]["curr_hash"] if prev_row else None
+    prev_hash = prev_row[0]["chain_current_hash"] if prev_row else None
     ts = datetime.now(timezone.utc).isoformat()
 
     curr_hash = _build_entry_hash(
@@ -98,7 +98,7 @@ def create_validation(
         INSERT INTO security.notary_validations
             (level_scope, scope_id, entity_type, entity_id, validation_type,
              validation_result, validation_method, evidence_payload,
-             prev_hash, curr_hash, created_by, created_at)
+             chain_previous_hash, chain_current_hash, validated_by, validated_at)
         OUTPUT INSERTED.id INTO @tmp
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME())
                 SELECT id FROM @tmp;
@@ -148,10 +148,11 @@ def get_validations(
         f"""
         SELECT TOP (?) id, level_scope, scope_id, entity_type, entity_id,
                validation_type, validation_result, validation_method,
-               prev_hash, curr_hash, created_by, created_at
+               chain_previous_hash AS prev_hash, chain_current_hash AS curr_hash,
+               validated_by AS created_by, validated_at AS created_at
         FROM security.notary_validations
         {where_clause}
-        ORDER BY created_at DESC
+        ORDER BY validated_at DESC
         """,
         [limit] + params,
     )
@@ -243,7 +244,7 @@ def notary_dashboard(
         params.append(company_id)
 
     total_row = db.execute_query(
-        f"SELECT COUNT(*) AS total FROM security.notary_validations WHERE is_active = 1 {company_filter}",
+        f"SELECT COUNT(*) AS total FROM security.notary_validations WHERE 1=1 {company_filter}",
         params,
     )
     failed_row = db.execute_query(
@@ -251,8 +252,7 @@ def notary_dashboard(
         SELECT COUNT(*) AS failed_24h
         FROM security.notary_validations
         WHERE validation_result = 'FAIL'
-          AND created_at >= DATEADD(HOUR, -24, SYSDATETIME())
-          AND is_active = 1
+          AND validated_at >= DATEADD(HOUR, -24, SYSDATETIME())
           {company_filter}
         """,
         params,

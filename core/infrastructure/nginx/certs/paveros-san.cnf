@@ -1,0 +1,26 @@
+[req]
+default_bits       = 2048
+prompt             = no
+default_md         = sha256
+distinguished_name = dn
+x509_extensions    = v3_ext
+
+[dn]
+C  = ES
+L  = Barcelona
+O  = Paver
+CN = PaverOS Internal
+
+[v3_ext]
+basicConstraints     = critical, CA:FALSE
+keyUsage             = critical, digitalSignature, keyEncipherment
+extendedKeyUsage     = serverAuth
+subjectAltName       = @alt_names
+
+[alt_names]
+DNS.1 = localhost
+DNS.2 = PAVER-TEC-6
+DNS.3 = paver-tec-6.local
+IP.1  = 127.0.0.1
+IP.2  = 192.168.0.37
+IP.3  = 192.168.0.131

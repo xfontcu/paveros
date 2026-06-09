@@ -439,6 +439,84 @@ def get_system_mode(db: Database = Depends(get_db)):
         return {"mode": "IMPLEMENTACION"}
 
 
+@router.post("/demo-login")
+@limiter.limit("60/minute")
+@catch_api_errors
+def demo_login(request: Request, response: Response, db: Database = Depends(get_db)):
+    """Acceso ESCAPARATE (modo IMPLEMENTACION): entra cualquiera, desde cualquier
+    equipo, SIN contrasena, en SOLO LECTURA (token readonly=True). Ve las mismas
+    pantallas con datos inventados (demo). NO puede modificar nada (guard readonly
+    en main.py bloquea POST/PUT/PATCH/DELETE para sesiones readonly). Solo si
+    state_mode=IMPLEMENTACION. El dev-login (Director admin) sigue localhost-only.
+    """
+    try:
+        mode = db.execute_scalar(
+            "SELECT TOP 1 state_mode FROM dome_core.system_state WHERE is_active = 1"
+        )
+    except Exception:
+        logger.exception("demo_login: error consultando modo")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="No se pudo verificar el modo del sistema")
+    if not mode or mode != "IMPLEMENTACION":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="El acceso escaparate solo esta disponible en modo IMPLEMENTACION")
+
+    # Identidad de sesion: mismo staff L5 que dev-login para que la sesion tenga
+    # contexto valido y vea todo con datos demo. El token readonly=True impide
+    # cualquier escritura (no es admin operativo, es invitado de escaparate).
+    staff = db.execute_query_no_rls("""
+        SELECT TOP 1 s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, ISNULL(s.preferred_language, 'es') AS preferred_language, s.nickname
+        FROM box00_adn.staff s
+        JOIN box00_adn.staff_assignments sa ON sa.staff_id = s.id AND sa.is_active = 1
+        JOIN dome_iam.roles r ON r.id = sa.role_id AND r.security_level >= 5 AND r.is_active = 1
+        WHERE s.is_active = 1
+          AND sa.valid_from <= CAST(GETDATE() AS DATE)
+          AND (sa.valid_to IS NULL OR sa.valid_to >= CAST(GETDATE() AS DATE))
+        ORDER BY s.id
+    """)
+    if not staff:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                            detail="No hay identidad disponible para el escaparate")
+    user = staff[0]
+    dept_chain = _load_department_chain(db, str(user["id"]))
+    dome_context = _load_role_and_permissions(
+        db, str(user["id"]), user["company_id"], dept_chain.get("department_id")
+    )
+    payload = {
+        "sub": "escaparate@paver.local",
+        "staff_id": str(user["id"]),
+        "company_id": user["company_id"],
+        "employee_code": user["employee_code"],
+        "full_name": "Invitado (Escaparate)",
+        "nickname": None,
+        "role_code": dome_context["role_code"],
+        "role_name": dome_context["role_name"],
+        "security_level": dome_context["security_level"],
+        "permissions": dome_context["permissions"],
+        "department_id": dept_chain["department_id"],
+        "department_code": dept_chain["department_code"],
+        "department_name": dept_chain["department_name"],
+        "box_id": dept_chain["box_id"],
+        "box_code": dept_chain["box_code"],
+        "cupula_scope_id": dept_chain["cupula_scope_id"],
+        "cupula_scope": dept_chain["cupula_scope"],
+        "readonly": True,
+        "session_type": "demo",
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
+    }
+    access_token = jwt.encode(payload, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
+    response.delete_cookie(key="access_token", path="/")
+    response.set_cookie(
+        key="access_token", value=access_token, httponly=True,
+        secure=settings.HTTPS_ENABLED, samesite="lax",
+        max_age=settings.JWT_EXPIRE_MINUTES * 60, path="/",
+    )
+    logger.warning("DEMO-LOGIN (escaparate readonly) staff=%s", str(user["id"]))
+    return {"access_token": access_token, "token_type": "bearer", "readonly": True}
+
+
 @router.post("/dev-login", response_model=TokenResponse)
 @limiter.limit("3/5minute")
 @catch_api_errors

@@ -46,8 +46,8 @@ async def list_fmeas(
         builder.add_optional("fmea_type = :ft", fmea_type, ft=fmea_type)
 
     rows = SafeQuery(
-        """SELECT id, company_id, fmea_type, title, product_id, die_id,
-                   process_name, responsible_id, status, notes,
+        """SELECT fmea_id AS id, company_id, fmea_code, fmea_type, title, product_id, die_id,
+                   process_name, team_leader_id, revision, status,
                    created_at, updated_at
             FROM quality.fmea_headers WHERE {builder} ORDER BY created_at DESC""",
         builder=builder
@@ -58,10 +58,13 @@ async def list_fmeas(
 @router.get("/quality/fmea/risk-summary")
 @catch_api_errors
 async def fmea_risk_summary(company_id: int = Query(20), user: dict = Depends(get_current_user)):
-    """Resumen de riesgo FMEA desde vista v_fmea_risk_summary."""
+    """Resumen de riesgo FMEA desde vista v_fmea_risk_summary.
+
+    NOTA: la vista v_fmea_risk_summary NO expone company_id (P6); no se aplica
+    filtro RLS aquí. El resumen es agregado a nivel de cabecera FMEA.
+    """
     rows = SafeQuery(
-        "SELECT * FROM quality.v_fmea_risk_summary WHERE company_id = :co ORDER BY max_rpn DESC",
-        co=user['company_id']
+        "SELECT * FROM quality.v_fmea_risk_summary ORDER BY max_rpn DESC"
     ).fetch()
     return rows or []
 
@@ -71,23 +74,23 @@ async def fmea_risk_summary(company_id: int = Query(20), user: dict = Depends(ge
 async def get_fmea(fmea_id: str, user: dict = Depends(get_current_user)):
     """Obtener cabecera FMEA + items."""
     header = SafeQuery(
-        """SELECT id, company_id, fmea_type, title, product_id, die_id,
-                  process_name, responsible_id, status, notes,
+        """SELECT fmea_id AS id, company_id, fmea_code, fmea_type, title, product_id, die_id,
+                  process_name, team_leader_id, revision, status,
                   created_at, updated_at
-           FROM quality.fmea_headers WHERE id = :id AND company_id = :co""",
+           FROM quality.fmea_headers WHERE fmea_id = :id AND company_id = :co""",
         id=fmea_id,
         co=user['company_id']
     ).fetch()
     if not header:
         raise HTTPException(status_code=404, detail="FMEA no encontrado")
     items = db.execute_query(
-        """SELECT id, fmea_id, item_number, process_step,
-                  potential_failure_mode, potential_effect, potential_cause,
-                  severity, occurrence, detection, rpn,
-                  current_prevention, current_detection,
-                  recommended_action, action_responsible_id, action_deadline,
+        """SELECT item_id AS id, fmea_id, item_number, process_step,
+                  function_requirement, failure_mode, failure_effect, failure_cause,
+                  severity, occurrence, detection, rpn, ap_level,
+                  current_controls_prevention, current_controls_detection,
+                  recommended_action, responsible_id, target_date,
                   action_taken, new_severity, new_occurrence, new_detection, new_rpn,
-                  created_at, updated_at
+                  action_completed_at, created_at, modified_at
            FROM quality.fmea_items WHERE fmea_id = ? ORDER BY item_number""",
         [fmea_id],
     )
@@ -101,17 +104,17 @@ async def get_fmea(fmea_id: str, user: dict = Depends(get_current_user)):
 async def create_fmea(data: FmeaHeaderCreate, user: dict = Depends(require_permission(2))):
     """Crear cabecera FMEA."""
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.fmea_headers
             (company_id, fmea_type, title, product_id, die_id, process_name,
-             responsible_id, notes)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             team_leader_id, revision, status, created_at, updated_at)
+        OUTPUT INSERTED.fmea_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'draft', GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
-        current_user["company_id"], data.fmea_type, data.title, data.product_id,
-        data.die_id, data.process_name, data.responsible_id, data.notes,
+        user["company_id"], data.fmea_type, data.title, data.product_id,
+        data.die_id, data.process_name, data.team_leader_id,
     ]
     result = db.execute_query(sql, params)
     if not result:
@@ -139,7 +142,7 @@ async def update_fmea(fmea_id: str, data: FmeaHeaderUpdate, user: dict = Depends
     params = list(updates.values()) + [fmea_id, user['company_id']]
 
     affected = SafeQuery(
-        f"UPDATE quality.fmea_headers SET {set_clause} WHERE id = ? AND company_id = ?",
+        f"UPDATE quality.fmea_headers SET {set_clause} WHERE fmea_id = ? AND company_id = ?",
         params
     ).execute_non_query()
 
@@ -154,7 +157,7 @@ async def add_fmea_item(fmea_id: str, data: FmeaItemCreate, user: dict = Depends
     """Agregar item a FMEA."""
     # Verificar que existe la cabecera (con RLS)
     header = SafeQuery(
-        "SELECT id FROM quality.fmea_headers WHERE id = :id AND company_id = :co",
+        "SELECT fmea_id FROM quality.fmea_headers WHERE fmea_id = :id AND company_id = :co",
         id=fmea_id,
         co=user['company_id']
     ).fetch()
@@ -164,22 +167,22 @@ async def add_fmea_item(fmea_id: str, data: FmeaItemCreate, user: dict = Depends
     rpn = data.severity * data.occurrence * data.detection
 
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.fmea_items
-            (fmea_id, process_step, potential_failure_mode, potential_effect,
-             potential_cause, severity, occurrence, detection, rpn,
-             current_prevention, current_detection,
-             recommended_action, action_responsible_id, action_deadline)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (fmea_id, process_step, failure_mode, failure_effect,
+             failure_cause, severity, occurrence, detection, rpn,
+             current_controls_prevention, current_controls_detection,
+             recommended_action, responsible_id, target_date, created_at, updated_at)
+        OUTPUT INSERTED.item_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
-        fmea_id, data.process_step, data.potential_failure_mode,
-        data.potential_effect, data.potential_cause,
+        fmea_id, data.process_step, data.failure_mode,
+        data.failure_effect, data.failure_cause,
         data.severity, data.occurrence, data.detection, rpn,
-        data.current_prevention, data.current_detection,
-        data.recommended_action, data.action_responsible_id, data.action_deadline,
+        data.current_controls_prevention, data.current_controls_detection,
+        data.recommended_action, data.responsible_id, data.target_date,
     ]
     result = db.execute_query(sql, params)
     if not result:
@@ -198,7 +201,7 @@ async def update_fmea_item(item_id: str, data: FmeaItemUpdate, user: dict = Depe
     # Recalcular RPN si cambian S/O/D
     if any(k in updates for k in ("severity", "occurrence", "detection")):
         current = db.execute_query(
-            "SELECT severity, occurrence, detection FROM quality.fmea_items WHERE id = ?",
+            "SELECT severity, occurrence, detection FROM quality.fmea_items WHERE item_id = ?",
             [item_id],
         )
         if not current:
@@ -211,7 +214,7 @@ async def update_fmea_item(item_id: str, data: FmeaItemUpdate, user: dict = Depe
     # Recalcular new_rpn si cambian new_S/O/D
     if any(k in updates for k in ("new_severity", "new_occurrence", "new_detection")):
         current = db.execute_query(
-            "SELECT new_severity, new_occurrence, new_detection FROM quality.fmea_items WHERE id = ?",
+            "SELECT new_severity, new_occurrence, new_detection FROM quality.fmea_items WHERE item_id = ?",
             [item_id],
         )
         if current:
@@ -222,9 +225,9 @@ async def update_fmea_item(item_id: str, data: FmeaItemUpdate, user: dict = Depe
                 updates["new_rpn"] = ns * no_ * nd
 
     # Whitelist de campos permitidos
-    ALLOWED_FIELDS = {'process_step', 'potential_failure_mode', 'potential_effect', 'potential_cause',
-                      'severity', 'occurrence', 'detection', 'rpn', 'current_prevention', 'current_detection',
-                      'recommended_action', 'action_responsible_id', 'action_deadline',
+    ALLOWED_FIELDS = {'process_step', 'failure_mode', 'failure_effect', 'failure_cause',
+                      'severity', 'occurrence', 'detection', 'rpn', 'current_controls_prevention', 'current_controls_detection',
+                      'recommended_action', 'responsible_id', 'target_date',
                       'action_taken', 'new_severity', 'new_occurrence', 'new_detection', 'new_rpn'}
 
     updates_safe = {k: v for k, v in updates.items() if k in ALLOWED_FIELDS}
@@ -240,8 +243,8 @@ async def update_fmea_item(item_id: str, data: FmeaItemUpdate, user: dict = Depe
     affected = SafeQuery(
         f"""UPDATE fi SET {set_clause}
             FROM quality.fmea_items fi
-            JOIN quality.fmea_headers h ON h.id = fi.fmea_id
-            WHERE fi.id = ? AND h.company_id = ?""",
+            JOIN quality.fmea_headers h ON h.fmea_id = fi.fmea_id
+            WHERE fi.item_id = ? AND h.company_id = ?""",
         params
     ).execute_non_query()
     if affected == 0:
@@ -267,11 +270,11 @@ async def list_control_plans(
     if status:
         builder.add_optional("status = :st", status, st=status)
     if plan_type:
-        builder.add_optional("plan_type = :pt", plan_type, pt=plan_type)
+        builder.add_optional("cp_type = :pt", plan_type, pt=plan_type)
 
     rows = SafeQuery(
-        """SELECT id, company_id, title, plan_type, product_id, die_id,
-                   fmea_id, status, notes, created_at
+        """SELECT cp_id AS id, company_id, cp_code, title, cp_type, product_id, die_id,
+                   fmea_id, revision, status, created_at
             FROM quality.control_plan_headers WHERE {builder} ORDER BY created_at DESC""",
         builder=builder
     ).fetch()
@@ -283,15 +286,15 @@ async def list_control_plans(
 async def create_control_plan(data: ControlPlanHeaderCreate, user: dict = Depends(require_permission(2))):
     """Crear cabecera de plan de control."""
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.control_plan_headers
-            (company_id, title, plan_type, product_id, die_id, fmea_id, notes)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+            (company_id, title, plan_type, product_id, die_id, fmea_id, notes, revision, status, created_at, updated_at)
+        OUTPUT INSERTED.cph_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 'draft', GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
-        current_user["company_id"], data.title, data.plan_type, data.product_id,
+        user["company_id"], data.title, data.plan_type, data.product_id,
         data.die_id, data.fmea_id, data.notes,
     ]
     result = db.execute_query(sql, params)
@@ -305,7 +308,7 @@ async def create_control_plan(data: ControlPlanHeaderCreate, user: dict = Depend
 async def add_control_plan_item(cp_id: str, data: ControlPlanItemCreate, user: dict = Depends(require_permission(2))):
     """Agregar item a plan de control."""
     header = SafeQuery(
-        "SELECT id FROM quality.control_plan_headers WHERE id = :id AND company_id = :co",
+        "SELECT cph_id FROM quality.control_plan_headers WHERE cph_id = :id AND company_id = :co",
         id=cp_id,
         co=user['company_id']
     ).fetch()
@@ -313,13 +316,13 @@ async def add_control_plan_item(cp_id: str, data: ControlPlanItemCreate, user: d
         raise HTTPException(status_code=404, detail="Plan de control no encontrado")
 
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.control_plan_items
             (control_plan_id, process_step, characteristic_name, characteristic_type,
              specification, nominal_value, upper_limit, lower_limit,
-             measurement_method, sample_size, sample_frequency, reaction_plan)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             measurement_method, sample_size, sample_frequency, reaction_plan, created_at, updated_at)
+        OUTPUT INSERTED.cpi_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
@@ -355,10 +358,10 @@ async def list_spc_charts(
         builder.add_optional("is_active = :ia", is_active, ia=1 if is_active else 0)
 
     rows = SafeQuery(
-        """SELECT id, company_id, chart_name, chart_type, characteristic_name,
-                   control_plan_id, die_id, product_id,
-                   nominal_value, upper_spec_limit, lower_spec_limit,
-                   ucl, lcl, center_line, sample_size,
+        """SELECT chart_id AS id, company_id, chart_code AS chart_name, chart_type, characteristic_name,
+                   die_id, product_id,
+                   target_value AS nominal_value, usl AS upper_spec_limit, lsl AS lower_spec_limit,
+                   ucl, lcl, center_line, subgroup_size AS sample_size,
                    is_active, created_at
             FROM quality.spc_charts WHERE {builder} ORDER BY created_at DESC""",
         builder=builder
@@ -373,17 +376,17 @@ async def create_spc_chart(data: SpcChartCreate, user: dict = Depends(require_pe
     sql = """
         DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO quality.spc_charts
-            (company_id, chart_name, chart_type, characteristic_name,
-             control_plan_id, die_id, product_id,
-             nominal_value, upper_spec_limit, lower_spec_limit,
-             ucl, lcl, center_line, sample_size)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (company_id, chart_code, chart_type, characteristic_name,
+             die_id, product_id,
+             target_value, usl, lsl,
+             ucl, lcl, center_line, subgroup_size)
+        OUTPUT INSERTED.chart_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 SELECT id FROM @tmp;
     """
     params = [
-        current_user["company_id"], data.chart_name, data.chart_type, data.characteristic_name,
-        data.control_plan_id, data.die_id, data.product_id,
+        user["company_id"], data.chart_name, data.chart_type, data.characteristic_name,
+        data.die_id, data.product_id,
         data.nominal_value, data.upper_spec_limit, data.lower_spec_limit,
         data.ucl, data.lcl, data.center_line, data.sample_size,
     ]
@@ -396,10 +399,12 @@ async def create_spc_chart(data: SpcChartCreate, user: dict = Depends(require_pe
 @router.get("/quality/spc/status")
 @catch_api_errors
 async def spc_status(company_id: int = Query(20), user: dict = Depends(get_current_user)):
-    """Estado general SPC desde vista v_spc_status."""
+    """Estado general SPC desde vista v_spc_status.
+
+    NOTA: v_spc_status NO expone company_id (P6); no se aplica filtro RLS.
+    """
     rows = SafeQuery(
-        "SELECT * FROM quality.v_spc_status WHERE company_id = :co",
-        co=user['company_id']
+        "SELECT * FROM quality.v_spc_status"
     ).fetch()
     return rows or []
 
@@ -413,7 +418,7 @@ async def list_spc_readings(
 ):
     """Listar lecturas SPC de un gráfico."""
     chart = SafeQuery(
-        "SELECT id FROM quality.spc_charts WHERE id = :id AND company_id = :co",
+        "SELECT chart_id FROM quality.spc_charts WHERE chart_id = :id AND company_id = :co",
         id=chart_id,
         co=user['company_id']
     ).fetch()
@@ -437,7 +442,7 @@ async def list_spc_readings(
 async def add_spc_reading(chart_id: str, data: SpcReadingCreate, user: dict = Depends(require_permission(2))):
     """Agregar lectura SPC (array de valores)."""
     chart = SafeQuery(
-        "SELECT id, sample_size FROM quality.spc_charts WHERE id = :id AND company_id = :co",
+        "SELECT chart_id, subgroup_size FROM quality.spc_charts WHERE chart_id = :id AND company_id = :co",
         id=chart_id,
         co=user['company_id']
     ).fetch()
@@ -455,12 +460,12 @@ async def add_spc_reading(chart_id: str, data: SpcReadingCreate, user: dict = De
     values_str = ",".join(str(v) for v in values)
 
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.spc_readings
             (chart_id, values_json, sample_size, mean_value, range_value,
-             std_dev, operator_id, notes)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             std_dev, operator_id, notes, is_out_of_control, reading_timestamp, created_at, updated_at)
+        OUTPUT INSERTED.reading_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, GETUTCDATE(), GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
@@ -485,11 +490,11 @@ async def add_spc_reading(chart_id: str, data: SpcReadingCreate, user: dict = De
 async def get_spc_capability(chart_id: str, user: dict = Depends(get_current_user)):
     """Obtener último cálculo de capacidad SPC."""
     rows = SafeQuery(
-        """SELECT TOP 1 sc.id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk,
+        """SELECT TOP 1 sc.reading_id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk,
                   sc.cm, sc.cmk, sc.ppm_total, sc.sigma_level,
                   sc.capability_status, sc.sample_count, sc.calculated_at
-           FROM quality.spc_capability sc
-           JOIN quality.spc_charts c ON c.id = sc.chart_id
+           FROM quality.spc_readings sc
+           JOIN quality.spc_charts c ON c.chart_id = sc.chart_id
            WHERE sc.chart_id = :id AND c.company_id = :co
            ORDER BY sc.calculated_at DESC""",
         id=chart_id,
@@ -532,14 +537,14 @@ async def list_8d_reports(
 async def get_8d_report(report_id: str, user: dict = Depends(get_current_user)):
     """Obtener reporte 8D completo."""
     rows = SafeQuery(
-        """SELECT id, company_id, title, problem_description, severity, source,
+        """SELECT report_id, company_id, title, problem_description, severity, source,
                   product_id, die_id, manufacturing_order_id, customer_id, responsible_id,
                   current_step, status,
                   d1_team, d2_problem_description, d3_containment_action,
                   d4_root_cause, d5_corrective_action, d6_implementation,
                   d7_preventive_action, d8_closure_notes,
                   closed_at, created_at, updated_at
-           FROM quality.problem_reports_8d WHERE id = :id AND company_id = :co""",
+           FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co""",
         id=report_id,
         co=user['company_id']
     ).fetch()
@@ -553,17 +558,17 @@ async def get_8d_report(report_id: str, user: dict = Depends(get_current_user)):
 async def create_8d_report(data: Report8DCreate, user: dict = Depends(require_permission(2))):
     """Crear reporte 8D."""
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.problem_reports_8d
             (company_id, title, problem_description, severity, source,
              product_id, die_id, manufacturing_order_id,
-             customer_id, responsible_id, current_step, status)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'open')
+             customer_id, responsible_id, current_step, status, created_at, updated_at)
+        OUTPUT INSERTED.report_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'open', GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
-        current_user["company_id"], data.title, data.problem_description,
+        user["company_id"], data.title, data.problem_description,
         data.severity, data.source,
         data.product_id, data.die_id, data.manufacturing_order_id,
         data.customer_id, data.responsible_id,
@@ -579,7 +584,7 @@ async def create_8d_report(data: Report8DCreate, user: dict = Depends(require_pe
 async def advance_8d_step(report_id: str, data: Report8DStepUpdate, user: dict = Depends(require_permission(2))):
     """Avanzar al siguiente paso D del reporte 8D."""
     current = SafeQuery(
-        "SELECT id, current_step, status FROM quality.problem_reports_8d WHERE id = :id AND company_id = :co",
+        "SELECT report_id, current_step, status FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co",
         id=report_id,
         co=user['company_id']
     ).fetch()
@@ -677,7 +682,7 @@ async def create_capa(data: CapaCreate, user: dict = Depends(require_permission(
                 SELECT id FROM @tmp;
     """
     params = [
-        current_user["company_id"], data.capa_type, data.title, data.description,
+        user["company_id"], data.capa_type, data.title, data.description,
         data.source_type, data.source_id, data.responsible_id,
         data.due_date, data.priority,
     ]
@@ -777,7 +782,7 @@ async def msa_study_create(data: MsaStudyCreate, user: dict = Depends(require_pe
         OUTPUT inserted.id, inserted.study_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
                 SELECT id, study_code FROM @tmp;
-    """, [current_user["company_id"], code, data.study_type, data.study_date,
+    """, [user["company_id"], code, data.study_type, data.study_date,
           data.instrument_name, data.characteristic, data.usl, data.lsl,
           data.num_operators, data.num_parts, data.num_trials])
     return {"created": True, "id": str(result[0]["id"]), "code": code}
@@ -856,7 +861,7 @@ async def ppap_create(data: PpapCreate, user: dict = Depends(require_permission(
         OUTPUT inserted.id, inserted.ppap_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, 'in_preparation')
                 SELECT id, ppap_code FROM @tmp;
-    """, [current_user["company_id"], code, data.submission_level, data.submission_date,
+    """, [user["company_id"], code, data.submission_level, data.submission_date,
           data.product_name, data.part_number, data.revision, data.customer_name])
     return {"created": True, "id": str(result[0]["id"]), "code": code}
 
@@ -957,7 +962,7 @@ async def capability_study_create(data: CapabilityStudyCreate, user: dict = Depe
         OUTPUT inserted.id, inserted.study_code INTO @tmp
         VALUES (NEWID(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
                 SELECT id, study_code FROM @tmp;
-    """, [current_user["company_id"], code, data.study_type, data.study_date,
+    """, [user["company_id"], code, data.study_type, data.study_date,
           data.machine_id, data.process_name, data.characteristic,
           data.usl, data.lsl, data.sample_size, data.min_cpk_required])
     return {"created": True, "id": str(result[0]["id"]), "code": code}

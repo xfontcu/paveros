@@ -122,6 +122,48 @@ const NcrList = lazy(() => import('./pages/NcrList'))
 const NcrDetail = lazy(() => import('./pages/NcrDetail'))
 const AmfeList = lazy(() => import('./pages/AmfeList'))
 const AmfeDetail = lazy(() => import('./pages/AmfeDetail'))
+const MsaList = lazy(() => import('./pages/MsaList'))
+const CapabilityList = lazy(() => import('./pages/CapabilityList'))
+const SpcCharts = lazy(() => import('./pages/SpcCharts'))
+const RunAtRateList = lazy(() => import('./pages/RunAtRateList'))
+const SafetyRisks = lazy(() => import('./pages/SafetyRisks'))
+const WorkplaceIncidents = lazy(() => import('./pages/WorkplaceIncidents'))
+const SafetyTrainings = lazy(() => import('./pages/SafetyTrainings'))
+const MedicalSurveillance = lazy(() => import('./pages/MedicalSurveillance'))
+const EnergyReadings = lazy(() => import('./pages/EnergyReadings'))
+const WasteRecords = lazy(() => import('./pages/WasteRecords'))
+const EsgInputs = lazy(() => import('./pages/EsgInputs'))
+const LessonsLearned = lazy(() => import('./pages/LessonsLearned'))
+const KnowledgeTransfer = lazy(() => import('./pages/KnowledgeTransfer'))
+const AssetLifecycle = lazy(() => import('./pages/AssetLifecycle'))
+const EcoList = lazy(() => import('./pages/EcoList'))
+const DataRights = lazy(() => import('./pages/DataRights'))
+const CustomerSatisfaction = lazy(() => import('./pages/CustomerSatisfaction'))
+// Ola 2 - bloqueantes certificacion (V756/V757)
+const ManagementReviewPage = lazy(() => import('./pages/ManagementReviewPage'))
+const QualityObjectivesPage = lazy(() => import('./pages/QualityObjectivesPage'))
+const RiskRegisterPage = lazy(() => import('./pages/RiskRegisterPage'))
+const DesignReviewPage = lazy(() => import('./pages/DesignReviewPage'))
+const AuditProgramPage = lazy(() => import('./pages/AuditProgramPage'))
+const InternalAuditPage = lazy(() => import('./pages/InternalAuditPage'))
+const LpaAuditPage = lazy(() => import('./pages/LpaAuditPage'))
+const ProductAuditPage = lazy(() => import('./pages/ProductAuditPage'))
+const ProcessingActivitiesRegister = lazy(() => import('./pages/ProcessingActivitiesRegister'))
+const DataBreachRegister = lazy(() => import('./pages/DataBreachRegister'))
+const DpiaAssessments = lazy(() => import('./pages/DpiaAssessments'))
+const ProcessorAgreements = lazy(() => import('./pages/ProcessorAgreements'))
+const RiskAssessmentRegister = lazy(() => import('./pages/RiskAssessmentRegister'))
+const StatementOfApplicability = lazy(() => import('./pages/StatementOfApplicability'))
+const InformationAssetInventory = lazy(() => import('./pages/InformationAssetInventory'))
+const InformationClassification = lazy(() => import('./pages/InformationClassification'))
+// Ola 3A — Gobierno multi-sistema (V758)
+const PoliticasGestion = lazy(() => import('./pages/PoliticasGestion'))
+const ContextoOrganizacion = lazy(() => import('./pages/ContextoOrganizacion'))
+const PartesInteresadas = lazy(() => import('./pages/PartesInteresadas'))
+const RequisitosLegales = lazy(() => import('./pages/RequisitosLegales'))
+const PlanComunicacion = lazy(() => import('./pages/PlanComunicacion'))
+const SalidasNoConformes = lazy(() => import('./pages/SalidasNoConformes'))
+const IncidentesSeguridad = lazy(() => import('./pages/IncidentesSeguridad'))
 const ControlPlanList = lazy(() => import('./pages/ControlPlanList'))
 const ControlPlanDetail = lazy(() => import('./pages/ControlPlanDetail'))
 const ControlPlanEditor = lazy(() => import('./pages/ControlPlanEditor'))
@@ -600,6 +642,48 @@ function AppContent() {
         <Route path="/quality/amfe" element={<RequireAuth minLevel={2}><AmfeList /></RequireAuth>} />
         <Route path="/quality/amfe/new" element={<Navigate to="/quality/amfe" replace />} />
         <Route path="/quality/amfe/:id" element={<RequireAuth minLevel={2}><AmfeDetail /></RequireAuth>} />
+        <Route path="/quality/msa" element={<RequireAuth minLevel={2}><MsaList /></RequireAuth>} />
+        <Route path="/quality/capability" element={<RequireAuth minLevel={2}><CapabilityList /></RequireAuth>} />
+        <Route path="/quality/spc-charts" element={<RequireAuth minLevel={2}><SpcCharts /></RequireAuth>} />
+        <Route path="/quality/run-at-rate" element={<RequireAuth minLevel={2}><RunAtRateList /></RequireAuth>} />
+        <Route path="/calidad/satisfaccion-cliente" element={<RequireAuth minLevel={2}><CustomerSatisfaction /></RequireAuth>} />
+        <Route path="/prl/riesgos" element={<RequireAuth minLevel={2}><SafetyRisks /></RequireAuth>} />
+        <Route path="/prl/accidentes" element={<RequireAuth minLevel={2}><WorkplaceIncidents /></RequireAuth>} />
+        <Route path="/prl/formaciones" element={<RequireAuth minLevel={2}><SafetyTrainings /></RequireAuth>} />
+        <Route path="/prl/vigilancia-salud" element={<RequireAuth minLevel={5}><MedicalSurveillance /></RequireAuth>} />
+        <Route path="/medioambiente/energia" element={<RequireAuth minLevel={2}><EnergyReadings /></RequireAuth>} />
+        <Route path="/medioambiente/residuos" element={<RequireAuth minLevel={2}><WasteRecords /></RequireAuth>} />
+        <Route path="/medioambiente/esg-altas" element={<RequireAuth minLevel={2}><EsgInputs /></RequireAuth>} />
+        <Route path="/conocimiento/lecciones" element={<RequireAuth minLevel={2}><LessonsLearned /></RequireAuth>} />
+        <Route path="/conocimiento/transferencia" element={<RequireAuth minLevel={2}><KnowledgeTransfer /></RequireAuth>} />
+        <Route path="/activos/ciclo-vida" element={<RequireAuth minLevel={2}><AssetLifecycle /></RequireAuth>} />
+        <Route path="/ingenieria/cambios-eco" element={<RequireAuth minLevel={2}><EcoList /></RequireAuth>} />
+        <Route path="/rgpd/derechos" element={<RequireAuth minLevel={5}><DataRights /></RequireAuth>} />
+        {/* Ola 2 - bloqueantes certificacion */}
+        <Route path="/calidad/revision-direccion" element={<RequireAuth minLevel={2}><ManagementReviewPage /></RequireAuth>} />
+        <Route path="/calidad/objetivos" element={<RequireAuth minLevel={2}><QualityObjectivesPage /></RequireAuth>} />
+        <Route path="/calidad/riesgos-oportunidades" element={<RequireAuth minLevel={2}><RiskRegisterPage /></RequireAuth>} />
+        <Route path="/calidad/programa-auditorias" element={<RequireAuth minLevel={2}><AuditProgramPage /></RequireAuth>} />
+        <Route path="/calidad/auditorias-internas" element={<RequireAuth minLevel={2}><InternalAuditPage /></RequireAuth>} />
+        <Route path="/calidad/lpa" element={<RequireAuth minLevel={2}><LpaAuditPage /></RequireAuth>} />
+        <Route path="/calidad/auditoria-producto" element={<RequireAuth minLevel={2}><ProductAuditPage /></RequireAuth>} />
+        <Route path="/ingenieria/revisiones-diseno" element={<RequireAuth minLevel={2}><DesignReviewPage /></RequireAuth>} />
+        <Route path="/compliance/rat" element={<RequireAuth minLevel={4}><ProcessingActivitiesRegister /></RequireAuth>} />
+        <Route path="/compliance/breaches" element={<RequireAuth minLevel={5}><DataBreachRegister /></RequireAuth>} />
+        <Route path="/compliance/dpia" element={<RequireAuth minLevel={4}><DpiaAssessments /></RequireAuth>} />
+        <Route path="/compliance/dpa" element={<RequireAuth minLevel={4}><ProcessorAgreements /></RequireAuth>} />
+        <Route path="/security/risks" element={<RequireAuth minLevel={4}><RiskAssessmentRegister /></RequireAuth>} />
+        <Route path="/security/soa" element={<RequireAuth minLevel={4}><StatementOfApplicability /></RequireAuth>} />
+        <Route path="/security/assets" element={<RequireAuth minLevel={4}><InformationAssetInventory /></RequireAuth>} />
+        <Route path="/security/classification" element={<RequireAuth minLevel={4}><InformationClassification /></RequireAuth>} />
+        {/* Ola 3A — Gobierno multi-sistema (4.1/4.2/5.2/7.4/8.7/A.5.24-27) */}
+        <Route path="/gobierno/politicas" element={<RequireAuth minLevel={2}><PoliticasGestion /></RequireAuth>} />
+        <Route path="/gobierno/contexto" element={<RequireAuth minLevel={2}><ContextoOrganizacion /></RequireAuth>} />
+        <Route path="/gobierno/partes-interesadas" element={<RequireAuth minLevel={2}><PartesInteresadas /></RequireAuth>} />
+        <Route path="/gobierno/requisitos-legales" element={<RequireAuth minLevel={2}><RequisitosLegales /></RequireAuth>} />
+        <Route path="/gobierno/comunicacion" element={<RequireAuth minLevel={2}><PlanComunicacion /></RequireAuth>} />
+        <Route path="/gobierno/salidas-no-conformes" element={<RequireAuth minLevel={2}><SalidasNoConformes /></RequireAuth>} />
+        <Route path="/gobierno/incidentes-seguridad" element={<RequireAuth minLevel={4}><IncidentesSeguridad /></RequireAuth>} />
         <Route path="/quality/control-plans" element={<RequireAuth minLevel={2}><ControlPlanList /></RequireAuth>} />
         <Route path="/quality/control-plans/:id" element={<RequireAuth minLevel={2}><ControlPlanDetail /></RequireAuth>} />
         <Route path="/quality/control-plans/:id/edit" element={<RequireAuth minLevel={2}><ControlPlanEditor /></RequireAuth>} />

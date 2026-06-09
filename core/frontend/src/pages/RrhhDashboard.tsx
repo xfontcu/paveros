@@ -129,7 +129,7 @@ export default function RrhhDashboard() {
       </div>
 
       {/* CHR Banner */}
-      {gct && (
+      {gct && typeof gct.precio_hora === 'number' && (
         <div
           className="bg-gradient-to-r from-paver-dark to-gray-800 rounded-xl p-5 text-white cursor-pointer"
           onClick={() => setShowGct(!showGct)}

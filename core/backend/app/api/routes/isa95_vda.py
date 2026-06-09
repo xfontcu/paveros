@@ -30,20 +30,11 @@ def get_equipment_hierarchy(
 ):
     """Get full ISA-95 equipment hierarchy tree."""
     return db.execute_query("""
-        SELECT id, parent_id, level, name, description, isa95_code,
+        SELECT id, parent_id, level, level_name, name, description, code,
                is_active, created_at
         FROM isa95.equipment_hierarchy
         WHERE is_active = 1
-        ORDER BY
-            CASE level
-                WHEN 'enterprise' THEN 1
-                WHEN 'site' THEN 2
-                WHEN 'area' THEN 3
-                WHEN 'work_center' THEN 4
-                WHEN 'work_unit' THEN 5
-                ELSE 6
-            END,
-            name
+        ORDER BY level, name
     """)
 
 
@@ -263,14 +254,14 @@ def list_assets(
     where = ["ar.is_active = 1"]
     params: list = []
     if asset_type:
-        where.append("ar.asset_type = ?")
+        where.append("ar.asset_class = ?")
         params.append(asset_type)
     params = [limit] + params
     return db.execute_query(f"""
-        SELECT TOP(?) ar.id, ar.asset_code, ar.asset_name, ar.asset_type,
-               ar.location, ar.criticality, ar.condition_score,
-               ar.last_assessment_date, ar.next_assessment_due,
-               ar.replacement_cost_eur, ar.useful_life_years,
+        SELECT TOP(?) ar.id, ar.asset_code, ar.asset_name, ar.asset_class,
+               ar.location, ar.criticality, ar.condition_grade,
+               ar.last_assessment_date, ar.next_assessment_date,
+               ar.replacement_value_eur, ar.expected_life_years,
                ar.is_active
         FROM maintenance.asset_register ar
         WHERE {' AND '.join(where)}
@@ -292,12 +283,14 @@ def get_asset_assessments(
         raise HTTPException(404, "Activo no encontrado")
 
     assessments = db.execute_query("""
-        SELECT aca.id, aca.assessment_date, aca.condition_score,
-               aca.assessment_method, aca.findings, aca.recommendations,
-               aca.next_action, aca.assessed_by, s.full_name AS assessor_name
+        SELECT aca.id, aca.assessment_date, aca.condition_grade,
+               aca.visual_score, aca.performance_score, aca.safety_score,
+               aca.overall_score, aca.findings, aca.recommended_actions,
+               aca.next_assessment_months, aca.assessor_id,
+               (s.first_name + ' ' + s.last_name) AS assessor_name
         FROM maintenance.asset_condition_assessments aca
-        LEFT JOIN box00_adn.staff s ON s.id = aca.assessed_by
-        WHERE aca.asset_id = ?
+        LEFT JOIN box00_adn.staff s ON s.id = aca.assessor_id
+        WHERE aca.asset_register_id = ?
         ORDER BY aca.assessment_date DESC
     """, [asset_id])
 
@@ -359,16 +352,16 @@ def get_mfa_status(
 ):
     """Check if MFA is enabled for current user."""
     enrollment = db.execute_query("""
-        SELECT id, method, is_active, enrolled_at, last_verified_at
+        SELECT id, mfa_type, is_active, enrolled_at, last_used_at
         FROM dome_iam.mfa_enrollments
         WHERE staff_id = ? AND is_active = 1
     """, [current_user["staff_id"]])
     if enrollment:
         return {
             "enabled": True,
-            "method": enrollment[0]["method"],
+            "method": enrollment[0]["mfa_type"],
             "enrolled_at": enrollment[0]["enrolled_at"],
-            "last_verified": enrollment[0].get("last_verified_at"),
+            "last_verified": enrollment[0].get("last_used_at"),
         }
     return {"enabled": False, "method": None}
 

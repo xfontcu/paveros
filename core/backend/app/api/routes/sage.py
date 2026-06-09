@@ -84,8 +84,8 @@ def _log_sync(
 ):
     """Write a sync log entry to integration.sage_sync_log.
 
-    Uses existing columns (entity_name, finished_at, records_created)
-    plus new columns added by migration 168 (records_exported, company_id).
+    Uses real columns of the table: records_created holds the exported count
+    (the table has no records_exported / company_id columns).
     """
     duration_ms = int((completed_at - started_at).total_seconds() * 1000)
     db.execute_non_query(
@@ -93,13 +93,13 @@ def _log_sync(
                (id, entity_name, started_at, finished_at, status,
                 duration_ms, records_read, records_created, records_updated,
                 records_skipped, records_errored,
-                error_message, triggered_by, records_exported, company_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                error_message, triggered_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             sync_id, entity_name, started_at, completed_at, status,
             duration_ms, records_read, records_exported, 0,
             records_skipped, records_errored,
-            error_message, triggered_by, records_exported, company_id,
+            error_message, triggered_by,
         ),
     )
 
@@ -141,7 +141,7 @@ async def sage_sync_status(
                   COUNT(*) AS total_runs,
                   SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS successful_runs,
                   SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS failed_runs,
-                  SUM(ISNULL(records_exported, records_created)) AS total_records_exported
+                  SUM(records_created) AS total_records_exported
            FROM integration.sage_sync_log
            GROUP BY entity_name
            ORDER BY entity_name"""
@@ -151,9 +151,9 @@ async def sage_sync_status(
     recent_logs = db.execute_query(
         """SELECT TOP 10 id, entity_name, started_at, finished_at, status,
                   duration_ms, records_read,
-                  ISNULL(records_exported, records_created) AS records_exported,
+                  records_created AS records_exported,
                   records_skipped, records_errored, error_message,
-                  triggered_by, company_id
+                  triggered_by
            FROM integration.sage_sync_log
            ORDER BY started_at DESC"""
     )
@@ -626,9 +626,9 @@ async def sync_history(
         f"""SELECT TOP (?) id, entity_name AS sync_type, started_at,
                    finished_at AS completed_at, status,
                    duration_ms, records_read,
-                   ISNULL(records_exported, records_created) AS records_exported,
+                   records_created AS records_exported,
                    records_skipped, records_errored,
-                   error_message, triggered_by, company_id
+                   error_message, triggered_by
             FROM integration.sage_sync_log
             WHERE {where_str}
             ORDER BY started_at DESC""",
@@ -641,7 +641,7 @@ async def sync_history(
                   COUNT(*) AS total_runs,
                   SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) AS success,
                   SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS errors,
-                  SUM(ISNULL(records_exported, records_created)) AS total_exported,
+                  SUM(records_created) AS total_exported,
                   AVG(duration_ms) AS avg_duration_ms,
                   MAX(finished_at) AS last_run
            FROM integration.sage_sync_log

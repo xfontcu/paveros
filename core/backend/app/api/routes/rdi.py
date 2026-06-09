@@ -69,9 +69,9 @@ async def list_research_projects(
     if user_level < 4:
         sql += " AND confidentiality != 'secret'"
 
-    sql += " ORDER BY trl_current DESC, project_code"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY trl_current DESC, project_code"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"projects": rows, "count": len(rows)}
 
@@ -112,7 +112,6 @@ async def get_research_project(
            FROM rdi.project_team pt
            LEFT JOIN box00_adn.staff s ON s.id = pt.staff_id
            WHERE pt.research_project_id = ? AND pt.is_active = 1
-           AND {rls_sql}
            ORDER BY pt.team_role""",
         (project_id,),
     )
@@ -123,7 +122,6 @@ async def get_research_project(
                   fiscal_year, justification_notes, is_active, created_at
            FROM rdi.project_budget
            WHERE research_project_id = ? AND is_active = 1
-           AND {rls_sql}
            ORDER BY fiscal_year, budget_category""",
         (project_id,),
     )
@@ -133,7 +131,6 @@ async def get_research_project(
                   repeatability_score, executed_date, duration_hours
            FROM rdi.experiments
            WHERE research_project_id = ? AND is_active = 1
-           AND {rls_sql}
            ORDER BY created_at DESC""",
         (project_id,),
     )
@@ -152,7 +149,6 @@ async def get_research_project(
                   submitted_by, is_active, created_at
            FROM rdi.lessons_learned
            WHERE research_project_id = ? AND is_active = 1
-           AND {rls_sql}
            ORDER BY created_at DESC""",
         (project_id,),
     )
@@ -293,9 +289,9 @@ async def list_experiments(
         sql += " AND e.status = ?"
         params.append(status)
 
-    sql += " ORDER BY e.created_at DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY e.created_at DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"experiments": rows, "count": len(rows)}
 
@@ -444,7 +440,7 @@ async def list_stamping_trials(
                     e.experiment_code, e.title AS experiment_title
              FROM rdi.stamping_trials st
              JOIN rdi.experiments e ON e.id = st.experiment_id
-             WHERE st.is_active = 1f"""
+             WHERE st.is_active = 1"""
     params = []
 
     if experiment_id:
@@ -457,9 +453,9 @@ async def list_stamping_trials(
         sql += " AND st.result = ?"
         params.append(result)
 
-    sql += " ORDER BY st.created_at DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY st.created_at DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"trials": rows, "count": len(rows)}
 
@@ -559,9 +555,9 @@ async def list_material_trials(
         sql += " AND mt.material_grade LIKE ?"
         params.append(f"%{material}%")
 
-    sql += " ORDER BY mt.created_at DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY mt.created_at DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"trials": rows, "count": len(rows)}
 
@@ -628,9 +624,9 @@ async def list_innovation_initiatives(
     if innovation_type:
         sql += " AND innovation_type = ?"
         params.append(innovation_type)
-    sql += " ORDER BY submitted_date DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY submitted_date DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"initiatives": rows, "count": len(rows)}
 
@@ -695,9 +691,9 @@ async def list_intellectual_property(
     if user_level < 4:
         sql += " AND confidentiality != 'secret'"
 
-    sql += " ORDER BY CASE WHEN priority_date IS NULL THEN 1 ELSE 0 END, priority_date DESC, ip_code"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY CASE WHEN priority_date IS NULL THEN 1 ELSE 0 END, priority_date DESC, ip_code"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"ip_assets": rows, "count": len(rows)}
 
@@ -759,9 +755,9 @@ async def list_technology_watch(
     if action:
         sql += " AND action_required = ?"
         params.append(action)
-    sql += " ORDER BY CASE relevance WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY CASE relevance WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, created_at DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"watch_items": rows, "count": len(rows)}
 
@@ -808,17 +804,17 @@ async def get_project_budget(
     rls_sql, rls_params = rls_company_filter(current_user, "")
     f"""Presupuesto desglosado de un proyecto I+D."""
     rows = db.execute_query(
-        """SELECT id, research_project_id, budget_category, rdi_type,
+        f"""SELECT id, research_project_id, budget_category, rdi_type,
                   budget_eur, actual_eur, committed_eur, deviation_eur,
                   fiscal_year, justification_notes, is_active, created_at
            FROM rdi.project_budget
            WHERE research_project_id = ? AND is_active = 1
            AND {rls_sql}
            ORDER BY fiscal_year, budget_category""",
-        (project_id,),
+        tuple([project_id] + rls_params),
     )
     totals = db.execute_query(
-        """SELECT rdi_type,
+        f"""SELECT rdi_type,
                   SUM(budget_eur) AS total_budget,
                   SUM(actual_eur) AS total_actual,
                   SUM(committed_eur) AS total_committed,
@@ -827,7 +823,7 @@ async def get_project_budget(
            WHERE research_project_id = ? AND is_active = 1
            AND {rls_sql}
            GROUP BY rdi_type""",
-        (project_id,),
+        tuple([project_id] + rls_params),
     )
     return {"budget_lines": rows, "totals": totals}
 
@@ -873,7 +869,7 @@ async def get_project_team(
     rls_sql, rls_params = rls_company_filter(current_user, "pt.")
     f"""Equipo asignado a un proyecto I+D con horas y coste."""
     rows = db.execute_query(
-        """SELECT pt.id, pt.research_project_id, pt.staff_id, pt.company_id,
+        f"""SELECT pt.id, pt.research_project_id, pt.staff_id, pt.company_id,
                   pt.team_role, pt.dedication_pct, pt.hours_planned, pt.hourly_cost_eur,
                   pt.is_active, pt.created_at,
                   s.first_name, s.last_name, s.employee_code
@@ -882,7 +878,7 @@ async def get_project_team(
            WHERE pt.research_project_id = ? AND pt.is_active = 1
            AND {rls_sql}
            ORDER BY pt.team_role""",
-        (project_id,),
+        tuple([project_id] + rls_params),
     )
     return {"team": rows, "count": len(rows)}
 
@@ -936,9 +932,9 @@ async def list_collaborations(
     if status:
         sql += " AND status = ?"
         params.append(status)
-    sql += " ORDER BY start_date DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY start_date DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"collaborations": rows, "count": len(rows)}
 
@@ -1000,9 +996,9 @@ async def list_knowledge_assets(
     if asset_type:
         sql += " AND asset_type = ?"
         params.append(asset_type)
-    sql += " ORDER BY created_at DESC"
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY created_at DESC"
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"assets": rows, "count": len(rows)}
 
@@ -1060,9 +1056,10 @@ async def list_lessons_learned(
     if lesson_type:
         sql += " AND ll.lesson_type = ?"
         params.append(lesson_type)
+    if rls_sql:
+        sql += f" AND {rls_sql}"
+        params.extend(rls_params)
     sql += " ORDER BY ll.created_at DESC"
-    q += f" AND {rls_sql}"
-    params.extend(rls_params)
     rows = db.execute_query(sql, tuple(params) if params else None)
     return {"lessons": rows, "count": len(rows)}
 

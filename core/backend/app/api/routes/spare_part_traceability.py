@@ -74,9 +74,13 @@ async def create_lot_trace(
     staff_id = current_user.get("staff_id")
 
     # 1) Verificar spare_part existe y obtener stock disponible (RLS filtra automáticamente)
+    # spare_part_inventory es un registro POR INSTANCIA física (no hay columna de cantidad);
+    # una instancia es disponible para envío cuando status='disponible' (CK_spi_status_valid).
+    # available_qty = 1 si la instancia está disponible, 0 en cualquier otro estado.
     spare_rows = db.execute_query(
         """
-        SELECT TOP 1 id, COALESCE(available_qty, current_qty, 0) AS available_qty,
+        SELECT TOP 1 id,
+               CASE WHEN status = 'disponible' THEN 1 ELSE 0 END AS available_qty,
                company_id
         FROM maintenance.spare_part_inventory
         WHERE id = ? AND is_active = 1
@@ -103,20 +107,21 @@ async def create_lot_trace(
     # 2) INSERT lot trace (fifo_position auto IDENTITY) + OUTPUT id + fifo_position
     insert_sql = """
         INSERT INTO maintenance.spare_part_lot_traceability
-            (spare_part_id, customer_id, production_lot, customer_po_number,
+            (spare_part_id, customer_id, material_lot_id, production_lot, customer_po_number,
              quantity_shipped, ship_address_country, ship_carrier, ship_tracking_ref,
              company_id, created_by, shipped_at)
-        OUTPUT CAST(INSERTED.id AS VARCHAR(36)) AS lot_trace_id,
+        OUTPUT CAST(INSERTED.lot_trace_id AS VARCHAR(36)) AS lot_trace_id,
                INSERTED.fifo_position,
                CONVERT(VARCHAR(33), INSERTED.shipped_at, 126) AS shipped_at,
                CONVERT(VARCHAR(33), INSERTED.created_at, 126) AS created_at
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
     """
     rows = db.execute_query(
         insert_sql,
         [
             str(payload.spare_part_id),
             str(payload.customer_id) if payload.customer_id else None,
+            str(payload.material_lot_id) if payload.material_lot_id else None,
             payload.production_lot,
             payload.customer_po_number,
             payload.quantity_shipped,
@@ -135,6 +140,7 @@ async def create_lot_trace(
         lot_trace_id=out["lot_trace_id"],
         spare_part_id=payload.spare_part_id,
         customer_id=payload.customer_id,
+        material_lot_id=payload.material_lot_id,
         production_lot=payload.production_lot,
         customer_po_number=payload.customer_po_number,
         quantity_shipped=payload.quantity_shipped,
@@ -166,9 +172,10 @@ async def get_lot_trace(
     """Obtiene un lot_trace por id. RLS filtra cross-company y cross-dept."""
     rows = db.execute_query(
         """
-        SELECT CAST(id AS VARCHAR(36)) AS lot_trace_id,
+        SELECT CAST(lot_trace_id AS VARCHAR(36)) AS lot_trace_id,
                CAST(spare_part_id AS VARCHAR(36)) AS spare_part_id,
                CAST(customer_id AS VARCHAR(36)) AS customer_id,
+               CAST(material_lot_id AS VARCHAR(36)) AS material_lot_id,
                production_lot, customer_po_number, quantity_shipped, fifo_position,
                CONVERT(VARCHAR(33), shipped_at, 126) AS shipped_at,
                CONVERT(VARCHAR(33), returned_at, 126) AS returned_at,
@@ -177,7 +184,7 @@ async def get_lot_trace(
                CAST(company_id AS VARCHAR(64)) AS company_id,
                CONVERT(VARCHAR(33), created_at, 126) AS created_at
         FROM maintenance.spare_part_lot_traceability
-        WHERE id = ?
+        WHERE lot_trace_id = ?
         """,
         [str(lot_trace_id)],
     )
@@ -205,9 +212,10 @@ async def list_lot_traces_for_spare(
     FIFO garantiza orden cradle-to-grave para auditor externo.
     """
     sql = """
-        SELECT CAST(id AS VARCHAR(36)) AS lot_trace_id,
+        SELECT CAST(lot_trace_id AS VARCHAR(36)) AS lot_trace_id,
                CAST(spare_part_id AS VARCHAR(36)) AS spare_part_id,
                CAST(customer_id AS VARCHAR(36)) AS customer_id,
+               CAST(material_lot_id AS VARCHAR(36)) AS material_lot_id,
                production_lot, customer_po_number, quantity_shipped, fifo_position,
                CONVERT(VARCHAR(33), shipped_at, 126) AS shipped_at,
                CONVERT(VARCHAR(33), returned_at, 126) AS returned_at,
@@ -249,9 +257,9 @@ async def return_lot_trace(
     # 1) Verificar existe y no ha sido devuelto ya
     rows = db.execute_query(
         """
-        SELECT TOP 1 id, returned_at
+        SELECT TOP 1 lot_trace_id, returned_at
         FROM maintenance.spare_part_lot_traceability
-        WHERE id = ?
+        WHERE lot_trace_id = ?
         """,
         [str(lot_trace_id)],
     )
@@ -274,9 +282,10 @@ async def return_lot_trace(
             rma_id = ?,
             modified_at = SYSUTCDATETIME(),
             modified_by = ?
-        OUTPUT CAST(INSERTED.id AS VARCHAR(36)) AS lot_trace_id,
+        OUTPUT CAST(INSERTED.lot_trace_id AS VARCHAR(36)) AS lot_trace_id,
                CAST(INSERTED.spare_part_id AS VARCHAR(36)) AS spare_part_id,
                CAST(INSERTED.customer_id AS VARCHAR(36)) AS customer_id,
+               CAST(INSERTED.material_lot_id AS VARCHAR(36)) AS material_lot_id,
                INSERTED.production_lot, INSERTED.customer_po_number,
                INSERTED.quantity_shipped, INSERTED.fifo_position,
                CONVERT(VARCHAR(33), INSERTED.shipped_at, 126) AS shipped_at,
@@ -285,7 +294,7 @@ async def return_lot_trace(
                INSERTED.ship_address_country, INSERTED.ship_carrier, INSERTED.ship_tracking_ref,
                CAST(INSERTED.company_id AS VARCHAR(64)) AS company_id,
                CONVERT(VARCHAR(33), INSERTED.created_at, 126) AS created_at
-        WHERE id = ?
+        WHERE lot_trace_id = ?
     """
     updated = db.execute_query(
         update_sql,

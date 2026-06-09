@@ -697,7 +697,7 @@ async def close_ncr(
 
 # ── SPC ───────────────────────────────────────────────────────────────────
 
-@router.get("/spc/{die_id}")
+@router.get("/spc/{die_id:uuid}")
 @catch_api_errors
 def get_spc_measurements(
     die_id: UUID,

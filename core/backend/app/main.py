@@ -241,6 +241,9 @@ from app.api.routes import (
     spare_part_approvals,      # V682 IATF Recambios R9 sign-off Concilio Ingeniería 2026-06-03
     ppap_retention,            # V683 IATF Recambios R13 PPAP retention 5 años override 2026-06-03
     run_at_rate_cards,         # V684 IATF Recambios R14 Run-at-Rate Cards 2026-06-03
+    sgc_records,               # V756 SGC Management Records (ISO 9001 / IATF) Ola 2 B1
+    legal_records,             # V757 Registros legales RGPD / ISO 27001 / TISAX Ola 2 B2
+    governance_records,        # V758 Gobierno multi-sistema (4.1/4.2/5.2/7.4/8.7/A.5.24-27) Ola 3A
     stt,                       # V710 STT Zero-Typing speech.heard_audio 2026-06-03
     maintenance,               # V712 T73 Programa Mantenimiento 2026-06-03
 )
@@ -722,6 +725,32 @@ if not settings.DEBUG:
 
 app = FastAPI(**_fastapi_kwargs)
 
+
+# --- Guard SOLO LECTURA para sesiones de escaparate (demo-login readonly=True) ---
+# Modo IMPLEMENTACION: entra todo el mundo pero NO puede modificar nada.
+# Bloquea POST/PUT/PATCH/DELETE si el token lleva readonly=True (excepto /auth/*).
+@app.middleware("http")
+async def readonly_showroom_guard(request, call_next):
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and not request.url.path.startswith("/api/v1/auth/"):
+        _token = request.cookies.get("access_token")
+        if not _token:
+            _authz = request.headers.get("Authorization", "")
+            if _authz.startswith("Bearer "):
+                _token = _authz[7:]
+        if _token:
+            try:
+                import jwt as _jwt
+                _p = _jwt.decode(_token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+                if _p.get("readonly"):
+                    from starlette.responses import JSONResponse
+                    return JSONResponse(
+                        status_code=403,
+                        content={"detail": "Modo IMPLEMENTACION (escaparate): solo lectura. No se puede modificar."},
+                    )
+            except Exception:
+                pass
+    return await call_next(request)
+
 # JSON structured logging + OpenTelemetry tracing (opt-in via .env)
 try:
     from app.core.logging_json import setup_json_logging
@@ -1022,6 +1051,10 @@ app.include_router(
     prefix=f"{settings.API_PREFIX}/run-at-rate-cards",
     tags=["V684 Run-at-Rate Cards (IATF R14)"],
 )
+# V756/V757 Ola 2 — routers con rutas completas (/sgc, /compliance, /security) => prefijo base
+app.include_router(sgc_records.router, prefix=settings.API_PREFIX, tags=["V756 SGC (ISO 9001 / IATF)"])
+app.include_router(legal_records.router, prefix=settings.API_PREFIX, tags=["V757 Legales (RGPD / ISO 27001 / TISAX)"])
+app.include_router(governance_records.router, prefix=settings.API_PREFIX, tags=["V758 Gobierno multi-sistema (Ola 3A)"])
 
 # V710 STT Zero-Typing — 2026-06-03 Sonnet-VV (router has prefix='/stt' built-in)
 app.include_router(

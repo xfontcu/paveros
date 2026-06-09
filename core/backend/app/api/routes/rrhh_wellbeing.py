@@ -91,7 +91,7 @@ def epi_alerts(db: Database = Depends(get_db), user: dict = Depends(_require_rrh
         FROM rrhh.epi_assignments ea
         JOIN rrhh.epi_types et ON et.id = ea.epi_type_id
         JOIN box00_adn.staff s ON s.id = ea.staff_id
-        JOIN box00_adn.companies c ON c.company_id = s.company_id
+        JOIN box00_adn.companies c ON c.id = s.company_id
         WHERE ea.status = 'active' AND ea.is_active = 1
           AND ea.expiry_date <= DATEADD(DAY, 30, CAST(SYSDATETIME() AS DATE))
           AND {rls_sql}
@@ -132,7 +132,7 @@ def fatigue_alerts(db: Database = Depends(get_db), user: dict = Depends(_require
                c.name as company_name
         FROM rrhh.fatigue_records fr
         JOIN box00_adn.staff s ON s.id = fr.staff_id
-        JOIN box00_adn.companies c ON c.company_id = s.company_id
+        JOIN box00_adn.companies c ON c.id = s.company_id
         WHERE fr.risk_level IN ('elevated', 'high_risk')
           AND fr.record_date >= DATEADD(DAY, -7, CAST(SYSDATETIME() AS DATE))
           AND {rls_sql}
@@ -274,7 +274,7 @@ def pgo_ranking_basic(db: Database = Depends(get_db), user: dict = Depends(_requ
                ISNULL(AVG(pe.score), 0) as avg_score,
                COUNT(pe.id) as eval_count
         FROM box00_adn.staff s
-        JOIN box00_adn.companies c ON c.company_id = s.company_id
+        JOIN box00_adn.companies c ON c.id = s.company_id
         LEFT JOIN rrhh.pgo_evaluations pe ON pe.staff_id = s.id
         WHERE s.is_active = 1 AND {rls_sql}
         GROUP BY s.id, s.first_name, s.last_name, c.name
@@ -393,7 +393,7 @@ def badge_ranking(db: Database = Depends(get_db), user: dict = Depends(_require_
                COUNT(sb.id) as total_badges,
                ISNULL(SUM(rb.points_value), 0) as total_points
         FROM box00_adn.staff s
-        JOIN box00_adn.companies c ON c.company_id = s.company_id
+        JOIN box00_adn.companies c ON c.id = s.company_id
         LEFT JOIN rrhh.staff_badges sb ON sb.staff_id = s.id AND sb.is_active = 1
         LEFT JOIN rrhh.reputation_badges rb ON rb.id = sb.badge_id
         WHERE s.is_active = 1 AND {rls_sql}
@@ -1179,7 +1179,7 @@ def list_surveys(
                ws.enps_score, ws.stress_level, ws.engagement_score,
                ws.work_life_balance, ws.growth_satisfaction, ws.team_collaboration,
                ws.comments, ws.is_anonymous,
-               CASE WHEN ws.is_anonymous = 1 THEN NULL ELSE s.full_name END AS staff_name,
+               CASE WHEN ws.is_anonymous = 1 THEN NULL ELSE s.first_name + ' ' + s.last_name END AS staff_name,
                s.job_title
         FROM rrhh.wellbeing_surveys ws
         LEFT JOIN box00_adn.staff s ON s.id = ws.staff_id

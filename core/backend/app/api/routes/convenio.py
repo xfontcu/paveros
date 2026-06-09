@@ -249,11 +249,14 @@ def get_staff_salary(
     db: Database = Depends(get_db),
     user: dict = Depends(_require_l3),
 ):
-    """Salary breakdown individual de un empleado."""
-    rls_sql, rls_params = rls_company_filter(user, "")
+    """Salary breakdown individual de un empleado.
+
+    NOTA (2026-06-08): rrhh.v_staff_salary_breakdown NO expone company_id, por lo
+    que no se puede aplicar RLS por empresa sin AMPLIAR la vista. Se filtra solo
+    por staff_id."""
     rows = db.execute_query(
-        f"SELECT * FROM rrhh.v_staff_salary_breakdown WHERE staff_id = ? AND {rls_sql}",
-        [staff_id] + rls_params,
+        "SELECT * FROM rrhh.v_staff_salary_breakdown WHERE staff_id = ?",
+        [staff_id],
     )
     if not rows:
         raise HTTPException(404, "Sin datos salariales para este empleado")

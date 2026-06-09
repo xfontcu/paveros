@@ -159,18 +159,18 @@ async def ai_get_pending_suggestions(
         f"""
         SELECT TOP ({limit})
             s.id, s.suggestion_type, s.target_entity_type, s.target_entity_id,
-            s.ai_model, s.confidence, s.payload, s.rationale,
+            s.ai_model, s.ai_confidence_pct, s.proposal_payload_json, s.rationale_text,
             s.created_at, s.expires_at, s.company_id
         FROM ai.suggestions s
         WHERE {where}
-        ORDER BY s.confidence DESC, s.created_at ASC
+        ORDER BY s.ai_confidence_pct DESC, s.created_at ASC
         """,
         params or None,
     )
 
     result = []
     for r in rows:
-        payload_parsed = r["payload"]
+        payload_parsed = r["proposal_payload_json"]
         if isinstance(payload_parsed, str):
             try:
                 payload_parsed = json_mod.loads(payload_parsed)
@@ -182,9 +182,9 @@ async def ai_get_pending_suggestions(
             "target_entity_type": r["target_entity_type"],
             "target_entity_id": r["target_entity_id"],
             "ai_model": r["ai_model"],
-            "confidence": float(r["confidence"]) if r["confidence"] is not None else None,
+            "confidence": float(r["ai_confidence_pct"]) if r["ai_confidence_pct"] is not None else None,
             "payload": payload_parsed,
-            "rationale": r["rationale"],
+            "rationale": r["rationale_text"],
             "created_at": r["created_at"].isoformat() if r["created_at"] else None,
             "expires_at": r["expires_at"].isoformat() if r["expires_at"] else None,
         })

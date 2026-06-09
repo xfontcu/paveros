@@ -22,30 +22,25 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [devMode, setDevMode] = useState(false) // Default: modo seguro (fail closed)
 
-  // Frontend gate: el botón dev-login SOLO se muestra en builds dev de Vite.
-  // import.meta.env.DEV === true ↔ npm run dev. En production build (npm run build) es false
-  // y el botón nunca aparece aunque el backend devuelva mode='IMPLEMENTACION'.
-  const isViteDev = import.meta.env.DEV
-
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/'
 
-  // Detectar modo del sistema (solo en dev)
+  // Modo ESCAPARATE: en IMPLEMENTACION se ofrece el acceso demo (read-only) tambien
+  // en produccion, porque demo-login es de SOLO LECTURA (no admin, no localhost).
   useEffect(() => {
-    if (!isViteDev) return
     api.get('/auth/system-mode').then(res => {
       setDevMode(res.data?.mode === 'IMPLEMENTACION')
     }).catch(() => {
       setDevMode(false) // Si falla, fail closed (modo seguro)
     })
-  }, [isViteDev])
+  }, [])
 
-  // Dev login directo (modo IMPLEMENTACION)
+  // Acceso ESCAPARATE demo (modo IMPLEMENTACION): solo lectura, cualquier equipo
   async function handleDevLogin() {
     setError('')
     setLoading(true)
     try {
-      // 1. Login: backend setea cookie httpOnly
-      await api.post('/auth/dev-login')
+      // 1. Login escaparate: backend setea cookie httpOnly (token readonly)
+      await api.post('/auth/demo-login')
       // 2. Verificar que la cookie funcióna
       const me = await api.get('/auth/me')
       const userData = me.data.user ?? me.data
@@ -107,7 +102,7 @@ export default function Login() {
             /* ---- MODO IMPLEMENTACION: Botón directo ---- */
             <div className="space-y-5">
               <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-4 py-3 text-center">
-                <span className="text-xs font-medium text-amber-400">MODO IMPLEMENTACIÓN</span>
+                <span className="text-xs font-medium text-amber-400">MODO IMPLEMENTACIÓN · ESCAPARATE (SOLO LECTURA)</span>
               </div>
 
               <button
