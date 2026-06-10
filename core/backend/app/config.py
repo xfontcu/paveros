@@ -13,6 +13,21 @@ from typing import List
 
 logger = logging.getLogger(__name__)
 
+# Raíz del monorepo (GrupoPaver\). config.py vive en:
+#   <REPO_ROOT>\core\backend\app\config.py  -> parents[3] = <REPO_ROOT>
+# Anclar aquí las rutas relativas las hace independientes del CWD del proceso
+# (boot.ps1 / start.bat / NSSM pueden arrancar con CWD distintos).
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+def _resolve_repo_path(value: str) -> str:
+    """Resuelve una ruta relativa contra REPO_ROOT; deja las absolutas intactas."""
+    if not value:
+        return value
+    p = Path(value)
+    if p.is_absolute():
+        return str(p)
+    return str((REPO_ROOT / p).resolve())
+
 # Secreto por defecto inseguro — se detecta en startup para bloquear arranque
 _INSECURE_DEFAULT_SECRET = "paver-omega-v27-secret-change-in-production"
 
@@ -133,7 +148,9 @@ class Settings(BaseSettings):
     PROMETHEUS_API_KEY: str = ""  # API key para Prometheus metrics endpoint (OBLIGATORIO en producción)
 
     # --- Almacenamiento centralizado de archivos ---
-    STORAGE_ROOT: str = "F:\\PaverBD\\production\\storage"
+    # Default relativo al repo; override en .env con STORAGE_ROOT=<ruta absoluta>.
+    # Se ancla a REPO_ROOT en validate_production_secrets si es relativo.
+    STORAGE_ROOT: str = "./storage"
     DOCUMENTS_DIR: str = "documents"
     MAX_UPLOAD_SIZE_MB: int = 500
     MAX_UPLOADS_PENDING_APPROVAL: int = 100
@@ -174,8 +191,8 @@ class Settings(BaseSettings):
 
     # --- TLS / HTTPS ---
     HTTPS_ENABLED: bool = False  # Activar via .env: HTTPS_ENABLED=true
-    CERT_FILE: str = "F:\\PaverBD\\production\\certs\\paverbd.pem"
-    KEY_FILE: str = "F:\\PaverBD\\production\\certs\\paverbd.key"
+    CERT_FILE: str = "./certs/paverbd.pem"
+    KEY_FILE: str = "./certs/paverbd.key"
 
     # --- Aplicación ---
     APP_TITLE: str = "PaverBD - API"
@@ -210,6 +227,13 @@ class Settings(BaseSettings):
         if env == "production" and not self.IOT_API_KEY:
             logger.critical("IOT_API_KEY es OBLIGATORIO en producción.")
             raise ValueError("IOT_API_KEY es OBLIGATORIO en .env para producción.")
+        # Anclar rutas relativas al REPO_ROOT (independiente del CWD).
+        self.VISI_WATCH_PATH = _resolve_repo_path(self.VISI_WATCH_PATH)
+        self.VISI_STORAGE_ROOT = _resolve_repo_path(self.VISI_STORAGE_ROOT)
+        self.VISI_STRIP_DESIGNS_PATH = _resolve_repo_path(self.VISI_STRIP_DESIGNS_PATH)
+        self.STORAGE_ROOT = _resolve_repo_path(self.STORAGE_ROOT)
+        self.CERT_FILE = _resolve_repo_path(self.CERT_FILE)
+        self.KEY_FILE = _resolve_repo_path(self.KEY_FILE)
         return self
 
     def get_connection_string(self) -> str:
