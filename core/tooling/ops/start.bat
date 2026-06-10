@@ -13,8 +13,8 @@ echo.
 
 :: ─── 0. Detectar raiz del proyecto (relativa al script) ─────
 set "SCRIPT_DIR=%~dp0"
-:: Subir un nivel: scripts/ -> production/
-for %%I in ("%SCRIPT_DIR%..") do set "ROOT=%%~fI"
+:: Subir 3 niveles: ops\ -> tooling\ -> core\ -> GrupoPaver\ (raiz del monorepo)
+for %%I in ("%SCRIPT_DIR%..\..\..") do set "ROOT=%%~fI"
 
 :: ─── 0b. Cargar config.env ──────────────────────────────────
 set BACKEND_PORT=8012
@@ -43,7 +43,7 @@ if exist "%CONFIG_FILE%" (
 )
 
 :: ─── 0c. Detectar puerto de vite.config.ts (override si difiere) ──
-set "VITE_CFG=%ROOT%\frontend\vite.config.ts"
+set "VITE_CFG=%ROOT%\core\frontend\vite.config.ts"
 if exist "%VITE_CFG%" (
     for /f "tokens=2 delims=:" %%a in ('findstr /C:"127.0.0.1:" "%VITE_CFG%" 2^>nul') do (
         set "RAW=%%a"
@@ -83,8 +83,8 @@ echo [2/6] Verificando Ollama IA...
 curl -s --max-time 3 http://%OLLAMA_HOST%:%OLLAMA_PORT%/ >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
     echo       Ollama no responde. Intentando arrancar...
-    set "OLLAMA_MODELS=F:\PaverOS\GrupPaver\empresas\Paver\Ingenieria\IAs-Locales\ollama\models"
-    start "Ollama" /min cmd /c "set OLLAMA_MODELS=F:\PaverOS\GrupPaver\empresas\Paver\Ingenieria\IAs-Locales\ollama\models && ollama serve"
+    set "OLLAMA_MODELS=%ROOT%\llm-32b\ollama-runtime\models"
+    start "Ollama" /min cmd /c "set OLLAMA_MODELS=%ROOT%\llm-32b\ollama-runtime\models && ollama serve"
     timeout /t 5 /nobreak >nul
     curl -s --max-time 3 http://%OLLAMA_HOST%:%OLLAMA_PORT%/ >nul 2>&1
     if !ERRORLEVEL! EQU 0 (
@@ -124,7 +124,7 @@ if !KILLED! GTR 0 (
 
 :: ─── 4. Backend API ──────────────────────────────────────
 echo [4/6] Arrancando Backend API (puerto %BACKEND_PORT%)...
-start "PaverBD-Backend" /min cmd /c "cd /d "%ROOT%\backend" && python -m uvicorn app.main:app --port %BACKEND_PORT% --host 0.0.0.0 --workers 4 --worker-class uvicorn.workers.UvicornWorker --max-requests 1000 --max-requests-jitter 100 --timeout 120 --graceful-timeout 30 --keep-alive 5 2>&1 | findstr /V httpx"
+start "PaverBD-Backend" /min cmd /c "cd /d "%ROOT%\core\backend" && python -m uvicorn app.main:app --port %BACKEND_PORT% --host 0.0.0.0 --workers 4 --worker-class uvicorn.workers.UvicornWorker --max-requests 1000 --max-requests-jitter 100 --timeout 120 --graceful-timeout 30 --keep-alive 5 2>&1 | findstr /V httpx"
 timeout /t 8 /nobreak >nul
 
 :: Health check con reintentos
@@ -147,7 +147,7 @@ if !BACKEND_OK! EQU 1 (
 
 :: ─── 5. Frontend Vite ────────────────────────────────────
 echo [5/6] Arrancando Frontend (puerto %FRONTEND_PORT%)...
-start "PaverBD-Frontend" /min cmd /c "cd /d "%ROOT%\frontend" && npx vite --port %FRONTEND_PORT% --host 0.0.0.0"
+start "PaverBD-Frontend" /min cmd /c "cd /d "%ROOT%\core\frontend" && npx vite --port %FRONTEND_PORT% --host 0.0.0.0"
 timeout /t 4 /nobreak >nul
 echo       [OK] Frontend listo
 
