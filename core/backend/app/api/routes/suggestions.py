@@ -3,7 +3,7 @@ Suggestions Router - PaverBD
 Buzon de Sugerencias Anonimo.
 Cualquier usuario autenticado (L1+) puede crear sugerencias.
 L3+ puede cambiar estado, L4+ puede responder.
-Adjuntos se guardan en F:\PaverOS\Bustia\{suggestion_id}\
+Adjuntos se guardan en <STORAGE_ROOT>\bustia\{suggestion_id}\ (override: BUSTIA_STORAGE_DIR).
 Migration 079.
 """
 import logging
@@ -17,10 +17,12 @@ from app.database import Database, get_db
 from app.api.dependencies import get_current_user, require_security_level, rls_company_filter
 from app.api.error_handler_fixed import catch_api_errors
 
-# Almacenamiento de adjuntos del buzón — en disco dedicado
+# Almacenamiento de adjuntos del buzón.
+# Default = <STORAGE_ROOT>\bustia (dentro del repo, portable). Override: BUSTIA_STORAGE_DIR.
+from app.config import settings as _settings
 _BUSTIA_STORAGE_DIR = os.environ.get(
     "BUSTIA_STORAGE_DIR",
-    r"F:\PaverOS\Bustia"
+    os.path.join(_settings.STORAGE_ROOT, "bustia"),
 )
 _MAX_ATTACHMENT_SIZE = 50 * 1024 * 1024  # 50 MB
 
@@ -370,7 +372,7 @@ async def upload_suggestion_attachment(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    """Subir adjunto a una sugerencia. Se guarda en F:\\PaverBD\\production\\Bustia\\{id}\\."""
+    """Subir adjunto a una sugerencia. Se guarda en <STORAGE_ROOT>\\bustia\\{id}\\."""
     # Verificar que la sugerencia existe
     rows = db.execute_query(
         "SELECT id FROM rrhh.pgo_improvement_proposals WHERE id = ?",
