@@ -1,0 +1,763 @@
+M-2395 — Smart-Codes MDCT 4.3.35 generados
+Total components con posicion: 2842 / Posiciones unicas: 236
+Smart-codes unicos: 253
+
+1000-CajeraInferior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1001-FondoEstampador-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1001-FondoEstampador2-//-2395
+   bodies: 4, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X70.1 x Y37.7 x Z32.1, acabado: 
+
+1002-SufrideraFondoEstampador-//-2395
+   bodies: 9, material: , tratamiento: , medidas: X69.9 x Y37.5 x Z5, acabado: 
+
+1003-PlacaCasquilloCorte-//-2395
+   bodies: 8, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X70.1 x Y37.7 x Z32.1, acabado: 
+
+1004-SufrideraPlacasCasquillosCorte-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1005-HembraAbocardador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: , acabado: 
+
+1006-SufrideraAbocardador-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1007-DespegadorAbocardador-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1008-DespegadorConformador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: 70.1x37.7x27.1, acabado: 
+
+1009-MachoConformadorAbocardado-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1010-SufrideraConformador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: 69.9x37.5x10, acabado: 
+
+1012-Extractor-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1013-Candela-//-2395
+   bodies: 32, material: , tratamiento: , medidas: , acabado: 
+
+1014-ROYMEMuelleRNR10x32C35P35B121-//-2395
+   bodies: 32, material: , tratamiento: , medidas: , acabado: 
+
+1015-TornilloAllenDIN912M8x30-//-2395
+   bodies: 28, material: , tratamiento: , medidas: , acabado: 
+
+1016-ROYMEMuelleRNR16x64C14P3B249-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1017-SufrideraInferior-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 450x400x22, acabado: 
+
+1018-BaseInferior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1019-BaseInferior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1020-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 450 x 400 x 32, acabado: 
+
+1021-BaseInferior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1022-PlacaCorte-//-2395
+   bodies: 7, material: 1.2379, tratamiento: HRc. 60/62, medidas: 20.1 x 19.8 x 18, acabado: 
+
+1023-Sufreidera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 418 x 400 x 32, acabado: 
+
+1024-BaseInferior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1025-CajeraFinal-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 400x370x28, acabado: 
+
+1026-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 400x370x32, acabado: 
+
+1027-BaseAgrupacion-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1028-PisadorExtractor-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 270 x 83 x 28, acabado: 
+
+1029-MachoDoblador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: 41x31x9.4, acabado: 
+
+1030-MachoDoblador-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1031-MachoDoblador-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1032-Limitador-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 55x25x9, acabado: 
+
+1033-TornilloAllenDIN912M8x25-//-2395
+   bodies: 20, material: , tratamiento: , medidas: , acabado: 
+
+1034-ROYMEMuelleRNR16x64C11P3B249-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1036-PostizoCorte-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X71 x Y29.5 x Z43, acabado: 
+
+1039-PostizoCorte-//-2395
+   bodies: 12, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X62.2 x Y48.8 x Z28, acabado: 
+
+1040-PostizoCorte-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X54 x Y77 x Z28, acabado: 
+
+1041-PostizoCorte-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X58 x Y130 x Z28, acabado: 
+
+1043-PostizoCorte-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X71 x Y28.5 x Z43, acabado: 
+
+1044-PostizoCoirte-//-2395
+   bodies: 12, material: 1.2379, tratamiento: , medidas: , acabado: 
+
+1044-PostizoCorte-//-2395
+   bodies: 4, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X62.2 x Y46 x Z28, acabado: 
+
+1046-PostizoCorte-//-2395
+   bodies: 14, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X22.5 x Y28.5 x Z116, acabado: 
+
+1047-PostizoCorte-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X54 x Y77 x Z28, acabado: 
+
+1049-PostizoCorte-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X58 x Y28 x Z132.8, acabado: 
+
+1050-POSTIZODECORTE-//-2395
+   bodies: 1, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X72.8 x Y52 x Z28.5, acabado: 
+
+1050-PostizoCorte-//-2395
+   bodies: 4, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X71 x Y52 x Z28.5, acabado: 
+
+1051-PlacaCorte-//-2395
+   bodies: 1, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X30 x Y36 x Z38, acabado: 
+
+1052-RMAC13x32HWSP62AG5-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+1052-ROYMEMatrizLisaRMAC13x32HWSP62AG5-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+1053-TornilloAllenDIN912M6x12-//-2395
+   bodies: 43, material: , tratamiento: , medidas: , acabado: 
+
+1054-PlacaCorte-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X114 x Y28 x Z46, acabado: 
+
+1055-PlacaCorte-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X32 x Y28 x Z20, acabado: 
+
+1056-PlacaCorte-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X112 x Y28 x Z46, acabado: 
+
+1057-ElevadorExtractor-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 82x50x34, acabado: 
+
+1058-ROYMEMuelleRNR16x64C15P3B249-//-2395
+   bodies: 32, material: , tratamiento: , medidas: , acabado: 
+
+1059-ROYMELimitadorTLMM8x32-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1060-SujeccionSalida-//-2395
+   bodies: 4, material: F-5, tratamiento: , medidas: 120x20x8, acabado: 
+
+1061-SoporteSujeccionSalida-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 310x30x20, acabado: 
+
+1062-Separador-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1063-TornilloAllenDIN912M8x60-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1064-TornilloAllenDIN912M6x20-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1065-Elevador-//-2395
+   bodies: 28, material: , tratamiento: , medidas: , acabado: 
+
+1076-Cala15-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+1079-BaseTapaMuelles-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1080-BaseAmarres-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1082-Regle-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1083-ROYMECasquilloGuiaCJV50x100-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+1084-Regle-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1085-Regle-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1086-Regle-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1087-Regle-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1088-Limitador-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1089-TornilloAllenDIN912M10x90-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1090-Limitador-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1091-TornilloAllenDIN912M8x65-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1092-TornilloAllenDIN912M8x30-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+1093-ROYMETornilloLimitadorSVCM16x100-//-2395
+   bodies: 32, material: , tratamiento: , medidas: , acabado: 
+
+1094-RMAO10x28HWSP44xW41AG5-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1094-ROYMEMatrizLisaRMAO10x28HWSP44xW41AG5-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1095-ROYMEBridaRBAF-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1096-TornilloAllenDIN912M5x10-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1097-RMAC10x28HWSP465AG5-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1097-ROYMEMatrizLisaRMAC10x28HWSP46AG5-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1098-RMAC10x28HWSP415AG5-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1098-ROYMEMatrizLisaRMAC10x28HWSP41AG5-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1099-Gatillo-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 69x26x25, acabado: 
+
+1100-CuerpoGatillo-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 64x61x38, acabado: 
+
+1101-ROYMEMuelleRNVL10x25C3P2B141-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+1102-TornilloAllenDIN912M8x45-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1103-TELEMECANIQUEXCMD2110L2-//-2395
+   bodies: 409, material: , tratamiento: , medidas: , acabado: 
+
+1104-SoperteDetector-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 64x32x6, acabado: 
+
+1105-TornilloAllenDIN912M3x25-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1106-TornilloAllenDIN912M8x20-//-2395
+   bodies: 69, material: , tratamiento: , medidas: , acabado: 
+
+1107-ROYMEColumnaG225x95-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1109-ROYMEColumnaG225x85-//-2395
+   bodies: 12, material: , tratamiento: , medidas: , acabado: 
+
+1110-SeguridadToro-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1111-TornilloAllenDIN912M10x30-//-2395
+   bodies: 40, material: , tratamiento: , medidas: , acabado: 
+
+1112-DistancialChapa-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1113-TornilloAllenDIN912M6x45-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+1114-DistancialChapa-//-2395
+   bodies: 12, material: , tratamiento: , medidas: , acabado: 
+
+1115-TornilloAllenDIN912M6x35-//-2395
+   bodies: 22, material: , tratamiento: , medidas: , acabado: 
+
+1116-ROYMEGuiaG220x105-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+1117-ROYMECasquilloGuiaCV20x35-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+1118-TornilloAllenDIN912M16x70-//-2395
+   bodies: 10, material: , tratamiento: , medidas: , acabado: 
+
+1119-TornilloAllenDIN912M10x70-//-2395
+   bodies: 24, material: , tratamiento: , medidas: , acabado: 
+
+1120-PasadorRoscaDIN797910x80-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+1121-TornilloAllenDIN912M6x30-//-2395
+   bodies: 50, material: , tratamiento: , medidas: , acabado: 
+
+1122-MachoDobladorMirror-//-2395
+   bodies: 2, material: , tratamiento: , medidas: , acabado: 
+
+1123-Arandela-//-2395
+   bodies: 28, material: , tratamiento: , medidas: , acabado: 
+
+1124-PostizoCentral-//-2395
+   bodies: 4, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X20 x Y11.3 x Z10, acabado: 
+
+1125-PostizoExtremo-//-2395
+   bodies: 8, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X22 x Y12.5 x Z10, acabado: 
+
+2000-PunzonCorte-//-2395
+   bodies: 2, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X12 x Y18 x Z90, acabado: 
+
+2001-MachoConformador-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2001-MachoConformador1-//-2395
+   bodies: 4, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X71.5 x Y39.2 x Z74.9, acabado: 
+
+2002-PortaPunzones-//-2395
+   bodies: 1, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X370 x Y250 x Z23, acabado: 
+
+2003-RPBCD10L80HWSP61-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+2003-RoymePunzonRPBCD10L80HWSP61-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+2005-ROYMEPunzonRPBCD20L80HWSP163L19-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2005-RPBCD20L80HWSP163L19-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2006-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 370x250x19, acabado: 
+
+2007-ROYMEPunzonRPAXD22L110HWS-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2008-Candela-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2008-TornilloAllenDIN912M8x20-//-2395
+   bodies: 54, material: , tratamiento: , medidas: , acabado: 
+
+2009-Candela-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2010-Candela-//-2395
+   bodies: 3, material: , tratamiento: , medidas: , acabado: 
+
+2011-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 244x172x19, acabado: 
+
+2012-BaseSuperior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2013-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 244x137x19, acabado: 
+
+2014-BaseSuperior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2016-PunzonSilueta-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X35 x Y16.2 x Z80, acabado: 
+
+2017-PunzonSilueta-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X35 x Y30.4 x Z80, acabado: 
+
+2018-PunzonSilueta-//-2395
+   bodies: 8, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X12.5 x Y18.1 x Z80, acabado: 
+
+2018-PuznonSilueta-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: , acabado: 
+
+2019-PunzonSilueta-//-2395
+   bodies: 12, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X11.6 x Y84.7 x Z80, acabado: 
+
+2020-RPBCD10L80HWSP995-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2020-RoymePunzonRPBCD10L80HWSP99-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2021-ROYMERPBCD6L80HWSP4L19-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2021-RPBCD6L80HWSP405L19-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2022-PunzonSilueta-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X37 x Y46 x Z80, acabado: 
+
+2023-PunzonSilueta-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X37 x Y91.3 x Z80, acabado: 
+
+2024-Cala-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2025-Cala-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2026-Cala-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2027-Cala-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 88x51.5x19.5, acabado: 
+
+2028-Cala-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 88x57.8x33.5, acabado: 
+
+2029-Cala-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 93.5x88x33.5, acabado: 
+
+2030-Sufridera-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 350x244x19, acabado: 
+
+2031-TornilloAllenDIN912M6x25-//-2395
+   bodies: 11, material: , tratamiento: , medidas: , acabado: 
+
+2032-Sufridera-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 88.2x88x15.5, acabado: 
+
+2034-PunzonSilueta-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X35 x Y19.3 x Z80, acabado: 
+
+2035-PunzonSilueta-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X35 x Y30 x Z80, acabado: 
+
+2036-PunzonSilueta-//-2395
+   bodies: 12, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X11.5 x Y18.1 x Z80, acabado: 
+
+2037-PunzonSilueta-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X37 x Y45.7 x Z80, acabado: 
+
+2038-PunzonSilueta-//-2395
+   bodies: 3, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X37 x Y89.3 x Z80, acabado: 
+
+2039-RPBCD10L80HWSP795-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2040-BaseSuperior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2041-BaseSuperior-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2042-PunzonSeparar-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X18 x Y15.8 x Z80, acabado: 
+
+2043-PunzonSeparar-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X12 x Y10 x Z80, acabado: 
+
+2044-ROYMEPunonRPAXD22L90HWS-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2046-Candela-//-2395
+   bodies: 6, material: , tratamiento: , medidas: , acabado: 
+
+2047-Candela-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2048-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 248x88x19, acabado: 
+
+2049-Sufridera-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 248x83x19, acabado: 
+
+2050-ROYMEColumnaGuiaCEI50x280-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2052-TopeJaula-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2053-TornilloAllenDIN912M8x16-//-2395
+   bodies: 96, material: , tratamiento: , medidas: , acabado: 
+
+2054-ROYMEJaulaBolasJB50x100-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2056-ROYMERPBCD6L80HWSP45L19-//-2395
+   bodies: 16, material: , tratamiento: , medidas: X9 x Y9 x Z1, acabado: 
+
+2056-RPBCD6L80HWSP455L19-//-2395
+   bodies: 8, material: , tratamiento: , medidas: , acabado: 
+
+2057-ROYMERPBOD6L80HWSP43W4L19AG3-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2057-RPBOD6L80HWSP43W4L19AG3-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2058-Grueso-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 67x60x19, acabado: 
+
+2059-Grueso-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 67x64x19, acabado: 
+
+2060-Grueso-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: , acabado: 
+
+2061-Grueso-//-2395
+   bodies: 4, material: F-5, tratamiento: , medidas: 85x57x19, acabado: 
+
+2062-Grueso-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 120x63x19, acabado: 
+
+2063-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x23, acabado: 
+
+2064-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x64x23, acabado: 
+
+2065-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 220x105x23, acabado: 
+
+2066-PortaPunzones-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 85x57x23, acabado: 
+
+2067-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 120x63x23, acabado: 
+
+2068-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x23, acabado: 
+
+2069-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x64x23, acabado: 
+
+2070-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 220 x 105 x 23, acabado: 
+
+2071-PortaPunzones-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 85x57x23, acabado: 
+
+2072-Grueso-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 196x88x19, acabado: 
+
+2072-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 120x63x23, acabado: 
+
+2073-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 196x88x23, acabado: 
+
+2074-Grueso-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 101x36x19, acabado: 
+
+2075-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 101x36x23, acabado: 
+
+2076-Grueso-//-2395
+   bodies: 2, material: F-5, tratamiento: , medidas: 95x52x19, acabado: 
+
+2077-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 95x52x23, acabado: 
+
+2078-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 95x52x23, acabado: 
+
+2079-CabezaPunzon-//-2395
+   bodies: 6, material: , tratamiento: , medidas: , acabado: 
+
+2081-ROYMEExpulsorEXPA2x100-//-2395
+   bodies: 44, material: , tratamiento: , medidas: , acabado: 
+
+2082-PrisioneroDIN916M6x6-//-2395
+   bodies: 44, material: , tratamiento: , medidas: , acabado: 
+
+2083-ROYMEMuelleRNL4x20C2P3B64-//-2395
+   bodies: 132, material: , tratamiento: , medidas: , acabado: 
+
+2084-CabezaPunzon-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2085-TornilloAllenDIN912M6x16-//-2395
+   bodies: 50, material: , tratamiento: , medidas: , acabado: 
+
+2086-CabezaPunzon-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2087-CabezaPunzon-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 52x20x12, acabado: 
+
+2088-CabezaPunzon-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: , acabado: 
+
+2089-CabezaPuznon-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 94x34x12, acabado: 
+
+2090-CabezaPunzon-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: 88.7x16x12, acabado: 
+
+2091-CabezaPunzon-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 58.3x34x12, acabado: 
+
+2092-CabezaPunzon-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 94x34x12, acabado: 
+
+2093-CabezaPunzon-//-2395
+   bodies: 4, material: , tratamiento: , medidas: , acabado: 
+
+2094-CabezaPunzon-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: 52x20x12, acabado: 
+
+2096-CabezaPunzon-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2097-Candela-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+2098-TormilloAllenDIN912M10x35-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2099-ROYMENitrogenoRV100025C15-//-2395
+   bodies: 62, material: , tratamiento: , medidas: , acabado: 
+
+2100-CalaNitro-//-2395
+   bodies: 32, material: , tratamiento: , medidas: , acabado: 
+
+2101-TornilloAllenDIN912M10x50-//-2395
+   bodies: 19, material: , tratamiento: , medidas: , acabado: 
+
+2102-PasadorRoscaDIN797910x60-//-2395
+   bodies: 10, material: , tratamiento: , medidas: , acabado: 
+
+2103-Grueso-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x19, acabado: 
+
+2104-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x23, acabado: 
+
+2105-TornilloAllenDIN912M8x50-//-2395
+   bodies: 54, material: , tratamiento: , medidas: , acabado: 
+
+2106-PasadorRoscaDIN79798x55-//-2395
+   bodies: 30, material: , tratamiento: , medidas: , acabado: 
+
+2107-PortaPunzones-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x23, acabado: 
+
+2108-Grueso-//-2395
+   bodies: 1, material: F-5, tratamiento: , medidas: 67x60x19, acabado: 
+
+2109-TopeColumna-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2110-TorniilloAllenDIN912M8x25-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+2111-TornilloAllenDIN912M16x60-//-2395
+   bodies: 55, material: , tratamiento: , medidas: , acabado: 
+
+2112-PasadorRoscaDIN797916x80-//-2395
+   bodies: 10, material: , tratamiento: , medidas: , acabado: 
+
+2113-PunzonSeparar-//-2395
+   bodies: 6, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X18 x Y15.8 x Z80, acabado: 
+
+2114-CabezaPunzon-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+3000-Pisador-1-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: X71.5 x Y39.2 x Z11, acabado: 
+
+3001-Pisador-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+3002-Pisador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: X71.5 x Y39.2 x Z11, acabado: 
+
+3003-Pisador-//-2395
+   bodies: 4, material: 1.2379, tratamiento: HRc. 60/62, medidas: X71.5 x Y39.2 x Z11, acabado: 
+
+3004-PlacaPisadora-//-2395
+   bodies: 1, material: 1.2379, tratamiento: 60 ±2HRC, medidas: X450 x Y35 x Z600, acabado: 
+
+3005-Pisador-//-2395
+   bodies: 1, material: , tratamiento: , medidas: , acabado: 
+
+3006-Pisador-//-2395
+   bodies: 1, material: , tratamiento: , medidas: X450 x Y35 x Z600, acabado: 
+
+3007-Pisador-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 418 x 400 x 23, acabado: 
+
+3008-Pisador-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 450 x 400 x 23, acabado: 
+
+3009-Pisador-//-2395
+   bodies: 1, material: , tratamiento: , medidas: X370 x Y35 x Z600, acabado: 
+
+3010-Pisador-//-2395
+   bodies: 1, material: 1.2379, tratamiento: HRc. 60/62, medidas: 400x335x23, acabado: 
+
+3011-Doblador-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: X43 x Y99 x Z13, acabado: 
+
+3012-Doblador-//-2395
+   bodies: 2, material: 1.2379, tratamiento: HRc. 60/62, medidas: X43 x Y99 x Z13, acabado: 
+
+3015-ROYMECasquilloGuiaCJC50x57-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+3017-ROYMEJaulaBolaJB50z60-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+3018-Pisador-//-2395
+   bodies: 8, material: 1.2379, tratamiento: HRc. 60/62, medidas: X71.5 x Y39.2 x Z11, acabado: 
+
+3019-Pisador-//-2395
+   bodies: 8, material: 1.2379, tratamiento: HRc. 60/62, medidas: X32.4 x Y39.2 x Z11, acabado: 
+
+3020-Pisador-//-2395
+   bodies: 8, material: 1.2379, tratamiento: HRc. 60/62, medidas: X32.4 x Y39.2 x Z11, acabado: 
+
+3022-ROYMECasquilloBolasCBOV25x35-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+3023-CalaCasquillo-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+
+3024-ROUMEPunzonRPAX6x63HSS-//-2395
+   bodies: 36, material: , tratamiento: , medidas: , acabado: 
+
+3025-ROYMEPuznonRPAB5x62HSS-//-2395
+   bodies: 50, material: , tratamiento: , medidas: , acabado: 
+
+3026-ROYMEMuelleRNTV63x16C2P2B56-//-2395
+   bodies: 150, material: , tratamiento: , medidas: , acabado: 
+
+3027-PasadorRoscaDIN797910x40-//-2395
+   bodies: 16, material: , tratamiento: , medidas: , acabado: 
+

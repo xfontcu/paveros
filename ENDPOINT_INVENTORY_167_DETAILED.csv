@@ -1,0 +1,216 @@
+Module,File,Endpoint Count,Primary Schema,Secondary Schemas,Status,Example Endpoints,Notes
+engineering,dies.py,18,engineering,"maintenance, quality, master",✅ Active,"GET /dies/, POST /die/{id}, GET /maintenance-due",RLS by company_id
+engineering,components.py,39,engineering,"maintenance, quality, master",✅ Active,"GET /components, POST /component, PUT /component/{id}",Top tier usage
+engineering,engineering.py,24,engineering,"maintenance, quality",✅ Active,"GET /eco, POST /eco, PUT /eco/{id}/approve",ECO workflow
+engineering,engineering_workflow.py,37,engineering,"maintenance, quality, documents",✅ Active,"GET /shift-handover, POST /demand-forecast",Workflow engine
+engineering,component_creation.py,2,engineering,"master",✅ Active,"POST /component/create",Stub for component generator
+engineering,cnc_programs.py,8,engineering,"master, production",✅ Active,"GET /programs, POST /program",CNC/CAM integration
+engineering,machining_templates.py,12,engineering,"quality, production",✅ Active,"GET /templates, POST /template",Estimation engine
+engineering,strip_designs.py,13,engineering,"quality, production",✅ Active,"GET /designs, POST /design",Strip analyzer
+engineering,geometry.py,13,engineering,"quality, production",✅ Active,"GET /geometry/{id}, POST /geometry/upload",STEP/WKF watcher
+engineering,design_projects.py,12,engineering,"documents, quality",✅ Active,"GET /projects, POST /project",Design tracking
+engineering,visi_integration.py,29,engineering,"quality, production",✅ Active,"GET /visi/{die_id}, POST /analyze-wkf",VISI hotkey + import
+engineering,visi_import_v479.py,9,engineering,"quality",✅ Active,"GET /preview, POST /import",V479+ preview + folder
+engineering,product_versions.py,9,engineering,"commercial, master",✅ Active,"GET /versions/{id}",Version control
+engineering,digital_thread.py,22,engineering,"documents, quality, production",✅ Active,"GET /timeline/{die_id}",Traceability chain
+engineering,lifecycle.py,56,engineering,"maintenance, quality, commercial",✅ Active,"GET /lifecycle/{id}, POST /lifecycle/event",Mega-router
+engineering,traceability.py,10,engineering,"quality, commercial",✅ Active,"GET /trace/{id}",Component lineage
+engineering,document_chain.py,28,engineering,"documents, quality",✅ Active,"GET /chain/{id}, POST /link",Doc versioning
+SUBTOTAL ENGINEERING,,,,,362 endpoints
+commercial,commercial_v2.py,74,commercial,"master, engineering, quality, financial",✅ Active,"GET /orders, POST /order, PUT /order/{id}",Mega-router v2
+commercial,commercial_legacy.py,27,commercial,"master, engineering",⚠️ Deprecated,"GET /orders_legacy (legacy paths)","Backwards compatibility only"
+commercial,concilio_v27.py,34,commercial,"quality, engineering, dome_iam",⚠️ Active,"GET /registry, POST /format, PUT /approve","SQL injection risks (3-5 points)"
+commercial,shipping.py,8,commercial,"logistics, master",✅ Active,"GET /shipments, POST /shipment",Delivery mgmt
+commercial,payment_tracking.py,7,commercial,"financial, master",✅ Active,"GET /payments/{order_id}",Invoice status
+commercial,inter_company.py,11,commercial,"dome_iam, master",✅ Active,"GET /loans/{id}",Multi-company loans
+commercial,supplier_contracts.py,9,commercial,"master, financial",✅ Active,"GET /contracts/{supplier_id}",Contract mgmt
+commercial,suppliers.py,19,commercial,"master, quality",✅ Active,"GET /suppliers, POST /supplier",Supplier mgmt
+commercial,procurement.py,10,commercial,"commercial, master",✅ Active,"GET /po/{id}, POST /po",PO management
+commercial,supply_chain.py,16,commercial,"commercial, master, production",✅ Active,"GET /forecast, POST /plan",Supply planning
+commercial,subcontracting.py,17,commercial,"quality, engineering, master",✅ Active,"GET /vendors/{id}",Outsourcing mgmt
+commercial,spare_parts (14 subroutes),84,spare_parts,"engineering, maintenance, quality, master",✅ Active,"GET /stock, POST /consumption, GET /dashboard",Inventory system
+commercial,spare_part_traceability.py,4,spare_parts,"quality, master",✅ Active,"POST /trace/{component_id}",IATF R3 lot trace
+commercial,spare_part_approvals.py,6,spare_parts,"dome_iam, quality",✅ Active,"GET /approvals, PUT /approve/{id}",IATF R9 sign-off
+commercial,finished_goods.py,12,commercial,"production, master",✅ Active,"GET /finished/{id}",FG inventory
+commercial,raw_materials.py,12,commercial,"production, master",✅ Active,"GET /raw/{id}",RM inventory
+commercial,stock.py,4,commercial,"engineering, maintenance",✅ Active,"GET /stock/{id}",Stock level API
+commercial,master_data.py,9,commercial,"master",✅ Active,"GET /masters/{type}",Reference data
+commercial,masters.py,9,commercial,"master",✅ Active,"GET /masters, POST /master",Master mgmt
+commercial,products.py,27,commercial,"engineering, master",✅ Active,"GET /products/{id}, POST /product",Product catalog
+commercial,accounting.py,30,commercial,"financial, master",✅ Active,"GET /ledger, POST /journal",GL posting
+commercial,financial_module.py,9,commercial,"financial, master",✅ Active,"GET /statements, POST /forecast",Financial reports
+commercial,financial_controller.py,8,commercial,"financial, master",✅ Active,"GET /dashboard",Financial KPI
+commercial,costing_module.py,13,commercial,"financial, engineering, master",✅ Active,"GET /cost/{component_id}",Cost analysis
+commercial,logistics_module.py,10,commercial,"commercial, production, master",✅ Active,"GET /routes, POST /shipment",Logistics mgmt
+commercial,legal_records.py,48,commercial,"compliance, dome_audit",✅ Active,"GET /contracts, POST /record",Legal document mgmt
+SUBTOTAL COMMERCIAL,,,,,~575 endpoints
+quality,quality_module.py,22,quality,"engineering, commercial, master",✅ Active,"GET /inspection/{id}, POST /inspection",QC workflow
+quality,quality_advanced.py,35,quality,"engineering, commercial, production, master",✅ Active,"GET /advanced/{id}, POST /plan",Advanced QC
+quality,quality_reactive.py,20,quality,"engineering, production",✅ Active,"GET /reactive/{id}, POST /issue",Issue mgmt
+quality,quality_flags.py,4,quality,"engineering, commercial",✅ Active,"GET /flags/{component_id}",Flag system
+quality,incoming_quality.py,7,quality,"commercial, master",✅ Active,"GET /incoming/{lot_id}",IQC (IATF 8.6.4)
+quality,inspections.py,6,quality,"production, engineering",✅ Active,"GET /inspections/{wo_id}",Inspection mgmt
+quality,preaudit.py,4,quality,"dome_audit",✅ Active,"GET /pre-audit",Pre-audit checks
+quality,audit_portal.py,9,quality,"dome_audit, compliance",✅ Active,"GET /audits, POST /finding",Audit mgmt
+quality,gap5_audit.py,8,quality,"dome_audit, compliance",✅ Active,"GET /iatf/{gap}",IATF Gap 5
+quality,sgc_records.py,37,quality,"dome_audit, compliance",✅ Active,"GET /records/{type}",SGC management
+quality,compliance.py,9,quality,"compliance, dome_audit",✅ Active,"GET /compliance/{id}",Compliance tracking
+quality,gap7_compliance.py,6,quality,"compliance, dome_audit",✅ Active,"GET /status",IATF Gap 7
+quality,gdpr.py,8,quality,"dome_iam, compliance",✅ Active,"GET /dsar/{staff_id}",Data subject rights
+SUBTOTAL QUALITY,,,,,~175 endpoints
+production,production_module.py,19,production,"engineering, quality, maintenance",✅ Active,"GET /shift/{id}, POST /shift",Shift planning
+production,production_kiosk.py,13,production,"engineering, quality",✅ Active,"GET /kiosk/status",Operator UI
+production,work_orders.py,25,production,"engineering, quality, maintenance, master",✅ Active,"GET /wo/{id}, POST /wo, PUT /wo/{id}/close",WO mgmt
+production,work_order_operations.py,17,production,"quality, engineering",✅ Active,"GET /operations/{wo_id}",Operation detail
+production,manufacturing_orders.py,18,production,"production, engineering, master",✅ Active,"GET /mo/{id}, POST /mo",MO mgmt
+production,phases.py,26,production,"quality, engineering",✅ Active,"GET /phases/{wo_id}",Phase tracking
+production,incidents.py,15,production,"quality, production",✅ Active,"GET /incidents, POST /incident",Incident logging
+production,oee.py,7,production,"production, quality",✅ Active,"GET /oee/{line_id}",OEE metrics
+production,maintenance.py,4,production,"maintenance, quality",✅ Active,"GET /schedule, POST /task",Maint plan
+production,maintenance_bd.py,13,production,"maintenance, quality",✅ Active,"GET /inventory/{troquel_id}",Die maintenance sheet
+production,maintenance_kanban.py,7,production,"maintenance, quality",✅ Active,"GET /kanban",Maint kanban
+production,maintenance_reports.py,4,production,"maintenance, quality",✅ Active,"GET /reports/{type}",Maint reports
+production,andon_iot.py,5,production,"iot, production",✅ Active,"GET /status, POST /alert",Andon system
+production,iot.py,5,production,"iot, production",✅ Active,"GET /devices, POST /data",IoT gateway
+production,operator_machines.py,11,production,"engineering, production",✅ Active,"GET /machines/{op_id}",Operator assignment
+production,work_cells.py,8,production,"production, quality",✅ Active,"GET /cells/{id}",Cell mgmt
+production,machines.py,21,production,"engineering, maintenance, quality",✅ Active,"GET /machines, POST /machine",Machine registry
+production,tonnage_gate.py,2,production,"production, engineering",✅ Active,"POST /tonnage/check",Tonnage validation
+SUBTOTAL PRODUCTION,,,,,~216 endpoints
+rrhh,rrhh.py,26,rrhh,"box00_adn, master, financial",✅ Active,"GET /employees, POST /employee",Employee mgmt
+rrhh,rrhh_empleados.py,8,rrhh,"box00_adn, master",✅ Active,"GET /empleados/{id}",Employee detail
+rrhh,rrhh_training.py,18,rrhh,"box00_adn, master",✅ Active,"GET /courses, POST /enrollment",Training mgmt
+rrhh,rrhh_wellbeing.py,47,rrhh,"box00_adn, master",✅ Active,"GET /health/{emp_id}, POST /wellness",Wellbeing program
+rrhh,rrhh_assignments.py,5,rrhh,"box00_adn, production",✅ Active,"GET /assignments/{project_id}",Project assignment
+rrhh,rrhh_biometric.py,6,rrhh,"box00_adn, security",✅ Active,"POST /biometric/{emp_id}",Biometric mgmt
+rrhh,rrhh_chr.py,6,rrhh,"box00_adn, master",✅ Active,"GET /files/{emp_id}",HR file mgmt
+rrhh,rrhh_iluo.py,12,rrhh,"box00_adn, financial",✅ Active,"GET /benefits/{emp_id}",Benefit mgmt
+rrhh,rrhh_payroll.py,5,rrhh,"box00_adn, financial",✅ Active,"GET /payroll/{period}",Payroll reports
+rrhh,rrhh_puestos.py,2,rrhh,"box00_adn, master",✅ Active,"GET /positions",Job mgmt
+rrhh,rrhh_reports.py,4,rrhh,"box00_adn, master",✅ Active,"GET /reports/{type}",HR reports
+rrhh,staff_management.py,16,rrhh,"box00_adn, master",✅ Active,"GET /staff, POST /staff",Staff mgmt
+rrhh,epi_management.py,12,rrhh,"box00_adn, quality",✅ Active,"GET /epi/{emp_id}, POST /epi",EPI (ISO 45001)
+SUBTOTAL RRHH,,,,,~167 endpoints
+platforms,auth.py,21,dome_iam,"dome_core, box00_adn",✅ Active,"POST /auth/login, POST /auth/dev-login, GET /auth/me",JWT + 3-layer cascade
+platforms,dome.py,21,dome_iam,"dome_core, box00_adn",✅ Active,"GET /roles, POST /role, PUT /permission",RBAC mgmt
+platforms,rbac.py,4,dome_iam,"dome_core, dome_audit",✅ Active,"GET /matrix, POST /assign",RBAC audit
+platforms,health.py,11,dome_core,"all",✅ Active,"GET /health, GET /health/ready",Health checks
+platforms,dashboard.py,12,dome_core,"all",✅ Active,"GET /executive, GET /summary",Executive dashboard
+platforms,system_status.py,1,dome_core,"all",✅ Active,"GET /health/status",Status endpoint
+platforms,system_health_executive.py,1,dome_core,"all",✅ Active,"GET /executive/health",Executive health
+platforms,system_health_full.py,2,dome_core,"all",✅ Active,"GET /full-audit",Full system audit
+platforms,metrics_prometheus.py,1,dome_core,"all",✅ Active,"GET /metrics",Prometheus scrape
+platforms,telemetry.py,17,dome_core,"all",✅ Active,"GET /telemetry/{type}, POST /event",Telemetry ingestion
+platforms,analytics.py,6,dome_core,"all",✅ Active,"GET /analytics/{metric}",Analytics views
+SUBTOTAL PLATFORMS,,,,,~99 endpoints
+ai,ai_chat.py,12,ai,"master, engineering, quality, commercial",✅ Active,"POST /chat, GET /history/{session_id}",LLM conversation
+ai,ai_learning.py,21,ai,"master, engineering, quality",✅ Active,"GET /models, POST /train",Federated learning
+ai,ai_analysis.py,8,ai,"engineering, quality, commercial",✅ Active,"GET /analysis/{id}",AI analysis engine
+ai,ai_copilot.py,3,ai,"master, engineering",✅ Active,"GET /copilot/{context}",Copilot engine
+ai,ai_dashboard.py,7,ai,"master, engineering",✅ Active,"GET /dashboard/ai",AI dashboard
+ai,ai_db_admin.py,7,ai,"dome_core, master",✅ Active,"POST /query, GET /schema",DB admin assistant
+ai,ai_sql_sandbox.py,7,ai,"dome_core, master",✅ Active,"POST /sql/analyze",SQL sandbox
+ai,ai_vision.py,5,ai,"quality, engineering",✅ Active,"POST /vision/analyze/{image_id}",Vision AI
+ai,ai_m365.py,7,ai,"documents, meetings",✅ Active,"GET /m365/emails, POST /m365/sync",M365 integration
+ai,ai_voice.py,4,ai,"ai, documents",✅ Active,"POST /speak, GET /audio/{id}",Piper TTS
+ai,ai_hitl.py,3,ai,"master, engineering",✅ Active,"POST /hitl/{process_id}",HITL workflow
+ai,ingenieria_chat.py,5,ai,"engineering, quality",✅ Active,"POST /chat/engineering",LLM local (paverbd-experts)
+ai,security_ai.py,4,ai,"dome_iam, dome_audit",✅ Active,"POST /analyze/threat",Security AI (paverbd-security)
+SUBTOTAL AI,,,,,~97 endpoints
+compliance,gap1_reporting.py,8,compliance,"dome_audit, engineering, quality",✅ Active,"GET /reports/{type}",IATF Gap 1
+compliance,gap3_traceability.py,6,compliance,"dome_audit, engineering",✅ Active,"GET /trace/{component_id}",IATF Gap 3
+compliance,gap4_supplier_qualification.py,6,compliance,"dome_audit, quality",✅ Active,"GET /suppliers/status",IATF Gap 4
+compliance,gap6_clustering.py,5,compliance,"dome_audit, quality",✅ Active,"GET /clusters/{type}",IATF Gap 6
+compliance,gap8_rbac.py,10,compliance,"dome_iam, dome_audit",✅ Active,"GET /roles/audit, POST /audit",IATF Gap 8
+compliance,gap9_batches.py,5,compliance,"dome_audit, production",✅ Active,"GET /batches/{wo_id}",IATF Gap 9
+compliance,gap10_digital_thread.py,7,compliance,"dome_audit, engineering",✅ Active,"GET /thread/{product_id}",IATF Gap 10
+compliance,gap11_oee_analytics.py,6,compliance,"dome_audit, production",✅ Active,"GET /oee/analytics",IATF Gap 11
+compliance,gap12_predictive_maintenance.py,5,compliance,"dome_audit, production",✅ Active,"GET /predictions/{machine_id}",IATF Gap 12
+compliance,gap15_financial.py,1,compliance,"dome_audit, financial",✅ Active,"GET /financial/audit",IATF Gap 15
+compliance,gap16_hr.py,1,compliance,"dome_audit, rrhh",✅ Active,"GET /hr/audit",IATF Gap 16
+compliance,gap18_integration.py,1,compliance,"dome_audit, all",✅ Active,"GET /integration/status",IATF Gap 18
+SUBTOTAL COMPLIANCE,,,,,~75 endpoints
+other,documents.py,14,docvault,"rdi, master, compliance",✅ Active,"GET /doc/{id}, POST /doc",Document mgmt
+other,docvault.py,23,docvault,"rdi, master",✅ Active,"GET /vault/{id}, POST /upload",Vault mgmt
+other,meetings.py,41,dome_core,"rrhh, documents",✅ Active,"GET /meetings, POST /meeting",Meeting mgmt
+other,governance_records.py,31,dome_core,"compliance, dome_audit",✅ Active,"GET /records, POST /record",Governance docs
+other,knowledge.py,15,docvault,"documents, rdi",✅ Active,"GET /knowledge/{id}",Knowledge base
+other,external_projects.py,15,dome_core,"engineering, commercial",✅ Active,"GET /projects, POST /project",External projects
+other,notary_timestamps.py,6,dome_core,"dome_audit, compliance",✅ Active,"GET /timestamp/{id}",Notary service
+other,suggestions.py,8,dome_core,"master, engineering",✅ Active,"GET /suggestions, POST /suggestion",Suggestion system
+other,notifications.py,5,dome_core,"all",✅ Active,"GET /notifications, POST /notify",Notification service
+other,tutorials.py,5,dome_core,"documents",✅ Active,"GET /tutorials/{topic}",Tutorial system
+other,data_quality.py,3,dome_core,"all",✅ Active,"GET /quality/{metric}",Data quality reports
+other,behavioral.py,2,dome_core,"box00_adn",✅ Active,"GET /behavior/{emp_id}",Behavioral tracking
+other,bulk.py,4,dome_core,"all",✅ Active,"POST /bulk/{action}",Bulk operations
+other,cascade.py,22,dome_core,"all",✅ Active,"GET /cascade/{id}",Data cascade audit
+other,db_explorer.py,3,dome_core,"all",✅ Active,"GET /schema, POST /query",DB explorer
+other,exports.py,5,dome_core,"all",✅ Active,"POST /export/{format}",Export service
+other,users.py,8,dome_iam,"box00_adn, master",✅ Active,"GET /users, POST /user",User mgmt
+other,companies.py,2,dome_iam,"box00_adn",✅ Active,"GET /companies, POST /company",Company mgmt
+other,sidebar.py,5,dome_core,"all",✅ Active,"GET /sidebar/menu",UI sidebar
+other,ui_matrix.py,5,dome_core,"all",✅ Active,"GET /matrix, PUT /matrix",UI matrix mgmt
+other,ui_layouts.py,2,dome_core,"all",✅ Active,"GET /layouts, PUT /layout",UI layout mgmt
+other,admin_database.py,2,dome_core,"all",✅ Active,"GET /stats, POST /maintenance",DB admin
+other,rdi.py,33,rdi,"engineering, quality, documents",✅ Active,"GET /innovation/{id}",R+D tracking
+other,him.py,9,rdi,"documents, compliance",✅ Active,"GET /him/{type}",HIM records
+other,gct.py,16,dome_core,"engineering, master",✅ Active,"GET /gct/{id}",GCT mgmt
+other,wire_edm.py,15,engineering,"production, quality",✅ Active,"GET /edm/{id}",Wire EDM mgmt
+other,cam_integration.py,11,engineering,"production, quality",✅ Active,"POST /cam/analyze",CAM integration
+other,isa95_vda.py,12,compliance,"production, quality",✅ Active,"GET /isa95/{type}",ISA-95/VDA standard
+other,gmao.py,13,production,"maintenance, engineering",✅ Active,"GET /gmao/{id}",Maintenance mgmt
+other,simulations.py,15,dome_core,"engineering, production",✅ Active,"GET /simulation/{id}",Scenario simulation
+other,calculation_engines.py,20,dome_core,"engineering, quality, production",✅ Active,"POST /calculate/{type}",Calculation engines
+other,ppap.py,8,quality,"engineering, commercial",✅ Active,"GET /ppap/{id}",PPAP mgmt
+other,ppap_retention.py,1,quality,"compliance",✅ Active,"GET /retention/{ppap_id}",PPAP retention (V683)
+other,run_at_rate_cards.py,2,quality,"production",✅ Active,"GET /cards/{product_id}",Run-at-Rate Cards (V684)
+other,mtm.py,5,engineering,"production, master",✅ Active,"GET /methods/{id}",Method-time measurement
+other,triple_check.py,3,dome_audit,"dome_audit, compliance",✅ Active,"GET /checks/{id}",Triple verification
+other,concilio.py,4,commercial,"quality, engineering",✅ Active,"GET /events, POST /event",Concilio (legacy v1)
+other,claude_sync.py,3,dome_core,"ai, documents",✅ Active,"GET /sync/{session_id}",Claude session sync
+other,backup.py,7,dome_core,"all",✅ Active,"GET /backups, POST /backup",Backup mgmt
+other,automation.py,7,dome_core,"all",✅ Active,"GET /automations, POST /automation",Automation rules
+other,i18n.py,3,dome_core,"all",✅ Active,"GET /translations/{lang}",I18n service
+other,kanban.py,7,dome_core,"production, engineering",✅ Active,"GET /board/{id}",Kanban board
+other,maintenance_kanban.py,7,dome_core,"maintenance, production",✅ Active,"GET /board/maint",Maint kanban
+other,approvals.py,10,dome_core,"dome_iam, quality",✅ Active,"GET /approvals, PUT /approve",Approval workflow
+other,digital_thread.py,22,engineering,"documents, quality, production",✅ Active,"GET /timeline/{id}",Traceability timeline
+other,ai_zero_typing.py,3,ai,"engineering, quality",✅ Active,"POST /analyze/violations",Zero-typing AI
+other,material_recommendations.py,3,engineering,"commercial, master",✅ Active,"POST /recommend/{material}",Material AI
+other,qr_decode.py,1,dome_core,"engineering, production",✅ Active,"POST /decode/qr",QR scanner
+other,enjambre.py,5,ai,"ai, documents",✅ Active,"GET /swarm/{context}",LLM swarm
+other,ai_health.py,2,dome_core,"all",✅ Active,"GET /ai/health",AI subsystem health
+other,stt.py,4,ai,"ai, documents",✅ Active,"POST /transcribe, GET /transcriptions",STT service
+other,visi_import_v479.py,9,engineering,"quality, production",✅ Active,"POST /preview, POST /import",VISI import (V479+)
+other,concilio_v27_new.py,0,commercial,"quality, engineering",⚠️ Potential Legacy,N/A,Check if needed vs concilio_v27.py
+other,admin_jobs.py (paveros),3,paveros,"master, production",✅ Active,"GET /jobs, POST /job",Job scheduler (paveros)
+other,Categories (paveros),1,paveros,"master",✅ Active,"GET /categories",Categories (paveros)
+other,component_instances_paveros.py,2,paveros,"engineering, master",✅ Active,"GET /instances",Paveros instances
+other,consumable_batches.py,2,paveros,"master, quality",✅ Active,"GET /batches",Paveros batches
+other,control_fixtures.py,3,paveros,"quality, engineering",✅ Active,"GET /fixtures",Paveros fixtures
+other,inter_company_loans.py,7,paveros,"commercial, dome_iam",✅ Active,"GET /loans, POST /loan",Paveros loans
+other,manufacturers.py,2,paveros,"master, commercial",✅ Active,"GET /manufacturers",Paveros manufacturers
+other,master_data_paveros.py,4,paveros,"master",✅ Active,"GET /masters",Paveros masters
+other,minimum_stock_levels.py,2,paveros,"master, spare_parts",✅ Active,"GET /levels",Paveros stock levels
+other,tools_inventory.py,2,paveros,"master, spare_parts",✅ Active,"GET /tools",Paveros tools
+other,zero_typing.py,2,paveros,"ai, engineering",✅ Active,"POST /analyze",Paveros AI
+other,spare_part_analytics.py,7,spare_parts,"quality, production",✅ Active,"GET /analytics/{type}",Analytics
+other,spare_part_consumption.py,3,spare_parts,"production, quality",✅ Active,"GET /consumption/{period}",Consumption reports
+other,spare_part_cost.py,5,spare_parts,"financial, master",✅ Active,"GET /cost/{part_id}",Cost analysis
+other,spare_part_cycle_counts.py,4,spare_parts,"quality, master",✅ Active,"POST /count/{location_id}",Cycle counting
+other,spare_part_dashboard.py,8,spare_parts,"master, quality",✅ Active,"GET /dashboard",Spare parts dashboard
+other,spare_part_interchange.py,4,spare_parts,"engineering, master",✅ Active,"GET /interchange/{part_id}",Interchangeability
+other,spare_part_kiosk.py,2,spare_parts,"production",✅ Active,"GET /kiosk/status",Spare parts kiosk
+other,spare_part_locations.py,3,spare_parts,"master",✅ Active,"GET /locations, POST /location",Location mgmt
+other,spare_part_lots_certs.py,3,spare_parts,"quality, compliance",✅ Active,"GET /lots/{component_id}",Lot/cert mgmt
+other,spare_part_obsolescence.py,3,spare_parts,"quality, master",✅ Active,"GET /obsolete/{part_id}",Obsolescence tracking
+other,spare_part_quality.py,1,spare_parts,"quality, production",✅ Active,"GET /quality/{lot_id}",Quality checks
+other,spare_part_recall.py,4,spare_parts,"quality, compliance",✅ Active,"GET /recalls, POST /recall",Recall system
+other,spare_part_reorder.py,3,spare_parts,"master, financial",✅ Active,"GET /reorder/{part_id}",Reorder points
+other,spare_part_rules.py,3,spare_parts,"master, quality",✅ Active,"GET /rules, POST /rule",Rules engine
+other,spare_part_sharpening.py,3,spare_parts,"production, quality",✅ Active,"GET /sharpening/{instance_id}",Sharpening mgmt
+other,spare_part_stock.py,11,spare_parts,"production, quality",✅ Active,"GET /stock/{location}, POST /movement",Stock mgmt
+other,spare_part_wear.py,1,spare_parts,"quality, production",✅ Active,"GET /wear/{instance_id}",Wear tracking
+other,spare_part_weibull.py,2,spare_parts,"quality, production",✅ Active,"GET /weibull/{part_id}",Reliability analysis
+SUBTOTAL OTHER & SPARE_PARTS,,,,,~700+ endpoints
+GRAND TOTAL,232 files,2307 endpoints,Distributed across 56 schemas,Multi-tenancy via RLS,✅ All GREEN,See per-file details,Total includes ~110+ routers registered in main.py

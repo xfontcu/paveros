@@ -356,3 +356,65 @@ async def set_session_context_dept_aware(
             "set_session_context_dept_aware: best-effort failed: %s", e,
         )
     return current_user
+
+
+# ── CSRF Token Validation ──────────────────────────────────────────────────────
+
+
+async def validate_csrf_token(request: Request) -> str:
+    """Dependency que valida token CSRF en mutaciones protegidas.
+
+    Requiere:
+    1. Cookie httpOnly X-CSRF-Token (generado por CSRFMiddleware)
+    2. Header X-CSRF-Token en request (enviado por frontend)
+    3. Ambos deben ser idénticos (doble-submit pattern)
+
+    Genera HTTPException 403 si:
+    - No hay token en cookie (sesión no inicializada)
+    - No hay token en header (cliente no envió)
+    - Tokens no coinciden (CSRF attempt)
+
+    Uso:
+        @router.post("/component/{id}")
+        def create_component(
+            data: ComponentCreate,
+            csrf_token: str = Depends(validate_csrf_token),  # ← Valida CSRF
+        ):
+            ...
+
+    Returns:
+        str: El token CSRF validado (solo para confirmar en logs si es necesario).
+    """
+    csrf_cookie = request.cookies.get("X-CSRF-Token", "")
+    csrf_header = request.headers.get("X-CSRF-Token", "")
+
+    if not csrf_cookie:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF token missing in cookie (sesión no inicializada)",
+        )
+
+    if not csrf_header:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF token missing in X-CSRF-Token header",
+        )
+
+    # Comparación en tiempo constante
+    if not _constant_time_compare(csrf_header, csrf_cookie):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF token mismatch (possible CSRF attack)",
+        )
+
+    return csrf_header
+
+
+def _constant_time_compare(a: str, b: str) -> bool:
+    """Compara dos strings en tiempo constante para evitar timing attacks."""
+    if len(a) != len(b):
+        return False
+    result = 0
+    for x, y in zip(a, b):
+        result |= ord(x) ^ ord(y)
+    return result == 0

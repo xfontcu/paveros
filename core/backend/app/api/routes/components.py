@@ -1399,6 +1399,7 @@ async def upload_3d_model(
     notes: Optional[str] = Form(None),
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Subir archivo 3D (WKF, STL, STEP) para un componente."""
     # Verificar componente existe
@@ -1540,6 +1541,7 @@ def delete_3d_model(
     model_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Eliminar modelo 3D (soft-delete)."""
     rows = db.execute_non_query("""
@@ -1560,6 +1562,7 @@ def set_primary_3d_model(
     model_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Marcar modelo como principal para vision artificial."""
     # Quitar primary de todos
@@ -1637,6 +1640,7 @@ def create_regrind(
     data: RegrindCreate,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Registrar un nuevo rectificado para una instancia de componente (IATF 16949)."""
     # Verificar que la instancia existe
@@ -1721,6 +1725,7 @@ def update_regrind(
     request: Request,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Actualizar un rectificado con validación optimista (If-Match)."""
     validate_if_match_for(request, db, "maintenance.component_regrind_log", str(id))
@@ -1758,6 +1763,7 @@ def delete_regrind(
     request: Request,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Soft-delete de un rectificado con validación optimista (If-Match)."""
     validate_if_match_for(request, db, "maintenance.component_regrind_log", str(id))
@@ -2015,6 +2021,7 @@ async def upload_attachment(
     notes: Optional[str] = Form(None),
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Subir attachment (plano/VISI/STEP) a un componente de troquel.
 
@@ -2277,6 +2284,7 @@ def delete_attachment(
     attachment_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Soft-delete de un attachment (marca is_active=0, no borra fichero físico).
 

@@ -35,6 +35,7 @@ const RrhhOperatorProfile = lazy(() => import('./pages/RrhhOperatorProfile'))
 const StaffProfile = lazy(() => import('./pages/StaffProfile'))
 const DieList = lazy(() => import('./pages/DieList'))
 const DieDetail = lazy(() => import('./pages/DieDetail'))
+const DieComponentsManager = lazy(() => import('./pages/DieComponentsManager'))
 const DieTimeline = lazy(() => import('./pages/DieTimeline'))
 const TonnageGateDashboard = lazy(() => import('./pages/TonnageGateDashboard'))
 const BcpDashboard = lazy(() => import('./pages/BcpDashboard'))
@@ -533,6 +534,7 @@ function AppContent() {
         <Route path="/biometric-verify" element={<RequireAuth minLevel={1}><BiometricVerify /></RequireAuth>} />
         <Route path="/dies" element={<RequireAuth minLevel={2}><DieList /></RequireAuth>} />
         <Route path="/dies/:id" element={<RequireAuth minLevel={2}><DieDetail /></RequireAuth>} />
+        <Route path="/dies/:id/components-manager" element={<RequireAuth minLevel={2}><DieComponentsManager /></RequireAuth>} />
         <Route path="/dies/:dieId/timeline" element={<RequireAuth minLevel={2}><DieTimeline /></RequireAuth>} />
         <Route path="/engineering/tonnage-gate" element={<RequireAuth minLevel={2}><TonnageGateDashboard /></RequireAuth>} />
         <Route path="/spare-parts/bcp" element={<RequireAuth minLevel={2}><BcpDashboard /></RequireAuth>} />

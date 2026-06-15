@@ -25,6 +25,7 @@ from app.middleware.audit import AuditMiddleware
 from app.middleware.error_handler import ErrorHandlerMiddleware
 from app.middleware.sanitize import SanitizeMiddleware
 from app.middleware.session_context import SessionContextMiddleware
+from app.middleware.csrf import CSRFMiddleware
 from app.services.worker_leadership import (  # ADR-040 singleton workers BD lock
     acquire_worker_leadership,
     release_all_worker_leadership,
@@ -805,7 +806,7 @@ app.add_middleware(
     # Explicit allowlist only — no regex wildcard. Dynamic IPs added above from local network.
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-CSRF-Token"],
 )
 
 # --- Rate Limiting ---
@@ -823,6 +824,11 @@ app.add_middleware(CacheHeadersMiddleware)
 
 # --- Middleware de Sanitización de Inputs (TRIM + control chars) ---
 app.add_middleware(SanitizeMiddleware)
+
+# --- Middleware CSRF (doble-submit token pattern) ---
+# Genera token por sesión, valida en mutaciones (POST/PUT/DELETE).
+# Frontend envía token en header X-CSRF-Token; backend lo valida contra cookie.
+app.add_middleware(CSRFMiddleware)
 
 # --- DOME SEC-05/06: SESSION_CONTEXT para RLS en SQL Server ---
 # Resuelve JWT y establece user_id/company_id/security_level en la sesión SQL.

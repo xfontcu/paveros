@@ -1,0 +1,257 @@
+M-2395 — TODOS los smart-codes (253)
+
+  #  Smart-Code                                              Bodies   Cant Material  Tratamiento  Acabado        Medidas Netas         
+---------------------------------------------------------------------------------------------------------------------------------------
+  1  1000-CajeraInferior-//-2395                                  1      1 -         -            -              -                     
+  2  1001-FondoEstampador-//-2395                                 4     16 -         -            -              -                     
+  3  1001-FondoEstampador2-//-2395                                4     16 1.2379    60 ±2HRC     -              X70.1 x Y37.7 x Z32.1 
+  4  1002-SufrideraFondoEstampador-//-2395                        9     65 -         -            -              X69.9 x Y37.5 x Z5    
+  5  1003-PlacaCasquilloCorte-//-2395                             8     32 1.2379    60 ±2HRC     -              X70.1 x Y37.7 x Z32.1 
+  6  1004-SufrideraPlacasCasquillosCorte-//-2395                  8    204 -         -            -              -                     
+  7  1005-HembraAbocardador-//-2395                               4     16 1.2379    HRc. 60/62   -              -                     
+  8  1006-SufrideraAbocardador-//-2395                            4     16 -         -            -              -                     
+  9  1007-DespegadorAbocardador-//-2395                           8     64 -         -            -              -                     
+ 10  1008-DespegadorConformador-//-2395                           4     16 1.2379    HRc. 60/62   -              70.1x37.7x27.1        
+ 11  1009-MachoConformadorAbocardado-//-2395                      8     64 -         -            -              -                     
+ 12  1010-SufrideraConformador-//-2395                            4     16 1.2379    HRc. 60/62   -              69.9x37.5x10          
+ 13  1012-Extractor-//-2395                                       8     64 -         -            -              -                     
+ 14  1013-Candela-//-2395                                        32   1024 -         -            -              -                     
+ 15  1014-ROYMEMuelleRNR10x32C35P35B121-//-2395                  32   1024 -         -            -              -                     
+ 16  1015-TornilloAllenDIN912M8x30-//-2395                       28    784 -         -            -              -                     
+ 17  1016-ROYMEMuelleRNR16x64C14P3B249-//-2395                    8    384 -         -            -              -                     
+ 18  1017-SufrideraInferior-//-2395                               1      1 1.2379    HRc. 60/62   -              450x400x22            
+ 19  1018-BaseInferior-//-2395                                    1      1 -         -            -              -                     
+ 20  1019-BaseInferior-//-2395                                    1      1 -         -            -              -                     
+ 21  1020-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              450 x 400 x 32        
+ 22  1021-BaseInferior-//-2395                                    1      1 -         -            -              -                     
+ 23  1022-PlacaCorte-//-2395                                      7      7 1.2379    HRc. 60/62   -              20.1 x 19.8 x 18      
+ 24  1023-Sufreidera-//-2395                                      1      1 1.2379    HRc. 60/62   -              418 x 400 x 32        
+ 25  1024-BaseInferior-//-2395                                    1      1 -         -            -              -                     
+ 26  1025-CajeraFinal-//-2395                                     1      1 1.2379    HRc. 60/62   -              400x370x28            
+ 27  1026-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              400x370x32            
+ 28  1027-BaseAgrupacion-//-2395                                  1      1 -         -            -              -                     
+ 29  1028-PisadorExtractor-//-2395                                1      1 1.2379    HRc. 60/62   -              270 x 83 x 28         
+ 30  1029-MachoDoblador-//-2395                                   4     16 1.2379    HRc. 60/62   -              41x31x9.4             
+ 31  1030-MachoDoblador-//-2395                                   2      4 -         -            -              -                     
+ 32  1031-MachoDoblador-//-2395                                   2      4 -         -            -              -                     
+ 33  1032-Limitador-//-2395                                       2      4 F-5       -            -              55x25x9               
+ 34  1033-TornilloAllenDIN912M8x25-//-2395                       20    400 -         -            -              -                     
+ 35  1034-ROYMEMuelleRNR16x64C11P3B249-//-2395                    8    384 -         -            -              -                     
+ 36  1036-PostizoCorte-//-2395                                    6    100 1.2379    60 ±2HRC     -              X71 x Y29.5 x Z43     
+ 37  1039-PostizoCorte-//-2395                                   12    220 1.2379    60 ±2HRC     -              X62.2 x Y48.8 x Z28   
+ 38  1040-PostizoCorte-//-2395                                    6    106 1.2379    60 ±2HRC     -              X54 x Y77 x Z28       
+ 39  1041-PostizoCorte-//-2395                                    3     49 1.2379    60 ±2HRC     -              X58 x Y130 x Z28      
+ 40  1043-PostizoCorte-//-2395                                    6    100 1.2379    60 ±2HRC     -              X71 x Y28.5 x Z43     
+ 41  1044-PostizoCoirte-//-2395                                  12    220 1.2379    -            -              -                     
+ 42  1044-PostizoCorte-//-2395                                    4     16 1.2379    60 ±2HRC     -              X62.2 x Y46 x Z28     
+ 43  1046-PostizoCorte-//-2395                                   14    208 1.2379    60 ±2HRC     -              X22.5 x Y28.5 x Z116  
+ 44  1047-PostizoCorte-//-2395                                    6     14 1.2379    60 ±2HRC     -              X54 x Y77 x Z28       
+ 45  1049-PostizoCorte-//-2395                                    3      3 1.2379    60 ±2HRC     -              X58 x Y28 x Z132.8    
+ 46  1050-POSTIZODECORTE-//-2395                                  1      1 1.2379    60 ±2HRC     -              X72.8 x Y52 x Z28.5   
+ 47  1050-PostizoCorte-//-2395                                    4     50 1.2379    60 ±2HRC     -              X71 x Y52 x Z28.5     
+ 48  1051-PlacaCorte-//-2395                                      1      1 1.2379    60 ±2HRC     -              X30 x Y36 x Z38       
+ 49  1052-RMAC13x32HWSP62AG5-//-2395                              3      9 -         -            -              -                     
+ 50  1052-ROYMEMatrizLisaRMAC13x32HWSP62AG5-//-2395               3    141 -         -            -              -                     
+ 51  1053-TornilloAllenDIN912M6x12-//-2395                       43   1849 -         -            -              -                     
+ 52  1054-PlacaCorte-//-2395                                      3     49 1.2379    60 ±2HRC     -              X114 x Y28 x Z46      
+ 53  1055-PlacaCorte-//-2395                                      6    102 1.2379    60 ±2HRC     -              X32 x Y28 x Z20       
+ 54  1056-PlacaCorte-//-2395                                      3     49 1.2379    60 ±2HRC     -              X112 x Y28 x Z46      
+ 55  1057-ElevadorExtractor-//-2395                               2      4 1.2379    HRc. 60/62   -              82x50x34              
+ 56  1058-ROYMEMuelleRNR16x64C15P3B249-//-2395                   32   1536 -         -            -              -                     
+ 57  1059-ROYMELimitadorTLMM8x32-//-2395                          4     16 -         -            -              -                     
+ 58  1060-SujeccionSalida-//-2395                                 4     16 F-5       -            -              120x20x8              
+ 59  1061-SoporteSujeccionSalida-//-2395                          1      1 F-5       -            -              310x30x20             
+ 60  1062-Separador-//-2395                                       2      4 -         -            -              -                     
+ 61  1063-TornilloAllenDIN912M8x60-//-2395                        2      4 -         -            -              -                     
+ 62  1064-TornilloAllenDIN912M6x20-//-2395                        8     64 -         -            -              -                     
+ 63  1065-Elevador-//-2395                                       28    784 -         -            -              -                     
+ 64  1076-Cala15-//-2395                                          3      9 -         -            -              -                     
+ 65  1079-BaseTapaMuelles-//-2395                                 1      1 -         -            -              -                     
+ 66  1080-BaseAmarres-//-2395                                     1      1 -         -            -              -                     
+ 67  1082-Regle-//-2395                                           1      1 -         -            -              -                     
+ 68  1083-ROYMECasquilloGuiaCJV50x100-//-2395                    16    256 -         -            -              -                     
+ 69  1084-Regle-//-2395                                           1      1 -         -            -              -                     
+ 70  1085-Regle-//-2395                                           1      1 -         -            -              -                     
+ 71  1086-Regle-//-2395                                           1      1 -         -            -              -                     
+ 72  1087-Regle-//-2395                                           1      1 -         -            -              -                     
+ 73  1088-Limitador-//-2395                                       8     64 -         -            -              -                     
+ 74  1089-TornilloAllenDIN912M10x90-//-2395                       8     64 -         -            -              -                     
+ 75  1090-Limitador-//-2395                                       8     64 -         -            -              -                     
+ 76  1091-TornilloAllenDIN912M8x65-//-2395                        8     64 -         -            -              -                     
+ 77  1092-TornilloAllenDIN912M8x30-//-2395                       16    256 -         -            -              -                     
+ 78  1093-ROYMETornilloLimitadorSVCM16x100-//-2395               32   1024 -         -            -              -                     
+ 79  1094-RMAO10x28HWSP44xW41AG5-//-2395                          4     16 -         -            -              -                     
+ 80  1094-ROYMEMatrizLisaRMAO10x28HWSP44xW41AG5-//-2395           4    188 -         -            -              -                     
+ 81  1095-ROYMEBridaRBAF-//-2395                                  4     16 -         -            -              -                     
+ 82  1096-TornilloAllenDIN912M5x10-//-2395                        4     16 -         -            -              -                     
+ 83  1097-RMAC10x28HWSP465AG5-//-2395                             8     64 -         -            -              -                     
+ 84  1097-ROYMEMatrizLisaRMAC10x28HWSP46AG5-//-2395               8    376 -         -            -              -                     
+ 85  1098-RMAC10x28HWSP415AG5-//-2395                             4     16 -         -            -              -                     
+ 86  1098-ROYMEMatrizLisaRMAC10x28HWSP41AG5-//-2395               4    188 -         -            -              -                     
+ 87  1099-Gatillo-//-2395                                         1      1 1.2379    HRc. 60/62   -              69x26x25              
+ 88  1100-CuerpoGatillo-//-2395                                   1      1 1.2379    HRc. 60/62   -              64x61x38              
+ 89  1101-ROYMEMuelleRNVL10x25C3P2B141-//-2395                    1      1 -         -            -              -                     
+ 90  1102-TornilloAllenDIN912M8x45-//-2395                        2      4 -         -            -              -                     
+ 91  1103-TELEMECANIQUEXCMD2110L2-//-2395                       409 167281 -         -            -              -                     
+ 92  1104-SoperteDetector-//-2395                                 1      1 F-5       -            -              64x32x6               
+ 93  1105-TornilloAllenDIN912M3x25-//-2395                        2      4 -         -            -              -                     
+ 94  1106-TornilloAllenDIN912M8x20-//-2395                       69   4761 -         -            -              -                     
+ 95  1107-ROYMEColumnaG225x95-//-2395                             4     16 -         -            -              -                     
+ 96  1109-ROYMEColumnaG225x85-//-2395                            12    144 -         -            -              -                     
+ 97  1110-SeguridadToro-//-2395                                   4     16 -         -            -              -                     
+ 98  1111-TornilloAllenDIN912M10x30-//-2395                      40   1600 -         -            -              -                     
+ 99  1112-DistancialChapa-//-2395                                 4     16 -         -            -              -                     
+100  1113-TornilloAllenDIN912M6x45-//-2395                        4     16 -         -            -              -                     
+101  1114-DistancialChapa-//-2395                                12    144 -         -            -              -                     
+102  1115-TornilloAllenDIN912M6x35-//-2395                       22    484 -         -            -              -                     
+103  1116-ROYMEGuiaG220x105-//-2395                               8     64 -         -            -              -                     
+104  1117-ROYMECasquilloGuiaCV20x35-//-2395                      16    256 -         -            -              -                     
+105  1118-TornilloAllenDIN912M16x70-//-2395                      10    100 -         -            -              -                     
+106  1119-TornilloAllenDIN912M10x70-//-2395                      24    576 -         -            -              -                     
+107  1120-PasadorRoscaDIN797910x80-//-2395                       16    256 -         -            -              -                     
+108  1121-TornilloAllenDIN912M6x30-//-2395                       50   2500 -         -            -              -                     
+109  1122-MachoDobladorMirror-//-2395                             2      4 -         -            -              -                     
+110  1123-Arandela-//-2395                                       28    784 -         -            -              -                     
+111  1124-PostizoCentral-//-2395                                  4      8 1.2379    60 ±2HRC     -              X20 x Y11.3 x Z10     
+112  1125-PostizoExtremo-//-2395                                  8     32 1.2379    60 ±2HRC     -              X22 x Y12.5 x Z10     
+113  2000-PunzonCorte-//-2395                                     2      2 1.2379    60 ±2HRC     -              X12 x Y18 x Z90       
+114  2001-MachoConformador-//-2395                                4     16 -         -            -              -                     
+115  2001-MachoConformador1-//-2395                               4     16 1.2379    60 ±2HRC     -              X71.5 x Y39.2 x Z74.9 
+116  2002-PortaPunzones-//-2395                                   1      1 1.2379    60 ±2HRC     -              X370 x Y250 x Z23     
+117  2003-RPBCD10L80HWSP61-//-2395                                3      9 -         -            -              -                     
+118  2003-RoymePunzonRPBCD10L80HWSP61-//-2395                     3    159 -         -            -              -                     
+119  2005-ROYMEPunzonRPBCD20L80HWSP163L19-//-2395                 8    424 -         -            -              -                     
+120  2005-RPBCD20L80HWSP163L19-//-2395                            8     64 -         -            -              -                     
+121  2006-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              370x250x19            
+122  2007-ROYMEPunzonRPAXD22L110HWS-//-2395                       8     64 -         -            -              -                     
+123  2008-Candela-//-2395                                         8     64 -         -            -              -                     
+124  2008-TornilloAllenDIN912M8x20-//-2395                       54   2916 -         -            -              -                     
+125  2009-Candela-//-2395                                         8     64 -         -            -              -                     
+126  2010-Candela-//-2395                                         3      9 -         -            -              -                     
+127  2011-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              244x172x19            
+128  2012-BaseSuperior-//-2395                                    1      1 -         -            -              -                     
+129  2013-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              244x137x19            
+130  2014-BaseSuperior-//-2395                                    1      1 -         -            -              -                     
+131  2016-PunzonSilueta-//-2395                                   6    114 1.2379    60 ±2HRC     -              X35 x Y16.2 x Z80     
+132  2017-PunzonSilueta-//-2395                                   3     55 1.2379    60 ±2HRC     -              X35 x Y30.4 x Z80     
+133  2018-PunzonSilueta-//-2395                                   8     32 1.2379    60 ±2HRC     -              X12.5 x Y18.1 x Z80   
+134  2018-PuznonSilueta-//-2395                                   4    212 1.2379    HRc. 60/62   -              -                     
+135  2019-PunzonSilueta-//-2395                                  12    228 1.2379    60 ±2HRC     -              X11.6 x Y84.7 x Z80   
+136  2020-RPBCD10L80HWSP995-//-2395                               4     16 -         -            -              -                     
+137  2020-RoymePunzonRPBCD10L80HWSP99-//-2395                     4    212 -         -            -              -                     
+138  2021-ROYMERPBCD6L80HWSP4L19-//-2395                          8    228 -         -            -              -                     
+139  2021-RPBCD6L80HWSP405L19-//-2395                             4     16 -         -            -              -                     
+140  2022-PunzonSilueta-//-2395                                   6    114 1.2379    60 ±2HRC     -              X37 x Y46 x Z80       
+141  2023-PunzonSilueta-//-2395                                   3     55 1.2379    60 ±2HRC     -              X37 x Y91.3 x Z80     
+142  2024-Cala-//-2395                                            8     64 -         -            -              -                     
+143  2025-Cala-//-2395                                            4     16 -         -            -              -                     
+144  2026-Cala-//-2395                                            1      1 -         -            -              -                     
+145  2027-Cala-//-2395                                            2      4 1.2379    HRc. 60/62   -              88x51.5x19.5          
+146  2028-Cala-//-2395                                            2      4 1.2379    HRc. 60/62   -              88x57.8x33.5          
+147  2029-Cala-//-2395                                            1      1 1.2379    HRc. 60/62   -              93.5x88x33.5          
+148  2030-Sufridera-//-2395                                       2      2 1.2379    HRc. 60/62   -              350x244x19            
+149  2031-TornilloAllenDIN912M6x25-//-2395                       11    121 -         -            -              -                     
+150  2032-Sufridera-//-2395                                       2      4 1.2379    HRc. 60/62   -              88.2x88x15.5          
+151  2034-PunzonSilueta-//-2395                                   6    114 1.2379    60 ±2HRC     -              X35 x Y19.3 x Z80     
+152  2035-PunzonSilueta-//-2395                                   3     55 1.2379    60 ±2HRC     -              X35 x Y30 x Z80       
+153  2036-PunzonSilueta-//-2395                                  12    244 1.2379    60 ±2HRC     -              X11.5 x Y18.1 x Z80   
+154  2037-PunzonSilueta-//-2395                                   6    114 1.2379    60 ±2HRC     -              X37 x Y45.7 x Z80     
+155  2038-PunzonSilueta-//-2395                                   3     55 1.2379    60 ±2HRC     -              X37 x Y89.3 x Z80     
+156  2039-RPBCD10L80HWSP795-//-2395                               4     16 -         -            -              -                     
+157  2040-BaseSuperior-//-2395                                    1      1 -         -            -              -                     
+158  2041-BaseSuperior-//-2395                                    1      1 -         -            -              -                     
+159  2042-PunzonSeparar-//-2395                                   6    122 1.2379    60 ±2HRC     -              X18 x Y15.8 x Z80     
+160  2043-PunzonSeparar-//-2395                                   6    114 1.2379    60 ±2HRC     -              X12 x Y10 x Z80       
+161  2044-ROYMEPunonRPAXD22L90HWS-//-2395                         8     64 -         -            -              -                     
+162  2046-Candela-//-2395                                         6     36 -         -            -              -                     
+163  2047-Candela-//-2395                                         8     64 -         -            -              -                     
+164  2048-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              248x88x19             
+165  2049-Sufridera-//-2395                                       1      1 1.2379    HRc. 60/62   -              248x83x19             
+166  2050-ROYMEColumnaGuiaCEI50x280-//-2395                      16    256 -         -            -              -                     
+167  2052-TopeJaula-//-2395                                      16    256 -         -            -              -                     
+168  2053-TornilloAllenDIN912M8x16-//-2395                       96   9216 -         -            -              -                     
+169  2054-ROYMEJaulaBolasJB50x100-//-2395                        16    256 -         -            -              -                     
+170  2056-ROYMERPBCD6L80HWSP45L19-//-2395                        16    128 -         -            -              X9 x Y9 x Z1          
+171  2056-RPBCD6L80HWSP455L19-//-2395                             8     64 -         -            -              -                     
+172  2057-ROYMERPBOD6L80HWSP43W4L19AG3-//-2395                    4    212 -         -            -              -                     
+173  2057-RPBOD6L80HWSP43W4L19AG3-//-2395                         4     16 -         -            -              -                     
+174  2058-Grueso-//-2395                                          2      4 F-5       -            -              67x60x19              
+175  2059-Grueso-//-2395                                          2      4 F-5       -            -              67x64x19              
+176  2060-Grueso-//-2395                                          2      4 F-5       -            -              -                     
+177  2061-Grueso-//-2395                                          4     16 F-5       -            -              85x57x19              
+178  2062-Grueso-//-2395                                          2      4 F-5       -            -              120x63x19             
+179  2063-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x60x23              
+180  2064-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x64x23              
+181  2065-PortaPunzones-//-2395                                   1      1 F-5       -            -              220x105x23            
+182  2066-PortaPunzones-//-2395                                   2      4 F-5       -            -              85x57x23              
+183  2067-PortaPunzones-//-2395                                   1      1 F-5       -            -              120x63x23             
+184  2068-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x60x23              
+185  2069-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x64x23              
+186  2070-PortaPunzones-//-2395                                   1      1 F-5       -            -              220 x 105 x 23        
+187  2071-PortaPunzones-//-2395                                   2      4 F-5       -            -              85x57x23              
+188  2072-Grueso-//-2395                                          1      1 F-5       -            -              196x88x19             
+189  2072-PortaPunzones-//-2395                                   1      1 F-5       -            -              120x63x23             
+190  2073-PortaPunzones-//-2395                                   1      1 F-5       -            -              196x88x23             
+191  2074-Grueso-//-2395                                          1      1 F-5       -            -              101x36x19             
+192  2075-PortaPunzones-//-2395                                   1      1 F-5       -            -              101x36x23             
+193  2076-Grueso-//-2395                                          2      4 F-5       -            -              95x52x19              
+194  2077-PortaPunzones-//-2395                                   1      1 F-5       -            -              95x52x23              
+195  2078-PortaPunzones-//-2395                                   1      1 F-5       -            -              95x52x23              
+196  2079-CabezaPunzon-//-2395                                    6     36 -         -            -              -                     
+197  2081-ROYMEExpulsorEXPA2x100-//-2395                         44   1936 -         -            -              -                     
+198  2082-PrisioneroDIN916M6x6-//-2395                           44   1936 -         -            -              -                     
+199  2083-ROYMEMuelleRNL4x20C2P3B64-//-2395                     132  17424 -         -            -              -                     
+200  2084-CabezaPunzon-//-2395                                    4     16 -         -            -              -                     
+201  2085-TornilloAllenDIN912M6x16-//-2395                       50   2500 -         -            -              -                     
+202  2086-CabezaPunzon-//-2395                                    1      1 -         -            -              -                     
+203  2087-CabezaPunzon-//-2395                                    2      2 1.2379    HRc. 60/62   -              52x20x12              
+204  2088-CabezaPunzon-//-2395                                    2      4 1.2379    HRc. 60/62   -              -                     
+205  2089-CabezaPuznon-//-2395                                    1      1 1.2379    HRc. 60/62   -              94x34x12              
+206  2090-CabezaPunzon-//-2395                                    4     10 1.2379    HRc. 60/62   -              88.7x16x12            
+207  2091-CabezaPunzon-//-2395                                    2      4 1.2379    HRc. 60/62   -              58.3x34x12            
+208  2092-CabezaPunzon-//-2395                                    1      1 1.2379    HRc. 60/62   -              94x34x12              
+209  2093-CabezaPunzon-//-2395                                    4     16 -         -            -              -                     
+210  2094-CabezaPunzon-//-2395                                    2      4 1.2379    HRc. 60/62   -              52x20x12              
+211  2096-CabezaPunzon-//-2395                                    1      1 -         -            -              -                     
+212  2097-Candela-//-2395                                         1      1 -         -            -              -                     
+213  2098-TormilloAllenDIN912M10x35-//-2395                      16    256 -         -            -              -                     
+214  2099-ROYMENitrogenoRV100025C15-//-2395                      62   1922 -         -            -              -                     
+215  2100-CalaNitro-//-2395                                      32   1024 -         -            -              -                     
+216  2101-TornilloAllenDIN912M10x50-//-2395                      19    361 -         -            -              -                     
+217  2102-PasadorRoscaDIN797910x60-//-2395                       10    100 -         -            -              -                     
+218  2103-Grueso-//-2395                                          1      1 F-5       -            -              67x60x19              
+219  2104-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x60x23              
+220  2105-TornilloAllenDIN912M8x50-//-2395                       54   2916 -         -            -              -                     
+221  2106-PasadorRoscaDIN79798x55-//-2395                        30    900 -         -            -              -                     
+222  2107-PortaPunzones-//-2395                                   1      1 F-5       -            -              67x60x23              
+223  2108-Grueso-//-2395                                          1      1 F-5       -            -              67x60x19              
+224  2109-TopeColumna-//-2395                                    16    256 -         -            -              -                     
+225  2110-TorniilloAllenDIN912M8x25-//-2395                      16    256 -         -            -              -                     
+226  2111-TornilloAllenDIN912M16x60-//-2395                      55   3025 -         -            -              -                     
+227  2112-PasadorRoscaDIN797916x80-//-2395                       10    100 -         -            -              -                     
+228  2113-PunzonSeparar-//-2395                                   6    122 1.2379    60 ±2HRC     -              X18 x Y15.8 x Z80     
+229  2114-CabezaPunzon-//-2395                                    1      1 -         -            -              -                     
+230  3000-Pisador-1-2395                                          4     16 1.2379    HRc. 60/62   -              X71.5 x Y39.2 x Z11   
+231  3001-Pisador-//-2395                                         1      1 -         -            -              -                     
+232  3002-Pisador-//-2395                                         4     16 1.2379    HRc. 60/62   -              X71.5 x Y39.2 x Z11   
+233  3003-Pisador-//-2395                                         4     16 1.2379    HRc. 60/62   -              X71.5 x Y39.2 x Z11   
+234  3004-PlacaPisadora-//-2395                                   1      1 1.2379    60 ±2HRC     -              X450 x Y35 x Z600     
+235  3005-Pisador-//-2395                                         1      1 -         -            -              -                     
+236  3006-Pisador-//-2395                                         1      1 -         -            -              X450 x Y35 x Z600     
+237  3007-Pisador-//-2395                                         1      1 1.2379    HRc. 60/62   -              418 x 400 x 23        
+238  3008-Pisador-//-2395                                         1      1 1.2379    HRc. 60/62   -              450 x 400 x 23        
+239  3009-Pisador-//-2395                                         1      1 -         -            -              X370 x Y35 x Z600     
+240  3010-Pisador-//-2395                                         1      1 1.2379    HRc. 60/62   -              400x335x23            
+241  3011-Doblador-//-2395                                        2      4 1.2379    HRc. 60/62   -              X43 x Y99 x Z13       
+242  3012-Doblador-//-2395                                        2      4 1.2379    HRc. 60/62   -              X43 x Y99 x Z13       
+243  3015-ROYMECasquilloGuiaCJC50x57-//-2395                     16    256 -         -            -              -                     
+244  3017-ROYMEJaulaBolaJB50z60-//-2395                          16    256 -         -            -              -                     
+245  3018-Pisador-//-2395                                         8     64 1.2379    HRc. 60/62   -              X71.5 x Y39.2 x Z11   
+246  3019-Pisador-//-2395                                         8     64 1.2379    HRc. 60/62   -              X32.4 x Y39.2 x Z11   
+247  3020-Pisador-//-2395                                         8     64 1.2379    HRc. 60/62   -              X32.4 x Y39.2 x Z11   
+248  3022-ROYMECasquilloBolasCBOV25x35-//-2395                   16    256 -         -            -              -                     
+249  3023-CalaCasquillo-//-2395                                  16    256 -         -            -              -                     
+250  3024-ROUMEPunzonRPAX6x63HSS-//-2395                         36   1296 -         -            -              -                     
+251  3025-ROYMEPuznonRPAB5x62HSS-//-2395                         50   2500 -         -            -              -                     
+252  3026-ROYMEMuelleRNTV63x16C2P2B56-//-2395                   150  22500 -         -            -              -                     
+253  3027-PasadorRoscaDIN797910x40-//-2395                       16    256 -         -            -              -                     

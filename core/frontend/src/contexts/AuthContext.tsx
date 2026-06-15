@@ -10,6 +10,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef, ty
 import api, { setAuthRestoring } from '../services/api/auth'
 import { setLanguageFromToken } from '../i18n'
 import { useBehavioralTracking } from '../hooks/useBehavioralTracking'
+import { initializeCsrfToken } from '../api/common/httpClient'
 
 // ---------- Tipos ----------
 export interface AuthUser {
@@ -73,6 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const restore = async () => {
       setAuthRestoring(true)  // Bloquear auth:expired durante restore
       try {
+        // Inicializar token CSRF al startup
+        await initializeCsrfToken()
+
         const res = await api.get('/auth/me')
         const userData = res.data.user ?? res.data
         setUser(userData as AuthUser)
@@ -102,6 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(access_token || 'cookie')  // mantener en memoria, no en localStorage
     setUser(userData as AuthUser)
 
+    // Refreshear token CSRF después del login (nuevo token de sesión = nuevo token CSRF)
+    await initializeCsrfToken()
+
     // Aplicar idioma del usuario desde el token recibido
     try {
       if (access_token) {
@@ -121,6 +128,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(USER_KEY, JSON.stringify(userData))
     setToken(access_token || 'cookie')
     setUser(userData as AuthUser)
+
+    // Refreshear token CSRF después del dev-login
+    await initializeCsrfToken()
   }, [])
 
   // Logout: borra cookie httpOnly en backend + limpia localStorage de datos de display.

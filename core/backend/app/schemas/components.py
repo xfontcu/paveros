@@ -46,14 +46,14 @@ class ComponentDefBase(BaseModel):
     mdct_component_type_id: Optional[int] = Field(None, description="FK master.mdct_component_types (V606)")
     material_id: UUID
     coating_id: Optional[UUID] = None
-    nominal_length_mm: Optional[Decimal] = None
-    minimum_safe_length_mm: Optional[Decimal] = None
-    max_regrind_cycles: Optional[int] = None
+    nominal_length_mm: Optional[Decimal] = Field(None, ge=0, description="Longitud nominal en mm")
+    minimum_safe_length_mm: Optional[Decimal] = Field(None, ge=0, description="Longitud mínima segura en mm")
+    max_regrind_cycles: Optional[int] = Field(None, ge=0, description="Máximo número de ciclos de afilado")
     supplier_id: Optional[UUID] = None
     supplier_ref: Optional[str] = None
-    unit_cost_eur: Decimal = Decimal("0")
-    min_stock_level: int = 0
-    reorder_quantity: int = 0
+    unit_cost_eur: Decimal = Field(default=Decimal("0"), ge=0, description="Coste unitario en EUR")
+    min_stock_level: int = Field(default=0, ge=0, description="Nivel mínimo de stock")
+    reorder_quantity: int = Field(default=0, ge=0, description="Cantidad de reorden")
 
     @field_validator("position_code")
     @classmethod
@@ -79,14 +79,14 @@ class ComponentDefUpdate(BaseModel):
     mdct_component_type_id: Optional[int] = None  # V606 Director 2026-05-31
     material_id: Optional[UUID] = None
     coating_id: Optional[UUID] = None
-    nominal_length_mm: Optional[Decimal] = None
-    minimum_safe_length_mm: Optional[Decimal] = None
-    max_regrind_cycles: Optional[int] = None
+    nominal_length_mm: Optional[Decimal] = Field(None, ge=0, description="Longitud nominal en mm")
+    minimum_safe_length_mm: Optional[Decimal] = Field(None, ge=0, description="Longitud mínima segura en mm")
+    max_regrind_cycles: Optional[int] = Field(None, ge=0, description="Máximo número de ciclos de afilado")
     supplier_id: Optional[UUID] = None
     supplier_ref: Optional[str] = None
-    unit_cost_eur: Optional[Decimal] = None
-    min_stock_level: Optional[int] = None
-    reorder_quantity: Optional[int] = None
+    unit_cost_eur: Optional[Decimal] = Field(None, ge=0, description="Coste unitario en EUR")
+    min_stock_level: Optional[int] = Field(None, ge=0, description="Nivel mínimo de stock")
+    reorder_quantity: Optional[int] = Field(None, ge=0, description="Cantidad de reorden")
     # ── V613-V631 Audit fields ─────────────────────────────────────────────
     # IATF 16949 / AIAG-VDA — tolerancias y clasificación KPC/KCC
     characteristic_class: Optional[str] = Field(None, pattern=r"^(KPC|KCC|STD)$")

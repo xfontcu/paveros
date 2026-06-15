@@ -1,0 +1,353 @@
+================================================================================
+                   PAVEROSS MIGRATION EXECUTION CHECKLIST
+                              2026-06-15
+================================================================================
+
+TARGET: Fix 97% RAM usage + cascade delete locks + RLS query performance
+
+LOCATION: F:\PaverOS\GrupoPaver\core\database\migrations\
+
+FILES TO EXECUTE (IN ORDER):
+  [ ] 01_RLS_INDEXES.sql                (45 seconds)
+  [ ] 02_MEMORY_OPTIMIZATION.sql        (90 seconds)
+  [ ] 03_QUERY_OPTIMIZATION.sql         (60 seconds)
+  [ ] 04_POOL_HEALTH.sql                (30 seconds)
+  [ ] 05_PARTITION_STRATEGY.sql         (120 seconds)
+
+TOTAL EXECUTION TIME: ~5 minutes (plus validation)
+
+
+════════════════════════════════════════════════════════════════════════════
+PRE-EXECUTION (CHECK ALL BOXES)
+════════════════════════════════════════════════════════════════════════════
+
+BACKUPS:
+  [ ] Full database backup created in last 24 hours
+  [ ] Backup file location: _____________________________
+  [ ] Backup tested on staging environment
+  [ ] Backup restoration procedure documented
+
+PERMISSIONS:
+  [ ] Logged in as Windows administrator
+  [ ] SQL Server sysadmin role confirmed
+  [ ] ALTER TABLE privilege verified
+  [ ] CREATE PROCEDURE privilege verified
+
+RESOURCES:
+  [ ] Disk space available: >2 GB (run: EXEC xp_fixeddrives)
+  [ ] RAM available: >2 GB (run: SELECT @@version)
+  [ ] No maintenance jobs active
+  [ ] CPU usage < 70%
+  [ ] Background jobs minimized
+
+NOTIFICATIONS:
+  [ ] Backend teams notified
+  [ ] x.fontcu@gmail.com informed
+  [ ] Maintenance window scheduled (off-peak preferred)
+  [ ] Stakeholders aware of potential brief slowdown (< 1 minute per script)
+
+DATABASE VALIDATION:
+  [ ] Connected to PAVER-TEC-6
+  [ ] Using PaverBD database
+  [ ] SELECT @@VERSION shows SQL Server 2017+
+  [ ] SELECT COUNT(*) FROM engineering.dies returns valid count
+  [ ] SELECT COUNT(*) FROM production.runs returns valid count
+
+
+════════════════════════════════════════════════════════════════════════════
+EXECUTION PHASE (EXECUTE IN STRICT ORDER)
+════════════════════════════════════════════════════════════════════════════
+
+STEP 1: RLS INDEXES
+───────────────────────────────────────────────────────────────────────────
+File: 01_RLS_INDEXES.sql
+Expected Duration: 45 seconds
+Risk Level: VERY LOW (index creation only)
+
+Pre-Execution:
+  [ ] Open file in SSMS
+  [ ] Review PRE-EXECUTION CHECKS section (READ ONLY)
+  [ ] Record current time: ____________
+
+Execution:
+  [ ] Select all text (Ctrl+A)
+  [ ] Execute (F5)
+  [ ] Wait for completion
+
+Expected Results:
+  [ ] ✅ Index created: IX_dies_RLS_20260615
+  [ ] ✅ Index created: IX_customers_RLS_20260615
+  [ ] ✅ Index created: IX_orders_RLS_20260615
+  [ ] ✅ Index created: IX_schedules_RLS_20260615
+  [ ] ✅ Index created: IX_runs_RLS_20260615
+  [ ] ✅ Index created: IX_quality_flags_RLS_20260615
+  [ ] ✅ Index created: IX_work_orders_RLS_20260615
+  [ ] ✅ Index created: IX_runs_status_company_20260615
+
+Validation:
+  [ ] Review POST-EXECUTION VALIDATION section output
+  [ ] Confirm fragmentation < 30% for all indexes
+  [ ] Check audit_ledger for errors: SELECT * FROM dbo.audit_ledger ORDER BY timestamp DESC LIMIT 5
+
+Time Completed: ____________
+
+
+STEP 2: MEMORY OPTIMIZATION
+───────────────────────────────────────────────────────────────────────────
+File: 02_MEMORY_OPTIMIZATION.sql
+Expected Duration: 90 seconds
+Risk Level: LOW (new columns + procedures, no breaking changes)
+
+Pre-Execution:
+  [ ] Record current memory: EXEC sp_spaceused
+  [ ] Document RAM usage (screenshot or SELECT * FROM dbo.v_memory_usage)
+  [ ] Record current time: ____________
+
+Execution:
+  [ ] Open file in SSMS
+  [ ] Select all text (Ctrl+A)
+  [ ] Execute (F5)
+  [ ] Wait for completion
+
+Expected Results:
+  [ ] ✅ Added record_status to engineering.dies
+  [ ] ✅ Added record_status to comercial.customers
+  [ ] ✅ Added record_status to comercial.orders
+  [ ] ✅ Added record_status to production.runs
+  [ ] ✅ Added record_status to production.schedules
+  [ ] ✅ Added record_status to maintenance.work_orders
+  [ ] ✅ Added record_status to maintenance.work_order_components
+  [ ] ✅ Added record_status to quality.quality_flags
+  [ ] ✅ Added record_status to production.line_status
+  [ ] ✅ Added record_status to master.machines
+  [ ] ✅ sp_set_session_context_cached created
+  [ ] ✅ Archive table created: archive.runs_archive
+  [ ] ✅ Archive table created: archive.schedules_archive
+  [ ] ✅ sp_archive_old_records created
+  [ ] ✅ v_memory_usage view created
+
+Validation:
+  [ ] SELECT * FROM dbo.v_memory_usage -- Check status
+  [ ] SELECT COUNT(*) FROM archive.runs_archive -- Should be > 0 if records archived
+  [ ] EXEC dbo.sp_set_session_context_cached @user_id='test', @company_id_guid=... -- Test procedure
+
+Time Completed: ____________
+
+
+STEP 3: QUERY OPTIMIZATION
+───────────────────────────────────────────────────────────────────────────
+File: 03_QUERY_OPTIMIZATION.sql
+Expected Duration: 60 seconds
+Risk Level: LOW (statistics + views only)
+
+Pre-Execution:
+  [ ] Record current time: ____________
+
+Execution:
+  [ ] Open file in SSMS
+  [ ] Select all text (Ctrl+A)
+  [ ] Execute (F5)
+  [ ] Wait for completion
+
+Expected Results:
+  [ ] ✅ Statistics created: stat_dies_company_status
+  [ ] ✅ Statistics created: stat_runs_company_status_schedule
+  [ ] ✅ Statistics created: stat_orders_company_status_customer
+  [ ] ✅ Statistics created: stat_quality_flags_company_severity
+  [ ] ✅ fn_rls_die_components_optimized created
+  [ ] ✅ fn_rls_production_runs_optimized created
+  [ ] ✅ v_compliance_audit_summary created
+  [ ] ✅ Clustered index created on v_compliance_audit_summary
+  [ ] ✅ v_production_metrics_cache created
+  [ ] ✅ Table created: query_performance_baseline
+  [ ] ✅ sp_capture_query_baseline created
+  [ ] ✅ Statistics updated
+
+Validation:
+  [ ] SELECT * FROM dbo.v_compliance_audit_summary -- Should return compliance metrics
+  [ ] SELECT * FROM dbo.v_production_metrics_cache -- Should return production data
+  [ ] SELECT COUNT(*) FROM dbo.query_performance_baseline -- Should be > 0
+
+Time Completed: ____________
+
+
+STEP 4: CONNECTION POOL HEALTH
+───────────────────────────────────────────────────────────────────────────
+File: 04_POOL_HEALTH.sql
+Expected Duration: 30 seconds
+Risk Level: LOW (monitoring only, zero operational impact)
+
+Pre-Execution:
+  [ ] Record current connections: SELECT COUNT(*) FROM sys.dm_exec_sessions
+  [ ] Record current time: ____________
+
+Execution:
+  [ ] Open file in SSMS
+  [ ] Select all text (Ctrl+A)
+  [ ] Execute (F5)
+  [ ] Wait for completion
+
+Expected Results:
+  [ ] ✅ Table created: connection_pool_metrics
+  [ ] ✅ Table created: session_duration_tracking
+  [ ] ✅ sp_check_pool_health created
+  [ ] ✅ sp_track_session_durations created
+  [ ] ✅ v_pool_health_summary created
+  [ ] ✅ trg_pool_health_alert created
+  [ ] OK: Pool: PaverBD_AppPool | ... | Status: HEALTHY (or NORMAL)
+
+Validation:
+  [ ] SELECT * FROM dbo.v_pool_health_summary -- Should show pool status
+  [ ] SELECT TOP 5 * FROM dbo.connection_pool_metrics ORDER BY captured_at DESC
+  [ ] EXEC dbo.sp_track_session_durations -- Run session tracking
+
+Time Completed: ____________
+
+
+STEP 5: PARTITION STRATEGY
+───────────────────────────────────────────────────────────────────────────
+File: 05_PARTITION_STRATEGY.sql
+Expected Duration: 120 seconds
+Risk Level: VERY LOW (partition structure only, not applied to tables yet)
+
+Pre-Execution:
+  [ ] Record current time: ____________
+
+Execution:
+  [ ] Open file in SSMS
+  [ ] Select all text (Ctrl+A)
+  [ ] Execute (F5)
+  [ ] Wait for completion
+
+Expected Results:
+  [ ] ✅ Partition function created: pf_monthly_partition
+  [ ] ✅ Partition scheme created: ps_monthly_partition
+  [ ] ✅ Test partition function created: pf_quarterly_test
+  [ ] ✅ Test partition scheme created: ps_quarterly_test
+  [ ] ✅ v_partition_info view created
+  [ ] ✅ sp_split_partition created
+  [ ] ✅ sp_merge_old_partition created
+  [ ] ✅ Table created: partition_statistics
+  [ ] ✅ Partition statistics captured
+
+Validation:
+  [ ] SELECT * FROM dbo.v_partition_info -- Should show partition structure
+  [ ] SELECT COUNT(*) FROM dbo.partition_statistics -- Should be > 0
+  [ ] SELECT * FROM sys.partition_functions WHERE name LIKE 'pf_%' -- Should see 2 functions
+
+Time Completed: ____________
+
+
+════════════════════════════════════════════════════════════════════════════
+POST-EXECUTION VALIDATION (RUN THESE QUERIES)
+════════════════════════════════════════════════════════════════════════════
+
+[ ] Check index creation:
+    SELECT COUNT(*) FROM sys.indexes WHERE name LIKE 'IX_%RLS%'
+    Expected: 8
+
+[ ] Check soft-delete columns:
+    SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = 'record_status'
+    Expected: 10
+
+[ ] Check memory status:
+    SELECT * FROM dbo.v_memory_usage
+    Expected: used_pct should be lower than pre-migration baseline
+
+[ ] Check RLS query performance:
+    -- Time this query (should be < 100ms):
+    SELECT COUNT(*) FROM engineering.dies WHERE company_id_guid = (SELECT TOP 1 company_id_guid FROM box00_adn.companies)
+
+[ ] Check pool health:
+    SELECT * FROM dbo.v_pool_health_summary
+    Expected: status = 'HEALTHY' or 'NORMAL'
+
+[ ] Check for errors:
+    SELECT COUNT(*) FROM dbo.audit_ledger WHERE action LIKE '%ERROR%' AND timestamp > DATEADD(HOUR, -1, GETUTCDATE())
+    Expected: 0 (or only pre-migration errors)
+
+[ ] Full index statistics:
+    SELECT
+        OBJECT_NAME(i.object_id) AS table_name,
+        i.name,
+        CAST(ips.avg_fragmentation_in_percent AS NUMERIC(5,2)) AS frag_pct
+    FROM sys.indexes i
+    INNER JOIN sys.dm_db_index_physical_stats(DB_ID(), NULL, NULL, NULL, 'LIMITED') ips
+        ON i.object_id = ips.object_id AND i.index_id = ips.index_id
+    WHERE i.name LIKE 'IX_%RLS%'
+    Expected: fragmentation < 30% for all new indexes
+
+
+════════════════════════════════════════════════════════════════════════════
+MONITORING (FIRST 24 HOURS)
+════════════════════════════════════════════════════════════════════════════
+
+EVERY 5 MINUTES (automated):
+  [ ] Setup SQL Agent job to run: EXEC dbo.sp_check_pool_health
+
+HOURLY:
+  [ ] Setup SQL Agent job to run: EXEC dbo.sp_track_session_durations
+
+DAILY:
+  [ ] Review dbo.v_memory_usage trend
+  [ ] Check dbo.v_pool_health_summary for any 'HIGH' or 'CRITICAL' status
+  [ ] Scan backend logs for RLS-related errors
+  [ ] Query audit_ledger for any POOL_CRITICAL_ALERT entries
+
+
+════════════════════════════════════════════════════════════════════════════
+ROLLBACK PROCEDURES (IF NEEDED)
+════════════════════════════════════════════════════════════════════════════
+
+If ANY script fails or causes issues:
+
+Option A: Roll back individual migrations (REVERSE order):
+  1. [ ] Open 05_PARTITION_STRATEGY.sql, uncomment ROLLBACK section, execute
+  2. [ ] Open 04_POOL_HEALTH.sql, uncomment ROLLBACK section, execute
+  3. [ ] Open 03_QUERY_OPTIMIZATION.sql, uncomment ROLLBACK section, execute
+  4. [ ] Open 02_MEMORY_OPTIMIZATION.sql, uncomment ROLLBACK section, execute
+  5. [ ] Open 01_RLS_INDEXES.sql, uncomment ROLLBACK section, execute
+
+Option B: Restore from backup (FASTEST):
+  [ ] RESTORE DATABASE [PaverBD] FROM DISK = 'path\to\backup.bak' WITH REPLACE
+  [ ] Verify restoration: SELECT @@VERSION
+
+ROLLBACK STATUS: ____________ (date/time of rollback, if executed)
+
+
+════════════════════════════════════════════════════════════════════════════
+SIGN-OFF
+════════════════════════════════════════════════════════════════════════════
+
+Executed by: ______________________________  Date: ______________
+
+Email: ____________________________________
+
+All steps completed successfully:  [ ] YES  [ ] NO (if NO, describe issue below)
+
+Issue Description (if NO):
+_____________________________________________________________________________________
+
+_____________________________________________________________________________________
+
+Approval/Verification:
+  [ ] Backend team notified of completion
+  [ ] Performance improvement verified (see monitoring results)
+  [ ] Zero critical errors in audit_ledger
+  [ ] RAM usage trend confirmed downward
+  [ ] Connection pool health confirmed stable
+
+Notes:
+_____________________________________________________________________________________
+
+_____________________________________________________________________________________
+
+
+════════════════════════════════════════════════════════════════════════════
+
+For questions or escalation, contact: x.fontcu@gmail.com
+
+Generated: 2026-06-15
+Status: PRODUCTION-READY
+
+════════════════════════════════════════════════════════════════════════════

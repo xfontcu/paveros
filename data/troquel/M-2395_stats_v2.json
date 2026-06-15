@@ -1,0 +1,31 @@
+{
+  "total_raw": 100,
+  "importable": 96,
+  "skipped_by_reason": {
+    "posicion_no_extraible": 4
+  },
+  "proveedores_detectados": [
+    "Royme"
+  ],
+  "fuera_plantilla_unique": [
+    "Life Cycle Stage",
+    "Uncertainty"
+  ],
+  "util_n_detected": [
+    "M-2395"
+  ],
+  "template_path": "C:\\Hexagon\\VISI2025.2\\User_Profiles\\Paver\\Esp\\ASSEMBLYMANAGER.XML",
+  "template_obligatorios": [
+    "Posición",
+    "Descripción",
+    "Revisión",
+    "Cantidad",
+    "Material",
+    "Tratamiento",
+    "Acabado",
+    "Proveedor",
+    "Medidas Brutas",
+    "Medidas Netas",
+    "Util Nº"
+  ]
+}

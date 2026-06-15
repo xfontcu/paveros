@@ -1492,3 +1492,43 @@ def login_webauthn_deprecated(request: Request):
             "migration": "webauthn_real.py",
         }
     )
+
+
+# ── CSRF Token Endpoint ────────────────────────────────────────────────────────
+
+
+class CSRFTokenResponse(BaseModel):
+    """Respuesta con token CSRF para que el frontend lo incluya en mutaciones."""
+    token: str
+
+
+@router.get("/csrf")
+def get_csrf_token(request: Request):
+    """Retorna token CSRF para que el frontend lo envíe en header X-CSRF-Token.
+
+    El token se genera automáticamente por CSRFMiddleware y se almacena en la
+    cookie httpOnly X-CSRF-Token. Este endpoint permite que el frontend lo lea
+    (sin acceso directo a la cookie por XSS protection) para incluirlo en
+    mutaciones (POST/PUT/DELETE).
+
+    Flujo CSRF:
+    1. Frontend: GET /api/v1/auth/csrf → recibe {token: "..."}
+    2. Frontend: Guarda token en un estado global o variable
+    3. Frontend: En cada POST/PUT/DELETE, envía header: X-CSRF-Token: <token>
+    4. Backend: CSRFMiddleware valida que header token = cookie token
+
+    Returns:
+        {"token": "64 caracteres hex"}
+    """
+    # El middleware ya ha generado el token en la cookie
+    csrf_token = request.cookies.get("X-CSRF-Token", "")
+
+    if not csrf_token:
+        # Si no hay token aún, esto significa que el cliente no ha recibido
+        # la respuesta con la cookie. El navegador debería reintentar.
+        raise HTTPException(
+            status_code=503,
+            detail="CSRF token not yet initialized. Try again after a moment.",
+        )
+
+    return {"token": csrf_token}

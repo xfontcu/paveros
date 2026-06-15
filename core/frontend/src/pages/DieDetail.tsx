@@ -1213,8 +1213,8 @@ export default function DieDetail() {
         component={deleteTargetComponent as any}
         onConfirm={async () => {
           if (deleteTargetComponent?.id) {
+            // Mutation will throw if it fails; dialog handles error display & closure
             await deleteComponentMutation.mutateAsync(deleteTargetComponent.id as string)
-            setDeleteTargetComponent(null)
           }
         }}
         isLoading={deleteComponentMutation.isPending}

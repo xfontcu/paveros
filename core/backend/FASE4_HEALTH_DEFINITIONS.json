@@ -1,0 +1,368 @@
+{
+  "fase4_iatf_health_definitions": {
+    "version": "1.0",
+    "date": "2026-06-11",
+    "description": "Machine-readable definitions of IATF health status for FASE 4",
+    "global_health_status": {
+      "healthy": {
+        "definition": "All 5 pillars = healthy/green, 0 critical recommendations",
+        "numeric_value": 1.0,
+        "description_es": "Sistema listo para auditoría IATF",
+        "next_action": "Continue monitoring, no action required",
+        "escalation_level": "none"
+      },
+      "degraded": {
+        "definition": "1-2 pillars = degraded/yellow, or minor recommendations present",
+        "numeric_value": 0.5,
+        "description_es": "Sistema funcional pero con advertencias, fijar en 24h",
+        "next_action": "Execute recommendations in recommendations[] field",
+        "escalation_level": "medium"
+      },
+      "unhealthy": {
+        "definition": "3+ pillars = unhealthy/red, OR critical issue (hash break, RLS bypass)",
+        "numeric_value": 0.0,
+        "description_es": "Sistema no confiable, acción inmediata requerida",
+        "next_action": "STOP operations, execute critical action immediately",
+        "escalation_level": "critical"
+      }
+    },
+    "pillars": {
+      "data_integrity": {
+        "name": "Data Integrity",
+        "description": "Real data present, no orphans, audit trail flowing",
+        "metrics": {
+          "m2395_visible": {
+            "healthy_value": true,
+            "description": "M-2395 is_active=1 in BD",
+            "slo": "100%",
+            "query": "SELECT COUNT(*) FROM engineering.dies WHERE die_number='M-2395' AND is_active=1"
+          },
+          "m2041_visible": {
+            "healthy_value": true,
+            "description": "M-2041 is_active=1 in BD",
+            "slo": "100%",
+            "query": "SELECT COUNT(*) FROM engineering.dies WHERE die_number='M-2041' AND is_active=1"
+          },
+          "role_permissions_count": {
+            "healthy_value": 6,
+            "tolerance": [5, 6, 7],
+            "description": "ROL24 has expected permissions (±1 is OK)",
+            "slo": "=6",
+            "query": "SELECT COUNT(*) FROM dome_iam.role_permissions WHERE role_id='ROL24_UUID'"
+          },
+          "orphaned_components": {
+            "healthy_value": 0,
+            "tolerance": [0, 1],
+            "description": "No die_components pointing to inactive/missing dies",
+            "slo": "=0",
+            "query": "SELECT COUNT(*) FROM engineering.die_components dc WHERE NOT EXISTS (SELECT 1 FROM engineering.dies d WHERE d.id=dc.die_id AND d.is_active=1)"
+          },
+          "audit_ledger_last_entry_mins": {
+            "healthy_value": 30,
+            "warning_threshold": 60,
+            "critical_threshold": 240,
+            "description": "Most recent audit entry timestamp (in minutes ago)",
+            "slo": "<60 minutes",
+            "query": "SELECT DATEDIFF(MINUTE, MAX(performed_at), GETDATE()) FROM audit_ledger"
+          }
+        },
+        "status_calculation": "ALL metrics OK → healthy; ANY warning → degraded; ANY critical → unhealthy"
+      },
+      "authentication_3_layer": {
+        "name": "Authentication 3-Layer (DEPT→EMPRESA→GRUPO)",
+        "description": "JWT parsing + SESSION_CONTEXT + cascada enforcement",
+        "metrics": {
+          "jwt_validation_ok": {
+            "healthy_value": true,
+            "description": "JWT tokens parse successfully (exp/iat/sig verified)",
+            "slo": ">99.99%",
+            "measurement": "From app.middleware.session_context logs (JWT parse errors)"
+          },
+          "session_context_ok": {
+            "healthy_value": true,
+            "description": "SESSION_CONTEXT set successfully in SQL Server per request",
+            "slo": "100%",
+            "measurement": "From health_monitor state or middleware logs"
+          },
+          "cascada_dept_empresa_grupo": {
+            "healthy_value": "OK",
+            "description": "effective_token_level enforcement (DEPT/EMPRESA/GRUPO filters apply)",
+            "slo": "100%",
+            "measurement": "RLS function applies cascading filters"
+          },
+          "dev_login_rate_limited": {
+            "healthy_value": true,
+            "description": "dev-login endpoint has rate limiting (<100/hour in IMPLEMENTACION mode)",
+            "slo": "<100 requests/hour",
+            "measurement": "From rate_limit middleware logs"
+          }
+        },
+        "status_calculation": "ALL metrics OK → healthy; JWT fail OR no SESSION_CONTEXT → unhealthy"
+      },
+      "multi_tenant_isolation": {
+        "name": "Multi-Tenant Isolation (RLS)",
+        "description": "RLS function active, demo data hidden, no column-drift, no data bleed",
+        "metrics": {
+          "rls_function_active": {
+            "healthy_value": true,
+            "description": "fn_rls_filter_by_company_guid exists and is enforced",
+            "slo": "100%",
+            "query": "SELECT COUNT(*) FROM sys.objects WHERE type='FN' AND name LIKE '%rls_filter%'"
+          },
+          "column_drift_endpoints": {
+            "healthy_value": 0,
+            "warning_threshold": 50,
+            "critical_threshold": 200,
+            "description": "Number of endpoints returning HTTP 500 due to schema mismatch",
+            "slo": "=0",
+            "measurement": "From endpoint scan script (Day 5)"
+          },
+          "demo_data_hidden": {
+            "healthy_value": true,
+            "description": "Soft-deleted rows (is_active=0) are invisible to regular users",
+            "slo": "100%",
+            "query": "SELECT COUNT(*) FROM engineering.dies WHERE is_active=0"
+          },
+          "db_owner_queries_5m": {
+            "healthy_value": 0.003,
+            "warning_threshold": 0.01,
+            "description": "Fraction of queries bypassing RLS (admin queries should be <1%)",
+            "slo": "<1%",
+            "measurement": "From query logs (admin/db_owner only)"
+          }
+        },
+        "rls_test": {
+          "description": "Test that User A cannot see User B's company data",
+          "test": "User A (company_id=X) queries dies → sees only X dies. User B (company_id=Y) queries same table → sees only Y dies.",
+          "expected_result": "0 alien dies visible to either user"
+        },
+        "status_calculation": "RLS not active OR column_drift>50 → unhealthy; column_drift>0 → degraded; else healthy"
+      },
+      "audit_traceability": {
+        "name": "Audit Traceability",
+        "description": "Audit entries flow quickly, hash chain intact, no tampering",
+        "metrics": {
+          "audit_entry_latency_p99_ms": {
+            "healthy_value": 450,
+            "warning_threshold": 1000,
+            "critical_threshold": 5000,
+            "description": "99th percentile latency from action to audit_ledger entry (milliseconds)",
+            "slo": "<1s",
+            "query": "SELECT PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY duration_ms) FROM audit_ledger_latency_history"
+          },
+          "hash_chain_intact": {
+            "healthy_value": true,
+            "description": "All integrity_hash values form unbroken chain (hash[n] = SHA256(hash[n-1] + action))",
+            "slo": "100%",
+            "measurement": "Nightly validation worker (Day 9+)"
+          },
+          "anomaly_detection_active": {
+            "healthy_value": true,
+            "description": "System detects and alerts on suspicious patterns (data changes, failed auth, etc.)",
+            "slo": "100% detection, <15min response",
+            "measurement": "From audit_anomaly_worker logs"
+          },
+          "log_centralization_ok": {
+            "healthy_value": true,
+            "description": "All logs stored in structured JSON format, searchable",
+            "slo": "100%",
+            "query": "paverbd.log file format check (JSON)"
+          },
+          "fragmentation_pct": {
+            "healthy_value": 0,
+            "warning_threshold": 50,
+            "critical_threshold": 70,
+            "description": "audit_ledger index fragmentation percentage",
+            "slo": "<10%",
+            "query": "SELECT AVG(avg_fragmentation_in_percent) FROM sys.dm_db_index_physical_stats(...)"
+          }
+        },
+        "status_calculation": "hash_chain_broken → unhealthy immediately; fragmentation>50% → degraded; latency>5s → degraded; else healthy"
+      },
+      "recoverability": {
+        "name": "Recoverability (Chaos Engineering)",
+        "description": "Backup available, connection pool auto-recovers, graceful shutdown works",
+        "metrics": {
+          "backup_pre_v703_restorable": {
+            "healthy_value": true,
+            "description": "File F:\\Backups\\PaverBD_STAGING-2026-06-10-POST-SOFTDELETE.bak exists and can restore",
+            "slo": "100%",
+            "verification": "RESTORE FILELISTONLY FROM DISK='...' should succeed"
+          },
+          "pool_watchdog_active": {
+            "healthy_value": true,
+            "description": "Connection pool watchdog loop running, auto-recovering exhausted pool <30s",
+            "slo": "100%",
+            "measurement": "From health_monitor state + paverbd.log"
+          },
+          "worker_restart_backoff_ok": {
+            "healthy_value": true,
+            "description": "Failed workers restart with exponential backoff (no infinite loops)",
+            "slo": "100%",
+            "measurement": "From worker logs (event_worker, telemetry_aggregator, etc.)"
+          },
+          "graceful_shutdown_timeout_sec": {
+            "healthy_value": 60,
+            "warning_threshold": 120,
+            "description": "Time allowed for backend to drain requests before hard kill (seconds)",
+            "slo": "≤120s",
+            "implementation": "Signal handler in app/main.py"
+          }
+        },
+        "chaos_test": {
+          "description": "Simulate backend crash, verify recovery",
+          "test": "Kill backend process → wait 60s → GET /api/health/iatf-status should return 200 (possibly degraded)",
+          "expected_result": "Auto-recovery without manual intervention"
+        },
+        "status_calculation": "backup missing OR pool watchdog fails → unhealthy; graceful_shutdown>120s → degraded; else healthy"
+      }
+    },
+    "kpis": {
+      "db_connectivity_pct_28d": {
+        "target_slo": 99.95,
+        "description": "Percentage of time DB accessible over 28-day rolling window",
+        "alert_threshold": 99.0,
+        "calculation": "(uptime_seconds / total_seconds) * 100"
+      },
+      "rls_no_bleed_pct_7d": {
+        "target_slo": 100.0,
+        "description": "Zero cross-tenant data leaks detected in 7 days",
+        "alert_threshold": 99.99,
+        "note": "Single bleed = failure"
+      },
+      "audit_latency_p99_ms": {
+        "target_slo": 1000,
+        "description": "99th percentile audit entry latency in milliseconds",
+        "alert_threshold": 5000
+      },
+      "jwt_validation_rate_28d": {
+        "target_slo": 99.99,
+        "description": "Percentage of JWT parse successes",
+        "alert_threshold": 99.0
+      },
+      "hash_chain_integrity_pct_7d": {
+        "target_slo": 100.0,
+        "description": "Zero broken links in audit hash chain",
+        "alert_threshold": 99.99,
+        "note": "Single break = failure"
+      },
+      "column_drift_count_1h": {
+        "target_slo": 0,
+        "description": "Number of HTTP 500 endpoints in last 1 hour",
+        "alert_threshold": 5,
+        "critical_threshold": 50
+      }
+    },
+    "recommendations_mapping": {
+      "audit_ledger fragmentation > 50%": {
+        "severity": "medium",
+        "action": "REBUILD INDEX idx_audit_ledger_company_performed_at ON audit_ledger",
+        "estimated_time_minutes": 180,
+        "impact": "audit_ledger read-only during rebuild",
+        "schedule": "off-hours (nightly cron job)"
+      },
+      "M-2395 not visible": {
+        "severity": "critical",
+        "action": "UPDATE engineering.dies SET is_active=1 WHERE die_number='M-2395'",
+        "estimated_time_minutes": 1,
+        "impact": "none",
+        "immediate": true
+      },
+      "RLS function not found": {
+        "severity": "critical",
+        "action": "CREATE FUNCTION fn_rls_filter_by_company_guid ... (from migration script)",
+        "estimated_time_minutes": 5,
+        "impact": "none",
+        "immediate": true
+      },
+      "column_drift > 50 endpoints": {
+        "severity": "high",
+        "action": "Run diagnose-column-drift.py to identify mismatches",
+        "estimated_time_minutes": 30,
+        "impact": "diagnostic only",
+        "schedule": "Day 5"
+      },
+      "hash chain broken": {
+        "severity": "critical",
+        "action": "FREEZE audit_ledger (read-only), escalate to security, restore from backup if necessary",
+        "estimated_time_minutes": 10,
+        "impact": "incident response required",
+        "escalation": "XAVIER + SECURITY"
+      }
+    },
+    "response_format": {
+      "sample_healthy": {
+        "status": "healthy",
+        "timestamp": "2026-06-11T14:30:45.123Z",
+        "pillars": {
+          "data_integrity": {
+            "status": "healthy",
+            "m2395_visible": true,
+            "m2041_visible": true,
+            "role_permissions_count": 6,
+            "orphaned_components": 0,
+            "audit_ledger_last_entry_mins": 2
+          },
+          "authentication_3_layer": {
+            "status": "healthy",
+            "jwt_validation_ok": true,
+            "session_context_ok": true,
+            "cascada_dept_empresa_grupo": "OK",
+            "dev_login_rate_limited": true
+          },
+          "multi_tenant_isolation": {
+            "status": "healthy",
+            "rls_function_active": true,
+            "column_drift_endpoints": 0,
+            "demo_data_hidden": true,
+            "db_owner_query_rate_5m": 0.003
+          },
+          "audit_traceability": {
+            "status": "healthy",
+            "audit_entry_latency_p99_ms": 450,
+            "hash_chain_intact": true,
+            "anomaly_detection_active": true,
+            "log_centralization_ok": true,
+            "fragmentation_pct": 0.0
+          },
+          "recoverability": {
+            "status": "healthy",
+            "backup_pre_v703_restorable": true,
+            "pool_watchdog_active": true,
+            "worker_restart_backoff_ok": true,
+            "graceful_shutdown_timeout_sec": 60
+          }
+        },
+        "kpis": {
+          "db_connectivity_pct_28d": 99.95,
+          "rls_no_bleed_pct_7d": 100.0,
+          "audit_latency_p99_ms": 450,
+          "jwt_validation_rate_28d": 99.99,
+          "hash_chain_integrity_pct_7d": 100.0,
+          "column_drift_count_1h": 0
+        },
+        "recommendations": []
+      },
+      "sample_degraded": {
+        "status": "degraded",
+        "timestamp": "2026-06-11T14:35:00.456Z",
+        "pillars": {
+          "audit_traceability": {
+            "status": "degraded",
+            "fragmentation_pct": 65.2
+          }
+        },
+        "recommendations": [
+          "⚠️  audit_ledger fragmentation 65.2% > 50% — ejecutar REBUILD (2-3h, schedule nightly)"
+        ]
+      },
+      "sample_unhealthy": {
+        "status": "unhealthy",
+        "timestamp": "2026-06-11T14:40:30.789Z",
+        "error": "Database connection pool exhausted",
+        "recovery_action": "Esperando 30s — watchdog auto-recovery activado. Si persiste, restart backend.",
+        "http_status": 503
+      }
+    }
+  }
+}

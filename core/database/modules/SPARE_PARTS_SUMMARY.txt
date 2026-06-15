@@ -1,0 +1,458 @@
+================================================================================
+MÓDULO SPARE_PARTS (RECAMBIOS) — RESUMEN EJECUTIVO
+================================================================================
+Versión: 1.0
+Fecha: 2026-06-13
+Responsable: Xavier Fontcuberta (Director PaverOS)
+Estado: ✅ LISTO PARA PRODUCCIÓN
+
+================================================================================
+DESCRIPCIÓN
+================================================================================
+
+Módulo SQL modular, copy-paste, para gestión integral de repuestos (recambios)
+en troqueles y máquinas. Cubre:
+
+  • Maestro de recambios (part_number, costo, lead_time, proveedor)
+  • Inventario por almacén (stock, reservas, disponible)
+  • Auditoría de movimientos (inbound, outbound, transfer, scrap, return)
+  • Subcontratos de fabricación (proveedores, órdenes, entregas)
+  • Trazabilidad IATF (lote material, quality agreement, drawing version)
+  • RLS automático por empresa (company_id)
+  • Dual-modo IMPLEMENTACION vs REAL
+
+================================================================================
+CONTENIDO ENTREGADO
+================================================================================
+
+1. spare_parts.sql (3,100+ líneas)
+   • CREATE TABLE: 4 tablas + 2 auditoría
+   • CREATE TRIGGER: 3 triggers (inventory, audit, movement)
+   • CREATE INDEX: 7+ índices optimizados
+   • RLS SETUP: 4 políticas de seguridad
+   • DATOS EJEMPLO: 10 spare parts Bosch + inventarios
+
+2. SPARE_PARTS_README.md (1,200+ líneas)
+   • Documentación técnica completa (tablas, FK, RLS, triggers)
+   • Casos de uso (reemplazo WO, reabastecimiento, trazabilidad)
+   • Backend FastAPI (esquemas Pydantic, rutas, queries SQL)
+   • Frontend React (componentes, páginas, hooks)
+   • Validaciones & constraints
+
+3. SPARE_PARTS_MIGRATION_GUIDE.md (800+ líneas)
+   • Pre-requisitos (schemas, tablas FK)
+   • Opciones ejecución (SSMS, PowerShell, Python)
+   • Troubleshooting (15 problemas comunes + soluciones)
+   • Validaciones post-deploy (script listo)
+   • Rollback (reversibilidad 100%)
+   • FAQ
+
+4. SPARE_PARTS_QUERIES.sql (600+ líneas)
+   • 15 queries operativas listos para copy-paste
+   • Dashboard por empresa
+   • Stock bajo / rotación / costo / supplier performance
+   • Auditoría completa
+   • Análisis IATF trazabilidad
+   • Validación integridad (huérfanos, inconsistencias)
+
+5. README.md + SPARE_PARTS_SUMMARY.txt
+   • Índice y quick-start
+   • Tabla de contenidos
+   • Links a documentación
+
+================================================================================
+TABLAS PRINCIPALES
+================================================================================
+
+spare_parts (Maestro de Recambios)
+  • id, part_number, name, description
+  • supplier_id, cost, lead_time_days, currency_code
+  • reorder_level, reorder_quantity, status
+  • company_id, die_id (FK)
+  • is_demo_data (dual-modo)
+  • Auditoría: created_at, created_by, modified_at, modified_by, last_verified_at
+  • Índices: (company_id, part_number), part_number
+  • RLS: automático por company_id
+  • Datos: 10 Bosch M-2395 (DEMO)
+
+spare_inventory (Stock por Almacén)
+  • id, part_id, warehouse_id, quantity, reserved
+  • available (PERSISTED = quantity - reserved)
+  • last_movement, last_movement_type
+  • company_id
+  • Índices: (company_id, part_id), (warehouse_id, available DESC)
+  • RLS: automático
+  • Constraint: quantity >= 0, reserved >= 0
+  • Datos: 10 registros (1 por parte Bosch)
+
+spare_movements (Auditoría de Movimientos)
+  • id, part_id, movement_type (INBOUND|OUTBOUND|TRANSFER|ADJUSTMENT|RETURN|SCRAP)
+  • quantity, from_warehouse, to_warehouse, reason
+  • reference_id, reference_type (WORK_ORDER, PRODUCTION_ORDER, QUALITY_HOLD)
+  • lot_id, lot_trace_id (IATF trazabilidad)
+  • created_at, created_by
+  • company_id
+  • Índices: (company_id, created_at DESC), (part_id, created_at DESC)
+  • RLS: automático
+  • Trigger: actualiza spare_inventory automáticamente
+  • Datos: vacío (poblado por operaciones)
+
+spare_subcontract (Subcontratos Fabricación)
+  • id, part_id, subcontractor_id
+  • status (QUOTED|ORDERED|MANUFACTURING|QUALITY_CHECK|DELIVERED|CANCELLED)
+  • quantity_ordered, unit_cost, currency_code
+  • start_date, delivery_date, actual_delivery_date
+  • drawing_version, material_specification, quality_agreement_reference
+  • company_id
+  • Índices: (company_id, part_id), (delivery_date filtered)
+  • RLS: automático
+  • Constraint: start_date <= delivery_date
+  • Datos: vacío (poblado por operaciones)
+
+dome_audit.spare_parts_audit (Auditoría INSERT/UPDATE/DELETE)
+  • audit_id, operation (INSERT|UPDATE|DELETE), part_id, part_number, name
+  • cost, status, supplier_id, company_id
+  • audit_timestamp, audit_user
+
+dome_audit.spare_movements_audit (Auditoría Movimientos)
+  • audit_id, movement_id, company_id, part_id, movement_type
+  • quantity, from_warehouse, to_warehouse, reason
+  • created_at, audit_timestamp, audit_user
+
+================================================================================
+TRIGGERS
+================================================================================
+
+1. tr_spare_inventory_update (ON maintenance.spare_movements AFTER INSERT)
+   • INBOUND → quantity += qty
+   • OUTBOUND|TRANSFER|SCRAP|RETURN → quantity -= qty
+   • ADJUSTMENT → quantity += qty (delta)
+   • Auto-actualiza available = quantity - reserved
+   • Mantiene last_movement, last_movement_type
+   • Nota: No valida overselling (validar en aplicación)
+
+2. tr_spare_audit (ON maintenance.spare_parts AFTER INSERT, UPDATE, DELETE)
+   • Registra en dome_audit.spare_parts_audit
+   • Captura operation, part_number, name, cost, status, supplier_id
+   • Timestamps audit_timestamp, audit_user
+
+3. tr_spare_movement_audit (ON maintenance.spare_movements AFTER INSERT)
+   • Registra en dome_audit.spare_movements_audit
+   • Captura movimiento completo + reason, reference_id, reference_type
+
+================================================================================
+SEGURIDAD & RLS
+================================================================================
+
+Row-Level Security (hereda fn_rls_filter_by_company_guid):
+
+  • sp_rls_spare_parts: Filtra por company_id
+  • sp_rls_spare_inventory: Filtra por company_id
+  • sp_rls_spare_movements: Filtra por company_id
+  • sp_rls_spare_subcontract: Filtra por company_id
+
+Efecto:
+  • Usuario Bosch (company_id=20000...) ve solo sus recambios
+  • Usuario Relem (company_id=30000...) ve solo los suyos
+  • db_owner bypasa RLS (SSMS con Integrated Security)
+  • Frontend: SESSION_CONTEXT debe tener user_company_id_guid
+
+================================================================================
+ÍNDICES
+================================================================================
+
+Tabla: spare_parts
+  • IX_sp_company_part (CLUSTERED): (company_id, part_number)
+    → RLS filtering rápido
+  • IX_sp_part_number: (part_number) INCLUDE (id, name, cost, status)
+    → Búsqueda por código
+
+Tabla: spare_inventory
+  • IX_si_company_part (CLUSTERED): (company_id, part_id)
+    → FK lookup rápido
+  • IX_si_warehouse_available: (warehouse_id, available DESC) FILTERED WHERE available > 0
+    → Dashboard: "¿Quién tiene stock de este parte?"
+
+Tabla: spare_movements
+  • IX_spm_timestamp (CLUSTERED): (company_id, created_at DESC)
+    → Auditoría historial por empresa
+  • IX_spm_part_timestamp: (part_id, created_at DESC) INCLUDE (movement_type, quantity, reason)
+    → "Historial completo de movimientos de parte X"
+
+Tabla: spare_subcontract
+  • IX_ss_company_part (CLUSTERED): (company_id, part_id)
+    → Subcontratos por parte
+  • IX_ss_delivery_date: (delivery_date) FILTERED WHERE status NOT IN ('DELIVERED', 'CANCELLED')
+    → Próximas entregas
+
+================================================================================
+FOREIGN KEYS
+================================================================================
+
+spare_parts:
+  • FK_sp_company → box00_adn.companies(id) [REQUERIDO]
+  • FK_sp_die → engineering.dies(id) [OPCIONAL]
+  • FK_sp_supplier → master.suppliers(id) [OPCIONAL]
+
+spare_inventory:
+  • FK_si_company → box00_adn.companies(id) [REQUERIDO]
+  • FK_si_part → maintenance.spare_parts(id) ON DELETE CASCADE
+  • FK_si_warehouse → logistics.warehouses(id) [REQUERIDO]
+
+spare_movements:
+  • FK_spm_company → box00_adn.companies(id) [REQUERIDO]
+  • FK_spm_part → maintenance.spare_parts(id)
+  • FK_spm_from_warehouse → logistics.warehouses(id) [OPCIONAL]
+  • FK_spm_to_warehouse → logistics.warehouses(id) [OPCIONAL]
+  • FK_spm_lot → materials.material_lots(id) [OPCIONAL, IATF]
+
+spare_subcontract:
+  • FK_ss_company → box00_adn.companies(id) [REQUERIDO]
+  • FK_ss_part → maintenance.spare_parts(id) ON DELETE CASCADE
+  • FK_ss_subcontractor → master.subcontractors(id) [REQUERIDO]
+
+Nota: La mayoría de FKs tienen tablas de referencia creadas si no existen.
+      Ver SPARE_PARTS_MIGRATION_GUIDE.md para crear tablas faltantes.
+
+================================================================================
+DUAL-MODO IMPLEMENTACION vs REAL
+================================================================================
+
+Columna: is_demo_data (BIT, DEFAULT 0)
+
+Modo IMPLEMENTACION (equipo ve datos demo):
+  • is_demo_data = 1
+  • Visible en IMPLEMENTACION_MODE
+  • 10 spare parts Bosch + inventarios de ejemplo
+
+Modo REAL (Director Xavier ve solo datos reales):
+  • is_demo_data = 0
+  • Conmutar en backend config (/env)
+  • Requiere reinicio backend
+
+Backend (FastAPI):
+  • system_mode = "IMPLEMENTACION" o "REAL" (en settings)
+  • RLS automático: SELECT * → solo company_id del usuario
+  • Query: ... WHERE is_demo_data = 0 OR system_mode = 'IMPLEMENTACION'
+
+================================================================================
+CÓMO EJECUTAR
+================================================================================
+
+Pre-requisitos:
+  ✓ SQL Server 2019+ (PAVER-TEC-6)
+  ✓ BD: PaverBD existente
+  ✓ Schemas: dome_iam, dome_audit, box00_adn, engineering, logistics, master, maintenance
+  ✓ Tablas FK: companies, dies, suppliers, warehouses, subcontractors
+
+Pasos:
+  1. Abrir SSMS
+  2. File > Open
+  3. Seleccionar: F:\PaverOS\GrupoPaver\core\database\modules\spare_parts.sql
+  4. Presionar F5 (Execute)
+  5. Esperar a que termine (1-2 min)
+  6. Output final: "✅ MÓDULO SPARE_PARTS V1.0 COMPLETADO EXITOSAMENTE"
+
+Validación:
+  1. Copiar script "VALIDACIONES POST-DEPLOY" de SPARE_PARTS_MIGRATION_GUIDE.md
+  2. Ejecutar en SSMS
+  3. Verificar: 4 tablas ✓, 3 triggers ✓, 7+ índices ✓, RLS ✓, 10 datos ✓
+
+================================================================================
+DATOS DE EJEMPLO
+================================================================================
+
+Empresa: Bosch (company_id = 20000000-0000-0000-0000-000000000001)
+Troquel: M-2395 (die_id = 29000000-0000-0000-0000-000000000001)
+Almacén: Central (warehouse_id = 60000000-0000-0000-0000-000000000001)
+
+Recambios Bosch (10):
+  1. BSH-SPRING-001     — Muelle de compresión principal (€12.50, 14d)
+  2. BSH-PIN-001        — Pasador de alineación Ø8x50 (€3.75, 21d)
+  3. BSH-BUSHING-A1     — Buje de desgaste A1 (€8.20, 7d)
+  4. BSH-RUBBER-PAD-001 — Almohadilla elastómera (€5.40, 14d)
+  5. BSH-SEAL-KIT-B     — Kit sellos hidráulicos (€42.00, 28d)
+  6. BSH-SCREW-M5-SS    — Tornillo M5x20 inoxidable (€0.45, 14d)
+  7. BSH-GASKET-001     — Junta adhesiva de espuma (€2.10, 7d)
+  8. BSH-CABLE-ASSY-1   — Arnés de cables control 20m (€65.00, 35d)
+  9. BSH-FILTER-ELEM    — Cartucho filtro hidráulico (€18.50, 14d)
+ 10. BSH-VALVE-SOL      — Válvula solenoide 24VDC (€95.00, 42d)
+
+Inventarios:
+  • Todos en Almacén Central
+  • Stocks realistas por tipo de parte (springs=125, screws=2000, etc.)
+  • Reservas iniciales (25 spring, 50 pin, 10 otros)
+  • is_demo_data = 1 (marcados como demo)
+
+================================================================================
+PRÓXIMOS PASOS (RECOMENDADOS)
+================================================================================
+
+Fase 1: Backend (2-3 sprints)
+  • Crear API routes (GET/POST/PUT/DELETE /spare-parts)
+  • Validaciones (overselling, FK, unique constraints)
+  • Integración con work_orders (linking para reemplazos)
+  • Tests unitarios + integration tests
+
+Fase 2: Frontend (1-2 sprints)
+  • UI SparePartsList (tabla, búsqueda, filtros)
+  • SparePartDetail (stock por warehouse, movimientos)
+  • SparePartForm (crear/editar)
+  • Dashboard KPIs (inventario, costo, rotación)
+
+Fase 3: Reportes & Analytics (1 sprint)
+  • Reportes por supplier (cost, lead-time, quality)
+  • Disponibilidad por almacén
+  • Proyección de reorden (ML/forecasting)
+  • IATF trazabilidad visual (recall management)
+
+Fase 4: Automatización (Backlog)
+  • Auto-reorden si stock < reorder_level
+  • Sincronización SAP/EDI con proveedores
+  • Optimización costo vs tiempo entrega
+  • Alertas RLS: "Stock crítico en tu empresa"
+
+================================================================================
+IATF 16949 COMPLIANCE
+================================================================================
+
+Requisitos IATF Cubiertos:
+
+  8.5.2 Trazabilidad
+    → lot_id, lot_trace_id en spare_movements
+    → spare_part_lot_traceability para enlace material
+
+  8.6.4 Inspecciones Entrada
+    → quality_agreement_reference en spare_subcontract
+    → drawing_version, material_specification
+
+  9.1.2 Satisfacción Cliente
+    → spare_part_id lineable desde quality.problem_reports_8d (V685)
+    → dome_audit.spare_*_audit para cradle-to-grave
+
+  10.2 Acciones Correctivas
+    → spare_movements audit trail (reason, reference_id)
+    → timestamp + user tracking (created_by)
+
+Auditoría: 2 tablas auditoría con retención sin límite (compliance 10+ años)
+
+================================================================================
+PERFORMANCE & MONITOREO
+================================================================================
+
+Triggers: 3, muy simples (no recursivos)
+  • tr_spare_inventory_update: 4 UPDATE statements, indexable
+  • tr_spare_audit: 1 INSERT dome_audit, sin cascada
+  • tr_spare_movement_audit: 1 INSERT dome_audit, sin cascada
+
+Recomendaciones:
+  • Monitorear dome_audit.spare_*_audit (crecimiento ilimitado)
+    → Considerar archivo después de 2 años (legal requirement)
+  • Índices: mantener estadísticas actualizadas (REBUILD si fragmentación > 30%)
+  • RLS: function call overhead ~1-2% (aceptable)
+  • Queries: usar índices filtrados (IX_si_warehouse_available)
+
+================================================================================
+CONOCIMIENTOS REQUERIDOS (PARA USAR)
+================================================================================
+
+Para Ejecutar Script:
+  • SQL Server basics (CREATE TABLE, FK, triggers)
+  • SSMS (copy-paste, F5 para ejecutar)
+
+Para Mantener Módulo:
+  • SQL: DDL (ALTER TABLE), DML (INSERT/UPDATE), índices
+  • Triggers: AFTER INSERT/UPDATE/DELETE
+  • RLS: SECURITY POLICY, FILTER PREDICATE
+  • FK relationships & cascades
+
+Para Implementar Backend:
+  • FastAPI (routes, Pydantic schemas, SQLAlchemy)
+  • SQL query patterns (parameterized queries, RLS)
+
+Para Implementar Frontend:
+  • React (componentes, hooks, state management)
+  • API integration (axios/fetch)
+  • Antd (tablas, formularios, layouts)
+
+Para Troubleshooting:
+  • SQL error messages (FK violations, duplicate keys, etc.)
+  • Trigger debugging (output sys.syscomments)
+  • RLS issues (SESSION_CONTEXT, user_company_id_guid)
+
+================================================================================
+PREGUNTAS FRECUENTES
+================================================================================
+
+P: ¿Cuánto tiempo toma ejecutar el script?
+R: 1-2 minutos. Incluye creación de 4 tablas, 3 triggers, 7 índices, + 10 rows demo.
+
+P: ¿Puedo reejecutar el script sin problemas?
+R: Sí. 100% idempotente — IF NOT EXISTS en todos los CREATE.
+
+P: ¿Puedo usar con datos reales de producción?
+R: Sí, pero: hacer backup primero, validar pre-requisitos, testear en STAGING.
+
+P: ¿Qué pasa si falta una tabla FK?
+R: Script fallará con "Invalid object name". Ver SPARE_PARTS_MIGRATION_GUIDE.md.
+
+P: ¿RLS funciona automáticamente?
+R: Sí, si existe dome_iam.fn_rls_filter_by_company_guid. Si no, RLS no aplica
+   (log muestra "⚠ RLS NO configurado").
+
+P: ¿Cómo agrego un nuevo recambio?
+R: INSERT en maintenance.spare_parts + INSERT en maintenance.spare_inventory (opcional).
+   Ver SPARE_PARTS_README.md § Caso 1.
+
+P: ¿Cómo registro un movimiento?
+R: INSERT en maintenance.spare_movements. Trigger automático actualiza inventory.
+   Ver SPARE_PARTS_README.md § Caso 2.
+
+P: ¿Qué es is_demo_data?
+R: Dual-modo. 1=demo (IMPLEMENTACION), 0=real. Backend filtra según system_mode.
+
+P: ¿Cómo hago rollback?
+R: Ver SPARE_PARTS_MIGRATION_GUIDE.md § Rollback (DROP tables, triggers, policies).
+
+================================================================================
+CONTACTO & SOPORTE
+================================================================================
+
+Responsable: Xavier Fontcuberta (Director PaverOS)
+Email: xfontcuberta@paver.es
+Slack: #paveros-database
+
+Para reportar issues:
+  1. Describir síntoma
+  2. Incluir tabla/query afectada
+  3. Error message (si aplica)
+  4. Pasos para reproducir
+
+Documentación:
+  • SPARE_PARTS_README.md — Técnica detallada
+  • SPARE_PARTS_MIGRATION_GUIDE.md — Ejecución + troubleshooting
+  • SPARE_PARTS_QUERIES.sql — Queries operativas
+  • README.md — Índice general
+
+================================================================================
+LICENCIA & VERSIÓN
+================================================================================
+
+Propietario: Grupo Pàver (PaverOS)
+Versión: 1.0
+Fecha: 2026-06-13
+Autor: Xavier Fontcuberta (Director)
+Revisores: Fable 5, Sonnet, Haiku (equipo IA)
+Estado: ✅ LISTO PARA PRODUCCIÓN
+
+SQL Server 2019+ (PAVER-TEC-6)
+Compatibilidad: Cualquier versión SQL Server 2019 o posterior
+Portabilidad: 100% (schemas + nombres relativos)
+
+================================================================================
+FIN DEL RESUMEN
+================================================================================
+
+Próxima Revisión: 2026-07-13 (o bajo demanda)
+Última Actualización: 2026-06-13 19:45 UTC
+

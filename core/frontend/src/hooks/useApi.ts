@@ -51,6 +51,32 @@ export const useCreateComponent = () => {
   return useMutation({ mutationFn: components.create, onSuccess: () => qc.invalidateQueries({ queryKey: ['components'] }) })
 }
 
+export const useUpdateComponent = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => components.update(id, data),
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['components'] })
+      qc.invalidateQueries({ queryKey: ['die-components'] })
+    },
+  })
+}
+
+export const useDeleteComponent = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => components.delete(id),
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['components'] })
+      qc.invalidateQueries({ queryKey: ['die-components'] })
+    },
+  })
+}
+
 // ---- Órdenes de Trabajo ----
 export const useWorkOrders = (filters?: Record<string, unknown>) =>
   useQuery({ queryKey: ['work-orders', filters], queryFn: () => workOrders.list(filters) })

@@ -1,0 +1,193 @@
+{
+  "verification_date": "2026-06-15T16:45:00Z",
+  "database": "PaverBD",
+  "server": "PAVER-TEC-6",
+  "summary": {
+    "health_status": "HEALTHY_WITH_GAPS",
+    "critical_findings": "REACH/RoHS declarations table empty (0 records); substance_declarations table does not exist; compliance_matrix populated",
+    "action_required": "SEED declarations mapping + create substance_declarations or use reach_rohs_declarations"
+  },
+  "master_tables_iso14224": {
+    "table": "master.failure_modes",
+    "schema": "master",
+    "row_count": 15,
+    "iso14224_standard_expected": 15,
+    "status": "COMPLETE",
+    "description": "ISO 14224:2016 standard failure modes for machinery reliability",
+    "complete_list": [
+      "ADH - Adhesión (Adhesive Wear)",
+      "BRK - Rotura (Fracture)",
+      "CHI - Chipping (Chipping/Spalling)",
+      "COR - Corrosión general (General Corrosion)",
+      "CRK - Grieta (Crack)",
+      "DEF - Deformación plástica (Plastic Deformation)",
+      "DEG - Desgaste (Wear)",
+      "FAT - Fatiga (Fatigue)",
+      "FTC - Fallo al cerrar (Failure To Close)",
+      "GAL - Galling (Galling)",
+      "LOA - Pérdida de precisión dimensional (Loss of Dimensional Accuracy)",
+      "PIT - Pitting (Pitting Corrosion)",
+      "STK - Pegado/Gripado (Sticking/Seizure)",
+      "SUR - Acabado superficial OOT (Surface Finish OOT)",
+      "VIB - Vibración anómala (Abnormal Vibration)"
+    ]
+  },
+  "master_tables_reach": {
+    "table": "master.reach_svhc_substances",
+    "schema": "master",
+    "row_count": 10,
+    "eu_common_substances_expected": "10+",
+    "status": "COMPLETE",
+    "description": "EU REACH Annex XIV (Substances of Very High Concern) and SVHC candidates",
+    "complete_list": [
+      {
+        "cas_number": "7440-43-9",
+        "substance_name": "Cadmium",
+        "svhc_concern": "CMR",
+        "is_restricted": true
+      },
+      {
+        "cas_number": "1305-78-8",
+        "substance_name": "Calcium oxide (CaO) – nanoparticulado",
+        "svhc_concern": "Equivalent"
+      },
+      {
+        "cas_number": "18540-29-9",
+        "substance_name": "Chromium VI compounds (CrO3 y otros)",
+        "svhc_concern": "CMR",
+        "is_restricted": true
+      },
+      {
+        "cas_number": "7440-48-4",
+        "substance_name": "Cobalt",
+        "svhc_concern": "CMR"
+      },
+      {
+        "cas_number": "1303-86-2",
+        "substance_name": "Diboron trioxide (Boric Acid)",
+        "svhc_concern": "CMR"
+      },
+      {
+        "cas_number": "7440-02-0",
+        "substance_name": "Nickel",
+        "svhc_concern": "CMR",
+        "is_restricted": true
+      },
+      {
+        "cas_number": "14808-60-7",
+        "substance_name": "Quartz (SiO2) - polvo respirable",
+        "svhc_concern": "CMR"
+      },
+      {
+        "cas_number": "7782-49-2",
+        "substance_name": "Selenium",
+        "svhc_concern": "PBT"
+      },
+      {
+        "cas_number": "7440-22-4",
+        "substance_name": "Silver – nanoparticulado",
+        "svhc_concern": "Equivalent"
+      },
+      {
+        "cas_number": "1314-23-4",
+        "substance_name": "Zirconium dioxide (ZrO2) – nanoparticulado",
+        "svhc_concern": "Equivalent"
+      }
+    ]
+  },
+  "compliance_tables": {
+    "reach_rohs_declarations": {
+      "schema": "compliance",
+      "table": "compliance.reach_rohs_declarations",
+      "row_count": 0,
+      "status": "EMPTY_NEEDS_SEEDING",
+      "purpose": "Supplier/Product REACH and RoHS declarations mapping"
+    },
+    "restricted_substances": {
+      "schema": "compliance",
+      "table": "compliance.restricted_substances",
+      "row_count": 15,
+      "status": "POPULATED",
+      "purpose": "Registry of restricted substances under RoHS, REACH Annex XVII"
+    },
+    "compliance_matrix": {
+      "schema": "compliance",
+      "table": "compliance.compliance_matrix",
+      "row_count": 432,
+      "status": "POPULATED",
+      "purpose": "Standards compliance mapping (ISO 14224, IATF 16949, ISO 13849)"
+    }
+  },
+  "seeding_plan": {
+    "phase_1": {
+      "description": "Verify master tables are complete",
+      "status": "COMPLETE - No action needed"
+    },
+    "phase_2": {
+      "description": "Seed reach_rohs_declarations mapping table",
+      "tables": ["compliance.reach_rohs_declarations"],
+      "current_count": 0,
+      "target_count": "5-10 pilot declarations",
+      "action": "SEED",
+      "strategy": "Batch insert from supplier dataset",
+      "dependencies": [
+        "master.suppliers",
+        "master.reach_svhc_substances",
+        "box00_adn.companies"
+      ]
+    },
+    "phase_3": {
+      "description": "Link product-substance mappings (optional)",
+      "tables": ["compliance.substance_declarations (optional)"],
+      "status": "DECISION_NEEDED",
+      "note": "Table does not exist. If denormalized model is sufficient, skip."
+    },
+    "phase_4": {
+      "description": "Verify RLS policies and compliance_matrix",
+      "status": "POPULATED - Verify only"
+    }
+  },
+  "sql_insert_templates": {
+    "reach_rohs_declarations": "-- Template: Insert a REACH/RoHS declaration\nINSERT INTO compliance.reach_rohs_declarations (\n  id, declaration_code, supplier_id, product_id, raw_material_id,\n  declaration_type, declaration_date, valid_until, compliant,\n  svhc_present, svhc_threshold_exceeded,\n  lead_free, cadmium_free, mercury_free, hex_chromium_free, pbb_free, pbde_free,\n  declaration_file_path, sds_file_path, notes, company_id, is_active, created_at, created_by\n) VALUES (\n  NEWID(),\n  'DECL-SUP-001-2026',           -- declaration_code: unique ID\n  NULL,                          -- supplier_id: FK to master.suppliers\n  NULL,                          -- product_id: FK to engineering.component_definitions\n  NULL,                          -- raw_material_id: FK to material master\n  'REACH_SVHC',                  -- declaration_type: REACH_SVHC | RoHS_Restriction | RoHS_Substance | BOTH\n  '2026-05-15',                  -- declaration_date: SDS or certificate date\n  '2027-05-15',                  -- valid_until: expiry date\n  1,                             -- compliant: 1=yes, 0=no, NULL=unknown\n  0,                             -- svhc_present: 1 if SVHC in composition\n  0,                             -- svhc_threshold_exceeded: 1 if >=0.1% w/w\n  1,1,1,1,1,1,                   -- RoHS Annex II bits (lead, cadmium, mercury, Cr(VI), PBB, PBDE)\n  '/storage/declarations/SDS.pdf',\n  '/storage/sds/SDS.pdf',\n  'Notes on compliance',\n  (SELECT id FROM box00_adn.companies WHERE code = '10'),  -- company_id\n  1,                             -- is_active\n  SYSUTCDATETIME(),              -- created_at\n  'admin@paver.es'               -- created_by\n);",
+    "batch_example": "-- Example: 5 pilot declarations\nDECLARE @Now DATETIME2 = SYSUTCDATETIME();\nDECLARE @Paver UNIQUEIDENTIFIER = (SELECT id FROM box00_adn.companies WHERE code = '20');\n\n-- Steel: RoHS compliant\nINSERT INTO compliance.reach_rohs_declarations VALUES (NEWID(), 'DECL-STE-001', NULL, NULL, NULL, 'RoHS_Substance', '2026-05-15', '2027-05-15', 1, 0, 0, 1,1,1,0,1,1, NULL, NULL, 'Steel passivated Cr(VI)<1000ppm', @Paver, 1, @Now, 'admin');\n\n-- Cutting oil: SVHC-free\nINSERT INTO compliance.reach_rohs_declarations VALUES (NEWID(), 'DECL-OIL-001', NULL, NULL, NULL, 'REACH_SVHC', '2026-04-10', '2027-04-10', 1, 0, 0, 1,1,1,1,1,1, NULL, NULL, 'Synthetic oil, no SVHC', @Paver, 1, @Now, 'admin');\n\n-- Solder: Lead-free\nINSERT INTO compliance.reach_rohs_declarations VALUES (NEWID(), 'DECL-SOL-001', NULL, NULL, NULL, 'REACH_SVHC', '2026-02-15', '2027-02-15', 1, 0, 0, 1,1,1,1,1,1, NULL, NULL, 'SAC305 Pb-free', @Paver, 1, @Now, 'admin');\n\n-- Stainless wire: Cr(VI) present but exempt\nINSERT INTO compliance.reach_rohs_declarations VALUES (NEWID(), 'DECL-WIR-001', NULL, NULL, NULL, 'BOTH', '2026-03-01', '2027-03-01', 1, 1, 0, 1,1,1,1,1,1, NULL, NULL, 'Stainless 316L Cr(VI)<100ppm, Art.57(f) exempt', @Paver, 1, @Now, 'admin');\n\n-- Solvent: Quartz SiO2 >0.1%\nINSERT INTO compliance.reach_rohs_declarations VALUES (NEWID(), 'DECL-CLN-001', NULL, NULL, NULL, 'REACH_SVHC', '2026-01-10', '2027-01-10', 1, 1, 1, 1,1,1,1,1,1, NULL, NULL, 'Solvent SiO2 ~5% CMR, use enclosed systems', @Paver, 1, @Now, 'admin');"
+  },
+  "recommendations": {
+    "immediate_actions": [
+      {
+        "priority": "CRITICAL",
+        "item": "Seed compliance.reach_rohs_declarations with supplier SDS",
+        "reason": "Empty (0 records). Required for REACH/RoHS audit trail.",
+        "timeline": "Week 1",
+        "effort": "2-4 hours"
+      },
+      {
+        "priority": "HIGH",
+        "item": "Verify company_id FKs in seeding data",
+        "reason": "compliance.reach_rohs_declarations.company_id is NOT NULL.",
+        "timeline": "Before seeding",
+        "effort": "30 minutes"
+      },
+      {
+        "priority": "MEDIUM",
+        "item": "Decide: normalize substance_declarations or keep denormalized model",
+        "reason": "Current model (bit flags) is sufficient for yes/no compliance.",
+        "timeline": "Design decision",
+        "effort": "1 hour"
+      }
+    ],
+    "audit_checklist": {
+      "failure_modes": "✓ COMPLETE (15/15)",
+      "reach_svhc": "✓ COMPLETE (10/10)",
+      "reach_rohs_declarations": "✗ EMPTY (0 records - needs seeding)",
+      "restricted_substances": "✓ POPULATED (15 records)",
+      "compliance_matrix": "✓ POPULATED (432 records)"
+    }
+  },
+  "expected_verification_queries": [
+    "SELECT COUNT(*) FROM master.failure_modes  -- 15",
+    "SELECT COUNT(*) FROM master.reach_svhc_substances  -- 10",
+    "SELECT COUNT(*) FROM compliance.reach_rohs_declarations  -- 0 (needs seeding)",
+    "SELECT COUNT(*) FROM compliance.restricted_substances  -- 15",
+    "SELECT COUNT(*) FROM compliance.compliance_matrix  -- 432+"
+  ]
+}

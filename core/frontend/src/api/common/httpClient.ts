@@ -21,6 +21,42 @@ export const api = axios.create({
   withCredentials: true,
 })
 
+// ---- CSRF Token Management ----
+// Inicializa el token CSRF al startup. El middleware lo genera automáticamente
+// en una cookie httpOnly, pero el frontend necesita acceso para enviarlo en el header.
+export async function initializeCsrfToken(): Promise<void> {
+  try {
+    // Si el token ya está en el meta tag, no necesitamos inicializar
+    const existingMeta = document.querySelector('meta[name="csrf-token"]')
+    if (existingMeta?.getAttribute('content')) {
+      logger.debug('[CSRF] Token ya disponible en meta tag')
+      return
+    }
+
+    // Llamar al endpoint que devuelve el token
+    const response = await api.get<{ token: string }>('/auth/csrf')
+    const token = response.data?.token
+
+    if (token) {
+      // Guardar en meta tag para que el request interceptor lo pueda usar
+      if (!existingMeta) {
+        const meta = document.createElement('meta')
+        meta.name = 'csrf-token'
+        meta.content = token
+        document.head.appendChild(meta)
+      } else {
+        existingMeta.setAttribute('content', token)
+      }
+      logger.debug('[CSRF] Token inicializado correctamente')
+    } else {
+      logger.warn('[CSRF] Respuesta vacía del endpoint /auth/csrf')
+    }
+  } catch (e) {
+    logger.error('[CSRF] Error inicializando token:', e)
+    // No bloquear la app si falla CSRF — el error se reportará en 403 en la primera mutación
+  }
+}
+
 // ---- Auth restoration guard ----
 // AuthContext activa este flag durante restore() para evitar que 401 tempranos
 // causen logout antes de que la cookie se haya verificado.
@@ -151,7 +187,7 @@ api.interceptors.response.use(
   }
 )
 
-// ---- Request interceptor: agrega If-Match header para optimistic locking ----
+// ---- Request interceptor: agrega If-Match header para optimistic locking + CSRF token ----
 api.interceptors.request.use((config) => {
   const method = (config.method || 'get').toLowerCase()
 
@@ -167,6 +203,16 @@ api.interceptors.request.use((config) => {
       if (etag) {
         config.headers['If-Match'] = etag
       }
+    }
+  }
+
+  // Agregar CSRF token en header para mutaciones (POST/PUT/DELETE/PATCH)
+  // El token se obtiene del meta tag o de la cookie (será lo mismo)
+  if (['post', 'put', 'delete', 'patch'].includes(method)) {
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]')
+    const csrfToken = csrfMeta?.getAttribute('content')
+    if (csrfToken) {
+      config.headers['X-CSRF-Token'] = csrfToken
     }
   }
 

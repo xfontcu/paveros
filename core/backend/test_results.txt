@@ -1,0 +1,339 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-9.0.3, pluggy-1.6.0 -- F:\PaverOS\GrupoPaver\core\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: F:\PaverOS\GrupoPaver\core\backend
+configfile: pytest.ini
+plugins: anyio-4.13.0, hypothesis-6.155.1, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 12 items
+
+tests/test_fase1_5.py::TestLoginDept::test_login_dept_success PASSED     [  8%]
+tests/test_fase1_5.py::TestLoginDept::test_login_dept_invalid_credentials PASSED [ 16%]
+tests/test_fase1_5.py::TestLoginDept::test_login_dept_nonexistent_user PASSED [ 25%]
+tests/test_fase1_5.py::TestLoginDept::test_login_dept_token_contains_claims PASSED [ 33%]
+tests/test_fase1_5.py::TestEscalate::test_escalate_requires_token FAILED [ 41%]
+tests/test_fase1_5.py::TestEscalate::test_escalate_valid_token FAILED    [ 50%]
+tests/test_fase1_5.py::TestEscalate::test_escalate_preserves_user_context FAILED [ 58%]
+tests/test_fase1_5.py::TestRevokeDelegation::test_revoke_delegation_requires_token FAILED [ 66%]
+tests/test_fase1_5.py::TestRevokeDelegation::test_revoke_delegation_requires_security_level FAILED [ 75%]
+tests/test_fase1_5.py::TestEndpointIntegration::test_full_auth_flow FAILED [ 83%]
+tests/test_fase1_5.py::TestEndpointIntegration::test_token_httponly_cookie FAILED [ 91%]
+tests/test_fase1_5.py::TestRateLimiting::test_login_dept_rate_limit FAILED [100%]
+
+================================== FAILURES ===================================
+__________________ TestEscalate.test_escalate_requires_token __________________
+tests\test_fase1_5.py:116: in test_escalate_requires_token
+    assert response.status_code == 401
+E   assert 500 == 401
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:46 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:46 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:46 [ERROR] app.api.error_handler_fixed: Unhandled exception in escalate_token: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1419, in escalate_token
+    staff = db.execute_query("""
+        SELECT s.id, s.email, s.employee_code, s.first_name, s.last_name,
+    ...<5 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+ERROR    app.api.error_handler_fixed:error_handler_fixed.py:185 Unhandled exception in escalate_token: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1419, in escalate_token
+    staff = db.execute_query("""
+        SELECT s.id, s.email, s.employee_code, s.first_name, s.last_name,
+    ...<5 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+___________________ TestEscalate.test_escalate_valid_token ____________________
+tests\test_fase1_5.py:138: in test_escalate_valid_token
+    assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"
+E   AssertionError: Expected 200, got 500: {"detail":"Internal server error"}
+E   assert 500 == 200
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:48 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:48 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [ERROR] app.api.error_handling_standard: Internal error in sp_get_token_claims_with_cascada: ProgrammingError � ('42000', '[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Error al convertir el tipo de datos nvarchar a int. (8114) (SQLExecDirectW)')
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1154, in _get_token_claims_cascada
+    result = db.execute_query(
+        "EXEC dome_iam.sp_get_token_claims_with_cascada @staff_id=?, @company_id=?",
+        [staff_id, company_id]
+    )
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42000', '[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Error al convertir el tipo de datos nvarchar a int. (8114) (SQLExecDirectW)')
+16:27:49 [ERROR] app.api.routes.auth: Failed to execute sp_get_token_claims_with_cascada for staff_id=006835F4-C0B3-4E04-A417-35DF295F1F5C
+16:27:49 [ERROR] app.api.error_handling_standard: Internal error in Insert token claims audit: ProgrammingError � ('42S02', "[42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'dome_iam.token_claims_audit' no es v�lido. (208) (SQLExecDirectW); [42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1226, in _insert_token_claims_audit
+    db.execute_non_query(
+    ~~~~~~~~~~~~~~~~~~~~^
+        """INSERT INTO dome_iam.token_claims_audit
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        [staff_id, token_level, escalation_json, action]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 683, in execute_non_query
+    cur.execute(sql, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'dome_iam.token_claims_audit' no es v�lido. (208) (SQLExecDirectW); [42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [INFO] app.api.routes.auth: login_dept SUCCESS: staff_id=006835F4-C0B3-4E04-A417-35DF295F1F5C token_level=COMPANY security_level=6 request_id=16c0f43a-63da-44f4-b7d0-ecdee19e148a
+16:27:49 [CRITICAL] app.middleware.audit: FALLO DE AUDITORIA async - operacion POST /api/v1/auth/login-dept SIN registro: ('42000', "[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se encontr� el procedimiento almacenado 'dbo.sp_audit_log_event'. (2812) (SQLExecDirectW)")
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\middleware\audit.py", line 154, in _audit_sync
+    global_db.execute_non_query(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "EXEC dbo.sp_audit_log_event @company_id=?, @table_name=?, "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        ]
+        ^
+    )
+    ^
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 683, in execute_non_query
+    cur.execute(sql, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42000', "[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se encontr� el procedimiento almacenado 'dbo.sp_audit_log_event'. (2812) (SQLExecDirectW)")
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [ERROR] app.api.error_handler_fixed: Unhandled exception in escalate_token: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1419, in escalate_token
+    staff = db.execute_query("""
+        SELECT s.id, s.email, s.employee_code, s.first_name, s.last_name,
+    ...<5 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+ERROR    app.api.error_handling_standard:error_handling_standard.py:41 Internal error in sp_get_token_claims_with_cascada: ProgrammingError � ('42000', '[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Error al convertir el tipo de datos nvarchar a int. (8114) (SQLExecDirectW)')
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1154, in _get_token_claims_cascada
+    result = db.execute_query(
+        "EXEC dome_iam.sp_get_token_claims_with_cascada @staff_id=?, @company_id=?",
+        [staff_id, company_id]
+    )
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42000', '[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Error al convertir el tipo de datos nvarchar a int. (8114) (SQLExecDirectW)')
+ERROR    app.api.routes.auth:auth.py:1174 Failed to execute sp_get_token_claims_with_cascada for staff_id=006835F4-C0B3-4E04-A417-35DF295F1F5C
+ERROR    app.api.error_handling_standard:error_handling_standard.py:41 Internal error in Insert token claims audit: ProgrammingError � ('42S02', "[42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'dome_iam.token_claims_audit' no es v�lido. (208) (SQLExecDirectW); [42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1226, in _insert_token_claims_audit
+    db.execute_non_query(
+    ~~~~~~~~~~~~~~~~~~~~^
+        """INSERT INTO dome_iam.token_claims_audit
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        [staff_id, token_level, escalation_json, action]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 683, in execute_non_query
+    cur.execute(sql, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S02', "[42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'dome_iam.token_claims_audit' no es v�lido. (208) (SQLExecDirectW); [42S02] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+INFO     app.api.routes.auth:auth.py:1360 login_dept SUCCESS: staff_id=006835F4-C0B3-4E04-A417-35DF295F1F5C token_level=COMPANY security_level=6 request_id=16c0f43a-63da-44f4-b7d0-ecdee19e148a
+CRITICAL app.middleware.audit:audit.py:164 FALLO DE AUDITORIA async - operacion POST /api/v1/auth/login-dept SIN registro: ('42000', "[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se encontr� el procedimiento almacenado 'dbo.sp_audit_log_event'. (2812) (SQLExecDirectW)")
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\middleware\audit.py", line 154, in _audit_sync
+    global_db.execute_non_query(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        "EXEC dbo.sp_audit_log_event @company_id=?, @table_name=?, "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        ]
+        ^
+    )
+    ^
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 683, in execute_non_query
+    cur.execute(sql, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42000', "[42000] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se encontr� el procedimiento almacenado 'dbo.sp_audit_log_event'. (2812) (SQLExecDirectW)")
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+ERROR    app.api.error_handler_fixed:error_handler_fixed.py:185 Unhandled exception in escalate_token: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1419, in escalate_token
+    staff = db.execute_query("""
+        SELECT s.id, s.email, s.employee_code, s.first_name, s.last_name,
+    ...<5 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+______________ TestEscalate.test_escalate_preserves_user_context ______________
+tests\test_fase1_5.py:156: in test_escalate_preserves_user_context
+    token1 = login_resp.json()["access_token"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'access_token'
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [WARNING] slowapi: ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+16:27:49 [WARNING] app.middleware.rate_limit: Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+WARNING  slowapi:extension.py:510 ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+WARNING  app.middleware.rate_limit:rate_limit.py:141 Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+_________ TestRevokeDelegation.test_revoke_delegation_requires_token __________
+tests\test_fase1_5.py:188: in test_revoke_delegation_requires_token
+    assert response.status_code == 401
+E   assert 500 == 401
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [ERROR] app.api.error_handler_fixed: Unhandled exception in revoke_delegation: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1551, in revoke_delegation
+    target_staff = db.execute_query("""
+        SELECT sa.security_level
+    ...<3 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [delegated_staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+ERROR    app.api.error_handler_fixed:error_handler_fixed.py:185 Unhandled exception in revoke_delegation: ProgrammingError
+Traceback (most recent call last):
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\error_handler_fixed.py", line 150, in sync_wrapper
+    return func(*args, **kwargs)
+  File "F:\PaverOS\GrupoPaver\core\backend\app\api\routes\auth.py", line 1551, in revoke_delegation
+    target_staff = db.execute_query("""
+        SELECT sa.security_level
+    ...<3 lines>...
+        WHERE s.id = ? AND s.is_active = 1
+    """, [delegated_staff_id])
+  File "F:\PaverOS\GrupoPaver\core\backend\app\database.py", line 621, in execute_query
+    cur.execute(sql_with_nocount, params)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyodbc.ProgrammingError: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'security_level' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+_____ TestRevokeDelegation.test_revoke_delegation_requires_security_level _____
+tests\test_fase1_5.py:202: in test_revoke_delegation_requires_security_level
+    token = login_resp.json()["access_token"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'access_token'
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [WARNING] slowapi: ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+16:27:49 [WARNING] app.middleware.rate_limit: Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+WARNING  slowapi:extension.py:510 ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+WARNING  app.middleware.rate_limit:rate_limit.py:141 Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+_________________ TestEndpointIntegration.test_full_auth_flow _________________
+tests\test_fase1_5.py:231: in test_full_auth_flow
+    assert login_resp.status_code == 200
+E   assert 429 == 200
+E    +  where 429 = <Response [429 Too Many Requests]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [WARNING] slowapi: ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+16:27:49 [WARNING] app.middleware.rate_limit: Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+WARNING  slowapi:extension.py:510 ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+WARNING  app.middleware.rate_limit:rate_limit.py:141 Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+_____________ TestEndpointIntegration.test_token_httponly_cookie ______________
+tests\test_fase1_5.py:262: in test_token_httponly_cookie
+    assert response.status_code == 200
+E   assert 429 == 200
+E    +  where 429 = <Response [429 Too Many Requests]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [WARNING] slowapi: ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+16:27:49 [WARNING] app.middleware.rate_limit: Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+WARNING  slowapi:extension.py:510 ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+WARNING  app.middleware.rate_limit:rate_limit.py:141 Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+_________________ TestRateLimiting.test_login_dept_rate_limit _________________
+tests\test_fase1_5.py:284: in test_login_dept_rate_limit
+    assert response.status_code == 401
+E   assert 429 == 401
+E    +  where 429 = <Response [429 Too Many Requests]>.status_code
+---------------------------- Captured stdout call -----------------------------
+16:27:49 [DEBUG] asyncio: Using proactor: IocpProactor
+16:27:49 [WARNING] app.middleware.session_context: SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+16:27:49 [WARNING] slowapi: ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+16:27:49 [WARNING] app.middleware.rate_limit: Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+------------------------------ Captured log call ------------------------------
+DEBUG    asyncio:proactor_events.py:633 Using proactor: IocpProactor
+WARNING  app.middleware.session_context:session_context.py:175 SessionContext: error obteniendo extras: ('42S22', "[42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'is_demo_data' no es v�lido. (207) (SQLExecDirectW); [42S22] [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]No se puede preparar la instrucci�n o instrucciones. (8180)")
+WARNING  slowapi:extension.py:510 ratelimit 5 per 1 minute (testclient) exceeded at endpoint: /api/v1/auth/login-dept
+WARNING  app.middleware.rate_limit:rate_limit.py:141 Rate limit excedido: POST /api/v1/auth/login-dept desde testclient
+============================== warnings summary ===============================
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+.venv\Lib\site-packages\pydantic\_internal\_config.py:291
+  F:\PaverOS\GrupoPaver\core\backend\.venv\Lib\site-packages\pydantic\_internal\_config.py:291: PydanticDeprecatedSince20: Support for class-based `config` is deprecated, use ConfigDict instead. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.9/migration/
+    warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning)
+
+.venv\Lib\site-packages\pydantic\_internal\_fields.py:132
+  F:\PaverOS\GrupoPaver\core\backend\.venv\Lib\site-packages\pydantic\_internal\_fields.py:132: UserWarning: Field "model_used" in SpeakRequest has conflict with protected namespace "model_".
+  
+  You may be able to resolve this warning by setting `model_config['protected_namespaces'] = ()`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_fase1_5.py::TestEscalate::test_escalate_requires_token - as...
+FAILED tests/test_fase1_5.py::TestEscalate::test_escalate_valid_token - Asser...
+FAILED tests/test_fase1_5.py::TestEscalate::test_escalate_preserves_user_context
+FAILED tests/test_fase1_5.py::TestRevokeDelegation::test_revoke_delegation_requires_token
+FAILED tests/test_fase1_5.py::TestRevokeDelegation::test_revoke_delegation_requires_security_level
+FAILED tests/test_fase1_5.py::TestEndpointIntegration::test_full_auth_flow - ...
+FAILED tests/test_fase1_5.py::TestEndpointIntegration::test_token_httponly_cookie
+FAILED tests/test_fase1_5.py::TestRateLimiting::test_login_dept_rate_limit - ...
+================== 8 failed, 4 passed, 8 warnings in 36.65s ===================
