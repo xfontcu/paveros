@@ -38,9 +38,18 @@ export const dies = {
 // ---- Componentes ----
 export const components = {
   list: (params?: Record<string, unknown>) => api.get('/components/', { params }).then(r => r.data),
-  get: (id: string) => api.get(`/components/${id}`).then(r => r.data),
+  get: (id: string) => api.get(`/components/${id}`).then(r => ({
+    data: r.data,
+    etag: r.headers['etag'] || r.data?.modified_at
+  })),
   create: (data: Record<string, unknown>) => api.post('/components/', data).then(r => r.data),
-  update: (id: string, data: Record<string, unknown>) => api.put(`/components/${id}`, data).then(r => r.data),
+  update: (id: string, data: Record<string, unknown>, etag?: string) => {
+    const headers = etag ? { 'If-Match': etag } : {}
+    return api.put(`/components/${id}`, data, { headers }).then(r => ({
+      ...r.data,
+      etag: r.data?.etag || r.headers['etag']
+    }))
+  },
   getInstances: (id: string) => api.get(`/components/${id}/instances`).then(r => r.data),
   createInstance: (id: string, data: Record<string, unknown>) => api.post(`/components/${id}/instances`, data).then(r => r.data),
   installInstance: (instanceId: string, dieId: string, position: string) =>

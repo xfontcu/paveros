@@ -157,7 +157,9 @@ export default function ComponentDetail() {
     if (!id) return
     setLoading(true)
     components.get(id)
-      .then(setComp)
+      .then((response) => {
+        setComp(response.data ? { ...response.data, _etag: response.etag } : response)
+      })
       .catch((e: any) => setError(e?.response?.data?.detail || e?.message || 'Error'))
       .finally(() => setLoading(false))
   }
@@ -167,7 +169,9 @@ export default function ComponentDetail() {
     let cancelled = false
     setLoading(true)
     components.get(id)
-      .then(data => { if (!cancelled) setComp(data) })
+      .then(response => {
+        if (!cancelled) setComp(response.data ? { ...response.data, _etag: response.etag } : response)
+      })
       .catch((e: any) => { if (!cancelled) setError(e?.response?.data?.detail || e?.message || 'Error') })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
@@ -260,11 +264,19 @@ export default function ComponentDetail() {
       if (f.min_stock_level) payload.min_stock_level = parseInt(f.min_stock_level, 10)
       if (f.reorder_quantity) payload.reorder_quantity = parseInt(f.reorder_quantity, 10)
 
-      await components.update(id, payload)
+      const etag = (comp as any)?._etag
+      const result = await components.update(id, payload, etag)
       setEditing(false)
+      // Update comp with new etag from result
+      setComp({ ...comp, _etag: result.etag })
       reload()
     } catch (e: any) {
-      setError(e?.response?.data?.detail || e?.message || 'Error al guardar')
+      // Handle 409 Conflict responses from concurrent edits
+      if (e.response?.status === 409) {
+        setError('Componente fue modificado por otro usuario. Recarga la página y reintenta.')
+      } else {
+        setError(e?.response?.data?.detail || e?.message || 'Error al guardar')
+      }
     } finally {
       setSaving(false)
     }

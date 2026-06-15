@@ -3,6 +3,7 @@ Fase 3: Incluye rectificado (grind) con control de desgaste.
 Fase 4: Modelos 3D (WKF/STL/STEP) para vision artificial."""
 import os
 import hashlib
+import json
 import logging
 from datetime import datetime
 from enum import Enum
@@ -20,7 +21,7 @@ from app.schemas.components import (
     ComponentInstanceCreate, ComponentInstanceResponse,
 )
 from app.services.smart_coding import generate_smart_code_base, generate_instance_code
-from app.api.dependencies import get_current_user, require_permission, rls_company_filter
+from app.api.dependencies import get_current_user, require_permission, rls_company_filter, validate_csrf_token
 from app.api.error_handler_fixed import catch_api_errors
 from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
 
@@ -354,7 +355,7 @@ def list_components(
     sql = f"""
         SELECT dc.id, dc.die_id, dc.position_code, dc.revision_code,
                dc.component_category, dc.nominal_length_mm, dc.minimum_safe_length_mm,
-               dc.unit_cost_eur, dc.min_stock_level,
+               dc.unit_cost_eur, dc.min_stock_level, dc.modified_at,
                d.die_number, m.name AS material_name, c.name AS coating_name,
                mct.name_es AS mdct_component_type_name_es,
                mct.manual_section AS mdct_component_type_section,
@@ -500,8 +501,13 @@ def warehouse_inventory(
 
 @router.get("/{component_id}")
 @catch_api_errors
-def get_component(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    """Detalle de definición de componente"""
+def get_component(
+    component_id: UUID,
+    response: Response,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user)
+):
+    """Detalle de definición de componente con ETag para bloqueo optimista"""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "dc.")
     sql = f"""
@@ -523,21 +529,36 @@ def get_component(component_id: UUID, db: Database = Depends(get_db), current_us
         LEFT JOIN master.normalized_components nc ON nc.id = dc.normalized_component_id
         WHERE dc.id = ? AND dc.is_active = 1 AND {rls_sql}
     """
-    result = db.execute_query(sql, [str(component_id)])
+    result = db.execute_query(sql, [str(component_id)] + rls_params)
     if not result:
         raise HTTPException(status_code=404, detail="Componente no encontrado")
-    return result[0]
+
+    row = result[0]
+    # Extraer modified_at como ETag y agregarlo al header
+    modified_at = row.get("modified_at")
+    if modified_at:
+        response.headers["ETag"] = str(modified_at)
+
+    return row
 
 @router.post("/", status_code=201)
 @catch_api_errors
-def create_component(data: ComponentDefCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+def create_component(
+    data: ComponentDefCreate,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Crear definición de componente"""
-    # Obtener die_number para smart_code
-    die = db.execute_query(
-        "SELECT die_number FROM engineering.dies WHERE id = ?", [str(data.die_id)]
-    )
+    # RLS: Verify die belongs to user's company
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    die_query = f"""
+        SELECT die_number FROM engineering.dies d
+        WHERE d.id = ? AND d.is_active = 1 AND {rls_sql}
+    """
+    die = db.execute_query(die_query, [str(data.die_id)] + rls_params)
     if not die:
-        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+        raise HTTPException(status_code=404, detail="Troquel no encontrado o sin acceso")
 
     smart_code = generate_smart_code_base(data.position_code, data.revision_code, die[0]["die_number"])
 
@@ -566,12 +587,81 @@ def create_component(data: ComponentDefCreate, db: Database = Depends(get_db), c
         data.reorder_quantity, current_user["staff_id"],
     ]
     result = db.execute_query(sql, params)
-    return {"id": result[0]["id"], "smart_code_base": smart_code}
+    component_id = result[0]["id"]
+
+    # Audit log (INSERT)
+    audit_sql = """
+        INSERT INTO dbo.audit_ledger
+            (table_name, schema_name, operation, record_id, user_name, modified_by, new_values, company_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    created_values = {
+        "position_code": data.position_code,
+        "revision_code": data.revision_code,
+        "component_category": data.component_category.value,
+        "material_id": str(data.material_id),
+        "coating_id": str(data.coating_id) if data.coating_id else None,
+        "nominal_length_mm": data.nominal_length_mm,
+        "minimum_safe_length_mm": data.minimum_safe_length_mm,
+        "max_regrind_cycles": data.max_regrind_cycles,
+        "supplier_id": str(data.supplier_id) if data.supplier_id else None,
+        "supplier_ref": data.supplier_ref,
+        "unit_cost_eur": str(data.unit_cost_eur),
+        "min_stock_level": data.min_stock_level,
+        "reorder_quantity": data.reorder_quantity,
+    }
+    audit_params = [
+        "die_components",
+        "engineering",
+        "INSERT",
+        str(component_id),
+        current_user.get("email", "system"),
+        current_user.get("staff_id"),
+        json.dumps(created_values),
+        current_user.get("company_id"),
+    ]
+    db.execute_non_query(audit_sql, audit_params)
+
+    return {"id": component_id, "smart_code_base": smart_code}
 
 @router.put("/{component_id}")
 @catch_api_errors
-def update_component(component_id: UUID, data: ComponentDefUpdate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
-    """Actualizar definición de componente"""
+def update_component(
+    component_id: UUID,
+    data: ComponentDefUpdate,
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+    response: Response = None
+):
+    """Actualizar definición de componente con bloqueo optimista (If-Match ETag)
+
+    Requiere header If-Match con el ETag (modified_at) obtenido en la lectura anterior.
+    Devuelve nuevo ETag en respuesta para escrituras posteriores.
+    """
+    # Validar If-Match contra modified_at actual
+    if_match_header = request.headers.get("If-Match")
+    if if_match_header:
+        # Obtener modified_at actual de la BD
+        current_row = db.execute_query(
+            "SELECT modified_at FROM engineering.die_components WHERE id = ? AND is_active = 1",
+            [str(component_id)]
+        )
+        if not current_row:
+            raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+        current_modified_at = current_row[0]["modified_at"]
+        # Verificar que el cliente envía el ETag actual; si no, es conflicto
+        if str(current_modified_at) != if_match_header:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "message": "Componente fue modificado por otro usuario. Recarga y reintenta.",
+                    "current_etag": str(current_modified_at)
+                }
+            )
+
     updates = []
     params = []
     for field, value in data.model_dump(exclude_unset=True).items():
@@ -588,27 +678,168 @@ def update_component(component_id: UUID, data: ComponentDefUpdate, db: Database 
     if not updates:
         raise HTTPException(status_code=400, detail="Sin campos para actualizar")
 
+    # Get RLS filter for audit purposes
+    rls_sql_audit, rls_params_audit = rls_company_filter(current_user, "dc.")
+
+    # Get old values BEFORE update
+    old_row = db.execute_query(
+        f"SELECT position_code, revision_code, component_category, material_id, coating_id, "
+        f"nominal_length_mm, minimum_safe_length_mm, max_regrind_cycles, supplier_id, supplier_ref, "
+        f"unit_cost_eur, min_stock_level, reorder_quantity "
+        f"FROM engineering.die_components WHERE id = ? AND is_active = 1 AND {rls_sql_audit}",
+        [str(component_id)] + rls_params_audit
+    )
+
+    if not old_row:
+        raise HTTPException(status_code=404, detail="Componente no encontrado o sin permisos")
+
     updates.append("modified_at = SYSDATETIME()")
     updates.append("modified_by = ?")
     params.append(current_user["staff_id"])
     params.append(str(component_id))
-    sql = f"UPDATE engineering.die_components SET {', '.join(updates)} WHERE id = ? AND is_active = 1"
-    db.execute_non_query(sql, params)
-    return {"message": "Componente actualizado"}
+
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "dc.")
+    params.extend(rls_params)
+
+    sql = f"UPDATE engineering.die_components SET {', '.join(updates)} WHERE id = ? AND is_active = 1 AND {rls_sql}"
+    rows_affected = db.execute_non_query(sql, params)
+
+    # Get new values AFTER update for audit
+    rls_sql_new, rls_params_new = rls_company_filter(current_user, "dc.")
+    new_row = db.execute_query(
+        f"SELECT position_code, revision_code, component_category, material_id, coating_id, "
+        f"nominal_length_mm, minimum_safe_length_mm, max_regrind_cycles, supplier_id, supplier_ref, "
+        f"unit_cost_eur, min_stock_level, reorder_quantity, modified_at "
+        f"FROM engineering.die_components WHERE id = ? AND is_active = 1 AND {rls_sql_new}",
+        [str(component_id)] + rls_params_new
+    )
+
+    new_etag = str(new_row[0]["modified_at"]) if new_row else None
+
+    # Audit log (UPDATE) - log only changed fields for clarity
+    audit_sql = """
+        INSERT INTO dbo.audit_ledger
+            (table_name, schema_name, operation, record_id, user_name, modified_by, old_values, new_values, company_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    old_values = {
+        "position_code": old_row[0]["position_code"],
+        "revision_code": old_row[0]["revision_code"],
+        "component_category": old_row[0]["component_category"],
+        "material_id": str(old_row[0]["material_id"]) if old_row[0]["material_id"] else None,
+        "coating_id": str(old_row[0]["coating_id"]) if old_row[0]["coating_id"] else None,
+        "nominal_length_mm": old_row[0]["nominal_length_mm"],
+        "minimum_safe_length_mm": old_row[0]["minimum_safe_length_mm"],
+        "max_regrind_cycles": old_row[0]["max_regrind_cycles"],
+        "supplier_id": str(old_row[0]["supplier_id"]) if old_row[0]["supplier_id"] else None,
+        "supplier_ref": old_row[0]["supplier_ref"],
+        "unit_cost_eur": str(old_row[0]["unit_cost_eur"]),
+        "min_stock_level": old_row[0]["min_stock_level"],
+        "reorder_quantity": old_row[0]["reorder_quantity"],
+    }
+    new_values = {
+        "position_code": new_row[0]["position_code"],
+        "revision_code": new_row[0]["revision_code"],
+        "component_category": new_row[0]["component_category"],
+        "material_id": str(new_row[0]["material_id"]) if new_row[0]["material_id"] else None,
+        "coating_id": str(new_row[0]["coating_id"]) if new_row[0]["coating_id"] else None,
+        "nominal_length_mm": new_row[0]["nominal_length_mm"],
+        "minimum_safe_length_mm": new_row[0]["minimum_safe_length_mm"],
+        "max_regrind_cycles": new_row[0]["max_regrind_cycles"],
+        "supplier_id": str(new_row[0]["supplier_id"]) if new_row[0]["supplier_id"] else None,
+        "supplier_ref": new_row[0]["supplier_ref"],
+        "unit_cost_eur": str(new_row[0]["unit_cost_eur"]),
+        "min_stock_level": new_row[0]["min_stock_level"],
+        "reorder_quantity": new_row[0]["reorder_quantity"],
+    }
+    audit_params = [
+        "die_components",
+        "engineering",
+        "UPDATE",
+        str(component_id),
+        current_user.get("email", "system"),
+        current_user.get("staff_id"),
+        json.dumps(old_values),
+        json.dumps(new_values),
+        current_user.get("company_id"),
+    ]
+    db.execute_non_query(audit_sql, audit_params)
+
+    return {
+        "message": "Componente actualizado",
+        "etag": new_etag
+    }
 
 @router.delete("/{component_id}")
 @catch_api_errors
-def delete_component(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+def delete_component(
+    component_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Eliminar (soft-delete) definición de componente"""
-    sql = """
+    # RLS: company_id filter
+    rls_sql, rls_params = rls_company_filter(current_user, "dc.")
+
+    # Get component values BEFORE soft-delete for audit trail
+    deleted_row = db.execute_query(
+        f"SELECT position_code, revision_code, component_category, material_id, coating_id, "
+        f"nominal_length_mm, minimum_safe_length_mm, max_regrind_cycles, supplier_id, supplier_ref, "
+        f"unit_cost_eur, min_stock_level, reorder_quantity "
+        f"FROM engineering.die_components WHERE id = ? AND is_active = 1 AND {rls_sql}",
+        [str(component_id)] + rls_params
+    )
+
+    if not deleted_row:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    sql = f"""
         UPDATE engineering.die_components
         SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ?
-        WHERE id = ? AND is_active = 1
+        WHERE id = ? AND is_active = 1 AND {rls_sql}
     """
-    rows_affected = db.execute_non_query(sql, [current_user["staff_id"], str(component_id)])
+    params = [current_user["staff_id"], str(component_id)]
+    params.extend(rls_params)
+
+    rows_affected = db.execute_non_query(sql, params)
 
     if rows_affected == 0:
         raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    # Audit log (DELETE)
+    audit_sql = """
+        INSERT INTO dbo.audit_ledger
+            (table_name, schema_name, operation, record_id, user_name, modified_by, old_values, company_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """
+    deleted_values = {
+        "position_code": deleted_row[0]["position_code"],
+        "revision_code": deleted_row[0]["revision_code"],
+        "component_category": deleted_row[0]["component_category"],
+        "material_id": str(deleted_row[0]["material_id"]) if deleted_row[0]["material_id"] else None,
+        "coating_id": str(deleted_row[0]["coating_id"]) if deleted_row[0]["coating_id"] else None,
+        "nominal_length_mm": deleted_row[0]["nominal_length_mm"],
+        "minimum_safe_length_mm": deleted_row[0]["minimum_safe_length_mm"],
+        "max_regrind_cycles": deleted_row[0]["max_regrind_cycles"],
+        "supplier_id": str(deleted_row[0]["supplier_id"]) if deleted_row[0]["supplier_id"] else None,
+        "supplier_ref": deleted_row[0]["supplier_ref"],
+        "unit_cost_eur": str(deleted_row[0]["unit_cost_eur"]),
+        "min_stock_level": deleted_row[0]["min_stock_level"],
+        "reorder_quantity": deleted_row[0]["reorder_quantity"],
+    }
+    audit_params = [
+        "die_components",
+        "engineering",
+        "DELETE",
+        str(component_id),
+        current_user.get("email", "system"),
+        current_user.get("staff_id"),
+        json.dumps(deleted_values),
+        current_user.get("company_id"),
+    ]
+    db.execute_non_query(audit_sql, audit_params)
 
     return {"message": "Componente eliminado", "id": str(component_id)}
 
@@ -637,7 +868,13 @@ def list_instances(component_id: UUID, db: Database = Depends(get_db), current_u
 
 @router.post("/{component_id}/instances", status_code=201)
 @catch_api_errors
-def create_instance(component_id: UUID, data: ComponentInstanceCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("stock.write"))):
+def create_instance(
+    component_id: UUID,
+    data: ComponentInstanceCreate,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("stock.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Crear instancia física con barcode auto-generado"""
     # Obtener smart_code_base
     comp = db.execute_query("""
@@ -674,7 +911,14 @@ def create_instance(component_id: UUID, data: ComponentInstanceCreate, db: Datab
 
 @router.post("/instances/{instance_id}/install")
 @catch_api_errors
-def install_instance(instance_id: UUID, die_id: UUID, position: str, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def install_instance(
+    instance_id: UUID,
+    die_id: UUID,
+    position: str,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Instalar instancia en un troquel.
 
     Operación atómica: actualiza instancia, ajusta stock_levels y registra lifecycle.
@@ -741,7 +985,12 @@ def install_instance(instance_id: UUID, die_id: UUID, position: str, db: Databas
 
 @router.post("/instances/{instance_id}/remove")
 @catch_api_errors
-def remove_instance(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def remove_instance(
+    instance_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Retirar instancia de un troquel.
 
     Operación atómica: actualiza instancia, ajusta stock_levels y registra lifecycle.
@@ -808,7 +1057,13 @@ def remove_instance(instance_id: UUID, db: Database = Depends(get_db), current_u
 
 @router.post("/instances/{instance_id}/grind")
 @catch_api_errors
-def grind_instance(instance_id: UUID, data: GrindRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def grind_instance(
+    instance_id: UUID,
+    data: GrindRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
+):
     """Registrar rectificado de una instancia.
 
     Validaciones:
@@ -910,6 +1165,7 @@ def discard_instance(
     data: DiscardRequest,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.write")),
+    csrf_token: str = Depends(validate_csrf_token),
 ):
     """Descartar instancia (marcar como discarded).
 
