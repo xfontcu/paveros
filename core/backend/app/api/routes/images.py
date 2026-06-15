@@ -186,14 +186,15 @@ async def upload_image(
         )
 
     # Insertar registro en BD
+    # SCHEMA FIX (Group D): Removed non-existent alt_text column from master.entity_images insert
     sql = """
         DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO master.entity_images
             (entity_type, entity_id, image_type, file_name, file_path,
              file_size_bytes, mime_type, sha256_hash, is_primary,
-             alt_text, created_by)
+             created_by)
         OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 SELECT id FROM @tmp;
     """
     params = [
@@ -201,7 +202,7 @@ async def upload_image(
         file.filename, relative_path,
         len(content), file.content_type or "application/octet-stream",
         sha256, 1 if is_primary else 0,
-        alt_text, current_user["staff_id"],
+        current_user["staff_id"],
     ]
     result = db.execute_query(sql, params)
 

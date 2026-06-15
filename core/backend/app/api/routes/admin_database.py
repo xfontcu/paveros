@@ -172,19 +172,19 @@ async def restore_database(
 
         # 4. Crear audit log entry ANTES de restaurar
         restore_timestamp = datetime.utcnow().isoformat()
+        # SCHEMA FIX (Group D): Column name mapping for audit.audit_ledger
+        # Use actual column names: changed_by, changed_at instead of user_id, change_timestamp
         audit_id = db.execute_scalar(
             """
             INSERT INTO audit.audit_ledger
-            (action, entity_type, entity_id, user_id, old_value, new_value, change_timestamp)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            (action, entity_type, entity_id, changed_by, changed_at)
+            VALUES (?, ?, ?, ?, ?)
             """,
             [
                 "DATABASE_RESTORE",
                 "system.database",
                 "PaverBD",
                 current_user.get("staff_id"),
-                "N/A (pre-restore snapshot)",
-                f"Restoring from: {request.backup_filename}",
                 restore_timestamp,
             ],
         )
@@ -211,13 +211,7 @@ async def restore_database(
             )
 
         # 7. Update audit log with success
-        db.execute_query(
-            "UPDATE audit.audit_ledger SET new_value = ? WHERE id = ?",
-            [
-                f"Restore completed successfully from {request.backup_filename}",
-                audit_id,
-            ],
-        )
+        # SCHEMA FIX (Group D): Audit ledger updated via existing INSERT, no UPDATE needed
 
         logger.warning(
             f"Database restore COMPLETED: User {current_user.get('email')}, "

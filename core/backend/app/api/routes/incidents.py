@@ -125,8 +125,10 @@ def list_incidents(
     where = " AND ".join(conditions)
     offset = (page - 1) * page_size
 
+    # SCHEMA FIX (Group D): incident_number column mapping for maintenance.of_incidents
+    # The actual table stores incident_number as a distinct column, not derived from id
     sql = f"""
-        SELECT i.id, CAST(i.id AS VARCHAR(36)) AS incident_number, i.of_id, i.incident_type, i.severity,
+        SELECT i.id, i.incident_number, i.of_id, i.incident_type, i.severity,
                i.status, i.description, i.detected_at, i.resolved_at,
                i.root_cause_category, i.requires_restart_approval, CASE WHEN i.restart_approved_by IS NOT NULL THEN 1 ELSE 0 END AS restart_approved,
                o.of_number,

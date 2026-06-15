@@ -570,9 +570,11 @@ def execute_dna_match(
 
     where = " AND ".join(die_conditions)
 
+    # SCHEMA FIX (Group D): Remove non-existent columns from engineering.dies
+    # process_type and description don't exist in the actual table schema
     search_sql = f"""
-        SELECT TOP 20 d.id, d.die_number, d.process_type, d.num_stages,
-               d.strip_width_mm, d.description
+        SELECT TOP 20 d.id, d.die_number, d.num_stages,
+               d.strip_width_mm
         FROM engineering.dies d
         WHERE {where}
         ORDER BY d.created_at DESC
@@ -585,8 +587,8 @@ def execute_dna_match(
         score = 0.0
         breakdown = {}
 
-        # Process type match: 40 puntos
-        if data.process_type and cand.get("process_type") == data.process_type:
+        # Process type match: 40 puntos (skipped - column not available in schema)
+        if False and data.process_type and cand.get("process_type") == data.process_type:
             score += 40.0
             breakdown["process_type"] = 40.0
 
@@ -625,10 +627,8 @@ def execute_dna_match(
             matches.append({
                 "die_id": cand["id"],
                 "die_number": cand["die_number"],
-                "process_type": cand.get("process_type"),
                 "num_stages": cand.get("num_stages"),
                 "strip_width_mm": cand.get("strip_width_mm"),
-                "description": cand.get("description"),
                 "match_score": round(score, 2),
                 "score_breakdown": breakdown,
             })

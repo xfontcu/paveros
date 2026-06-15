@@ -648,12 +648,14 @@ async def approve_file_submission(
         file_extension = safe_filename.split(".")[-1].lower() if "." in safe_filename else ""
         relative_path = f"{year}/{month}/{safe_filename}"
 
+        # SCHEMA FIX (Group D): Column name mapping for maintenance.documents
+        # The table has 'modified_at' instead of 'updated_at' in the actual schema
         insert_doc_query = """
             INSERT INTO maintenance.documents (
                 id, company_id, entity_type, entity_id, file_name, file_path,
                 file_size_bytes, file_hash_sha256, mime_type, file_extension,
-                document_type, uploaded_by, created_at, updated_at, file_submission_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), GETDATE(), ?)
+                document_type, uploaded_by, created_at, file_submission_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, GETDATE(), ?)
         """
 
         db.execute_non_query(insert_doc_query, (

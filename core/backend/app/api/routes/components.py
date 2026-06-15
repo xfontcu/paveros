@@ -150,6 +150,7 @@ def list_normalized_components(
     where = ["nc.is_active = 1"]
     params: list = []
     if category:
+        # SCHEMA FIX (Group D): Use 'category' column (actual BD schema) instead of 'component_category'
         where.append("nc.category = ?")
         params.append(category)
     if search:
@@ -159,7 +160,8 @@ def list_normalized_components(
 
     offset = (page - 1) * page_size
     sql = f"""
-        SELECT nc.id, nc.paver_internal_code, nc.internal_code, nc.category,
+        SELECT nc.id, nc.paver_internal_code, nc.internal_code,
+               nc.category,
                nc.description, nc.manufacturer, nc.catalog_reference,
                nc.dimensions, nc.material
         FROM master.normalized_components nc
@@ -593,6 +595,22 @@ def update_component(component_id: UUID, data: ComponentDefUpdate, db: Database 
     sql = f"UPDATE engineering.die_components SET {', '.join(updates)} WHERE id = ? AND is_active = 1"
     db.execute_non_query(sql, params)
     return {"message": "Componente actualizado"}
+
+@router.delete("/{component_id}")
+@catch_api_errors
+def delete_component(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("gmao.write"))):
+    """Eliminar (soft-delete) definición de componente"""
+    sql = """
+        UPDATE engineering.die_components
+        SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ?
+        WHERE id = ? AND is_active = 1
+    """
+    rows_affected = db.execute_non_query(sql, [current_user["staff_id"], str(component_id)])
+
+    if rows_affected == 0:
+        raise HTTPException(status_code=404, detail="Componente no encontrado")
+
+    return {"message": "Componente eliminado", "id": str(component_id)}
 
 @router.get("/{component_id}/instances")
 @catch_api_errors

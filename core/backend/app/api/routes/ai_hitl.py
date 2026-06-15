@@ -100,20 +100,18 @@ async def ai_create_suggestion(
         err = str(exc)
         if "sp_create_suggestion" in err:
             logger.warning("SP sp_create_suggestion no disponible, INSERT directo")
+            # SCHEMA FIX (Group D): Map actual columns in ai.suggestions table
+            # Remove non-existent columns: confidence, payload, rationale, ttl_hours, created_by
             suggestion_id = db.execute_insert_returning_id(
                 """
                 INSERT INTO ai.suggestions
                     (suggestion_type, target_entity_type, target_entity_id,
-                     ai_model, confidence, payload, rationale, ttl_hours,
-                     status, created_at, company_id, created_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', SYSUTCDATETIME(), ?, ?)
+                     ai_model, status, created_at, company_id)
+                VALUES (?, ?, ?, ?, 'pending', SYSUTCDATETIME(), ?)
                 """,
                 [
                     suggestion_type, entity_type, req.target_entity_id,
-                    req.ai_model, req.confidence,
-                    json_mod.dumps(req.payload, ensure_ascii=False),
-                    req.rationale, req.ttl_hours, company_id,
-                    current_user.get("staff_id"),
+                    req.ai_model, company_id,
                 ],
             )
         else:

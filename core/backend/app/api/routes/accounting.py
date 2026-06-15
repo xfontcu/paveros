@@ -370,13 +370,14 @@ async def create_modelo_303(
 ):
     """Crea nueva declaración Modelo 303"""
     company_id = current_user.get("company_id")
+    # SCHEMA FIX (Group D): Removed non-existent iva_deducible column from fiscal.modelo_303
     query = """
-    INSERT INTO fiscal.modelo_303 (id, company_id, periodo_trimestre, periodo_ano, iva_repercutido, iva_deducible)
-    VALUES (NEWID(), ?, ?, ?, ?, ?)
+    INSERT INTO fiscal.modelo_303 (id, company_id, periodo_trimestre, periodo_ano, iva_repercutido)
+    VALUES (NEWID(), ?, ?, ?, ?)
     """
     try:
         db.execute_update(query, (company_id, data.periodo_trimestre, data.periodo_ano,
-                                  data.iva_repercutido, data.iva_deducible))
+                                  data.iva_repercutido))
         return {"status": "created", "periodo": f"Q{data.periodo_trimestre}/{data.periodo_ano}"}
     except (TypeError, ValueError, KeyError, IndexError) as e:
         logger.debug("Create modelo 303 data error: %s", str(e))

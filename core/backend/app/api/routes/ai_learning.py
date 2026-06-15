@@ -211,11 +211,12 @@ async def revoke_rag_permission(
 @catch_api_errors
 async def rag_staff_lookup(current_user: dict = Depends(require_security_level(4))):
     """Lista de staff para el selector de permisos RAG. Requiere nivel 4+."""
+    # SCHEMA FIX (Group D): Use CONCAT for full_name from actual columns in box00_adn.staff
     rows = db.execute_query("""
-        SELECT s.id, s.full_name, s.employee_code, s.email, s.job_title
+        SELECT s.id, CONCAT(s.first_name, ' ', s.last_name) AS full_name, s.employee_code, s.email, s.job_title
         FROM box00_adn.staff s
         WHERE s.is_active = 1
-        ORDER BY s.full_name
+        ORDER BY s.first_name, s.last_name
     """)
     return rows
 

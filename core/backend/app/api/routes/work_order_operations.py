@@ -192,13 +192,12 @@ def list_operations(
     where = " AND ".join(conditions)
 
     sql = f"""
+        # SCHEMA FIX (Group D): Remove non-existent subcontract columns from SELECT
         SELECT op.id, op.sequence_order, op.phase_type_id, op.operation_name,
                op.operation_description, op.estimated_minutes, op.actual_minutes,
                op.machine_id, op.machine_alternatives,
                op.assigned_operator_id, op.proposed_by_system,
                op.validated_by, op.validated_at,
-               op.is_subcontracted, op.supplier_id, op.subcontract_cost_eur,
-               op.subcontract_po_ref, op.supplier_delivery_date, op.supplier_actual_delivery,
                op.status, op.started_at, op.completed_at,
                op.chr_snapshot_eur_hour, op.machine_rate_snapshot,
                op.labor_cost_eur, op.machine_cost_eur,
@@ -233,17 +232,17 @@ def create_operation(
             detail="No se pueden crear operaciones en una OT completada o cancelada"
         )
 
+    # SCHEMA FIX (Group D): Remove non-existent subcontract columns from maintenance.work_order_operations
+    # is_subcontracted, subcontract_cost_eur, subcontract_po_ref don't exist in actual table
     sql = """
         DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.work_order_operations
             (work_order_id, sequence_order, phase_type_id, operation_name,
              operation_description, estimated_minutes, machine_id,
              machine_alternatives, assigned_operator_id,
-             is_subcontracted, supplier_id, subcontract_cost_eur,
-             subcontract_po_ref, supplier_delivery_date,
              status, notes, created_by)
         OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, ?)
                 SELECT id FROM @tmp;
     """
     params = [
@@ -256,11 +255,6 @@ def create_operation(
         str(data.machine_id) if data.machine_id else None,
         data.machine_alternatives,
         str(data.assigned_operator_id) if data.assigned_operator_id else None,
-        1 if data.is_subcontracted else 0,
-        str(data.supplier_id) if data.supplier_id else None,
-        data.subcontract_cost_eur,
-        data.subcontract_po_ref,
-        data.supplier_delivery_date,
         data.notes,
         current_user["staff_id"],
     ]
