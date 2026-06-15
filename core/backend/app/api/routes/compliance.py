@@ -44,19 +44,31 @@ class DataRightRequest(BaseModel):
 
 
 @router.get("/retention-policies")
+@rls_required("compliance.data_retention_policies")
 @catch_api_errors
 async def list_retention_policies(
     current_user: dict = Depends(require_security_level(3)),
 ):
-    """Lista todas las políticas de retención de datos RGPD activas."""
-    rows = db.execute_query(
-        """SELECT policy_code, policy_name, data_category, schema_name,
-                  retention_months, legal_basis, action_on_expiry,
-                  responsible_role, next_review_date, is_active
-           FROM compliance.data_retention_policies
-           WHERE is_active = 1
-           ORDER BY data_category, schema_name"""
-    )
+    """Lista todas las políticas de retención de datos RGPD activas.
+
+    RLS: Filtra por company_id del usuario (L5+ ve todas las empresas).
+    """
+    from app.security.sql_safety import SafeQuery, WhereBuilder
+
+    rls_sql, rls_params = rls_company_filter(current_user, "drp.")
+    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    builder.add("drp.is_active = :is_active", is_active=1)
+
+    query = SafeQuery(f"""
+        SELECT drp.policy_code, drp.policy_name, drp.data_category, drp.schema_name,
+               drp.retention_months, drp.legal_basis, drp.action_on_expiry,
+               drp.responsible_role, drp.next_review_date, drp.is_active
+        FROM compliance.data_retention_policies drp
+        WHERE {builder}
+        ORDER BY drp.data_category, drp.schema_name
+    """, **builder.params)
+
+    rows = db.execute_query(str(query), query.params_tuple)
     return {"policies": rows, "count": len(rows)}
 
 
