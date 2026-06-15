@@ -14,7 +14,7 @@ from app.database import Database, get_db
 from app.api.dependencies import get_current_user, require_security_level
 from app.api.error_handling_standard import _log_exception_safely
 from app.middleware.rate_limit import limiter
-from app.api.error_handler_fixed import catch_api_errors
+from app.core.error_handler_unified import unified_error_handler
 
 try:
     import zxcvbn
@@ -28,7 +28,7 @@ _PASSWORD_RE = re.compile(
 )
 
 
-@catch_api_errors
+@unified_error_handler
 def _validate_password_strength(password: str) -> dict:
     """Valida fortaleza de password usando zxcvbn (si disponible) + regex.
     Retorna: {"valid": bool, "message": str, "entropy_score": int (0-4)}"""
@@ -66,13 +66,13 @@ def _validate_password_strength(password: str) -> dict:
 logger = logging.getLogger(__name__)
 
 
-@catch_api_errors
+@unified_error_handler
 def _hash_password(password: str) -> str:
     """Hash password con bcrypt. Retorna string para guardar en BD."""
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
-@catch_api_errors
+@unified_error_handler
 def _verify_password(password: str, hashed: str) -> bool:
     """Verifica password contra hash bcrypt."""
     return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
@@ -101,7 +101,7 @@ class TokenResponse(BaseModel):
     user: dict
 
 
-@catch_api_errors
+@unified_error_handler
 def _load_department_chain(db: Database, staff_id: str) -> dict:
     """Carga la cadena departamento -> Nexus Box -> Cupula Scope del staff.
 
@@ -141,7 +141,7 @@ def _load_department_chain(db: Database, staff_id: str) -> dict:
     }
 
 
-@catch_api_errors
+@unified_error_handler
 def _load_role_and_permissions(db: Database, staff_id: str, company_id: int, department_id: str = None) -> dict:
     """Carga rol activo y permisos del staff desde dome_iam.
 
@@ -208,7 +208,7 @@ def _load_role_and_permissions(db: Database, staff_id: str, company_id: int, dep
     }
 
 
-@catch_api_errors
+@unified_error_handler
 def _get_client_ip(request: Request) -> str:
     """Extrae IP del cliente, considerando X-Forwarded-For si hay proxy."""
     forwarded = request.headers.get("X-Forwarded-For")
@@ -217,7 +217,7 @@ def _get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@catch_api_errors
+@unified_error_handler
 def _log_login_attempt(db: Database, email: str, ip: str, success: bool, staff_id: str = None):
     """Registra intento de login en dome_iam.login_attempts para deteccion de brute force."""
     try:
@@ -232,7 +232,7 @@ def _log_login_attempt(db: Database, email: str, ip: str, success: bool, staff_i
         _log_exception_safely("Record login attempt", e)
 
 
-@catch_api_errors
+@unified_error_handler
 def _check_brute_force(db: Database, email: str, ip: str) -> bool:
     """Verifica si hay demasiados intentos fallidos recientes (ultimos 15 min).
     Returns True si debe bloquearse.
@@ -260,7 +260,7 @@ def _check_brute_force(db: Database, email: str, ip: str) -> bool:
 
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("5/minute")
-@catch_api_errors
+@unified_error_handler
 def login(request: Request, credentials: LoginRequest, response: Response, db: Database = Depends(get_db)):
     """Login endpoint - valida contra box00_adn.staff, carga rol de dome_iam,
     y retorna JWT con staff_id + role_code + security_level + permissions."""
@@ -417,7 +417,7 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
 
 
 @router.get("/system-mode")
-@catch_api_errors
+@unified_error_handler
 def get_system_mode(db: Database = Depends(get_db)):
     """Endpoint público (sin auth) que retorna el modo actual del sistema.
     Usado por Login.tsx para decidir si mostrar formulario o botón directo."""
@@ -441,7 +441,7 @@ def get_system_mode(db: Database = Depends(get_db)):
 
 @router.post("/demo-login")
 @limiter.limit("60/minute")
-@catch_api_errors
+@unified_error_handler
 def demo_login(request: Request, response: Response, db: Database = Depends(get_db)):
     """Acceso ESCAPARATE (modo IMPLEMENTACION): entra cualquiera, desde cualquier
     equipo, SIN contrasena, en SOLO LECTURA (token readonly=True). Ve las mismas
@@ -519,7 +519,7 @@ def demo_login(request: Request, response: Response, db: Database = Depends(get_
 
 @router.post("/dev-login", response_model=TokenResponse)
 @limiter.limit("3/5minute")
-@catch_api_errors
+@unified_error_handler
 def dev_login(request: Request, response: Response, db: Database = Depends(get_db)):
     """Dev login — Acceso bypass para Director Xavier desde localhost.
 
@@ -754,7 +754,7 @@ def dev_login(request: Request, response: Response, db: Database = Depends(get_d
 
 @router.get("/me")
 @limiter.limit("60/minute")
-@catch_api_errors
+@unified_error_handler
 def get_current_user_info(request: Request, user: dict = Depends(get_current_user)):
     """Devuelve datos del usuario autenticado via cookie httpOnly o Bearer token.
 
@@ -765,7 +765,7 @@ def get_current_user_info(request: Request, user: dict = Depends(get_current_use
 
 @router.get("/my-sessions")
 @limiter.limit("30/minute")
-@catch_api_errors
+@unified_error_handler
 def get_my_sessions(
     request: Request,
     db: Database = Depends(get_db),
@@ -817,7 +817,7 @@ def get_my_sessions(
 
 @router.post("/logout")
 @limiter.limit("30/minute")
-@catch_api_errors
+@unified_error_handler
 def logout_endpoint(request: Request, response: Response):
     """Logout: borra las cookies httpOnly del JWT (access + refresh)."""
     response.delete_cookie(
@@ -839,7 +839,7 @@ def logout_endpoint(request: Request, response: Response):
 
 @router.post("/refresh")
 @limiter.limit("10/minute")
-@catch_api_errors
+@unified_error_handler
 def refresh_token(request: Request, response: Response, db: Database = Depends(get_db)):
     """Refresh endpoint — intercambia un refresh token valido por un nuevo access + refresh token.
 
@@ -997,7 +997,7 @@ def refresh_token(request: Request, response: Response, db: Database = Depends(g
 
 @router.post("/change-password")
 @limiter.limit("5/minute")
-@catch_api_errors
+@unified_error_handler
 def change_password(
     request: Request,
     data: ChangePasswordRequest,
@@ -1046,7 +1046,7 @@ def change_password(
 
 @router.post("/set-password")
 @limiter.limit("5/minute")
-@catch_api_errors
+@unified_error_handler
 def set_password(
     request: Request,
     data: SetPasswordRequest,
@@ -1083,7 +1083,7 @@ def set_password(
 
 @router.post("/hash-all-passwords")
 @limiter.limit("1/minute")
-@catch_api_errors
+@unified_error_handler
 def hash_all_passwords(
     request: Request,
     db: Database = Depends(get_db),
@@ -1121,7 +1121,7 @@ class BiometricCheckinRequest(BaseModel):
 
 @router.post("/biometric-checkin")
 @limiter.limit("10/minute")
-@catch_api_errors
+@unified_error_handler
 def biometric_checkin(
     request: Request,
     data: BiometricCheckinRequest,
@@ -1254,7 +1254,7 @@ def biometric_checkin(
 
 # ── Actualizar idioma preferido ──────────────────────────────────────
 @router.put("/language")
-@catch_api_errors
+@unified_error_handler
 async def update_language(
     request: Request,
     db: Database = Depends(get_db),
@@ -1274,7 +1274,7 @@ async def update_language(
 
 
 @router.post("/test-expert-1/assign-role")
-@catch_api_errors
+@unified_error_handler
 async def assign_role_test_expert_1(
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_security_level(5)),
@@ -1318,7 +1318,7 @@ async def assign_role_test_expert_1(
 
 @router.post("/test-users/create-batch")
 @limiter.limit("1/minute")
-@catch_api_errors
+@unified_error_handler
 async def create_test_users(
     request: Request,
     count: int = 47,

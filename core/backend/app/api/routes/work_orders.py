@@ -15,8 +15,7 @@ from app.schemas.work_orders import (
 from app.services.wo_number_generator import generate_wo_number
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter
 from app.api.routes.work_order_operations import auto_load_phases_logic
-from app.api.error_handler import handle_api_error
-from app.api.error_handler_fixed import catch_api_errors
+from app.core.error_handler_unified import unified_error_handler
 from app.services.retry_patterns import DatabaseRecoveryStrategy
 from app.exceptions import DatabaseFailureError
 from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
@@ -28,7 +27,7 @@ db_retry_strategy = DatabaseRecoveryStrategy()
 
 
 @router.get("/iatf-check/{die_id}")
-@catch_api_errors
+@unified_error_handler
 def iatf_check(
     die_id: UUID,
     db: Database = Depends(get_db),
@@ -146,8 +145,7 @@ class WOCancelRequest(BaseModel):
     reason: str = Field(..., min_length=5, description="Motivo de cancelación (obligatorio)")
 
 @router.get("/")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def list_work_orders(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -208,8 +206,7 @@ def list_work_orders(
 
 # ─── LOT SHEET BY INSTANCE (sin necesidad de wo_id) ─────────────────
 @router.get("/lot-sheet-by-instance/{instance_id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_lot_sheet_by_instance(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "wo.")
@@ -265,8 +262,7 @@ def get_lot_sheet_by_instance(instance_id: UUID, db: Database = Depends(get_db),
     return get_lot_sheet(UUID(str(wo_id_found)), instance_id, db, current_user)
 
 @router.get("/{wo_id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_work_order(
     wo_id: UUID,
     response: Response,
@@ -293,8 +289,7 @@ def get_work_order(
     return set_etag_from_row(response, result[0], lock_column="row_version")
 
 @router.post("/", status_code=201)
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 async def create_work_order(data: WorkOrderCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Crear nueva orden de trabajo.
 
@@ -384,8 +379,7 @@ async def create_work_order(data: WorkOrderCreate, db: Database = Depends(get_db
     return result
 
 @router.put("/{wo_id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 async def update_work_order(
     wo_id: UUID,
     data: WorkOrderUpdate,
@@ -446,8 +440,7 @@ async def update_work_order(
     return result
 
 @router.get("/{wo_id}/maintenance-sheet")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "wo.")
@@ -529,8 +522,7 @@ def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_u
     }
 
 @router.get("/{wo_id}/available-replacements/{component_def_id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_available_replacements(
     wo_id: UUID, component_def_id: UUID,
     db: Database = Depends(get_db),
@@ -561,8 +553,7 @@ def get_available_replacements(
     """, [str(component_def_id)] + rls_params)
 
 @router.post("/{wo_id}/components", status_code=201)
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Registrar acción sobre componente en la OT con gestión transaccional:
     - replaced/installed: descuenta stock de la nueva instancia, actualiza estados
@@ -745,7 +736,7 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
 
 # ── Endpoints de flujo de estado ────────────────────────────────────────────
 
-@catch_api_errors
+@unified_error_handler
 def _get_wo_or_404(db: Database, wo_id: UUID) -> dict:
     """Helper: obtiene OT activa o lanza 404."""
     result = db.execute_query(
@@ -756,7 +747,7 @@ def _get_wo_or_404(db: Database, wo_id: UUID) -> dict:
         raise HTTPException(status_code=404, detail="Orden de trabajo no encontrada")
     return result[0]
 
-@catch_api_errors
+@unified_error_handler
 def _validate_transition(current_status: str, target_status: str, context: str = ""):
     """FIX 2.15: Exhaustive state machine validation with context.
 
@@ -775,8 +766,7 @@ def _validate_transition(current_status: str, target_status: str, context: str =
         )
 
 @router.post("/{wo_id}/assign")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 async def assign_work_order(wo_id: UUID, data: WOAssignRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Asignar OT a un técnico (draft/pending → assigned)."""
     wo = _get_wo_or_404(db, wo_id)
@@ -815,8 +805,7 @@ async def assign_work_order(wo_id: UUID, data: WOAssignRequest, db: Database = D
     return result
 
 @router.post("/{wo_id}/start")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def start_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Iniciar OT (assigned → in_progress). Registra started_at."""
     wo = _get_wo_or_404(db, wo_id)
@@ -832,8 +821,7 @@ def start_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: 
     return {"message": "Orden iniciada", "status": "in_progress"}
 
 @router.post("/{wo_id}/hold")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def hold_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Pausar OT (in_progress → on_hold)."""
     wo = _get_wo_or_404(db, wo_id)
@@ -848,8 +836,7 @@ def hold_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: d
     return {"message": "Orden en espera", "status": "on_hold"}
 
 @router.post("/{wo_id}/resume")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def resume_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Reanudar OT (on_hold → in_progress)."""
     wo = _get_wo_or_404(db, wo_id)
@@ -864,8 +851,7 @@ def resume_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user:
     return {"message": "Orden reanudada", "status": "in_progress"}
 
 @router.post("/{wo_id}/cancel")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def cancel_work_order(wo_id: UUID, data: WOCancelRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
     """Cancelar OT con motivo obligatorio. Requiere permiso maintenance.approve."""
     wo = _get_wo_or_404(db, wo_id)
@@ -882,8 +868,7 @@ def cancel_work_order(wo_id: UUID, data: WOCancelRequest, db: Database = Depends
     return {"message": "Orden cancelada", "status": "cancelled"}
 
 @router.post("/{wo_id}/complete")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 async def complete_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
     """Completar OT: calcula costes, actualiza troquel (golpes, mantenimiento),
     consume reservaciones de stock, y genera movimientos de stock automáticos.
@@ -1063,8 +1048,7 @@ async def complete_work_order(wo_id: UUID, db: Database = Depends(get_db), curre
     return result
 
 @router.get("/{wo_id}/components")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def list_wo_components(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Listar componentes/acciones registradas en la OT."""
     # RLS: company_id filter
@@ -1088,8 +1072,7 @@ def list_wo_components(wo_id: UUID, db: Database = Depends(get_db), current_user
 
 # ─── LOT SHEET ─────────────────────────────────────────────────────
 @router.get("/{wo_id}/lot-sheet/{instance_id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_lot_sheet(wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Hoja de Lote completa: info instancia + fases/tiempos + dimensional + subcontratación + imágenes + lifecycle."""
     # RLS: company_id filter
@@ -1327,8 +1310,7 @@ class WorkOrderCostSummaryUpdate(BaseModel):
 # ── Endpoints: work_order_spare_parts ──────────────────────────────────────
 
 @router.get("/{wo_id}/spare-parts")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def list_wo_spare_parts(
     wo_id: UUID,
     db: Database = Depends(get_db),
@@ -1350,8 +1332,7 @@ def list_wo_spare_parts(
 
 
 @router.post("/{wo_id}/spare-parts", status_code=201)
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def create_wo_spare_part(
     wo_id: UUID,
     data: WorkOrderSparePartCreate,
@@ -1406,8 +1387,7 @@ def create_wo_spare_part(
 
 
 @router.get("/spare-parts/{id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_wo_spare_part(
     id: UUID,
     response: Response,
@@ -1432,8 +1412,7 @@ def get_wo_spare_part(
 
 
 @router.put("/spare-parts/{id}")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def update_wo_spare_part(
     id: UUID,
     data: WorkOrderSparePartUpdate,
@@ -1472,8 +1451,7 @@ def update_wo_spare_part(
 
 
 @router.delete("/spare-parts/{id}", status_code=200)
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def delete_wo_spare_part(
     id: UUID,
     request: Request,
@@ -1508,8 +1486,7 @@ def delete_wo_spare_part(
 # ── Endpoints: work_order_cost_summary ─────────────────────────────────────
 
 @router.get("/{wo_id}/cost-summary")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def get_wo_cost_summary(
     wo_id: UUID,
     response: Response,
@@ -1533,8 +1510,7 @@ def get_wo_cost_summary(
 
 
 @router.post("/{wo_id}/cost-summary", status_code=201)
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def create_wo_cost_summary(
     wo_id: UUID,
     db: Database = Depends(get_db),
@@ -1587,8 +1563,7 @@ def create_wo_cost_summary(
 
 
 @router.put("/{wo_id}/cost-summary")
-@handle_api_error
-@catch_api_errors
+@unified_error_handler
 def update_wo_cost_summary(
     wo_id: UUID,
     data: WorkOrderCostSummaryUpdate,

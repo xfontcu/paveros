@@ -22,7 +22,7 @@ from app.schemas.components import (
 )
 from app.services.smart_coding import generate_smart_code_base, generate_instance_code
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter, validate_csrf_token
-from app.api.error_handler_fixed import catch_api_errors
+from app.core.error_handler_unified import unified_error_handler
 from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
 
 _logger = logging.getLogger(__name__)
@@ -73,7 +73,7 @@ _COMPONENT_UPDATE_FIELDS = {
 # secuencial libre en el rango del manual. Zero-typing constitucional.
 
 @router.get("/mdct/ranges")
-@catch_api_errors
+@unified_error_handler
 def list_mdct_ranges(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
@@ -94,7 +94,7 @@ def list_mdct_ranges(
 
 
 @router.get("/mdct/types")
-@catch_api_errors
+@unified_error_handler
 def list_mdct_component_types(
     layer: Optional[str] = Query(None, pattern=r"^(INFERIOR|INTERMEDIA|SUPERIOR)$"),
     is_normalized: Optional[bool] = Query(None),
@@ -134,7 +134,7 @@ def list_mdct_component_types(
 # de la ref del fabricante (Meusburger E1100, Hasco K100, etc).
 
 @router.get("/normalized")
-@catch_api_errors
+@unified_error_handler
 def list_normalized_components(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
@@ -181,7 +181,7 @@ class AssignPaverRefRequest(BaseModel):
 
 
 @router.post("/normalized/{normalized_id}/assign-paver-ref")
-@catch_api_errors
+@unified_error_handler
 def assign_paver_internal_code(
     normalized_id: UUID,
     body: AssignPaverRefRequest,
@@ -227,7 +227,7 @@ def assign_paver_internal_code(
 
 
 @router.get("/next-position")
-@catch_api_errors
+@unified_error_handler
 def get_next_position(
     die_id: UUID = Query(..., description="UUID del troquel"),
     layer: str = Query(..., pattern=r"^(INFERIOR|INTERMEDIA|SUPERIOR)$"),
@@ -317,7 +317,7 @@ def get_next_position(
 
 
 @router.get("/")
-@catch_api_errors
+@unified_error_handler
 def list_components(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
@@ -376,7 +376,7 @@ def list_components(
     return db.execute_query(sql, params)
 
 @router.get("/instances/warehouse")
-@catch_api_errors
+@unified_error_handler
 def warehouse_inventory(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=200),
@@ -500,7 +500,7 @@ def warehouse_inventory(
     return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 @router.get("/{component_id}")
-@catch_api_errors
+@unified_error_handler
 def get_component(
     component_id: UUID,
     response: Response,
@@ -542,7 +542,7 @@ def get_component(
     return row
 
 @router.post("/", status_code=201)
-@catch_api_errors
+@unified_error_handler
 def create_component(
     data: ComponentDefCreate,
     db: Database = Depends(get_db),
@@ -625,7 +625,7 @@ def create_component(
     return {"id": component_id, "smart_code_base": smart_code}
 
 @router.put("/{component_id}")
-@catch_api_errors
+@unified_error_handler
 def update_component(
     component_id: UUID,
     data: ComponentDefUpdate,
@@ -772,7 +772,7 @@ def update_component(
     }
 
 @router.delete("/{component_id}")
-@catch_api_errors
+@unified_error_handler
 def delete_component(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -844,7 +844,7 @@ def delete_component(
     return {"message": "Componente eliminado", "id": str(component_id)}
 
 @router.get("/{component_id}/instances")
-@catch_api_errors
+@unified_error_handler
 def list_instances(component_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Instancias físicas de un componente"""
     # RLS: company_id filter
@@ -867,7 +867,7 @@ def list_instances(component_id: UUID, db: Database = Depends(get_db), current_u
     return db.execute_query(sql, [str(component_id)] + rls_params)
 
 @router.post("/{component_id}/instances", status_code=201)
-@catch_api_errors
+@unified_error_handler
 def create_instance(
     component_id: UUID,
     data: ComponentInstanceCreate,
@@ -910,7 +910,7 @@ def create_instance(
     return {"id": result[0]["id"], "barcode_id": result[0]["barcode_id"], "smart_code": smart_instance}
 
 @router.post("/instances/{instance_id}/install")
-@catch_api_errors
+@unified_error_handler
 def install_instance(
     instance_id: UUID,
     die_id: UUID,
@@ -984,7 +984,7 @@ def install_instance(
     return {"message": "Instancia instalada"}
 
 @router.post("/instances/{instance_id}/remove")
-@catch_api_errors
+@unified_error_handler
 def remove_instance(
     instance_id: UUID,
     db: Database = Depends(get_db),
@@ -1056,7 +1056,7 @@ def remove_instance(
     return {"message": "Instancia retirada"}
 
 @router.post("/instances/{instance_id}/grind")
-@catch_api_errors
+@unified_error_handler
 def grind_instance(
     instance_id: UUID,
     data: GrindRequest,
@@ -1159,7 +1159,7 @@ def grind_instance(
     }
 
 @router.post("/instances/{instance_id}/discard")
-@catch_api_errors
+@unified_error_handler
 def discard_instance(
     instance_id: UUID,
     data: DiscardRequest,
@@ -1205,7 +1205,7 @@ def discard_instance(
     return {"message": "Instancia descartada", "status": "discarded", "reason": data.reason.value}
 
 @router.get("/instances/{instance_id}/wear-history")
-@catch_api_errors
+@unified_error_handler
 def get_instance_wear_history(
     instance_id: str,
     current_user: dict = Depends(get_current_user),
@@ -1232,7 +1232,7 @@ def get_instance_wear_history(
     return {"instance_id": instance_id, "events": events}
 
 @router.get("/instances/{instance_id}/fabrication-history")
-@catch_api_errors
+@unified_error_handler
 def instance_fabrication_history(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Historial completo de fabricación: OFs, fases, tiempos, subcontratación, costes."""
     # RLS: company_id filter
@@ -1367,7 +1367,7 @@ def instance_fabrication_history(instance_id: UUID, db: Database = Depends(get_d
     }
 
 @router.get("/instances/{instance_id}/history")
-@catch_api_errors
+@unified_error_handler
 def instance_history(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Historial de una instancia"""
     # RLS: company_id filter
@@ -1392,7 +1392,7 @@ def instance_history(instance_id: UUID, db: Database = Depends(get_db), current_
 # ─── Modelos 3D ─────────────────────────────────────────────────────────
 
 @router.post("/{component_id}/3d-models", status_code=201)
-@catch_api_errors
+@unified_error_handler
 async def upload_3d_model(
     component_id: UUID,
     file: UploadFile = File(...),
@@ -1485,7 +1485,7 @@ async def upload_3d_model(
     }
 
 @router.get("/{component_id}/3d-models")
-@catch_api_errors
+@unified_error_handler
 def list_3d_models(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -1506,7 +1506,7 @@ def list_3d_models(
     return models
 
 @router.get("/{component_id}/3d-models/{model_id}/download")
-@catch_api_errors
+@unified_error_handler
 def download_3d_model(
     component_id: UUID,
     model_id: UUID,
@@ -1535,7 +1535,7 @@ def download_3d_model(
     )
 
 @router.delete("/{component_id}/3d-models/{model_id}")
-@catch_api_errors
+@unified_error_handler
 def delete_3d_model(
     component_id: UUID,
     model_id: UUID,
@@ -1556,7 +1556,7 @@ def delete_3d_model(
     return {"message": "Modelo 3D eliminado"}
 
 @router.put("/{component_id}/3d-models/{model_id}/set-primary")
-@catch_api_errors
+@unified_error_handler
 def set_primary_3d_model(
     component_id: UUID,
     model_id: UUID,
@@ -1611,7 +1611,7 @@ class RegrindUpdate(BaseModel):
 
 
 @router.get("/component-instances/{instance_id}/regrinds")
-@catch_api_errors
+@unified_error_handler
 def list_regrinds(
     instance_id: UUID,
     db: Database = Depends(get_db),
@@ -1634,7 +1634,7 @@ def list_regrinds(
 
 
 @router.post("/component-instances/{instance_id}/regrinds", status_code=201)
-@catch_api_errors
+@unified_error_handler
 def create_regrind(
     instance_id: UUID,
     data: RegrindCreate,
@@ -1692,7 +1692,7 @@ def create_regrind(
 
 
 @router.get("/component-regrinds/{id}")
-@catch_api_errors
+@unified_error_handler
 def get_regrind(
     id: UUID,
     response: Response,
@@ -1718,7 +1718,7 @@ def get_regrind(
 
 
 @router.put("/component-regrinds/{id}")
-@catch_api_errors
+@unified_error_handler
 def update_regrind(
     id: UUID,
     data: RegrindUpdate,
@@ -1757,7 +1757,7 @@ def update_regrind(
 
 
 @router.delete("/component-regrinds/{id}")
-@catch_api_errors
+@unified_error_handler
 def delete_regrind(
     id: UUID,
     request: Request,
@@ -1789,7 +1789,7 @@ def delete_regrind(
 
 
 @router.get("/{component_id}/audit-readiness")
-@catch_api_errors
+@unified_error_handler
 def component_audit_readiness(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -1911,7 +1911,7 @@ def component_audit_readiness(
 
 
 @router.get("/{component_id}/sensors")
-@catch_api_errors
+@unified_error_handler
 def component_sensors(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -1938,7 +1938,7 @@ def component_sensors(
 
 
 @router.get("/{component_id}/failure-history")
-@catch_api_errors
+@unified_error_handler
 def component_failure_history(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -2013,7 +2013,7 @@ def _audit_attachment(db: Database, table_op: str, record_id: str, current_user:
 
 
 @router.post("/{component_id}/attachments", status_code=201)
-@catch_api_errors
+@unified_error_handler
 async def upload_attachment(
     component_id: UUID,
     attachment_type: str = Form(..., description="Tipo: drawing | visi | step"),
@@ -2168,7 +2168,7 @@ async def upload_attachment(
 
 
 @router.get("/{component_id}/attachments")
-@catch_api_errors
+@unified_error_handler
 def list_attachments(
     component_id: UUID,
     current_only: bool = Query(True, description="Si True, devuelve solo is_current=1 por cada tipo"),
@@ -2225,7 +2225,7 @@ def list_attachments(
 
 
 @router.get("/{component_id}/attachments/{attachment_id}/download")
-@catch_api_errors
+@unified_error_handler
 def download_attachment(
     component_id: UUID,
     attachment_id: UUID,
@@ -2278,7 +2278,7 @@ def download_attachment(
 
 
 @router.delete("/{component_id}/attachments/{attachment_id}")
-@catch_api_errors
+@unified_error_handler
 def delete_attachment(
     component_id: UUID,
     attachment_id: UUID,
@@ -2335,7 +2335,7 @@ def delete_attachment(
 
 
 @router.get("/{component_id}/csr-links")
-@catch_api_errors
+@unified_error_handler
 def component_csr_links(
     component_id: UUID,
     db: Database = Depends(get_db),
@@ -2359,7 +2359,7 @@ def component_csr_links(
 
 
 @router.get("/{component_id}/interchangeability-groups")
-@catch_api_errors
+@unified_error_handler
 def component_interchange_groups(
     component_id: UUID,
     db: Database = Depends(get_db),
