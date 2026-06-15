@@ -11,7 +11,9 @@ import StripStudyPanel from '../components/StripStudyPanel'
 import EntityLink from '../components/ui/EntityLink'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import Table, { type Column } from '../components/ui/Table'
-import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle } from '../hooks/useApi'
+import ComponentEditModal from '../components/ComponentEditModal'
+import DeleteComponentDialog from '../components/DeleteComponentDialog'
+import { useDie, useDieComponents, useDieWorkOrders, useDieLifecycle, useUpdateComponent, useDeleteComponent } from '../hooks/useApi'
 import api, { engineeringWorkflowApi, dies as diesApi, masters, products as productsApi } from '../services/api'
 import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
@@ -667,6 +669,8 @@ export default function DieDetail() {
 
   const [tab, setTab] = useState<Tab>('general')
   const [expandedPos, setExpandedPos] = useState<string | null>(null)
+  const [editingComponent, setEditingComponent] = useState<Row | null>(null)
+  const [deleteTargetComponent, setDeleteTargetComponent] = useState<Row | null>(null)
   const [showEditModal, setShowEditModal] = useState(false)
   const [generatingWos, setGeneratingWos] = useState(false)
   const [editStatus, setEditStatus] = useState('')
@@ -679,6 +683,9 @@ export default function DieDetail() {
   const { data: comps } = useDieComponents(isNew ? '' : id!)
   const { data: wos } = useDieWorkOrders(isNew ? '' : id!)
   const { data: lifecycle } = useDieLifecycle(isNew ? '' : id!)
+
+  const updateComponentMutation = useUpdateComponent()
+  const deleteComponentMutation = useDeleteComponent()
 
   useEffect(() => {
     if (id && !isNew) {
@@ -911,10 +918,11 @@ export default function DieDetail() {
             <div className="col-span-2">{t('dieDetail.columnPositionLabel')}</div>
             <div className="col-span-2">{t('dieDetail.columnCategoryLabel')}</div>
             <div className="col-span-2">{t('dieDetail.columnMaterialLabel')}</div>
-            <div className="col-span-2">{t('dieDetail.columnCoatingLabel')}</div>
+            <div className="col-span-1">{t('dieDetail.columnCoatingLabel')}</div>
             <div className="col-span-1">{t('dieDetail.columnNomLengthLabel')}</div>
             <div className="col-span-1">{t('dieDetail.columnInstancesLabel')}</div>
             <div className="col-span-1">{t('dieDetail.columnStatusLabel')}</div>
+            <div className="col-span-1 text-right">{t('common.actions')}</div>
           </div>
           {/* Filas */}
           {compItems.length === 0 && (
@@ -937,23 +945,25 @@ export default function DieDetail() {
             return (
               <div key={posCode}>
                 {/* Fila principal */}
-                <button
-                  onClick={() => setExpandedPos(isExpanded ? null : posCode)}
+                <div
                   className={`w-full grid grid-cols-12 gap-2 px-4 py-3 text-sm items-center transition-colors hover:bg-blue-50/50 ${
                     isExpanded ? 'bg-blue-50 border-b border-blue-100' : 'border-b border-gray-50'
-                  } ${hasInstances ? 'cursor-pointer' : 'cursor-default'}`}
+                  }`}
                 >
-                  <div className="col-span-1 flex items-center">
+                  <button
+                    onClick={() => setExpandedPos(isExpanded ? null : posCode)}
+                    className={`col-span-1 flex items-center ${hasInstances ? 'cursor-pointer' : 'cursor-default'}`}
+                  >
                     {hasInstances ? (
                       isExpanded ? <ChevronDown size={16} className="text-paver-blue" /> : <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />
                     ) : (
                       <span className="w-4" />
                     )}
-                  </div>
+                  </button>
                   <div className="col-span-2 font-mono font-bold text-gray-800">{posCode}</div>
                   <div className="col-span-2"><Badge value={String(comp.component_category)} /></div>
                   <div className="col-span-2 text-gray-600 truncate"><EntityLink type="raw-material" id={comp.material_id as string} label={comp.material_name as string} showIcon={false} fallback="-" /></div>
-                  <div className="col-span-2 text-gray-600 truncate">{String(comp.coating_name || '-')}</div>
+                  <div className="col-span-1 text-gray-600 truncate text-xs">{String(comp.coating_name || '-')}</div>
                   <div className="col-span-1 text-gray-600">{comp.nominal_length_mm ? `${comp.nominal_length_mm} mm` : '-'}</div>
                   <div className="col-span-1">
                     <span className={`font-semibold ${Number(comp.instances_count) === 0 ? 'text-red-500' : 'text-green-600'}`}>
@@ -970,7 +980,29 @@ export default function DieDetail() {
                       <span className="text-xs text-gray-500 dark:text-gray-400">{t('dieDetail.statusNotInstalled')}</span>
                     )}
                   </div>
-                </button>
+                  <div className="col-span-1 flex items-center justify-end gap-1">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setEditingComponent(comp)
+                      }}
+                      className="p-1 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                      title={t('common.edit')}
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setDeleteTargetComponent(comp)
+                      }}
+                      className="p-1 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                      title={t('common.delete')}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
 
                 {/* Panel expandido con instancias */}
                 {isExpanded && hasInstances && (
@@ -1151,6 +1183,42 @@ export default function DieDetail() {
           </div>
         </div>
       )}
+
+      {/* Component Edit Modal */}
+      {editingComponent && (
+        <ComponentEditModal
+          component={editingComponent as any}
+          onClose={() => setEditingComponent(null)}
+          onSave={async (data) => {
+            try {
+              await updateComponentMutation.mutateAsync({
+                id: editingComponent.id as string,
+                data: data as Record<string, unknown>,
+              })
+              // Only close modal after mutation succeeds
+              setEditingComponent(null)
+            } catch (error) {
+              // Rethrow to allow ComponentEditModal to display error
+              console.error('Error updating component:', error)
+              throw error
+            }
+          }}
+        />
+      )}
+
+      {/* Component Delete Dialog */}
+      <DeleteComponentDialog
+        isOpen={!!deleteTargetComponent}
+        onClose={() => setDeleteTargetComponent(null)}
+        component={deleteTargetComponent as any}
+        onConfirm={async () => {
+          if (deleteTargetComponent?.id) {
+            await deleteComponentMutation.mutateAsync(deleteTargetComponent.id as string)
+            setDeleteTargetComponent(null)
+          }
+        }}
+        isLoading={deleteComponentMutation.isPending}
+      />
     </div>
   )
 }
