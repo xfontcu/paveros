@@ -131,6 +131,7 @@ from app.api.routes import (
     procurement,
     security,
     engineering,
+    engineering_m2110_instantiation,  # M2110 Die instantiation endpoint
     quality_advanced,
     supply_chain,
     sustainability_esg,
@@ -184,6 +185,7 @@ from app.api.routes import (
     inter_company,
     cannibalism,
     normalized_components,
+    component_creation,
     concilio_v27,
     simulations,
     claude_sync,
@@ -849,6 +851,7 @@ app.include_router(i18n.router, prefix=f"{settings.API_PREFIX}/i18n", tags=["i18
 app.include_router(sidebar.router, prefix=f"{settings.API_PREFIX}/sidebar", tags=["Sidebar Editor"])
 app.include_router(dies.router, prefix=f"{settings.API_PREFIX}/dies", tags=["Troqueles"])
 app.include_router(components.router, prefix=f"{settings.API_PREFIX}/components", tags=["Componentes"])
+app.include_router(component_creation.router, tags=["Component Creation - MDCT v6.4"])
 app.include_router(tonnage_gate.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Tonnage Gate"])
 app.include_router(analytics.router, prefix=f"{settings.API_PREFIX}", tags=["Analytics"])
 app.include_router(material_recommendations.router, prefix=f"{settings.API_PREFIX}", tags=["Material Recommendations"])
@@ -918,6 +921,7 @@ app.include_router(sustainability.router, prefix=f"{settings.API_PREFIX}/sustain
 app.include_router(procurement.router, prefix=f"{settings.API_PREFIX}/procurement", tags=["Compras"])
 app.include_router(security.router, prefix=f"{settings.API_PREFIX}/security", tags=["Seguridad AEGIS"])
 app.include_router(engineering.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Ingeniería & Operaciones"])
+app.include_router(engineering_m2110_instantiation.router, prefix=f"{settings.API_PREFIX}/engineering/dies", tags=["M2110 Die Instantiation"])
 app.include_router(quality_advanced.router, prefix=settings.API_PREFIX, tags=["Quality SPC/FMEA/8D"])
 app.include_router(supply_chain.router, prefix=settings.API_PREFIX, tags=["Supply Chain"])
 app.include_router(sustainability_esg.router, prefix=settings.API_PREFIX, tags=["Sustainability ESG"])
