@@ -1,0 +1,179 @@
+================================================================================
+  EMERGENCY ESCALATION QUICK REFERENCE CARD
+  PaverOS – Disaster Recovery & Incident Response
+  Print this card and post at workstation + Director's office
+================================================================================
+
+INCIDENT DISCOVERY
+  Time: __________ (note HH:MM:SS)
+  Type: [ ] SQL Error 823  [ ] Disk Failure  [ ] Ransomware  [ ] Backend Crash
+        [ ] Breach Detected  [ ] Offsite Media Needed  [ ] Other ___________
+  Status: [ ] Ongoing  [ ] Mitigated  [ ] Resolved
+
+================================================================================
+
+PHASE 1: IMMEDIATE ACTIONS (First 5 minutes)
+================================================================================
+
+Step 1 – ALERT SRE ON-CALL
+  [ ] Get phone from password manager / shared calendar
+  [ ] Call: +34 [SRE Lead Phone]
+  [ ] Message: "[INCIDENT TYPE] detected at [TIME]. Status: [BRIEF DESC]"
+  [ ] If no answer within 2 min → try secondary: +34 [Backup SRE Phone]
+
+Step 2 – ALERT DIRECTOR (if P1/Critical incident)
+  [ ] Get mobile from password manager
+  [ ] Call: +34 [Director Mobile]
+  [ ] Message: "[INCIDENT TYPE]. RTO estimate: [TIME]. SRE on it."
+  [ ] Director confirms understanding / takes command
+
+Step 3 – START INCIDENT LOG
+  [ ] Create file: F:\Logs\incidents\[YYYYMMDD_HHMM]_incident.log
+  [ ] Log entry 1: DISCOVERY – timestamp, incident type, discoverer name
+  [ ] Log entry 2: INITIAL ACTIONS – what SRE tried first
+  [ ] Keep appending: each action + timestamp + result
+
+Step 4 – STOP SERVICES (if system compromised)
+  [ ] If ransomware suspected → UNPLUG NETWORK immediately
+  [ ] If backend crash → run: Stop-Service PaverOS-Backend -Force
+  [ ] If SQL error → run: Stop-Service MSSQLSERVER -Force
+  [ ] Preserve system state for forensics (don't reboot unless told)
+
+================================================================================
+
+PHASE 2: ESCALATION (If not resolved by Minute 15)
+================================================================================
+
+IF SQL ERROR 823:
+  [ ] SRE executes: F:\PaverOS\GrupoPaver\scripts\RECOVERY_SCRIPT.ps1
+  [ ] Monitor: /health endpoint should return 200 OK
+  [ ] If still down after 10 min → escalate to Plan B (restore from backup)
+  [ ] Estimated RTO: 10-15 min total
+
+IF DISK FAILURE:
+  [ ] Director authorizes hardware replacement or failover to backup disk
+  [ ] If backup disk available (ADR-045): switch automatically
+  [ ] If new hardware needed: contact IT procurement
+  [ ] Estimated RTO: 2-4 hours
+
+IF RANSOMWARE DETECTED:
+  [ ] SRE isolates system (network unplug – DO THIS FIRST)
+  [ ] Director calls FBI field office immediately
+  [ ] Contact info: +34 [FBI Phone] or submit via https://ic3.gov/
+  [ ] Call Insurance hotline: +34 [Insurance Phone]
+  [ ] Account #: [Policy #]
+  [ ] DO NOT pay ransom without FBI + Legal approval
+  [ ] Estimated RTO: 8-24 hours
+
+IF BACKEND PYTHON CRASH:
+  [ ] SRE checks error logs: F:\PaverOS\GrupoPaver\nssm\logs\
+  [ ] Try rebuild venv:
+      Remove-Item F:\PaverOS\GrupoPaver\core\backend\.venv -Recurse -Force
+      python -m venv F:\PaverOS\GrupoPaver\core\backend\.venv
+      .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+  [ ] Start service: Start-Service PaverOS-Backend
+  [ ] If still fails → revert last git commit
+  [ ] Estimated RTO: 15-45 min
+
+IF DATA BREACH SUSPECTED:
+  [ ] Director notifies Legal immediately
+  [ ] General Counsel: [GC Phone] or [GC Email]
+  [ ] Determine scope: how many records? what PII exposed?
+  [ ] If GDPR applies: notify regulatory authority <72h from discovery
+  [ ] Call Insurance claims: +34 [Insurance Phone]
+  [ ] Preserve all evidence: don't delete logs or affected systems
+  [ ] Estimated RTO: 4-24h for notification + investigation
+
+================================================================================
+
+PHASE 3: EXTENDED RECOVERY (Minute 60 – Hour 6)
+================================================================================
+
+IF OFFSITE BACKUP NEEDED:
+  [ ] Contact Iron Mountain emergency line: +34 [Iron Mountain Hotline]
+  [ ] Provide: Account #: [IM Account #]
+  [ ] Request: Immediate shipment of backup media
+  [ ] Expected delivery: 2 hours from call
+  [ ] Restore time: +4 hours = 6h total RTO
+  [ ] Director authorizes cost
+
+IF EXTERNAL NOTIFICATION REQUIRED:
+  [ ] Director + Legal review breach scope
+  [ ] Email customers affected (if personal data exposed)
+  [ ] Notify regulatory authority (GDPR/IATF)
+  [ ] Preserve all communications
+
+IF SYSTEM RESTORE NEEDED:
+  [ ] SRE executes restore procedure from latest backup:
+      RESTORE DATABASE PaverBD FROM DISK = N'[backup path]' WITH RECOVERY
+  [ ] Replay migrations post-backup (if applicable)
+  [ ] Run DBCC CHECKDB FULL to verify integrity
+  [ ] Verify INV: python verify_all_invariants.py
+  [ ] Bring backend online: Start-Service PaverOS-Backend
+
+================================================================================
+
+PHASE 4: POST-INCIDENT (Hour 6+)
+================================================================================
+
+Within 24 hours:
+  [ ] SRE + Director debrief meeting
+  [ ] Document incident timeline in dome_core.incident_log
+  [ ] Capture root cause analysis
+  [ ] Identify lessons learned
+
+Within 48 hours:
+  [ ] If breach: Legal files regulatory disclosures
+  [ ] If IATF impact: Compliance notifies auditor
+  [ ] Update disaster_recovery_master_runbook.md if procedures changed
+
+Within 7 days:
+  [ ] Post-mortem approval meeting
+  [ ] ADR update (if architectural change needed)
+  [ ] Schedule next DR drill if procedures modified
+
+================================================================================
+
+CRITICAL CONTACTS (Fill in from password manager / shared calendar)
+================================================================================
+
+SRE ON-CALL:
+  Lead:       +34 [SRE Lead Phone]           [sre-lead@paver.es]
+  Backup:     +34 [Backup SRE Phone]         [backup-sre@paver.es]
+
+DIRECTOR:
+  Mobile:     +34 [Director Mobile]          xfontcuberta@paver.es
+
+EXTERNAL ESCALATION:
+  Iron Mountain Hotline:  +34 [IM Phone]    Account: [IM Account #]
+  FBI Field Office:       +34 [FBI Phone]    https://ic3.gov/ (submit online)
+  Insurance Claims:       +34 [Ins Phone]    Policy: [Policy #]
+  General Counsel:        +34 [GC Phone]     [gc@paver.es]
+
+DATABASE RECOVERY:
+  Latest backup path: F:\PaverOS\GrupoPaver\core\database\backups\
+  Recovery script: F:\PaverOS\GrupoPaver\scripts\RECOVERY_SCRIPT.ps1
+  Verification: python F:\PaverOS\GrupoPaver\core\backend\scripts\invariants\verify_all_invariants.py
+
+================================================================================
+
+CRITICAL REMINDERS
+================================================================================
+
+✓ NEVER assume the network is safe — unplug on ransomware/breach
+✓ ALWAYS preserve evidence — don't delete logs or system files
+✓ ALWAYS notify Director for P1 incidents — authorization required
+✓ ALWAYS call FBI within 24h of ransomware confirmation
+✓ ALWAYS test backup restore before declaring "resolved"
+✓ NEVER pay ransom without FBI + Legal approval
+✓ NEVER reboot systems until incident categorized + forensics approved
+
+================================================================================
+
+Printed by: ________________________    Date: ____________
+
+Runbook Version: 2.0 (2026-06-16)
+For full procedures see: F:\PaverOS\GrupoPaver\docs\runbooks\disaster_recovery_master_runbook.md
+
+CONFIDENTIAL – SRE & DIRECTOR ONLY
+================================================================================
