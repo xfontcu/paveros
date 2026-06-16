@@ -1,0 +1,56 @@
+{
+  "execution_timestamp": "2026-06-16T12:34:22.994150",
+  "total_dashboards": 8,
+  "dashboards_created": 8,
+  "json_directory": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards",
+  "results": [
+    {
+      "dashboard": "Dashboard_1_System_Health",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_1_System_Health.json",
+      "title": "System Health - Windows & SQL Server"
+    },
+    {
+      "dashboard": "Dashboard_2_SQL_Performance",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_2_SQL_Performance.json",
+      "title": "SQL Server Performance"
+    },
+    {
+      "dashboard": "Dashboard_3_Backend_Health",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_3_Backend_Health.json",
+      "title": "PaverOS Backend Health"
+    },
+    {
+      "dashboard": "Dashboard_4_Backup_DR",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_4_Backup_DR.json",
+      "title": "Backup & Disaster Recovery"
+    },
+    {
+      "dashboard": "Dashboard_5_Alert_Activity",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_5_Alert_Activity.json",
+      "title": "Alert Activity"
+    },
+    {
+      "dashboard": "Dashboard_6_Storage_Retention",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_6_Storage_Retention.json",
+      "title": "Storage & Retention"
+    },
+    {
+      "dashboard": "Dashboard_7_Security_Audit",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_7_Security_Audit.json",
+      "title": "Security & Audit"
+    },
+    {
+      "dashboard": "Dashboard_8_SRE_Status",
+      "status": "CREATED",
+      "json_file": "F:\\PaverOS\\GrupoPaver\\core\\infrastructure\\observability\\grafana-provisioning\\dashboards\\Dashboard_8_SRE_Status.json",
+      "title": "SRE Status & Drills"
+    }
+  ]
+}

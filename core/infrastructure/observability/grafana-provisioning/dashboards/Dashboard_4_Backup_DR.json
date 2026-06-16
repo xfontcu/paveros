@@ -1,0 +1,133 @@
+{
+  "dashboard": {
+    "title": "Backup & Disaster Recovery",
+    "description": "Backup status, RTO/RPO metrics, and DR drill results",
+    "tags": [
+      "backup",
+      "disaster-recovery",
+      "compliance"
+    ],
+    "timezone": "UTC",
+    "refresh": "1m",
+    "time": {
+      "from": "now-30d",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Last Backup Timestamp",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "backup_last_timestamp",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Backup Size (GB)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "backup_size_bytes / 1024 / 1024 / 1024",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Backup Duration (min)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "backup_duration_seconds / 60",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "RPO (minutes since last backup)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "(time() - backup_last_timestamp) / 60",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Full vs Incremental Backups",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "backup_full_count",
+            "refId": "A",
+            "legendFormat": "Full Backups"
+          },
+          {
+            "expr": "backup_incremental_count",
+            "refId": "B",
+            "legendFormat": "Incremental Backups"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "DR Drill RTO Achieved",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "dr_drill_rto_achieved_seconds",
+            "refId": "A",
+            "legendFormat": "RTO Achieved"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "s"
+          }
+        ]
+      }
+    ]
+  }
+}

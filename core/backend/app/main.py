@@ -266,6 +266,21 @@ async def startup_handler():
     global startup_done, _worker_tasks
     logger.info("Iniciando PaverBD API...")
 
+    # === SECURITY CHECK: Bloquear DEBUG=true en producción ===
+    # OWASP A01:2021 – Broken Access Control
+    # Stack traces expuestos = information disclosure (CVSS 7.8)
+    logger.info(f"Environment: {settings.ENVIRONMENT}")
+    logger.info(f"Debug mode: {settings.DEBUG}")
+
+    if settings.ENVIRONMENT == "production" and settings.DEBUG:
+        error_msg = (
+            "SECURITY ERROR: DEBUG=true is NOT allowed in production environment. "
+            "Change ENVIRONMENT=development or set DEBUG=false in .env. "
+            "Stack traces must NOT be exposed in production."
+        )
+        logger.critical(error_msg)
+        raise RuntimeError(error_msg)
+
     # ✅ Inicializar pool de conexiones BD en thread separado (no bloquea event loop)
     try:
         await asyncio.to_thread(db.ensure_pool_initialized)

@@ -46,6 +46,9 @@ docs/*
 # Excepción: docs de seguridad (specs RLS rescatadas, remediación) → tracking
 !docs/security/
 !docs/security/**
+# Excepción: SRE runbooks (IATF 16949 compliance, version control required) → tracking obligatorio
+!docs/runbooks/
+!docs/runbooks/**
 # Excepción si quieres tracking selectivo de otros sub-paths:
 # !docs/README.md
 

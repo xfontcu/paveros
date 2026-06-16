@@ -1,0 +1,413 @@
+version: '3.8'
+
+# PaverOS Production Docker Compose Configuration
+# Orchestrates: Nginx LB (HA), 3x Backend, 2x Frontend, SQL Server, Prometheus, Grafana
+# Status: Production-ready with health checks and resource limits
+
+services:
+  # ─────────────────────────────────────────────────────────────
+  # NGINX Load Balancer (Primary + Secondary for HA)
+  # ─────────────────────────────────────────────────────────────
+
+  lb-primary:
+    image: nginx:alpine
+    container_name: paverios-lb-primary
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/ssl:ro
+      - ./logs/nginx:/var/log/nginx
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+      - frontend1
+      - frontend2
+    networks:
+      - paverios
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  # ─────────────────────────────────────────────────────────────
+  # BACKEND REPLICAS (FastAPI)
+  # ─────────────────────────────────────────────────────────────
+
+  backend1:
+    build:
+      context: ./core/backend
+      dockerfile: Dockerfile
+    container_name: paverios-backend-1
+    restart: unless-stopped
+    environment:
+      - DB_SERVER=PAVER-TEC-6
+      - DB_NAME=PaverBD
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD:?Error: DB_PASSWORD not set in .env}
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+      - WORKER_ENABLED=true
+      - WORKER_ID=1
+      - LOG_LEVEL=INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - paverios
+    expose:
+      - "8012"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  backend2:
+    build:
+      context: ./core/backend
+      dockerfile: Dockerfile
+    container_name: paverios-backend-2
+    restart: unless-stopped
+    environment:
+      - DB_SERVER=PAVER-TEC-6
+      - DB_NAME=PaverBD
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD:?Error: DB_PASSWORD not set in .env}
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+      - WORKER_ENABLED=false
+      - WORKER_ID=2
+      - LOG_LEVEL=INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - paverios
+    expose:
+      - "8012"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  backend3:
+    build:
+      context: ./core/backend
+      dockerfile: Dockerfile
+    container_name: paverios-backend-3
+    restart: unless-stopped
+    environment:
+      - DB_SERVER=PAVER-TEC-6
+      - DB_NAME=PaverBD
+      - DB_USER=sa
+      - DB_PASSWORD=${DB_PASSWORD:?Error: DB_PASSWORD not set in .env}
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+      - WORKER_ENABLED=false
+      - WORKER_ID=3
+      - LOG_LEVEL=INFO
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - paverios
+    expose:
+      - "8012"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8012/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+  # ─────────────────────────────────────────────────────────────
+  # FRONTEND REPLICAS (React + Nginx)
+  # ─────────────────────────────────────────────────────────────
+
+  frontend1:
+    build:
+      context: ./core/frontend
+      dockerfile: Dockerfile
+    container_name: paverios-frontend-1
+    restart: unless-stopped
+    networks:
+      - paverios
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  frontend2:
+    build:
+      context: ./core/frontend
+      dockerfile: Dockerfile
+    container_name: paverios-frontend-2
+    restart: unless-stopped
+    networks:
+      - paverios
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  # ─────────────────────────────────────────────────────────────
+  # DATABASE (SQL Server 2022)
+  # NOTE: In production, this can be replaced with external instance
+  # Update DB_SERVER env var in backend services to point to on-prem Windows server
+  # ─────────────────────────────────────────────────────────────
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: paverios-db
+    restart: unless-stopped
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${DB_PASSWORD:?Error: DB_PASSWORD not set in .env}
+      - MSSQL_AGENT_ENABLED=true
+      - MSSQL_PID=Standard
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+      - ./sql-init:/var/opt/mssql/init:ro
+    networks:
+      - paverios
+    healthcheck:
+      test: ["/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${DB_PASSWORD}", "-Q", "SELECT 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+
+  # ─────────────────────────────────────────────────────────────
+  # MONITORING: Prometheus
+  # ─────────────────────────────────────────────────────────────
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: paverios-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    networks:
+      - paverios
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # ─────────────────────────────────────────────────────────────
+  # MONITORING: Grafana
+  # ─────────────────────────────────────────────────────────────
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: paverios-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-AdminPassword123!}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./config/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - paverios
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+
+  # ─────────────────────────────────────────────────────────────
+  # NODE EXPORTER (System metrics for Prometheus)
+  # ─────────────────────────────────────────────────────────────
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: paverios-node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - paverios
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+
+networks:
+  paverios:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  sqlserver-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local

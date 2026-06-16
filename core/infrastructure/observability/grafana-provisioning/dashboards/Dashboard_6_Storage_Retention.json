@@ -1,0 +1,125 @@
+{
+  "dashboard": {
+    "title": "Storage & Retention",
+    "description": "Data storage usage and retention metrics",
+    "tags": [
+      "storage",
+      "retention",
+      "compliance"
+    ],
+    "timezone": "UTC",
+    "refresh": "5m",
+    "time": {
+      "from": "now-30d",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "SQL Data Files Size (GB)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "mssql_data_files_size_bytes / 1024 / 1024 / 1024",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "SQL Log Files Size (GB)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "mssql_log_files_size_bytes / 1024 / 1024 / 1024",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Prometheus DB Size (MB)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "prometheus_tsdb_symbol_table_size_bytes / 1024 / 1024",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Disk Capacity %",
+        "type": "gauge",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "(wmi_logical_disk_size_bytes - wmi_logical_disk_free_bytes) / wmi_logical_disk_size_bytes * 100",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "max": 100
+        }
+      },
+      {
+        "id": 5,
+        "title": "Data Growth Trend (30d)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "mssql_data_files_size_bytes / 1024 / 1024 / 1024",
+            "refId": "A",
+            "legendFormat": "Data Size"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Retention Days (Target: 15d)",
+        "type": "stat",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "prometheus_tsdb_retention_limit_bytes",
+            "refId": "A"
+          }
+        ]
+      }
+    ]
+  }
+}

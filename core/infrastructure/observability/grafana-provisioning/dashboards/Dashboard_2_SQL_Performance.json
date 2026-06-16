@@ -1,0 +1,102 @@
+{
+  "dashboard": {
+    "title": "SQL Server Performance",
+    "description": "Detailed SQL Server performance metrics",
+    "tags": [
+      "sql-server",
+      "performance"
+    ],
+    "timezone": "UTC",
+    "refresh": "30s",
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Checkpoint Frequency",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "rate(mssql_checkpoint_pages_total[5m])",
+            "refId": "A",
+            "legendFormat": "Checkpoint Pages/sec"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Page Reads/Writes",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "rate(mssql_page_reads_total[1m])",
+            "refId": "A",
+            "legendFormat": "Page Reads/sec"
+          },
+          {
+            "expr": "rate(mssql_page_writes_total[1m])",
+            "refId": "B",
+            "legendFormat": "Page Writes/sec"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Batch Requests/sec",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 8
+        },
+        "targets": [
+          {
+            "expr": "rate(mssql_batch_requests_total[1m])",
+            "refId": "A",
+            "legendFormat": "Batch Requests/sec"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "SQL Memory %",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 8
+        },
+        "targets": [
+          {
+            "expr": "(mssql_memory_usage / mssql_memory_max) * 100",
+            "refId": "A",
+            "legendFormat": "Memory %"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "percent",
+            "min": 0,
+            "max": 100
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -4,14 +4,22 @@ mensajes sanitizados al operador. NUNCA expone errores raw de BD al cliente.
 
 Cada error genera un support_code basado en timestamp para que IT pueda
 correlacionar el log completo con la incidencia reportada por planta.
+
+SECURITY FIX (2026-06-16):
+- Stack traces NUNCA se retornan al cliente en producción (settings.DEBUG=false)
+- Solo se exponen mensajes amigables + request_id para server-side debugging
+- El error completo se loguea en el servidor siempre
 """
 import time
 import logging
 import traceback
+import uuid
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
+
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -90,10 +98,17 @@ def _friendly_message_for_sql(error_number, raw_message):
 class ErrorHandlerMiddleware(BaseHTTPMiddleware):
     """Middleware externo que captura excepciones y devuelve respuestas JSON sanitizadas.
 
+    SECURITY FIX (2026-06-16):
+    - En PRODUCCI\u00d3N (settings.DEBUG=false): retorna respuestas gen\u00e9ricas sin stack traces
+    - En DESARROLLO (settings.DEBUG=true): retorna stack traces para debugging local
+    - El error completo SIEMPRE se loguea en el servidor (para IT/SRE)
+    - Cada respuesta contiene request_id para correlacionar con logs server-side
+
+    Comportamiento:
     - Loguea el error completo server-side (con traceback).
-    - Devuelve al cliente solo el mensaje amigable + support_code.
-    - Para errores SQL conocidos, mapea a mensaje en espa\u00f1ol.
-    - Para errores desconocidos, devuelve mensaje gen\u00e9rico.
+    - Para SQL Server: mapea a mensaje amigable en espa\u00f1ol.
+    - Para errores desconocidos: retorna mensaje gen\u00e9rico.
+    - request_id permite al cliente proporcionar un identificador \u00fanico para soporte.
     """
 
     async def dispatch(self, request: Request, call_next):
@@ -101,6 +116,7 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         except Exception as exc:
             support_code = _generate_support_code()
+            request_id = str(uuid.uuid4())
             status_code = 500
 
             # Intentar detectar error de pyodbc / SQL Server
@@ -121,9 +137,10 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
             if not friendly:
                 friendly = "Error interno del servidor. Contacte con soporte t\u00e9cnico."
 
-            # Log completo server-side (SIEMPRE)
+            # Log completo server-side (SIEMPRE con traceback e informaci\u00f3n t\u00e9cnica)
             logger.error(
-                "ERROR NO CONTROLADO [%s] %s %s | sql_error=%s | %s\n%s",
+                "ERROR NO CONTROLADO [request_id=%s] [support_code=%s] %s %s | sql_error=%s | %s\n%s",
+                request_id,
                 support_code,
                 request.method,
                 request.url.path,
@@ -132,10 +149,20 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                 traceback.format_exc(),
             )
 
+            # Respuesta al cliente: NUNCA exponer stack traces en producci\u00f3n
+            response_content = {
+                "detail": friendly,
+                "support_code": support_code,
+                "request_id": request_id,  # Para cliente pueda reportar a soporte
+            }
+
+            # SOLO en desarrollo: incluir traceback para debugging local
+            if settings.DEBUG:
+                response_content["traceback"] = traceback.format_exc()
+                response_content["error_type"] = exc_type
+                response_content["message"] = str(exc)
+
             return JSONResponse(
                 status_code=status_code,
-                content={
-                    "detail": friendly,
-                    "support_code": support_code,
-                },
+                content=response_content,
             )

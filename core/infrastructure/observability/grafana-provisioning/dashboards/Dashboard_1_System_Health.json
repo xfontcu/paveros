@@ -1,0 +1,174 @@
+{
+  "dashboard": {
+    "title": "System Health - Windows & SQL Server",
+    "description": "Real-time monitoring of Windows OS and SQL Server metrics",
+    "tags": [
+      "system",
+      "windows",
+      "sql-server"
+    ],
+    "timezone": "UTC",
+    "refresh": "30s",
+    "time": {
+      "from": "now-6h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "CPU Usage %",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "100 - (avg by (instance) (rate(wmi_processor_idle_seconds_total[5m])) * 100)",
+            "refId": "A",
+            "legendFormat": "CPU {{ instance }}"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "percent",
+            "min": 0,
+            "max": 100
+          },
+          {
+            "format": "short"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Memory Used (GB)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "(wmi_memory_physical_memory_bytes - wmi_memory_available_bytes) / 1024 / 1024 / 1024",
+            "refId": "A",
+            "legendFormat": "Memory Used"
+          },
+          {
+            "expr": "wmi_memory_physical_memory_bytes / 1024 / 1024 / 1024",
+            "refId": "B",
+            "legendFormat": "Total Memory"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "short"
+          },
+          {
+            "format": "short"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Disk Free (GB)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "wmi_logical_disk_free_bytes / 1024 / 1024 / 1024",
+            "refId": "A",
+            "legendFormat": "Free {{ volume }}"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "short"
+          },
+          {
+            "format": "short"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "SQL Server Status",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "mssql_server_up",
+            "refId": "A"
+          }
+        ],
+        "colorMode": "value",
+        "graphMode": "none",
+        "thresholds": {
+          "steps": [
+            {
+              "color": "red",
+              "value": null
+            },
+            {
+              "color": "yellow",
+              "value": 0
+            },
+            {
+              "color": "green",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "title": "SQL Connections",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 3,
+          "x": 21,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "mssql_connections",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "SQL Queries/sec",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 18,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "rate(mssql_queries_total[1m])",
+            "refId": "A",
+            "legendFormat": "Queries/sec"
+          }
+        ]
+      }
+    ]
+  }
+}

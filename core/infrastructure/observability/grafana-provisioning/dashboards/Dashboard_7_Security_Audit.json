@@ -1,0 +1,141 @@
+{
+  "dashboard": {
+    "title": "Security & Audit",
+    "description": "Failed logins, audit logs, RLS violations, and compliance tracking",
+    "tags": [
+      "security",
+      "audit",
+      "compliance",
+      "iatf"
+    ],
+    "timezone": "UTC",
+    "refresh": "5m",
+    "time": {
+      "from": "now-7d",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Failed Login Attempts (24h)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "increase(security_failed_login_attempts[24h])",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Audit Log Entries (24h)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "increase(security_audit_log_entries[24h])",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "RLS Policy Violations",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "increase(security_rls_violations[24h])",
+            "refId": "A"
+          }
+        ],
+        "colorMode": "value",
+        "thresholds": {
+          "steps": [
+            {
+              "color": "green",
+              "value": null
+            },
+            {
+              "color": "yellow",
+              "value": 1
+            },
+            {
+              "color": "red",
+              "value": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "title": "Last Compliance Audit",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "security_last_compliance_audit_timestamp",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Failed Login Timeline (7d)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "increase(security_failed_login_attempts[1h])",
+            "refId": "A",
+            "legendFormat": "Attempts/hour"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Credential Rotation History",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "increase(security_credential_rotations[1d])",
+            "refId": "A",
+            "legendFormat": "Rotations/day"
+          }
+        ]
+      }
+    ]
+  }
+}

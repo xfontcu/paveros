@@ -3,7 +3,7 @@ Securización: bcrypt para hash de passwords, JWT_SECRET desde .env."""
 import os
 import re
 import logging
-from fastapi import APIRouter, HTTPException, status, Depends, Request, Response
+from fastapi import APIRouter, HTTPException, status, Depends, Request, Response, Header
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 import bcrypt
@@ -28,7 +28,6 @@ _PASSWORD_RE = re.compile(
 )
 
 
-@unified_error_handler
 def _validate_password_strength(password: str) -> dict:
     """Valida fortaleza de password usando zxcvbn (si disponible) + regex.
     Retorna: {"valid": bool, "message": str, "entropy_score": int (0-4)}"""
@@ -66,13 +65,11 @@ def _validate_password_strength(password: str) -> dict:
 logger = logging.getLogger(__name__)
 
 
-@unified_error_handler
 def _hash_password(password: str) -> str:
     """Hash password con bcrypt. Retorna string para guardar en BD."""
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
 
 
-@unified_error_handler
 def _verify_password(password: str, hashed: str) -> bool:
     """Verifica password contra hash bcrypt."""
     return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("utf-8"))
@@ -101,7 +98,6 @@ class TokenResponse(BaseModel):
     user: dict
 
 
-@unified_error_handler
 def _load_department_chain(db: Database, staff_id: str) -> dict:
     """Carga la cadena departamento -> Nexus Box -> Cupula Scope del staff.
 
@@ -141,7 +137,6 @@ def _load_department_chain(db: Database, staff_id: str) -> dict:
     }
 
 
-@unified_error_handler
 def _load_role_and_permissions(db: Database, staff_id: str, company_id: int, department_id: str = None) -> dict:
     """Carga rol activo y permisos del staff desde dome_iam.
 
@@ -217,7 +212,6 @@ def _get_client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
-@unified_error_handler
 def _log_login_attempt(db: Database, email: str, ip: str, success: bool, staff_id: str = None):
     """Registra intento de login en dome_iam.login_attempts para deteccion de brute force."""
     try:
@@ -232,7 +226,6 @@ def _log_login_attempt(db: Database, email: str, ip: str, success: bool, staff_i
         _log_exception_safely("Record login attempt", e)
 
 
-@unified_error_handler
 def _check_brute_force(db: Database, email: str, ip: str) -> bool:
     """Verifica si hay demasiados intentos fallidos recientes (ultimos 15 min).
     Returns True si debe bloquearse.
@@ -440,15 +433,57 @@ def get_system_mode(db: Database = Depends(get_db)):
 
 
 @router.post("/demo-login")
-@limiter.limit("60/minute")
+@limiter.limit("3/minute")
 @unified_error_handler
-def demo_login(request: Request, response: Response, db: Database = Depends(get_db)):
-    """Acceso ESCAPARATE (modo IMPLEMENTACION): entra cualquiera, desde cualquier
-    equipo, SIN contrasena, en SOLO LECTURA (token readonly=True). Ve las mismas
-    pantallas con datos inventados (demo). NO puede modificar nada (guard readonly
-    en main.py bloquea POST/PUT/PATCH/DELETE para sesiones readonly). Solo si
-    state_mode=IMPLEMENTACION. El dev-login (Director admin) sigue localhost-only.
+def demo_login(
+    request: Request,
+    response: Response,
+    db: Database = Depends(get_db),
+    x_api_key: str = Header(None)
+):
+    """Acceso ESCAPARATE (modo IMPLEMENTACION) CON PROTECCIONES DE SEGURIDAD:
+    - Rate limit: 3 requests/minute (previene brute force)
+    - API key requerida (X-API-Key header)
+    - IP whitelist: localhost + backend + frontend solo
+
+    Entra con credenciales validas, en SOLO LECTURA (token readonly=True).
+    Ve las mismas pantallas con datos inventados (demo). NO puede modificar nada
+    (guard readonly en main.py bloquea POST/PUT/PATCH/DELETE para sesiones readonly).
+    Solo si state_mode=IMPLEMENTACION. El dev-login (Director admin) sigue localhost-only.
     """
+
+    # PASO 1: Validar API key (obligatorio)
+    client_ip = _get_client_ip(request)
+
+    # Verificar que DEMO_API_KEY esté configurado
+    if not settings.DEMO_API_KEY:
+        logger.critical("DEMO_API_KEY no está configurado en .env - demo-login está deshabilitado")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Demo login is not configured"
+        )
+
+    if not x_api_key or x_api_key != settings.DEMO_API_KEY:
+        logger.warning(f"Unauthorized demo-login attempt: invalid/missing API key from {client_ip}")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid or missing API key for demo-login"
+        )
+
+    # PASO 2: Validar IP whitelist
+    client_ip = _get_client_ip(request)
+    ALLOWED_IPS = ["127.0.0.1", "::1", "192.168.100.96", "192.168.0.43"]  # localhost + backend + frontend
+    if client_ip not in ALLOWED_IPS:
+        logger.warning(f"Unauthorized demo-login attempt: IP {client_ip} not whitelisted")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="IP address not authorized for demo-login"
+        )
+
+    # PASO 3: Log de auditoría
+    logger.info(f"Demo-login authorized: IP {client_ip} (API key validated)")
+
+    # PASO 4: Verificar sistema en modo IMPLEMENTACION
     try:
         mode = db.execute_scalar(
             "SELECT TOP 1 state_mode FROM dome_core.system_state WHERE is_active = 1"

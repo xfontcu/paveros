@@ -1,0 +1,92 @@
+# Prometheus Configuration for PaverOS Monitoring
+# Scrapes metrics from backend, frontend, and system services
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: 'paverios-cluster'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+# Load rules
+rule_files: []
+  # - "alert_rules.yml"
+  # - "recording_rules.yml"
+
+scrape_configs:
+  # ─── Backend API Metrics (Prometheus endpoint) ───
+  - job_name: 'backend'
+    static_configs:
+      - targets:
+          - 'backend1:8012'
+          - 'backend2:8012'
+          - 'backend3:8012'
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+    scrape_timeout: 10s
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+      - source_labels: [__scheme__]
+        target_label: scheme
+
+  # ─── Frontend Metrics (via nginx) ───
+  - job_name: 'frontend'
+    static_configs:
+      - targets:
+          - 'frontend1:80'
+          - 'frontend2:80'
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # ─── Load Balancer (Nginx) ───
+  - job_name: 'nginx-lb'
+    static_configs:
+      - targets: ['lb-primary:80']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # ─── Database (SQL Server via exporter - future) ───
+  - job_name: 'sqlserver'
+    static_configs:
+      - targets: ['PAVER-TEC-6:1433']
+    scrape_interval: 60s
+    scrape_timeout: 10s
+
+  # ─── Node Exporter (System metrics) ───
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: '([^:]+)(?::\d+)?'
+        target_label: instance
+        replacement: '${1}'
+
+  # ─── Prometheus Self-Monitoring ───
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 15s
+
+  # ─── Docker Metrics (via cAdvisor - future) ───
+  - job_name: 'docker'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 30s
+    metrics_path: '/metrics'
+
+# Alert rules configuration (to be defined)
+# Alert rules should include:
+# - Backend API latency (p99 > 500ms)
+# - Backend error rate (5xx > 1%)
+# - Database connection pool exhaustion
+# - Container memory usage (> 80%)
+# - Container CPU usage (> 70%)
+# - Load balancer health (unhealthy replicas)
+# - SSL certificate expiry (< 30 days)

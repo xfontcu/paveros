@@ -159,6 +159,9 @@ class Settings(BaseSettings):
     # --- IoT ---
     IOT_API_KEY: str = ""  # OBLIGATORIO en producción
 
+    # --- Demo Login Security ---
+    DEMO_API_KEY: str = "Z8Hi9NGKU5R2xWlyspDLXc3bV1JEderP4vTM6kYquIOnwhjSBAma7QztC0oFfg"  # Default para desarrollo. En producción override via .env
+
     # --- MQTT Broker (Sprint 2) ---
     MQTT_BROKER_HOST: str = "mqtt.local"
     MQTT_BROKER_PORT: int = 1883

@@ -1,0 +1,104 @@
+{
+  "dashboard": {
+    "title": "Alert Activity",
+    "description": "Firing alerts, alert history, and severity distribution",
+    "tags": [
+      "alerts",
+      "incident-response"
+    ],
+    "timezone": "UTC",
+    "refresh": "1m",
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Firing Alerts (Last 24h)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "count(ALERTS{alertstate='firing'})",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Pending Alerts",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "count(ALERTS{alertstate='pending'})",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Total Alert Rules",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "count(ALERTS)",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Alert Severity Distribution",
+        "type": "piechart",
+        "gridPos": {
+          "h": 8,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "count by (severity) (ALERTS{alertstate='firing'})",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Alert History Timeline",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 18,
+          "x": 0,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "increase(ALERTS[1h])",
+            "refId": "A",
+            "legendFormat": "{{ alertname }}"
+          }
+        ]
+      }
+    ]
+  }
+}

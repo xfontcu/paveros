@@ -1,0 +1,129 @@
+{
+  "dashboard": {
+    "title": "SRE Status & Drills",
+    "description": "Disaster recovery drills, restore tests, runbooks, and incident response metrics",
+    "tags": [
+      "sre",
+      "drills",
+      "incident-response",
+      "iatf"
+    ],
+    "timezone": "UTC",
+    "refresh": "5m",
+    "time": {
+      "from": "now-90d",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Last Restore Test Date",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 0,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "sre_last_restore_test_timestamp",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Runbook Version",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 6,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "sre_runbook_version",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "On-Call Status",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 12,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "sre_oncall_status",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Mean Time To Recovery (p95)",
+        "type": "stat",
+        "gridPos": {
+          "h": 4,
+          "w": 6,
+          "x": 18,
+          "y": 0
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sre_incident_response_time_seconds)",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "DR Drill History (RTO Achieved)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "sre_dr_drill_rto_achieved_seconds",
+            "refId": "A",
+            "legendFormat": "RTO {{ drill_id }}"
+          }
+        ],
+        "yaxes": [
+          {
+            "format": "s"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Incident Response Timeline (90d)",
+        "type": "graph",
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 4
+        },
+        "targets": [
+          {
+            "expr": "increase(sre_incidents_total[1d])",
+            "refId": "A",
+            "legendFormat": "Incidents/day"
+          }
+        ]
+      }
+    ]
+  }
+}
