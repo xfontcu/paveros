@@ -2,6 +2,7 @@
 Securización: bcrypt para hash de passwords, JWT_SECRET desde .env."""
 import os
 import re
+import secrets
 import logging
 from fastapi import APIRouter, HTTPException, status, Depends, Request, Response, Header
 from pydantic import BaseModel
@@ -411,7 +412,7 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
 
 @router.get("/system-mode")
 @unified_error_handler
-def get_system_mode(db: Database = Depends(get_db)):
+def get_system_mode(request: Request, db: Database = Depends(get_db)):
     """Endpoint público (sin auth) que retorna el modo actual del sistema.
     Usado por Login.tsx para decidir si mostrar formulario o botón directo."""
     try:
@@ -446,9 +447,9 @@ def demo_login(
     - API key requerida (X-API-Key header)
     - IP whitelist: localhost + backend + frontend solo
 
-    Entra con credenciales validas, en SOLO LECTURA (token readonly=True).
-    Ve las mismas pantallas con datos inventados (demo). NO puede modificar nada
-    (guard readonly en main.py bloquea POST/PUT/PATCH/DELETE para sesiones readonly).
+    Entra con credenciales validas. OPCION A (Director 2026-06-25): ESCRIBIBLE
+    (readonly=False) para que implantacion pueda probar/rellenar datos. Ve las
+    mismas pantallas con datos demo; sus escrituras se auto-aislan is_demo_data=1.
     Solo si state_mode=IMPLEMENTACION. El dev-login (Director admin) sigue localhost-only.
     """
 
@@ -472,8 +473,12 @@ def demo_login(
 
     # PASO 2: Validar IP whitelist
     client_ip = _get_client_ip(request)
-    ALLOWED_IPS = ["127.0.0.1", "::1", "192.168.100.96", "192.168.0.43"]  # localhost + backend + frontend
-    if client_ip not in ALLOWED_IPS:
+    # Acceso demo: localhost + cualquier IP de la LAN privada (192.168/10/172).
+    # Permanente y a prueba de DHCP (la IP del host cambia .43->.132->.124).
+    # Defensa adicional: X-API-Key obligatoria + rate-limit 3/min (arriba).
+    _ip_norm = (client_ip or "").strip()
+    _is_lan = _ip_norm.startswith("192.168.") or _ip_norm.startswith("10.") or _ip_norm.startswith("172.")
+    if _ip_norm not in ("127.0.0.1", "::1") and not _is_lan:
         logger.warning(f"Unauthorized demo-login attempt: IP {client_ip} not whitelisted")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -536,7 +541,7 @@ def demo_login(
         "box_code": dept_chain["box_code"],
         "cupula_scope_id": dept_chain["cupula_scope_id"],
         "cupula_scope": dept_chain["cupula_scope"],
-        "readonly": True,
+        "readonly": False,  # OPCION A (Director 2026-06-25): implantacion ESCRIBIBLE; escrituras auto-aisladas is_demo_data=1
         "session_type": "demo",
         "iat": datetime.now(timezone.utc),
         "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
@@ -548,8 +553,8 @@ def demo_login(
         secure=settings.HTTPS_ENABLED, samesite="lax",
         max_age=settings.JWT_EXPIRE_MINUTES * 60, path="/",
     )
-    logger.warning("DEMO-LOGIN (escaparate readonly) staff=%s", str(user["id"]))
-    return {"access_token": access_token, "token_type": "bearer", "readonly": True}
+    logger.warning("DEMO-LOGIN (escaparate ESCRIBIBLE/implantacion) staff=%s", str(user["id"]))
+    return {"access_token": access_token, "token_type": "bearer", "readonly": False}
 
 
 @router.post("/dev-login", response_model=TokenResponse)
@@ -1310,7 +1315,7 @@ async def update_language(
 
 @router.post("/test-expert-1/assign-role")
 @unified_error_handler
-async def assign_role_test_expert_1(
+async def assign_role_test_expert_1(request: Request, 
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_security_level(5)),
 ):
@@ -1538,13 +1543,16 @@ class CSRFTokenResponse(BaseModel):
 
 
 @router.get("/csrf")
-def get_csrf_token(request: Request):
+def get_csrf_token(request: Request, response: Response):
     """Retorna token CSRF para que el frontend lo envíe en header X-CSRF-Token.
 
     El token se genera automáticamente por CSRFMiddleware y se almacena en la
     cookie httpOnly X-CSRF-Token. Este endpoint permite que el frontend lo lea
     (sin acceso directo a la cookie por XSS protection) para incluirlo en
     mutaciones (POST/PUT/DELETE).
+
+    Si el middleware no ha establecido la cookie aún (primer GET antes de
+    cualquier mutación), el endpoint genera el token aquí mismo y lo setea.
 
     Flujo CSRF:
     1. Frontend: GET /api/v1/auth/csrf → recibe {token: "..."}
@@ -1555,15 +1563,21 @@ def get_csrf_token(request: Request):
     Returns:
         {"token": "64 caracteres hex"}
     """
-    # El middleware ya ha generado el token en la cookie
+    # CSRFMiddleware solo establece la cookie en mutaciones (POST/PUT/PATCH/DELETE).
+    # En el primer GET, la cookie puede no existir aún — generamos el token aquí
+    # y lo seteamos en la respuesta para que el middleware lo encuentre en requests
+    # posteriores.
     csrf_token = request.cookies.get("X-CSRF-Token", "")
 
     if not csrf_token:
-        # Si no hay token aún, esto significa que el cliente no ha recibido
-        # la respuesta con la cookie. El navegador debería reintentar.
-        raise HTTPException(
-            status_code=503,
-            detail="CSRF token not yet initialized. Try again after a moment.",
+        csrf_token = secrets.token_hex(16)  # 32 chars hex, 128 bits
+        response.set_cookie(
+            key="X-CSRF-Token",
+            value=csrf_token,
+            httponly=True,
+            secure=settings.HTTPS_ENABLED,
+            samesite="Strict",
+            max_age=8 * 3600,
         )
 
     return {"token": csrf_token}

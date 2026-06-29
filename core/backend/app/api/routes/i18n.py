@@ -101,7 +101,7 @@ def upsert_override(
     Requiere L5+. Trigger audit persiste el cambio en nexus.change_log.
     """
     try:
-        user_id = current_user.get("id") or current_user.get("user_id")
+        user_id = current_user.get("staff_id") or current_user.get("user_id")
         company_param = str(payload.company_id) if payload.company_id else None
 
         # Upsert: buscar existente por clave compuesta

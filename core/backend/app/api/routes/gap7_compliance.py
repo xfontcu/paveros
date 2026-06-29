@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
+from app.api.dependencies import require_security_level  # authz override endpoints sensibles (2026-06-24)
 from app.schemas.gap7_schemas import (
     AuditTrailRequest,
     AuditTrailResponse,
@@ -60,7 +61,7 @@ async def get_audit_trail(
     try:
         service = Gap7AuditService(db_session)
         return await service.get_audit_trail(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
     except Exception as e:
@@ -79,6 +80,7 @@ async def get_audit_trail(
 )
 async def verify_hash_chain(
     request: HashChainVerificationRequest,
+    _authz: dict = Depends(require_security_level(4)),  # integridad forense: L4+ (#18 legal)
     current_user = Depends(get_current_user),
     db_session = Depends(get_db_session)
 ):
@@ -98,7 +100,7 @@ async def verify_hash_chain(
     try:
         service = Gap7AuditService(db_session)
         return await service.verify_hash_chain(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
     except Exception as e:
@@ -136,8 +138,8 @@ async def generate_compliance_report(
     try:
         service = Gap7AuditService(db_session)
         return await service.generate_compliance_report(
-            company_id=current_user.company_id,
-            user_id=current_user.user_id,
+            company_id=current_user["company_id"],
+            user_id=current_user["staff_id"],
             request=request
         )
     except Exception as e:
@@ -174,7 +176,7 @@ async def get_compliance_reports(
     try:
         service = Gap7AuditService(db_session)
         return await service.get_compliance_reports(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             limit=limit
         )
     except Exception as e:
@@ -193,6 +195,7 @@ async def get_compliance_reports(
 )
 async def handle_gdpr_request(
     request: GDPRDataSubjectRequestRequest,
+    _authz: dict = Depends(require_security_level(4)),  # GDPR erasure/rectif: L4+ (#18 legal, RGPD Art.17)
     current_user = Depends(get_current_user),
     db_session = Depends(get_db_session)
 ):
@@ -212,8 +215,8 @@ async def handle_gdpr_request(
     try:
         service = Gap7AuditService(db_session)
         return await service.handle_gdpr_data_subject_request(
-            company_id=current_user.company_id,
-            user_id=current_user.user_id,
+            company_id=current_user["company_id"],
+            user_id=current_user["staff_id"],
             request=request
         )
     except Exception as e:
@@ -253,7 +256,7 @@ async def get_compliance_stats(
     try:
         service = Gap7AuditService(db_session)
         return await service.get_audit_compliance_stats(
-            company_id=current_user.company_id
+            company_id=current_user["company_id"]
         )
     except Exception as e:
         logger.exception("gap7_compliance: unhandled error")

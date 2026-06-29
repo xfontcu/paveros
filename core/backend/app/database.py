@@ -44,6 +44,7 @@ def set_dome_session_context(
     system_mode: str = "IMPLEMENTACION",
     department_id: Optional[str] = None,
     effective_token_level: str = "DEPT",
+    session_type: Optional[str] = None,
 ) -> None:
     """Establece el contexto DOME para el request actual (llamado desde middleware).
 
@@ -66,6 +67,9 @@ def set_dome_session_context(
         "system_mode": str(system_mode),
         "department_id": str(department_id) if department_id is not None else None,
         "effective_token_level": str(effective_token_level),
+        # Modo de datos por SESION (Director 2026-06-25, #1): 'demo' (demo-login)
+        # -> ve datos demo; cualquier otro (login real) -> ve datos reales.
+        "session_type": session_type,
     })
 
 
@@ -169,10 +173,15 @@ def _apply_session_context(conn: pyodbc.Connection) -> None:
         #
         # Default conservador: si ctx no contiene is_demo_data / system_mode → 'true'
         # (sandbox / debug context — visible todo hasta middleware setea correcto).
+        # NOTA #1 (Director 2026-06-25): el "modo de datos por sesion" (session_type)
+        # quedo REVERTIDO/PENDIENTE: el filtrado demo en RLS solo existe en ~41 de
+        # ~1041 predicados (fn_rls_dept_company_demo / fn_rls_company_and_demo). Las
+        # ~1000 tablas de negocio usan fn_rls_filter_by_company_guid (company-only,
+        # SIN filtro demo) -> un login real seguiria viendo el negocio demo. Lograr
+        # "login real = vacio" requiere migrar esos predicados a demo-aware primero.
+        # (session_type se sigue propagando al contexto, listo para cuando se haga.)
         user_is_demo = ctx.get("user_is_demo_data", True)
         system_mode = ctx.get("system_mode", "IMPLEMENTACION")
-        # 2026-06-07: 'REAL' es el modo de producción del endpoint; 'NORMAL' es legacy.
-        # Ambos = producción → usuarios reales NO ven datos demo (see_demo=false).
         see_demo = "false" if (user_is_demo is False and system_mode in ("NORMAL", "REAL")) else "true"
         cur.execute(
             "EXEC sp_set_session_context @key=N'see_demo_data', @value=?",
@@ -299,6 +308,10 @@ class ConnectionPool:
             self._checkout_times[id(conn)] = {
                 "ts": time.monotonic(),
                 "thread": tname,
+                # Guardar el handle real permite a force_close_zombies() cerrar
+                # de verdad la conexion en SQL Server (cerrar la sesion sleeping),
+                # en lugar de solo decrementar _size y dejarla huerfana (leak).
+                "conn": conn,
             }
 
     def _unregister_checkout(self, conn: pyodbc.Connection) -> None:
@@ -426,24 +439,34 @@ class ConnectionPool:
             for conn_id, meta in list(self._checkout_times.items()):
                 age = now - meta["ts"]
                 if age >= threshold_seconds:
-                    victims.append((conn_id, {**meta, "age_seconds": age}, None))
+                    victims.append(
+                        (conn_id, {**meta, "age_seconds": age}, meta.get("conn"))
+                    )
 
-            # Necesitamos los handles reales. _checkout_times solo guarda IDs.
-            # Hack: marcamos para limpieza y dejamos que checkin (cuando llegue,
-            # tarde o temprano) los descarte. Pero si NUNCA llega checkin (el thread
-            # zombie), tenemos que actuar mas agresivamente: liberar slot del pool
-            # de forma logica decrementando _size, para que checkout() pueda crear
-            # una nueva conexion. Cuando el thread zombie eventualmente termine,
-            # su checkin sera no-op (id ya no esta en _checkout_times).
+            # _checkout_times ahora guarda el handle real de la conexion ("conn").
+            # Quitamos la victima del tracking y decrementamos _size para liberar
+            # el slot logico del pool (checkout() podra crear una conexion nueva).
+            # El cierre fisico (conn.close()) se hace FUERA del lock para no
+            # bloquear el pool si la operacion ODBC tarda.
             for conn_id, meta, _ in victims:
                 self._checkout_times.pop(conn_id, None)
                 self._size = max(0, self._size - 1)
                 self._zombies_killed += 1
 
-        for conn_id, meta, _ in victims:
+        # Cierre fisico fuera del lock: libera de verdad la sesion en SQL Server
+        # (antes solo se decrementaba _size y la conexion quedaba sleeping
+        # huerfana, acumulandose en el servidor — leak observado: 81 sesiones).
+        for conn_id, meta, conn in victims:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+            with self._lock:
+                self._created_times.pop(conn_id, None)
             logger.critical(
                 "PoolWatchdog: zombie connection killed. age=%.1fs thread=%s id=%d. "
-                "Slot liberado en el pool. Total zombies killed: %d",
+                "Conexion cerrada en SQL Server + slot liberado. Total zombies killed: %d",
                 meta["age_seconds"], meta.get("thread", "?"), conn_id,
                 self._zombies_killed,
             )
@@ -607,13 +630,28 @@ class Database:
         Returns:
             Lista de diccionarios con los resultados.
         """
-        t0 = time.monotonic()
+        t_acquire = time.monotonic()
         # SET NOCOUNT ON suprime los mensajes de "rows affected" que pyodbc
         # confunde con resultsets vacíos. Necesario para SQL multi-statement
         # tipo "DECLARE @tmp TABLE...; INSERT...OUTPUT INTO @tmp; SELECT * FROM @tmp"
         # (208 fixes S8.2 + crear troquel + vincular productos). Fix raíz 2026-05-29.
         sql_with_nocount = sql if "SET NOCOUNT ON" in sql.upper()[:120] else "SET NOCOUNT ON; " + sql
         with self.connection() as conn:
+            # Medir SOLO el tiempo de ejecucion SQL, NO el checkout del pool.
+            # Antes t0 se tomaba antes de self.connection(): si el pool estaba
+            # saturado (p.ej. thundering-herd de 29 workers en startup), el
+            # checkout esperaba hasta _POOL_CHECKOUT_TIMEOUT=30s y se atribuia
+            # ese tiempo a la query -> "SLOW QUERY (30.04s): SELECT 1 AS ok"
+            # enganoso (SQL Server ejecuta SELECT 1 en <1ms). t0 ahora marca el
+            # inicio real de la ejecucion; el tiempo de checkout se loguea aparte.
+            t0 = time.monotonic()
+            checkout_s = t0 - t_acquire
+            if checkout_s > _SLOW_QUERY_THRESHOLD:
+                logger.warning(
+                    "SLOW POOL CHECKOUT (%.2fs) antes de ejecutar query "
+                    "(pool saturado/calentando): %s",
+                    checkout_s, sql[:120],
+                )
             conn.timeout = self._query_timeout
             cur = conn.cursor()
             try:

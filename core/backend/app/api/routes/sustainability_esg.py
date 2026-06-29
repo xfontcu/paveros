@@ -65,23 +65,29 @@ class WasteRecordCreate(BaseModel):
 
 class WaterConsumptionCreate(BaseModel):
     source: Optional[str] = None
-    consumption_m3: float
-    reading_date: str
-    area: Optional[str] = None
+    volume_m3: float
+    record_date: str
+    area_name: Optional[str] = None
     cost_eur: Optional[float] = None
     company_id: Optional[Any] = None
 
 
 class SupplierEsgScoreCreate(BaseModel):
-    supplier_id: str
-    evaluation_date: str
+    supplier_id: Optional[str] = None
+    supplier_name: str
+    assessment_year: int
+    assessed_at: str
     environmental_score: Optional[float] = None
     social_score: Optional[float] = None
     governance_score: Optional[float] = None
-    overall_score: Optional[float] = None
-    certifications: Optional[str] = None
+    overall_esg: Optional[float] = None
+    has_iso14001: Optional[bool] = None
+    has_iso50001: Optional[bool] = None
+    has_ecodesign: Optional[bool] = None
+    carbon_disclosure: Optional[bool] = None
+    risk_level: Optional[str] = None
+    assessment_method: Optional[str] = None
     notes: Optional[str] = None
-    company_id: Optional[Any] = None
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -581,10 +587,13 @@ async def waste_summary(user: dict = Depends(get_current_user)):
 @catch_api_errors
 async def list_water(user: dict = Depends(get_current_user)):
     """List water consumption records."""
+    rls_sql, rls_params = rls_company_filter(user)
     rows = db.execute_query(
-        """SELECT TOP 500 *
+        f"""SELECT TOP 500 *
            FROM sustainability.water_consumption
-           ORDER BY reading_date DESC"""
+           WHERE {rls_sql}
+           ORDER BY record_date DESC""",
+        tuple(rls_params) if rls_params else None,
     )
     return {"water": rows, "count": len(rows)}
 
@@ -595,11 +604,11 @@ async def create_water(req: WaterConsumptionCreate, user: dict = Depends(require
     """Create a water consumption record."""
     db.execute_non_query(
         """INSERT INTO sustainability.water_consumption
-               (source, consumption_m3, reading_date, area, cost_eur, company_id)
+               (source, volume_m3, record_date, area_name, cost_eur, company_id)
            VALUES (?, ?, ?, ?, ?, ?)""",
         (
-            req.source, req.consumption_m3, req.reading_date,
-            req.area, req.cost_eur, req.company_id,
+            req.source, req.volume_m3, req.record_date,
+            req.area_name, req.cost_eur, req.company_id,
         ),
     )
     return {"status": "created"}
@@ -617,7 +626,7 @@ async def list_supplier_esg(user: dict = Depends(get_current_user)):
     rows = db.execute_query(
         """SELECT TOP 500 *
            FROM sustainability.supplier_esg_scores
-           ORDER BY evaluation_date DESC"""
+           ORDER BY assessed_at DESC"""
     )
     return {"supplier_esg": rows, "count": len(rows)}
 
@@ -628,15 +637,16 @@ async def create_supplier_esg(req: SupplierEsgScoreCreate, user: dict = Depends(
     """Create or update a supplier ESG score."""
     db.execute_non_query(
         """INSERT INTO sustainability.supplier_esg_scores
-               (supplier_id, evaluation_date, environmental_score,
-                social_score, governance_score, overall_score,
-                certifications, notes, company_id)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               (supplier_id, supplier_name, assessment_year, assessed_at,
+                environmental_score, social_score, governance_score, overall_esg,
+                has_iso14001, has_iso50001, has_ecodesign, carbon_disclosure,
+                risk_level, assessment_method, notes)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
-            req.supplier_id, req.evaluation_date,
-            req.environmental_score, req.social_score,
-            req.governance_score, req.overall_score,
-            req.certifications, req.notes, req.company_id,
+            req.supplier_id, req.supplier_name, req.assessment_year, req.assessed_at,
+            req.environmental_score, req.social_score, req.governance_score, req.overall_esg,
+            req.has_iso14001, req.has_iso50001, req.has_ecodesign, req.carbon_disclosure,
+            req.risk_level, req.assessment_method, req.notes,
         ),
     )
     return {"status": "created"}

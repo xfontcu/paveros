@@ -96,7 +96,7 @@ def add_cost_entry(spare_id: str, data: CostEntryCreateRequest, db: Database = D
                 @source_movement_id=?, @registered_by=?""",
             [spare_id, data.cost_type, data.description, data.amount_eur,
              data.source_wo_id, data.source_subcontract_id, data.source_phase_id,
-             data.source_movement_id, current_user.get("id")])
+             data.source_movement_id, current_user.get("staff_id")])
         return result[0] if result else {"status": "created", "spare_id": spare_id}
     except (TypeError, ValueError, KeyError, IndexError):
         logger.warning("Cost entry: invalid data structure for spare %s", spare_id)
@@ -119,8 +119,8 @@ def get_cost_sources(spare_id: str, db: Database = Depends(get_db), current_user
             wo.wo_number AS wo_number,
             wo.description AS wo_description,
             ce.source_subcontract_id,
-            so.order_number AS subcontract_number,
-            so.description AS subcontract_description,
+            so.order_code AS subcontract_number,
+            so.specification AS subcontract_description,
             ce.source_phase_id,
             ce.source_movement_id
         FROM maintenance.spare_part_cost_entries ce
@@ -142,7 +142,7 @@ def get_movement_costs(
 ):
     """Returns cost breakdown for a spare part from v_spare_movement_costs."""
     return db.execute_query(
-        "SELECT * FROM maintenance.v_spare_movement_costs WHERE spare_id = ? ORDER BY moved_at DESC",
+        "SELECT * FROM maintenance.v_spare_movement_costs WHERE spare_id = ? ORDER BY last_movement DESC",
         [spare_id],
     )
 

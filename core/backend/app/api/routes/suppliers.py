@@ -223,9 +223,8 @@ async def suppliers_by_service(
     service_category: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "s.")
-    f"""Proveedores que ofrecen un tipo de servicio."""
+    """Proveedores que ofrecen un tipo de servicio."""
+    # master.suppliers has no company_id — shared table, no RLS filter needed
     rows = db.execute_query(
         """
         SELECT s.id, s.code, s.name, s.supplier_type, s.country_code,
@@ -235,7 +234,6 @@ async def suppliers_by_service(
         FROM master.suppliers s
         JOIN master.supplier_services sv ON sv.supplier_id = s.id
         WHERE sv.service_category = ? AND sv.is_active = 1 AND s.is_active = 1
-        AND {rls_sql}
         ORDER BY sv.is_preferred DESC, s.overall_score DESC
         """,
         [service_category],
@@ -248,9 +246,8 @@ async def preferred_supplier(
     service_category: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "s.")
-    f"""Proveedor preferido para una categoría de servicio."""
+    """Proveedor preferido para una categoría de servicio."""
+    # master.suppliers has no company_id — shared table, no RLS filter needed
     rows = db.execute_query(
         """
         SELECT TOP 1 s.id, s.code, s.name, s.supplier_type, s.country_code,
@@ -261,7 +258,6 @@ async def preferred_supplier(
         JOIN master.supplier_services sv ON sv.supplier_id = s.id
         WHERE sv.service_category = ? AND sv.is_preferred = 1
               AND sv.is_active = 1 AND s.is_active = 1
-        AND {rls_sql}
         ORDER BY s.overall_score DESC
         """,
         [service_category],
@@ -277,10 +273,9 @@ async def get_supplier(
     current_user: dict = Depends(require_security_level(1)),
 ):
     """Detalle del proveedor con servicios, materiales, ratings, incidencias, ESG."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "")
+    # master.suppliers has no company_id — shared table, no RLS filter needed
     rows = db.execute_query(
-        f"""SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
+        """SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
                lead_time_days, payment_terms_days, contact_name, contact_email, contact_phone,
                address_line1, address_line2, city, postal_code, province, iban, swift_bic,
                currency_code, delivery_terms, freight_included, discount_pct, website, notes,
@@ -291,7 +286,7 @@ async def get_supplier(
                financial_risk, geographic_risk, esg_score, nonconformities_ytd, corrective_actions_open,
                last_audit_result, last_incident_date, avg_lead_deviation_days, is_active,
                created_at, created_by, modified_at, modified_by
-        FROM master.suppliers WHERE id = ?f AND {rls_sql}""", [supplier_id]
+        FROM master.suppliers WHERE id = ?""", [supplier_id]
     )
     if not rows:
         raise HTTPException(404, "Proveedor no encontrado")
@@ -370,7 +365,7 @@ async def create_supplier(
             """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
             ["suppliers", "master", "CREATE", body.code, current_user.get("email", "system"),
-             current_user.get("user_id"), f"Supplier {body.code} created"]
+             current_user.get("staff_id"), f"Supplier {body.code} created"]
         )
         new = db.execute_query(
             """SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
@@ -429,7 +424,7 @@ async def update_supplier(
             """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
             ["suppliers", "master", "UPDATE", supplier_id, current_user.get("email", "system"),
-             current_user.get("user_id"), "Supplier updated"]
+             current_user.get("staff_id"), "Supplier updated"]
         )
         updated = db.execute_query(
             """SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
@@ -481,13 +476,13 @@ async def list_services(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Servicios ofrecidos por un proveedor."""
+    """Servicios ofrecidos por un proveedor."""
+    # master.supplier_services has no company_id — shared table, no RLS filter needed
     rows = db.execute_query(
-        f"""SELECT id, supplier_id, service_code, service_name, service_category, price_eur,
+        """SELECT id, supplier_id, service_code, service_name, service_category, price_eur,
                price_unit, min_order_qty, lead_time_days, capacity_notes, is_preferred, is_active, created_at
-        FROM master.supplier_services WHERE supplier_id = ? ORDER BY service_category, service_name AND {rls_sql}""",
+        FROM master.supplier_services WHERE supplier_id = ?
+        ORDER BY service_category, service_name""",
         [supplier_id],
     )
     return rows or []
@@ -559,15 +554,16 @@ async def list_ratings(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
+    """Histórico de valoraciones."""
+    # RLS: company_id filter (procurement.supplier_ratings has company_id)
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Histórico de valoraciones."""
     rows = db.execute_query(
         f"""SELECT id, supplier_id, evaluation_date, quality_score, delivery_score, price_score,
                communication_score, overall_score, evaluator_id, period_start, period_end,
                is_active, created_at, modified_at, company_id
-        FROM procurement.supplier_ratings WHERE supplier_id = ? ORDER BY evaluation_date DESC AND {rls_sql}""",
-        [supplier_id],
+        FROM procurement.supplier_ratings WHERE supplier_id = ? AND {rls_sql}
+        ORDER BY evaluation_date DESC""",
+        [supplier_id] + rls_params,
     )
     return rows or []
 
@@ -626,31 +622,29 @@ async def get_performance(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
+    """Resumen de rendimiento: ratings trend, incidencias, referencias activas."""
+    # RLS: company_id filter (procurement tables have company_id)
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Resumen de rendimiento: ratings trend, incidencias, referencias activas."""
     ratings = db.execute_query(
-        """
+        f"""
         SELECT TOP 12 evaluation_date, quality_score, delivery_score,
                price_score, communication_score, overall_score
         FROM procurement.supplier_ratings
-        WHERE supplier_id = ?
-        AND {rls_sql}
+        WHERE supplier_id = ? AND {rls_sql}
         ORDER BY evaluation_date DESC
         """,
-        [supplier_id],
+        [supplier_id] + rls_params,
     )
     incident_stats = db.execute_query(
-        """
+        f"""
         SELECT
             COUNT(*) as total_incidents,
             SUM(CASE WHEN status NOT IN ('closed','resolved') THEN 1 ELSE 0 END) as open_incidents,
             SUM(ISNULL(financial_impact_eur, 0)) as total_financial_impact
         FROM procurement.supplier_incidents
-        WHERE supplier_id = ?
-        AND {rls_sql}
+        WHERE supplier_id = ? AND {rls_sql}
         """,
-        [supplier_id],
+        [supplier_id] + rls_params,
     )
     active_refs = db.execute_query(
         "SELECT COUNT(*) as cnt FROM procurement.vendor_references "
@@ -671,15 +665,16 @@ async def list_incidents(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
+    """Historial de incidencias."""
+    # RLS: company_id filter (procurement.supplier_incidents has company_id)
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Historial de incidencias."""
     rows = db.execute_query(
         f"""SELECT id, supplier_id, purchase_order_id, incident_type, severity, description,
                financial_impact_eur, production_impact_hours, status, corrective_action,
                closed_at, affects_rating, created_at, created_by, company_id
-        FROM procurement.supplier_incidents WHERE supplier_id = ? ORDER BY created_at DESC AND {rls_sql}""",
-        [supplier_id],
+        FROM procurement.supplier_incidents WHERE supplier_id = ? AND {rls_sql}
+        ORDER BY created_at DESC""",
+        [supplier_id] + rls_params,
     )
     return rows or []
 
@@ -719,9 +714,8 @@ async def list_materials(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "sm.")
-    f"""Materiales del proveedor."""
+    """Materiales del proveedor."""
+    # supply.supplier_materials has no company_id — shared table, no RLS filter needed
     rows = db.execute_query(
         """
         SELECT sm.sm_id, sm.supplier_id, sm.material_name, sm.material_code, sm.material_category,
@@ -730,20 +724,10 @@ async def list_materials(
                sm.is_active, sm.created_at, sm.modified_at
         FROM supply.supplier_materials sm
         WHERE sm.supplier_id = ? AND sm.is_active = 1
-        AND {rls_sql}
         ORDER BY sm.material_category, sm.material_name
         """,
         [supplier_id],
     )
-    if rows is None:
-        # Fallback: try direct if schemas match
-        rows = db.execute_query(
-            """SELECT sm_id, supplier_id, material_name, material_code, material_category,
-                   unit_price, currency, moq, lead_time_days, alternative_supplier_id,
-                   alternative_priority, criticality, last_price_date, price_trend,
-                   is_active, created_at, modified_at
-            FROM supply.supplier_materials WHERE is_active = 1 ORDER BY material_category""",
-        )
     return rows or []
 
 # ── ESG Scores ───────────────────────────────────────────────────────────────
@@ -754,20 +738,19 @@ async def get_esg(
     supplier_id: str,
     current_user: dict = Depends(require_security_level(1)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""ESG scores del proveedor."""
+    """ESG scores del proveedor."""
+    # sustainability.supplier_esg_scores has no company_id — shared table, no RLS filter needed
     supplier = db.execute_query(
         "SELECT name FROM master.suppliers WHERE id = ?", [supplier_id]
     )
     if not supplier:
         raise HTTPException(404, "Proveedor no encontrado")
     rows = db.execute_query(
-        f"""SELECT esg_id, supplier_id, supplier_name, assessment_year, environmental_score,
+        """SELECT esg_id, supplier_id, supplier_name, assessment_year, environmental_score,
                social_score, governance_score, overall_esg, has_iso14001, has_iso50001,
                has_ecodesign, carbon_disclosure, risk_level, assessment_method, notes,
                assessed_by, assessed_at, created_at
-        FROM sustainability.supplier_esg_scores WHERE supplier_name = ? ORDER BY assessment_year DESC AND {rls_sql}""",
+        FROM sustainability.supplier_esg_scores WHERE supplier_name = ? ORDER BY assessment_year DESC""",
         [supplier[0]["name"]],
     )
     return rows or []

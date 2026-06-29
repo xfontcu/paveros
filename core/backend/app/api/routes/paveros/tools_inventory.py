@@ -52,26 +52,39 @@ def list_tools_inventory(
     conds = [rls_sql]
     params: list = list(rls_params)
 
+    # NOTE: el esquema real de master.tools_inventory en STAGING difiere del
+    # modelo original (tool_id/tool_type/category_id/current_stock_qty/
+    # tracking_mode/updated_at, company_id=uniqueidentifier). Alineamos el SQL
+    # a las columnas reales y satisfacemos ToolsInventoryResponse desde el lado
+    # SQL mediante alias y defaults seguros para los campos sin columna fuente.
     if tool_category:
-        conds.append("ti.tool_category = ?")
+        conds.append("ti.tool_type = ?")
         params.append(tool_category)
 
     if component_def_id:
-        conds.append("ti.component_def_id = ?")
+        conds.append("ti.category_id = ?")
         params.append(component_def_id)
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT ti.id, ti.component_def_id, ti.tool_category,
-                   ti.company_id,
-                   ti.qty_comprado, ti.qty_afilado, ti.qty_desechado,
-                   (ti.qty_comprado + ti.qty_afilado) AS qty_total,
-                   ti.individual_barcode_ready,
-                   ti.manufacturer_id,
-                   ti.created_at, ti.modified_at
+        f"""SELECT ti.tool_id AS id,
+                   COALESCE(ti.category_id,
+                            CAST('00000000-0000-0000-0000-000000000000' AS uniqueidentifier))
+                       AS component_def_id,
+                   ti.tool_type AS tool_category,
+                   CAST(0 AS int) AS company_id,
+                   ti.current_stock_qty AS qty_comprado,
+                   CAST(0 AS int) AS qty_afilado,
+                   CAST(0 AS int) AS qty_desechado,
+                   (ti.current_stock_qty + 0) AS qty_total,
+                   CAST(CASE WHEN LOWER(ti.tracking_mode) = 'individual'
+                             THEN 1 ELSE 0 END AS bit) AS individual_barcode_ready,
+                   CAST(NULL AS uniqueidentifier) AS manufacturer_id,
+                   ti.created_at AS created_at,
+                   ti.updated_at AS modified_at
             FROM master.tools_inventory ti
             WHERE {where}
-            ORDER BY ti.tool_category ASC""",
+            ORDER BY ti.tool_type ASC""",
         params,
     )
 

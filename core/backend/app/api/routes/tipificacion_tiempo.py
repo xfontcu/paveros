@@ -94,21 +94,29 @@ async def get_time_segments(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Desglose de tiempo por categoría de la sesión (vista v_time_breakdown_by_category)."""
+    """Desglose de tiempo por categoría de la sesión (vista production.v_time_breakdown_by_category)."""
+    # Verify the session exists first
+    exists = db.execute_scalar(
+        "SELECT COUNT(1) FROM production.operator_machine_sessions WHERE id = ?",
+        [str(session_id)],
+    )
+    if not exists:
+        raise HTTPException(status_code=404, detail=f"Sesión {session_id} no encontrada.")
+
     try:
         rows = db.execute_query(
-            "SELECT * FROM v_time_breakdown_by_category WHERE session_id = ? ORDER BY category_order",
+            "SELECT * FROM production.v_time_breakdown_by_category WHERE session_id = ? ORDER BY time_category",
             [str(session_id)],
         )
     except Exception as exc:
-        # Fallback si la vista no existe
-        logger.warning("Vista v_time_breakdown_by_category no disponible: %s", exc)
+        # Fallback si la vista no está disponible: query directa a la tabla base
+        logger.warning("Vista production.v_time_breakdown_by_category no disponible: %s", exc)
         rows = db.execute_query(
             """
-            SELECT time_category AS category,
-                   SUM(DATEDIFF(SECOND, segment_start, ISNULL(segment_end, SYSUTCDATETIME()))) AS duration_seconds,
-                   COUNT(*) AS segment_count
-            FROM production.kiosk_time_segments
+            SELECT time_category,
+                   SUM(DATEDIFF(SECOND, segment_started_at, ISNULL(segment_ended_at, SYSUTCDATETIME()))) AS total_segundos,
+                   COUNT(*) AS num_segmentos
+            FROM production.session_time_segments
             WHERE session_id = ?
             GROUP BY time_category
             ORDER BY time_category
@@ -116,17 +124,18 @@ async def get_time_segments(
             [str(session_id)],
         )
 
-    total_seconds = sum(r.get("duration_seconds", 0) or 0 for r in rows)
+    # View columns: session_id, operario, maquina, time_category, total_segundos, num_segmentos
+    total_seconds = sum(r.get("total_segundos", 0) or 0 for r in rows)
 
     return {
         "session_id": str(session_id),
         "total_seconds": total_seconds,
         "segments": [
             {
-                "category": r.get("category") or r.get("time_category"),
-                "duration_seconds": r.get("duration_seconds", 0),
-                "segment_count": r.get("segment_count", 1),
-                "pct": round((r.get("duration_seconds", 0) / total_seconds * 100), 1) if total_seconds > 0 else 0,
+                "category": r.get("time_category"),
+                "duration_seconds": r.get("total_segundos", 0),
+                "segment_count": r.get("num_segmentos", 0),
+                "pct": round((r.get("total_segundos", 0) / total_seconds * 100), 1) if total_seconds > 0 else 0,
             }
             for r in rows
         ],

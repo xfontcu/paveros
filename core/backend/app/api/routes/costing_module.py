@@ -110,7 +110,7 @@ async def list_cost_centers(
 async def create_cost_center(
     body: CostCenterCreate,
     db: Database = Depends(get_db),
-    user: dict = Depends(require_security_level(3)),
+    current_user: dict = Depends(require_security_level(3)),
 ):
     """Crear centro de coste."""
     if body.center_type not in _VALID_CENTER_TYPES:

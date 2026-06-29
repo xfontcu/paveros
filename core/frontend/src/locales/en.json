@@ -930,6 +930,7 @@
     "creating": "Creando...",
     "date": "Date",
     "delete": "Delete",
+    "deactivating": "Deactivating...",
     "department": "Department",
     "description": "Description",
     "details": "Details",
@@ -978,10 +979,46 @@
     "warning": "Warning",
     "yes": "Yes",
     "nok": "NOK",
-    "ok": "OK"
+    "ok": "OK",
+    "days": "days",
+    "years": "years",
+    "report": "Report",
+    "copiedToClipboard": "Copied to clipboard",
+    "copyHash": "Copy hash",
+    "featureComingSoon": "Feature coming soon"
   },
   "compliance": {
-    "title": "Regulatory Compliance"
+    "title": "Regulatory Compliance",
+    "dataRetention": "Data Retention Dashboard",
+    "dataRetentionDescription": "Monitor data retention policies and automatic purge schedules",
+    "retentionPeriod": "Retention Period",
+    "expiresOn": "Expires On",
+    "daysUntilExpiry": "Days Until Expiry",
+    "active": "Active",
+    "expiringSoon": "Expiring Soon",
+    "expired": "Expired",
+    "purgeWarning": "This data will be automatically purged in {{days}} days. Last backup recommended.",
+    "gdprArticle5": "GDPR Art. 5(1)(e) - Storage Limitation",
+    "gdprArticle5Description": "Personal data must be kept in a form which permits identification of data subjects for no longer than necessary for the purposes for which the personal data are processed.",
+    "policiesActive": "GDPR Retention Policies Active",
+    "policiesActiveDescription": "All data retention policies are defined, monitored, and automatically enforced. Purge jobs run daily to ensure compliance with GDPR Art. 5(1)(e).",
+    "downloadReport": "Download Data Retention Report",
+    "forcePurge": "Force Purge (Admin Only)",
+    "triggerPurge": "Trigger Manual Purge",
+    "auditTrail": "Audit Trail",
+    "auditTrailDescription": "View immutable audit log with hash-chain integrity validation",
+    "totalRecords": "Total Records",
+    "validRecords": "Valid Records",
+    "compromisedRecords": "Compromised Records",
+    "auditLedgerCompromised": "Audit Ledger Compromised",
+    "hashChainViolation": "Hash chain violation detected",
+    "reportIncident": "Report Incident",
+    "incidentReportTBA": "Incident report would be generated here",
+    "entity": "Entity",
+    "valid": "Valid",
+    "compromised": "Compromised",
+    "hashValue": "Hash Value (SHA-256)",
+    "contactAdmin": "Contact system administrator immediately"
   },
   "complianceDashboard": {
     "certificationBody": "Certification body",
@@ -1166,7 +1203,16 @@
       "empty": "No groups assigned",
       "compatibilityScore": "Compatibility",
       "viewGroup": "View group"
-    }
+    },
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate Spare Part",
+    "deactivateWarning": "You are about to deactivate this component. If it has instances installed on dies, it cannot be deactivated.",
+    "deactivateReason": "Reason for deactivation",
+    "deactivateReasonPlaceholder": "E.g.: Obsolete, replaced by another model, out of stock...",
+    "deactivateError": {
+      "mounted": "Cannot deactivate: there are installed components. Remove the parts first."
+    },
+    "deactivateSuccess": "Component deactivated successfully"
   },
   "concilioV27": {
     "activeSchemas": "Active schemas",
@@ -1502,7 +1548,24 @@
     "statusRejected": "Rejected",
     "statusUnderReview": "Under review",
     "stockAlerts": "Stock Alerts",
-    "stockLow": "Stock Bajo",
+    "stockLow": "Low Stock",
+    "lowStockWidget": {
+      "title": "Low Stock Spare Parts",
+      "empty": "All spare parts in stock",
+      "critical": "Critical",
+      "warning": "Warning",
+      "viewAll": "View All"
+    },
+    "locationEdit": {
+      "title": "Location",
+      "selectLocation": "Select location...",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Location updated",
+      "error": "Error saving location",
+      "loading": "Loading locations..."
+    },
     "studiesActive": "Estudios Activos",
     "suggestionBox": "Buzón de Sugerencias",
     "timeEntry": "Fichajes",
@@ -1884,7 +1947,20 @@
     "stripWidth": "Strip width",
     "totalLifetimeStrokes": "Total lifetime strokes",
     "verifying": "Verifying...",
-    "viewWorkOrders": "View {{count}} work orders"
+    "viewWorkOrders": "View {{count}} work orders",
+    "tabAttachments": "Attachments",
+    "errorLoadingAttachments": "Error loading attachments",
+    "dragOrClickToUpload": "Drag files here or click to select",
+    "uploading": "Uploading...",
+    "maxFileSize": "Maximum file size",
+    "allowedFormats": "Allowed formats",
+    "fileUploadedSuccessfully": "File uploaded successfully",
+    "errorUploadingFile": "Error uploading file",
+    "fileDeletedSuccessfully": "File deleted successfully",
+    "errorDeletingFile": "Error deleting file",
+    "noAttachments": "No attachments",
+    "fileTooLarge": "File too large (maximum {{max}}MB)",
+    "invalidFileType": "Invalid file type. Allowed: {{allowed}}"
   },
   "dieList": {
     "activo": "Activo",
@@ -4914,6 +4990,8 @@
     "timeSessions": "Time Sessions"
   },
   "nav": {
+    "biDashboard": "BI Reports",
+    "userRoleManagement": "Users & Roles",
     "accountsReceivable": "Accounts Receivable",
     "actions": "Pending Actions",
     "activityMonitor": "Activity Monitor",
@@ -6418,16 +6496,25 @@
     "vdaAudit": "VDA Audit"
   },
   "reorderDrafts": {
-    "cancelar": "Cancelar",
+    "cancelar": "Cancel",
     "component": "Component",
-    "confirmar": "Confirmar",
+    "confirmar": "Confirm",
+    "createdBy": "Created by",
+    "createdDate": "Creation date",
     "currentStock": "Current Stock",
     "estimatedCost": "Estimated Cost",
     "generateOrders": "Generate Orders",
+    "history": "Archived requests",
+    "historicTab": "History",
+    "historyEmpty": "No archived requests",
     "noDrafts": "No reorder drafts",
+    "noDataFiltered": "No data matches the filters",
+    "priority": "Priority",
     "quantity": "Quantity",
-    "recibido": "Recibido",
+    "recibido": "Received",
     "sendTitle": "Send",
+    "statusCancelled": "Cancelled",
+    "statusCompleted": "Completed",
     "statusConfirmed": "Confirmed",
     "statusDraft": "Draft",
     "statusReceived": "Received",
@@ -6438,7 +6525,14 @@
     "urgencyCritical": "Critical",
     "urgencyHigh": "High",
     "urgencyLow": "Low",
-    "urgencyNormal": "Normal"
+    "urgencyNormal": "Normal",
+    "filterByStatus": "Filter by status",
+    "filterByDate": "Filter by date",
+    "from": "From",
+    "to": "To",
+    "showAll": "Show all",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
   },
   "reportGenerator": {
     "errorGenerating": "Error generating report",
@@ -7336,7 +7430,16 @@
     "urgency": "Urgency",
     "viewAll": "View all",
     "wkfHint": "If not specified, automatically search in VISI warehouse",
-    "wkfPath": "WKF Path (optional)"
+    "wkfPath": "WKF Path (optional)",
+    "filterByLot": "Filter by lot",
+    "lot": "Lot",
+    "lotId": "Lot ID",
+    "lotNumber": "Lot number",
+    "selectLot": "Select lot...",
+    "noLotsFound": "No lots available",
+    "editLot": "Edit lot",
+    "lotUpdated": "Lot updated successfully",
+    "lotUpdateFailed": "Error updating lot"
   },
   "sparePartsDashboard": {
     "class": "Class",
@@ -9651,5 +9754,122 @@
     "systemAdmin": "System administration (L6): manage the database, global configuration and backups.",
     "bdMaintenance": "Database maintenance: schedule tasks, review history and alerts, and check the AI-generated summary.",
     "users": "User management: create accounts and assign roles to control who accesses each part of the system."
+  },
+  "certificateUpload": {
+    "title": "Upload Certificate",
+    "iatf": "IATF § 8.6.4",
+    "iaftNotice": "Certificate required for sharpening result 'ok'",
+    "certificateType": "Certificate Type",
+    "dragDrop": "Drag & drop or click to select",
+    "formats": "PDF, JPG, PNG • Max 5 MB",
+    "invalidExtension": "Invalid file type",
+    "allowedTypes": "Allowed: PDF, JPG, PNG",
+    "fileTooLarge": "File exceeds 5 MB limit",
+    "invalidMimeType": "Invalid file type",
+    "uploadSuccess": "Certificate uploaded successfully",
+    "uploadFailed": "Upload failed",
+    "deleteSuccess": "Certificate deleted",
+    "deleteFailed": "Failed to delete certificate",
+    "uploadedCertificates": "Uploaded Certificates",
+    "noCertificates": "No certificates uploaded",
+    "confirmDelete": "Delete certificate?",
+    "type": "Type",
+    "size": "Size",
+    "uploaded": "Uploaded",
+    "validCertificate": "Valid certificate",
+    "type.coc": "Certificate of Conformance (CoC)",
+    "type.coa": "Certificate of Analysis (CoA)",
+    "type.material_cert": "Material Certificate",
+    "type.heat_treatment": "Heat Treatment Certificate",
+    "type.coating": "Coating Certificate",
+    "type.dimensional": "Dimensional Certificate",
+    "type.test_report": "Test Report",
+    "type.other": "Other Certificate"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "subtitle": "GDPR Art. 13-14 Data Protection Disclosure",
+    "lastUpdated": "Last Updated",
+    "gdprCompliant": "GDPR-compliant data protection policy",
+    "downloadPDF": "Download as PDF",
+    "pdfComingSoon": "PDF export coming soon",
+    "requestRights": "Request Data Rights",
+    "requestRightsDescription": "To exercise any of the rights mentioned above, please contact our DPO at the email address provided below.",
+    "dpo": "Data Protection Officer",
+    "legal": "Legal Department",
+    "controller": {
+      "title": "Data Controller",
+      "content": "Grupo Pàver, S.L.\nAv. Industrial 123, Madrid, Spain\nEmail: legal@paver.es\nDPO: dpo@paver.es"
+    },
+    "categories": {
+      "title": "Data Categories Processed",
+      "items": [
+        "Personal: Name, Email, Address, Phone, Date of Birth",
+        "Biometric: Fingerprint, Facial Photo (Art. 9 - Special Category)",
+        "Employment: Position, Department, Salary, Work History",
+        "Security: Security Level (L1-L5), Permissions, Access History",
+        "Audit: All actions (create/update/delete), data changes, auditor",
+        "Location: Factory Location (IoT tags), area movements",
+        "System: API access logs, sessions, devices"
+      ]
+    },
+    "legalBasis": {
+      "title": "Legal Basis for Processing",
+      "items": [
+        "Art. 6(1)(b) GDPR: Employment Contract - fulfillment of employment obligations",
+        "Art. 6(1)(c) GDPR: Legal Obligation - occupational safety (IATF 16949), taxation",
+        "Art. 6(1)(f) GDPR: Legitimate Interest - operational management, audit, security",
+        "Art. 9(2)(b) GDPR: Special Category (Biometric) - data subject explicit consent"
+      ]
+    },
+    "retention": {
+      "title": "Data Retention Periods",
+      "items": [
+        "Personal Data: 3 years after termination",
+        "Salary/Tax Data: 7 years (tax obligation)",
+        "Biometric Data: 30 days after termination (right to erasure)",
+        "Audit Logs: 7 years (IATF 16949 §8.2.3 audit)",
+        "Email/Communication: 3 years",
+        "Access Logs: 6 months (security incident investigation)"
+      ]
+    },
+    "recipients": {
+      "title": "Recipients of Personal Data",
+      "items": [
+        "HR Department - employment management",
+        "Security Department - access control, audit",
+        "Finance Department - payroll, taxes",
+        "Backup Providers: Veeam Software - daily backups",
+        "Ollama LLM (Local) - anonymized data processing for analysis AI",
+        "Authorities: Tax Authority, Labor Inspection (if legally required)",
+        "NO transfers to third countries (GDPR Art. 44+)"
+      ]
+    },
+    "rights": {
+      "title": "Your Rights (GDPR Art. 15-22)",
+      "items": [
+        "Art. 15: Right to access - request copy of your data",
+        "Art. 16: Right to rectification - correct incorrect data",
+        "Art. 17: Right to erasure - request deletion",
+        "Art. 18: Right to restrict processing",
+        "Art. 20: Right to data portability - export data",
+        "Art. 21: Right to object - object to processing",
+        "Art. 22: Right against automated decisions",
+        "Right to lodge complaint with AEPD (aepd.es)"
+      ]
+    }
+  },
+  "images": {
+    "gallery": "Galería de imágenes",
+    "upload": "Subir",
+    "errorLoading": "Error al cargar imágenes",
+    "errorUploading": "Error al subir imagen",
+    "errorDeleting": "Error al eliminar imagen",
+    "errorSetPrimary": "Error al marcar como principal",
+    "noImages": "Sin imágenes",
+    "uploadHint": "Sube fotos, planos o renders 3D",
+    "formats": "JPG, PNG, GIF, WebP, SVG. Máximo 20MB. SHA-256 anti-duplicados.",
+    "primary": "Principal",
+    "setPrimary": "Marcar como principal"
   }
 }

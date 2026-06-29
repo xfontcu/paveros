@@ -48,8 +48,13 @@ async def list_cannibalisms(
     conditions = ["cc.is_active = 1"]
     params = []
 
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "cc.")
+    # RLS: company_id filter.
+    # NOTE: maintenance.component_cannibalism has NO company_id column in
+    # PaverBD_STAGING. Company scoping is derived from the source die
+    # (engineering.dies sd), which is always JOINed below and DOES expose
+    # company_id. Routing the RLS alias to "sd." avoids Msg 207
+    # (Invalid column name 'company_id').
+    rls_sql, rls_params = rls_company_filter(user, "sd.")
     conditions.append(rls_sql)
     params.extend(rls_params)
 
@@ -100,8 +105,9 @@ async def active_cannibalisms(
     user: dict = Depends(get_current_user),
 ):
     """Unresolved cannibalisms — source dies waiting for replacement."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "cc.")
+    # RLS: company_id filter via source die (sd.) — component_cannibalism
+    # has no company_id column in STAGING; scope through engineering.dies sd.
+    rls_sql, rls_params = rls_company_filter(user, "sd.")
     rows = db.execute_query("""
         SELECT cc.id, cc.source_die_id, sd.die_number AS source_die_number,
                sd.notes AS source_die_desc,
@@ -133,18 +139,20 @@ async def cannibalism_stats(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
-    f"""Summary stats for cannibalism events."""
+    # RLS: company_id filter via source die (sd.). component_cannibalism has
+    # no company_id column in STAGING, so JOIN engineering.dies sd (source die)
+    # and scope through sd.company_id. All aggregate columns are aliased to cc.
+    rls_sql, rls_params = rls_company_filter(user, "sd.")
     row = db.execute_query("""
         SELECT
             COUNT(*) AS total,
-            SUM(CASE WHEN resolved = 0 AND is_active = 1 THEN 1 ELSE 0 END) AS active_count,
-            SUM(CASE WHEN resolved = 1 THEN 1 ELSE 0 END) AS resolved_count,
-            SUM(CASE WHEN urgency = 'critica' AND resolved = 0 AND is_active = 1 THEN 1 ELSE 0 END) AS critical_count,
-            AVG(CASE WHEN resolved = 1 THEN DATEDIFF(DAY, performed_at, resolved_at) END) AS avg_resolution_days
-        FROM maintenance.component_cannibalism
-        WHERE is_active = 1
+            SUM(CASE WHEN cc.resolved = 0 AND cc.is_active = 1 THEN 1 ELSE 0 END) AS active_count,
+            SUM(CASE WHEN cc.resolved = 1 THEN 1 ELSE 0 END) AS resolved_count,
+            SUM(CASE WHEN cc.urgency = 'critica' AND cc.resolved = 0 AND cc.is_active = 1 THEN 1 ELSE 0 END) AS critical_count,
+            AVG(CASE WHEN cc.resolved = 1 THEN DATEDIFF(DAY, cc.performed_at, cc.resolved_at) END) AS avg_resolution_days
+        FROM maintenance.component_cannibalism cc
+        JOIN engineering.dies sd ON sd.id = cc.source_die_id
+        WHERE cc.is_active = 1
         AND {}
     """.format(rls_sql), rls_params)
     return row[0] if row else {}
@@ -161,8 +169,9 @@ async def get_cannibalism(
     user: dict = Depends(get_current_user),
 ):
     """Get cannibalism detail."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "cc.")
+    # RLS: company_id filter via source die (sd.) — component_cannibalism has
+    # no company_id column in STAGING; scope through engineering.dies sd.
+    rls_sql, rls_params = rls_company_filter(user, "sd.")
     rows = db.execute_query("""
         SELECT cc.*, sd.die_number AS source_die_number,
                sd.notes AS source_die_desc,
@@ -179,7 +188,7 @@ async def get_cannibalism(
         LEFT JOIN auth.users ru ON ru.id = cc.resolved_by
         WHERE cc.id = ? AND cc.is_active = 1
         AND {rls_sql}
-    """, [cannibalism_id] + rls_params)
+    """.format(rls_sql=rls_sql), [cannibalism_id] + rls_params)
     if not rows:
         raise HTTPException(status_code=404, detail="Cannibalism record not found")
     return rows[0]

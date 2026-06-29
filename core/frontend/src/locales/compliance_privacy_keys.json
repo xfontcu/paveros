@@ -1,0 +1,115 @@
+{
+  "privacy": {
+    "title": "Privacy Policy / Política de Privacidad",
+    "subtitle": "GDPR Art. 13-14 Data Protection Disclosure / Información de Protección de Datos",
+    "lastUpdated": "Last Updated / Última Actualización",
+    "gdprCompliant": "GDPR-compliant data protection policy",
+    "downloadPDF": "Download as PDF",
+    "pdfComingSoon": "PDF export coming soon",
+    "requestRights": "Request Data Rights / Solicitar Derechos de Datos",
+    "requestRightsDescription": "To exercise any of the rights mentioned above, please contact our DPO at the email address provided below.",
+    "dpo": "Data Protection Officer",
+    "legal": "Legal Department",
+    "controller": {
+      "title": "Data Controller / Responsable del Tratamiento",
+      "content": "Grupo Pàver, S.L.\nAv. Industrial 123, [City], [Country]\nEmail: legal@paver.es\nDPO: dpo@paver.es"
+    },
+    "categories": {
+      "title": "Data Categories Processed / Categorías de Datos Procesados",
+      "items": [
+        "Personal: Name, Email, Address, Phone, Date of Birth",
+        "Biometric: Fingerprint, Facial Photo (Art. 9 - Special Category)",
+        "Employment: Position, Department, Salary, Work History",
+        "Security: Security Level (L1-L5), Permissions, Access History",
+        "Audit: All actions (create/update/delete), data changes, auditor",
+        "Location: Factory Location (IoT tags), area movements",
+        "System: API access logs, sessions, devices"
+      ]
+    },
+    "legalBasis": {
+      "title": "Legal Basis for Processing / Base Legal del Tratamiento",
+      "items": [
+        "Art. 6(1)(b) GDPR: Employment Contract - fulfillment of employment obligations",
+        "Art. 6(1)(c) GDPR: Legal Obligation - occupational safety (IATF 16949), taxation",
+        "Art. 6(1)(f) GDPR: Legitimate Interest - operational management, audit, security",
+        "Art. 9(2)(b) GDPR: Special Category (Biometric) - data subject explicit consent"
+      ]
+    },
+    "retention": {
+      "title": "Data Retention Periods / Períodos de Retención",
+      "items": [
+        "Personal Data: 3 years after termination",
+        "Salary/Tax Data: 7 years (tax obligation)",
+        "Biometric Data: 30 days after termination (right to erasure)",
+        "Audit Logs: 7 years (IATF 16949 §8.2.3 audit)",
+        "Email/Communication: 3 years",
+        "Access Logs: 6 months (security incident investigation)"
+      ]
+    },
+    "recipients": {
+      "title": "Recipients of Personal Data / Destinatarios de Datos",
+      "items": [
+        "HR Department - employment management",
+        "Security Department - access control, audit",
+        "Finance Department - payroll, taxes",
+        "Backup Providers: Veeam Software - daily backups",
+        "Ollama LLM (Local) - anonymized data processing for analysis AI",
+        "Authorities: Tax Authority, Labor Inspection (if legally required)",
+        "NO transfers to third countries (GDPR Art. 44+)"
+      ]
+    },
+    "rights": {
+      "title": "Your Rights (GDPR Art. 15-22) / Tus Derechos",
+      "items": [
+        "Art. 15: Right to access - request copy of your data",
+        "Art. 16: Right to rectification - correct incorrect data",
+        "Art. 17: Right to erasure - request deletion",
+        "Art. 18: Right to restrict processing",
+        "Art. 20: Right to data portability - export data",
+        "Art. 21: Right to object - object to processing",
+        "Art. 22: Right against automated decisions",
+        "Right to lodge complaint with AEPD (aepd.es)"
+      ]
+    }
+  },
+  "compliance": {
+    "dataRetention": "Data Retention Dashboard",
+    "dataRetentionDescription": "Monitor data retention policies and automatic purge schedules",
+    "retentionPeriod": "Retention Period",
+    "expiresOn": "Expires On",
+    "daysUntilExpiry": "Days Until Expiry",
+    "active": "Active",
+    "expiringSoon": "Expiring Soon",
+    "expired": "Expired",
+    "purgeWarning": "This data will be automatically purged in {{days}} days. Last backup recommended.",
+    "gdprArticle5": "GDPR Art. 5(1)(e) - Storage Limitation",
+    "gdprArticle5Description": "Personal data must be kept in a form which permits identification of data subjects for no longer than necessary for the purposes for which the personal data are processed.",
+    "policiesActive": "GDPR Retention Policies Active",
+    "policiesActiveDescription": "All data retention policies are defined, monitored, and automatically enforced. Purge jobs run daily to ensure compliance with GDPR Art. 5(1)(e).",
+    "downloadReport": "Download Data Retention Report",
+    "forcePurge": "Force Purge (Admin Only)",
+    "triggerPurge": "Trigger Manual Purge",
+    "auditTrail": "Audit Trail",
+    "auditTrailDescription": "View immutable audit log with hash-chain integrity validation",
+    "totalRecords": "Total Records",
+    "validRecords": "Valid Records",
+    "compromisedRecords": "Compromised Records",
+    "auditLedgerCompromised": "Audit Ledger Compromised",
+    "hashChainViolation": "Hash chain violation detected",
+    "reportIncident": "Report Incident",
+    "incidentReportTBA": "Incident report would be generated here",
+    "entity": "Entity",
+    "valid": "Valid",
+    "compromised": "Compromised",
+    "hashValue": "Hash Value (SHA-256)",
+    "contactAdmin": "Contacte al administrador de sistemas inmediatamente"
+  },
+  "common": {
+    "days": "days",
+    "years": "years",
+    "records": "records",
+    "report": "Report",
+    "copiedToClipboard": "Copied to clipboard",
+    "featureComingSoon": "Feature coming soon"
+  }
+}

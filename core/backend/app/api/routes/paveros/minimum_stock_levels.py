@@ -47,26 +47,47 @@ def list_minimum_stock_levels(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Lista niveles Min-Max vigentes via vista v_current_min_stock."""
+    """Lista niveles Min-Max vigentes via vista v_current_min_stock.
+
+    NOTA (alineacion al esquema real de PaverBD_STAGING):
+    La vista master.v_current_min_stock tiene columnas distintas a las que
+    asumia el codigo original (escrito contra un esquema nunca desplegado).
+    Mapeo real -> response_model:
+        level_id        -> id
+        item_id         -> component_def_id
+        company_id      -> uniqueidentifier (sin codigo INT real) -> default 0
+        min_qty         -> minimum_qty   (decimal -> INT)
+        max_qty         -> maximum_qty   (decimal -> INT)
+        reorder_qty     -> reorder_point (decimal -> INT)
+        set_by_user_id  -> set_by
+        rationale       -> notes
+        set_at          -> created_at
+    El filtro `company_id` (INT) no es aplicable: la columna real es
+    uniqueidentifier sin mapeo a codigo INT de empresa, por lo que se ignora
+    para evitar un type-mismatch en SQL. El filtro `component_def_id`
+    (uniqueidentifier) se aplica sobre la columna real `item_id`.
+    """
     conds: list = ["1=1"]
     params: list = []
 
-    if company_id:
-        conds.append("company_id = ?")
-        params.append(company_id)
-
     if component_def_id:
-        conds.append("component_def_id = ?")
+        conds.append("item_id = ?")
         params.append(component_def_id)
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT id, component_def_id, company_id,
-                   minimum_qty, maximum_qty, reorder_point,
-                   set_by, notes, created_at
+        f"""SELECT level_id        AS id,
+                   item_id         AS component_def_id,
+                   CAST(0 AS INT)  AS company_id,
+                   CAST(min_qty     AS INT) AS minimum_qty,
+                   CAST(max_qty     AS INT) AS maximum_qty,
+                   CAST(reorder_qty AS INT) AS reorder_point,
+                   set_by_user_id  AS set_by,
+                   rationale       AS notes,
+                   set_at          AS created_at
             FROM master.v_current_min_stock
             WHERE {where}
-            ORDER BY component_def_id ASC""",
+            ORDER BY item_id ASC""",
         params,
     )
 
@@ -110,7 +131,7 @@ def create_minimum_stock_level(
             data.minimum_qty,
             data.maximum_qty,
             data.reorder_point,
-            current_user.get("id"),
+            current_user.get("staff_id"),
             data.notes,
         ],
     )

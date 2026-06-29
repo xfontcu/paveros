@@ -19,6 +19,8 @@ from fastapi import HTTPException
 from typing import Callable, Any
 import traceback
 
+from app.utils.sql_errors import is_missing_stored_proc, FEATURE_NOT_DEPLOYED_DETAIL
+
 logger = logging.getLogger(__name__)
 
 __all__ = ['catch_api_errors']
@@ -118,6 +120,16 @@ def catch_api_errors(func: Callable) -> Callable:
                             "function": func.__name__,
                         }
                     )
+                elif is_missing_stored_proc(e):
+                    # SQL 2812: procedimiento almacenado no instalado =>
+                    # funcionalidad no desplegada. Degradacion honesta a 503
+                    # (no un 500 crudo). Biblia 1 + obsesiones #16/#19/#10.
+                    status_code = 503
+                    error_detail = FEATURE_NOT_DEPLOYED_DETAIL
+                    logger.warning(
+                        f"Feature no desplegada (stored proc inexistente) en "
+                        f"{func.__name__}: {str(e)[:200]}"
+                    )
                 else:
                     # Unknown exception: log full details, return generic response
                     error_type = exc_type.__name__
@@ -175,6 +187,16 @@ def catch_api_errors(func: Callable) -> Callable:
                             "status_code": status_code,
                             "function": func.__name__,
                         }
+                    )
+                elif is_missing_stored_proc(e):
+                    # SQL 2812: procedimiento almacenado no instalado =>
+                    # funcionalidad no desplegada. Degradacion honesta a 503
+                    # (no un 500 crudo). Biblia 1 + obsesiones #16/#19/#10.
+                    status_code = 503
+                    error_detail = FEATURE_NOT_DEPLOYED_DETAIL
+                    logger.warning(
+                        f"Feature no desplegada (stored proc inexistente) en "
+                        f"{func.__name__}: {str(e)[:200]}"
                     )
                 else:
                     # Unknown exception: log full details, return generic response

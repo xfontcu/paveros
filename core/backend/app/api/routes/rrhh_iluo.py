@@ -32,9 +32,16 @@ def _require_rrhh(current_user: dict = Depends(get_current_user)):
 @catch_api_errors
 def get_staff_iluo(staff_id: str, db: Database = Depends(get_db), user: dict = Depends(_require_rrhh)):
     """Matriz ILUO completa de un empleado."""
+    # Verify staff exists before querying ILUO matrix
+    staff_exists = db.execute_query(
+        "SELECT id FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [staff_id]
+    )
+    if not staff_exists:
+        raise HTTPException(status_code=404, detail="Empleado no encontrado")
     rls_sql, rls_params = rls_company_filter(user, "s.")
     return db.execute_query(f"""
-        SELECT im.id, im.staff_id, im.iluo_level, im.certified_at, im.notes,
+        SELECT im.id, im.staff_id, im.iluo_level, im.certified_date, im.notes,
                sc.code as skill_code, sc.name as skill_name, sc.category,
                CONCAT(s.first_name, ' ', s.last_name) as staff_name
         FROM rrhh.iluo_matrix im
@@ -64,7 +71,7 @@ def update_iluo(entry_id: str, data: ILUOUpdate, db: Database = Depends(get_db),
     if not existing:
         raise HTTPException(404, "Registro ILUO no encontrado")
     db.execute_non_query(
-        "UPDATE rrhh.iluo_matrix SET iluo_level=?, notes=?, certified_at=SYSDATETIME(), "
+        "UPDATE rrhh.iluo_matrix SET iluo_level=?, notes=?, certified_date=CAST(SYSDATETIME() AS DATE), "
         "modified_at=SYSDATETIME(), modified_by=? WHERE id=?",
         [data.iluo_level, data.notes, user["staff_id"], entry_id]
     )

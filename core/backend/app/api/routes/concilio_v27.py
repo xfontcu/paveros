@@ -210,26 +210,25 @@ async def list_micro_stops(
     user: dict = Depends(get_current_user),
 ):
     """#6 Micro-paros SCADA — listar micro-paros."""
-    # ✅ FIXED: Use WhereBuilder instead of f-string concatenation
+    # ✅ FIXED: parameterized ? query (pyodbc) + RLS preserved (micro_stops has company_id)
     rls_sql, rls_params = rls_company_filter(user, "ms.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
-
-    # Safely add optional machine_id filter
+    conditions = [rls_sql]
+    params = list(rls_params)
     if machine_id:
-        # Extract parameter names from rls_params to avoid conflicts
-        param_key = f"mid_{id(machine_id)}"
-        builder.add(f"ms.machine_id = :{param_key}", **{param_key: machine_id})
-
-    # Build parameterized query without f-string injection
-    query = SafeQuery(f"""
-        SELECT TOP(:limit) ms.*, m.name as machine_name
+        conditions.append("ms.machine_id = ?")
+        params.append(machine_id)
+    where_clause = " AND ".join(conditions)
+    query = """
+        SELECT TOP(?) ms.id, ms.company_id, ms.machine_id, ms.production_run_id,
+               ms.started_at, ms.ended_at, ms.duration_seconds, ms.stop_category,
+               ms.cause_detail, ms.detected_by, ms.resolved_by, ms.resolution_note,
+               ms.oee_impact_pct, ms.created_at, m.name as machine_name
         FROM production.micro_stops ms
         LEFT JOIN master.machines m ON ms.machine_id = m.id
-        WHERE {builder}
+        WHERE """ + where_clause + """
         ORDER BY ms.started_at DESC
-    """, limit=limit, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    """
+    rows = db.execute_query(query, [limit] + params)
     return {"data": rows or [], "count": len(rows or [])}
 
 
@@ -271,25 +270,26 @@ async def list_vibrations(
     user: dict = Depends(get_current_user),
 ):
     """#7 Lecturas de vibración."""
-    # ✅ FIXED: Use WhereBuilder instead of f-string concatenation
-    builder = WhereBuilder()
-
-    # Safely add optional filters
+    # ✅ FIXED: parameterized ? query (pyodbc). vibration_readings has no company_id (no RLS filter)
+    conditions = []
+    params = [limit]
     if machine_id:
-        builder.add_optional("vr.machine_id = :machine_id", machine_id is not None, machine_id=machine_id)
+        conditions.append("vr.machine_id = ?")
+        params.append(machine_id)
     if alarm_level:
-        builder.add_optional("vr.alarm_level = :alarm_level", alarm_level is not None, alarm_level=alarm_level)
-
-    # Build parameterized query without f-string injection
-    query = SafeQuery(f"""
-        SELECT TOP(:limit) vr.*, m.name as machine_name
+        conditions.append("vr.alarm_level = ?")
+        params.append(alarm_level)
+    where_clause = (" AND ".join(conditions)) if conditions else "1=1"
+    query = """
+        SELECT TOP(?) vr.id, vr.machine_id, vr.sensor_id, vr.reading_at, vr.axis,
+               vr.amplitude_mm_s, vr.frequency_hz, vr.rms_value, vr.peak_value,
+               vr.temperature_c, vr.alarm_level, vr.created_at, m.name as machine_name
         FROM telemetry.vibration_readings vr
         LEFT JOIN master.machines m ON vr.machine_id = m.id
-        WHERE {builder}
+        WHERE """ + where_clause + """
         ORDER BY vr.reading_at DESC
-    """, limit=limit, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    """
+    rows = db.execute_query(query, params)
     return {"data": rows or [], "count": len(rows or [])}
 
 
@@ -330,29 +330,27 @@ async def list_recipes(
     user: dict = Depends(get_current_user),
 ):
     """#13 ADN industrial — recetas de setup óptimo."""
-    # ✅ FIXED: Use WhereBuilder instead of f-string concatenation
-    builder = WhereBuilder()
-    builder.add("r.is_active = :active", active=1)
-
-    # Safely add optional filters
+    # ✅ FIXED: parameterized ? query (pyodbc). RLS enforced by @rls_required decorator.
+    conditions = ["r.is_active = 1"]
+    params = []
     if die_id:
-        builder.add_optional("r.die_id = :die_id", die_id is not None, die_id=die_id)
+        conditions.append("r.die_id = ?")
+        params.append(die_id)
     if machine_id:
-        builder.add_optional("r.machine_id = :machine_id", machine_id is not None, machine_id=machine_id)
+        conditions.append("r.machine_id = ?")
+        params.append(machine_id)
     if golden_only:
-        builder.add_optional("r.is_golden = :golden", golden_only, golden=1)
-
-    # Build parameterized query without f-string injection
-    query = SafeQuery(f"""
+        conditions.append("r.is_golden = 1")
+    where_clause = " AND ".join(conditions)
+    query = """
         SELECT r.*, d.die_number, m.name as machine_name
         FROM engineering.press_setup_recipes r
         LEFT JOIN engineering.dies d ON r.die_id = d.id
         LEFT JOIN master.machines m ON r.machine_id = m.id
-        WHERE {builder}
+        WHERE """ + where_clause + """
         ORDER BY r.is_golden DESC, r.created_at DESC
-    """, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    """
+    rows = db.execute_query(query, params)
     return {"data": rows or [], "count": len(rows or [])}
 
 
@@ -401,26 +399,26 @@ async def list_data_dictionary(
     user: dict = Depends(get_current_user),
 ):
     """#14 Diccionario de datos."""
-    # ✅ FIXED: Use WhereBuilder instead of f-string concatenation
-    builder = WhereBuilder()
-
-    # Safely add optional filters
+    # ✅ FIXED: parameterized ? query (pyodbc). dbo.data_dictionary is a system catalog (no company_id).
+    conditions = []
+    params = [limit]
     if schema_name:
-        builder.add_optional("dd.schema_name = :schema_name", schema_name is not None, schema_name=schema_name)
+        conditions.append("dd.schema_name = ?")
+        params.append(schema_name)
     if table_name:
-        builder.add_optional("dd.table_name = :table_name", table_name is not None, table_name=table_name)
+        conditions.append("dd.table_name = ?")
+        params.append(table_name)
     if sensitivity:
-        builder.add_optional("dd.sensitivity = :sensitivity", sensitivity is not None, sensitivity=sensitivity)
-
-    # Build parameterized query without f-string injection
-    query = SafeQuery(f"""
-        SELECT TOP(:limit) dd.*
+        conditions.append("dd.sensitivity = ?")
+        params.append(sensitivity)
+    where_clause = (" AND ".join(conditions)) if conditions else "1=1"
+    query = """
+        SELECT TOP(?) dd.*
         FROM dbo.data_dictionary dd
-        WHERE {builder}
+        WHERE """ + where_clause + """
         ORDER BY dd.schema_name, dd.table_name, dd.column_name
-    """, limit=limit, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    """
+    rows = db.execute_query(query, params)
     return {"data": rows or [], "count": len(rows or [])}
 
 
@@ -474,10 +472,10 @@ async def list_achievements(
     where_clause = " AND ".join(conditions)
     query = """
         SELECT TOP(?) a.id, a.user_id, a.achievement_type, a.achievement_code,
-               a.earned_at, a.points, a.notes, a.created_at, a.is_active,
-               u.display_name as user_name
+               a.earned_at, a.points, a.created_at, a.is_active,
+               s.full_name as user_name
         FROM rrhh.pgo_achievements a
-        LEFT JOIN dome_iam.users u ON a.user_id = u.id
+        LEFT JOIN rrhh.staff s ON a.user_id = s.id
         WHERE """ + where_clause + """
         ORDER BY a.earned_at DESC
     """
@@ -520,15 +518,15 @@ async def list_retention_policies(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    """#16 Políticas de retención de datos (RLS enforced)."""
-    rls_sql, rls_params = rls_company_filter(user, "vr.")
-    conditions = [rls_sql]
-    params = list(rls_params)
-    where_clause = " AND ".join(conditions)
+    """#16 Políticas de retención de datos (system/cross-tenant view — no company_id)."""
+    # dbo.v_data_retention_status is a system-level catalog view with no company_id column
+    # (it describes retention policy metadata per schema/table, not tenant business data).
+    where_clause = "1=1"
+    params = []
     query = """
-        SELECT vr.schema_name, vr.table_name, vr.column_name, vr.retention_days,
-               vr.archive_enabled, vr.archive_target, vr.priority, vr.last_purged_at,
-               vr.created_at
+        SELECT vr.schema_name, vr.table_name, vr.date_column, vr.retention_days,
+               vr.archive_strategy, vr.priority, vr.last_purge_at,
+               vr.rows_purged_last, vr.current_row_count, vr.current_size_mb
         FROM dbo.v_data_retention_status vr
         WHERE """ + where_clause + """
         ORDER BY vr.priority DESC, vr.schema_name, vr.table_name
@@ -557,9 +555,12 @@ async def get_cost_of_quality(
         params.append(year)
     where_clause = " AND ".join(conditions)
     query = """
-        SELECT coq.[year], coq.[month], coq.company_id, coq.scrap_cost, coq.rework_cost,
-               coq.inspection_cost, coq.warranty_cost, coq.lost_sales_cost, coq.total_cost,
-               coq.cost_per_unit, coq.created_at
+        SELECT coq.[year], coq.[month], coq.company_id,
+               coq.scrap_cost_eur, coq.rework_cost_eur,
+               coq.non_conformance_cost_eur, coq.customer_claim_cost_eur,
+               coq.total_failure_cost_eur, coq.non_conformance_count,
+               coq.inspection_count, coq.inspection_rejected_count,
+               coq.customer_claim_count
         FROM quality.v_cost_of_quality_summary coq
         WHERE """ + where_clause + """
         ORDER BY coq.[year] DESC, coq.[month] DESC
@@ -699,10 +700,10 @@ async def list_adjustment_diaries(
                ad.value_after, ad.unit, ad.reason, ad.result_quality,
                ad.matricero_id, ad.know_how_rating, ad.company_id,
                ad.created_at, ad.adjusted_at, d.die_number,
-               u.display_name as matricero_name
+               s.full_name as matricero_name
         FROM engineering.adjustment_diaries ad
         LEFT JOIN engineering.dies d ON ad.die_id = d.id
-        LEFT JOIN dome_iam.users u ON ad.matricero_id = u.id
+        LEFT JOIN rrhh.staff s ON ad.matricero_id = s.id
         WHERE """ + where_clause + """
         ORDER BY ad.adjusted_at DESC
     """
@@ -1052,9 +1053,7 @@ async def get_schema_summary(
 ):
     """#32 Resumen cross-schema — romper silos de datos (system table, permission required)."""
     rows = db.execute_query("""
-        SELECT vs.schema_name, vs.table_count, vs.view_count, vs.total_rows,
-               vs.total_size_mb, vs.index_count, vs.constraint_count, vs.trigger_count,
-               vs.last_modified
+        SELECT vs.schema_name, vs.table_count, vs.total_rows, vs.size_mb
         FROM dbo.v_cross_schema_summary vs
         ORDER BY vs.total_rows DESC
     """)
@@ -1107,21 +1106,30 @@ async def list_ai_explainability(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    """#41 Caja negra IA — trazabilidad de decisiones (RLS enforced)."""
-    rls_sql, rls_params = rls_company_filter(user, "el.")
-    conditions = [rls_sql]
-    params = list(rls_params)
+    """#41 Caja negra IA — trazabilidad de decisiones.
+
+    ai.explainability_log has NO company_id column (system AI audit log keyed by
+    conversation/created_by), so company RLS does not apply. Ownership is scoped by
+    created_by to the requesting user when an id is available.
+    """
+    conditions = []
+    params = []
+    uid = user.get("id", user.get("userId"))
+    if uid:
+        conditions.append("el.created_by = ?")
+        params.append(uid)
     if conversation_id:
         conditions.append("el.conversation_id = ?")
         params.append(conversation_id)
     if response_quality:
         conditions.append("el.response_quality = ?")
         params.append(response_quality)
-    where_clause = " AND ".join(conditions)
+    where_clause = (" AND ".join(conditions)) if conditions else "1=1"
     query = """
-        SELECT TOP(?) el.id, el.conversation_id, el.company_id, el.user_id,
-               el.ai_model, el.prompt, el.response, el.response_quality,
-               el.confidence_score, el.execution_time_ms, el.tokens_used, el.created_at
+        SELECT TOP(?) el.id, el.conversation_id, el.model_name,
+               el.response_quality, el.confidence_score,
+               el.prompt_tokens, el.completion_tokens, el.latency_ms,
+               el.intent_detected, el.created_at, el.created_by
         FROM ai.explainability_log el
         WHERE """ + where_clause + """
         ORDER BY el.created_at DESC

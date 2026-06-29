@@ -349,11 +349,28 @@ class Gap6Service:
             cursor.execute(
                 """
                 SELECT
-                    id, cluster_name, member_count, avg_similarity, min_similarity, max_similarity,
-                    centroid_bbox_length_mm, centroid_bbox_width_mm, centroid_bbox_height_mm,
-                    centroid_volume_mm3, last_recalc_at
-                FROM engineering.v_cluster_stats
-                WHERE id = ? AND company_id = ?
+                    gc.id,
+                    gc.cluster_name,
+                    COUNT(DISTINCT cm.part_3d_parameters_id) AS member_count,
+                    AVG(cm.similarity_score) AS avg_similarity,
+                    MIN(cm.similarity_score) AS min_similarity,
+                    MAX(cm.similarity_score) AS max_similarity,
+                    gc.centroid_bbox_length_mm,
+                    gc.centroid_bbox_width_mm,
+                    gc.centroid_bbox_height_mm,
+                    gc.centroid_volume_mm3,
+                    gc.last_recalc_at
+                FROM engineering.geometric_clusters gc
+                LEFT JOIN engineering.cluster_membership cm
+                    ON gc.id = cm.cluster_id
+                WHERE gc.is_active = 1
+                  AND gc.id = ?
+                  AND gc.company_id = ?
+                GROUP BY
+                    gc.id, gc.cluster_name,
+                    gc.centroid_bbox_length_mm, gc.centroid_bbox_width_mm,
+                    gc.centroid_bbox_height_mm, gc.centroid_volume_mm3,
+                    gc.last_recalc_at
                 """,
                 (str(cluster_id), self.company_id),
             )

@@ -43,25 +43,26 @@ def get_table_registry(
 ):
     """Registro completo de tablas con estado 5S."""
     conditions = []
-    params = {}
+    filter_params = []  # params for WHERE clause only (reused in COUNT)
     if status:
-        conditions.append("lifecycle_status = @status")
-        params["status"] = status
+        conditions.append("lifecycle_status = ?")
+        filter_params.append(status)
     if schema:
-        conditions.append("schema_name = @schema")
-        params["schema"] = schema
+        conditions.append("schema_name = ?")
+        filter_params.append(schema)
     where = " AND ".join(conditions) if conditions else "1=1"
     rows = db.execute_query(
-        """SELECT id, schema_name, table_name, purpose, lifecycle_status, owner_role,
+        f"""SELECT id, schema_name, table_name, purpose, lifecycle_status, owner_role,
                has_data, row_count_approx, last_5s_audit, audit_notes, created_at
         FROM dome_core.table_registry
-        WHERE {}
+        WHERE {where}
         ORDER BY schema_name, table_name
-        OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY""".format(where),
-        {**params, "offset": offset, "limit": limit}
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY""",
+        filter_params + [offset, limit]
     )
     total = db.execute_scalar(
-        "SELECT COUNT(*) FROM dome_core.table_registry WHERE {}".format(where), params
+        f"SELECT COUNT(*) FROM dome_core.table_registry WHERE {where}",
+        filter_params if filter_params else None
     )
     return {"items": rows, "total": total}
 
@@ -148,13 +149,13 @@ def get_rule_log(
 ):
     """Log de ejecuciones de reglas."""
     conditions = []
-    params = {"limit": limit}
+    params = [limit]  # TOP ? — first positional
     if rule_id:
-        conditions.append("rl.rule_id = @rule_id")
-        params["rule_id"] = rule_id
+        conditions.append("rl.rule_id = ?")
+        params.append(rule_id)
     where = " AND ".join(conditions) if conditions else "1=1"
     rows = db.execute_query(
-        f"""SELECT TOP (@limit) rl.id, rl.rule_id, r.rule_code, r.rule_name,
+        f"""SELECT TOP (?) rl.id, rl.rule_id, r.rule_code, r.rule_name,
                rl.triggered_at, rl.condition_result, rl.action_executed,
                rl.action_result, rl.error_message, rl.execution_ms
         FROM dome_core.automation_rule_log rl

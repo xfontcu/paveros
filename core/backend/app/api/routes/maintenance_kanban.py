@@ -45,10 +45,16 @@ def maintenance_kanban_board(
 ):
     """Tablero Kanban de mantenimiento agrupado por columnas de estado.
     5 columnas: Pendiente, Programado(assigned), En Ejecucion, Verificacion(on_hold), Completado."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
+    # RLS: v_maintenance_kanban does not expose company_id; filter via underlying table.
+    security_level = user.get("security_level", 1)
     filters = []
     params = []
+
+    if security_level < 5:  # below SecurityLevel.SOVEREIGN
+        filters.append(
+            "wo_id IN (SELECT id FROM maintenance.work_orders WHERE company_id = ?)"
+        )
+        params.append(user["company_id"])
 
     if section:
         if section not in VALID_SECTIONS:
@@ -72,18 +78,17 @@ def maintenance_kanban_board(
         filters.append("CAST(scheduled_date AS DATE) <= ?")
         params.append(date_to)
 
-    where_extra = (" AND " + " AND ".join(filters)) if filters else ""
+    where_clause = ("WHERE " + " AND ".join(filters)) if filters else ""
 
     rows = db.execute_query("""
         SELECT
-            wo_id, wo_number, company_id, maintenance_section, maintenance_type,
+            wo_id, wo_number, maintenance_section, maintenance_type,
             task_type, status, priority, die_name, machine_name,
             technician_name, technician_id, machine_id, die_id,
             scheduled_date, estimated_minutes, actual_minutes,
             description, created_at
         FROM maintenance.v_maintenance_kanban
-        WHERE 1=1 """ + where_extra + """
-        AND """ + rls_sql + """
+        """ + where_clause + """
         ORDER BY priority ASC, scheduled_date ASC
     """, tuple(params) if params else None)
 

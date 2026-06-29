@@ -50,7 +50,7 @@ export default function DieComponentsManager() {
 
   // Get unique categories
   const categories = useMemo(() => {
-    const cats = new Set(compItems.map((c: any) => c.component_category))
+    const cats = new Set<string>(compItems.map((c: any) => String(c.component_category)))
     return Array.from(cats).sort()
   }, [compItems])
 

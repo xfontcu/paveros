@@ -234,14 +234,18 @@ class CapaCreate(BaseModel):
 
 
 class CapaUpdate(BaseModel):
+    # B4 fix: aligned with real quality.corrective_actions columns
     status: Optional[str] = None
+    title: Optional[str] = None
     description: Optional[str] = None
     root_cause: Optional[str] = None
     action_plan: Optional[str] = None
-    verification_result: Optional[str] = None
     effectiveness_check: Optional[str] = None
-    closed_at: Optional[str] = None
-    closed_by: Optional[str] = None
+    target_date: Optional[str] = None
+    completed_date: Optional[str] = None
+    effectiveness_date: Optional[str] = None
+    is_effective: Optional[bool] = None
+    responsible_id: Optional[str] = None
 
 
 # ══════════════════════════════════════════════════════════════════════════

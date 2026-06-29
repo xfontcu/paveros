@@ -113,10 +113,10 @@ async def list_contracts(
     if search:
         q += " AND (title LIKE ? OR contract_code LIKE ? OR supplier_name LIKE ?)"
         params.extend([f"%{search}%", f"%{search}%", f"%{search}%"])
-    q += " ORDER BY end_date ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
-    params.extend([offset, limit])
     q += f" AND {rls_sql}"
     params.extend(rls_params)
+    q += " ORDER BY end_date ASC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    params.extend([offset, limit])
     rows = db.execute_query(q, params)
     return {"items": rows or [], "offset": offset, "limit": limit}
 
@@ -161,9 +161,9 @@ async def get_contract(
     if not contract:
         raise HTTPException(404, "Contrato no encontrado")
     prices = db.execute_query(
-        f"""SELECT id, contract_id, service_code, service_name, unit_price_eur, price_unit,
+        """SELECT id, contract_id, service_code, service_name, unit_price_eur, price_unit,
                min_quantity, valid_from, valid_to, is_active, created_at
-        FROM procurement.contract_price_list WHERE contract_id = ? AND is_active = 1 ORDER BY service_name AND {rls_sql}""",
+        FROM procurement.contract_price_list WHERE contract_id = ? AND is_active = 1 ORDER BY service_name""",
         [str(contract_id)]
     )
     return {"contract": contract[0], "price_list": prices or []}

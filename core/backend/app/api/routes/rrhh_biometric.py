@@ -185,7 +185,7 @@ def enroll_biometric(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "BIOMETRIC_ENROLL", "empleado", id,
+            (current_user.get("staff_id"), company_id, "BIOMETRIC_ENROLL", "empleado", id,
              f"Enrolled biometric for finger {data.finger_position}")
         )
 
@@ -282,7 +282,7 @@ def verify_biometric(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "BIOMETRIC_VERIFY", "empleado", id,
+            (current_user.get("staff_id"), company_id, "BIOMETRIC_VERIFY", "empleado", id,
              f"Verified biometric (score: {best_score}%)")
         )
 
@@ -379,7 +379,7 @@ def enroll_facial(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "FACIAL_ENROLL", "empleado", id,
+            (current_user.get("staff_id"), company_id, "FACIAL_ENROLL", "empleado", id,
              "Enrolled facial template")
         )
 
@@ -458,7 +458,7 @@ def verify_facial(
             db.execute_update(
                 "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
                 "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-                (current_user.get("user_id"), company_id, "FACIAL_VERIFY", "empleado", id,
+                (current_user.get("staff_id"), company_id, "FACIAL_VERIFY", "empleado", id,
                  f"Verified facial (score: {match_score}%)")
             )
 
@@ -528,7 +528,7 @@ def delete_biometric(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "BIOMETRIC_DELETE", "empleado", id,
+            (current_user.get("staff_id"), company_id, "BIOMETRIC_DELETE", "empleado", id,
              "Deleted all biometric data (GDPR)")
         )
 

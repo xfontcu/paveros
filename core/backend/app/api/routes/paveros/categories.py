@@ -41,9 +41,11 @@ def list_item_categories(
 ):
     """Lista las 4 categorias canonicas de item PaverOS desde master.item_categories."""
     return db.execute_query(
-        """SELECT id, code, label_es, label_en, description_es,
-               has_quality_hold, has_lifecycle_log, created_at
+        """SELECT item_category_id AS id, LOWER(code) AS code,
+               name_es AS label_es, name_es AS label_en, description AS description_es,
+               requires_quality_hold_default AS has_quality_hold,
+               CAST(CASE WHEN lifecycle_states_count > 0 THEN 1 ELSE 0 END AS bit) AS has_lifecycle_log,
+               created_at
            FROM master.item_categories
-           WHERE is_active = 1
-           ORDER BY sort_order ASC, code ASC"""
+           ORDER BY code ASC"""
     )

@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.error_handler_fixed import catch_api_errors
 from app.database import Database, get_db
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter
+from app.api._triple_check_gate import enforce_triple_check
 from app.security.sql_safety import SafeQuery, WhereBuilder
 from app.schemas.lifecycle import (
     ProjectCreate, ProjectUpdate, FeasibilityCreate, TryoutCreate, ClaimCreate,
@@ -59,7 +60,7 @@ async def list_projects(
     """
 
     params = [offset, limit]
-    return SafeQuery(sql, builder=builder, params_extra=params).fetch()
+    return SafeQuery(sql, builder=builder, params=params).fetch()
 
 @router.get("/projects/360")
 @catch_api_errors
@@ -241,7 +242,7 @@ async def create_feasibility(data: FeasibilityCreate, user: dict = Depends(requi
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.project_id), data.material_grade,
+        str(user["company_id"]), str(data.project_id), data.material_grade,
         data.part_thickness_min_mm, data.part_thickness_max_mm,
         data.press_tonnage_required, data.num_stations_estimated,
         data.overall_risk, data.notes
@@ -304,7 +305,7 @@ async def create_tryout(data: TryoutCreate, user: dict = Depends(require_permiss
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.project_id), str(data.die_id),
+        str(user["company_id"]), str(data.project_id), str(data.die_id),
         str(data.machine_id) if data.machine_id else None,
         data.tryout_number, data.tryout_type, data.planned_date, data.observations
     ])
@@ -331,27 +332,36 @@ async def update_tryout_result(tryout_id: UUID, overall_result: str, parts_produ
 @catch_api_errors
 async def get_tryout_measurements(tryout_id: UUID, user: dict = Depends(get_current_user)):
     db = get_db()
-    return SafeQuery(
-        """SELECT id, tryout_id, measurement_name, nominal_value, actual_value,
-                  tolerance_upper, tolerance_lower, unit, result, notes, created_at
-           FROM engineering.tryout_measurements
-           WHERE tryout_id = :id AND company_id = :co""",
-        id=str(tryout_id),
-        co=user['company_id']
-    ).fetch()
+    # Schema: characteristic_name, nominal_value, tolerance_upper, tolerance_lower,
+    # measured_value, deviation, in_tolerance, measurement_tool, sample_number
+    # No company_id column — filter via tryout_id join to tryout_sessions (company_id)
+    return db.execute_query(
+        """SELECT tm.id, tm.tryout_id, tm.characteristic_name, tm.nominal_value,
+                  tm.tolerance_upper, tm.tolerance_lower, tm.measured_value,
+                  tm.deviation, tm.in_tolerance, tm.measurement_tool,
+                  tm.sample_number, tm.created_at
+           FROM engineering.tryout_measurements tm
+           JOIN engineering.tryout_sessions ts ON ts.id = tm.tryout_id
+           WHERE tm.tryout_id = ? AND ts.company_id = ?""",
+        [str(tryout_id), user['company_id']]
+    )
 
 @router.get("/tryouts/{tryout_id}/adjustments")
 @catch_api_errors
 async def get_tryout_adjustments(tryout_id: UUID, user: dict = Depends(get_current_user)):
     db = get_db()
-    return SafeQuery(
-        """SELECT id, tryout_id, adjustment_type, description, before_value, after_value,
-                  station_number, notes, created_at
-           FROM engineering.tryout_adjustments
-           WHERE tryout_id = :id AND company_id = :co""",
-        id=str(tryout_id),
-        co=user['company_id']
-    ).fetch()
+    # Schema: station_number, adjustment_type, description, before_value, after_value,
+    # performed_by, time_spent_min — no notes/company_id column
+    # Filter via join to tryout_sessions for RLS
+    return db.execute_query(
+        """SELECT ta.id, ta.tryout_id, ta.station_number, ta.adjustment_type,
+                  ta.description, ta.before_value, ta.after_value,
+                  ta.performed_by, ta.time_spent_min, ta.created_at
+           FROM engineering.tryout_adjustments ta
+           JOIN engineering.tryout_sessions ts ON ts.id = ta.tryout_id
+           WHERE ta.tryout_id = ? AND ts.company_id = ?""",
+        [str(tryout_id), user['company_id']]
+    )
 
 # ═══════════════════════════════════════════════════════════════
 # CLAIMS — Reclamaciones de Cliente
@@ -393,7 +403,7 @@ async def create_claim(data: ClaimCreate, user: dict = Depends(require_permissio
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.customer_id),
+        str(user["company_id"]), str(data.customer_id),
         str(data.project_id) if data.project_id else None,
         data.claim_type, data.severity, data.description,
         data.parts_affected, data.customer_line_stop
@@ -422,14 +432,19 @@ async def update_claim_status(claim_id: UUID, status: str, root_cause: Optional[
 @catch_api_errors
 async def get_containment_actions(claim_id: UUID, user: dict = Depends(get_current_user)):
     db = get_db()
-    return SafeQuery(
-        """SELECT id, claim_id, action_description, action_by, action_date,
-                  status, notes, created_at
-           FROM quality.containment_actions
-           WHERE claim_id = :id AND company_id = :co""",
-        id=str(claim_id),
-        co=user['company_id']
-    ).fetch()
+    # Schema: action_type, description, responsible_id, deadline, status,
+    # completed_at, parts_sorted, parts_ok, parts_nok, cost_eur, notes
+    # No company_id column — filter via join to customer_claims
+    return db.execute_query(
+        """SELECT ca.id, ca.claim_id, ca.action_type, ca.description,
+                  ca.responsible_id, ca.deadline, ca.status,
+                  ca.completed_at, ca.parts_sorted, ca.parts_ok, ca.parts_nok,
+                  ca.cost_eur, ca.notes, ca.created_at
+           FROM quality.containment_actions ca
+           JOIN quality.customer_claims cc ON cc.id = ca.claim_id
+           WHERE ca.claim_id = ? AND cc.company_id = ?""",
+        [str(claim_id), user['company_id']]
+    )
 
 # ═══════════════════════════════════════════════════════════════
 # 3 BOTONES — ▶️ INICIO  ⏹️ FIN  ⚠️ INCIDENCIA
@@ -443,6 +458,14 @@ async def three_button_start(data: ThreeButtonStart, user: dict = Depends(get_cu
     Llama a production.sp_create_three_button_session (V730) como SP canonico dueno.
     """
     db = get_db()
+    # ── C7 GATE fail-closed (IATF 8.6.4) — boton INICIO del operario en planta.
+    # Triple-check del troquel antes de abrir la sesion de produccion; override L5. ──
+    if data.die_id is not None:
+        enforce_triple_check(
+            db, user, entity_type="die", entity_id=data.die_id,
+            machine_id=str(data.machine_id) if data.machine_id else None,
+            override_reason=data.override_reason,
+        )
     # Pilar4: EXEC SP canonico production (dueno de la tabla)
     sql = """
         DECLARE @new_id UNIQUEIDENTIFIER = NULL;
@@ -625,7 +648,7 @@ async def create_die_modification(data: DieModificationCreate, user: dict = Depe
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.die_id),
+        str(user["company_id"]), str(data.die_id),
         str(data.project_id) if data.project_id else None,
         data.modification_type, data.reason, data.title, data.description,
         data.origin_type, data.origin_ref, data.impact_on_dimensions,
@@ -657,13 +680,21 @@ async def update_die_mod_status(mod_id: UUID, status: str, verification_result: 
 @router.get("/die-modifications/{mod_id}/tasks")
 @catch_api_errors
 async def get_mod_tasks(mod_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: task_order, task_type, description, assigned_to, estimated_hours,
+    # actual_hours, status, started_at, completed_at, is_subcontracted, supplier_id, cost_eur, notes
+    # RLS via join to die_modifications (has company_id)
     return db.execute_query(
-        f"""SELECT id, modification_id, task_order, task_description, assigned_to,
-                  status, estimated_hours, actual_hours, notes, created_at
-           FROM engineering.die_modification_tasks WHERE modification_id = ? ORDER BY task_order AND {rls_sql}""", [str(mod_id)] + rls_params)
+        """SELECT dt.id, dt.modification_id, dt.task_order, dt.task_type,
+                  dt.description, dt.assigned_to, dt.estimated_hours,
+                  dt.actual_hours, dt.status, dt.started_at, dt.completed_at,
+                  dt.is_subcontracted, dt.supplier_id, dt.cost_eur, dt.notes, dt.created_at
+           FROM engineering.die_modification_tasks dt
+           JOIN engineering.die_modifications dm ON dm.id = dt.modification_id
+           WHERE dt.modification_id = ? AND dm.company_id = ?
+           ORDER BY dt.task_order""",
+        [str(mod_id), user['company_id']]
+    )
 
 # ═══════════════════════════════════════════════════════════════
 # INCIDENCIAS CALIDAD TROQUEL
@@ -714,7 +745,7 @@ async def create_die_quality_incident(data: DieQualityIncidentCreate, user: dict
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.die_id),
+        str(user["company_id"]), str(data.die_id),
         str(data.project_id) if data.project_id else None,
         data.detection_point, data.incident_type, data.severity,
         data.description, data.parts_affected, data.production_stopped,
@@ -797,7 +828,7 @@ async def create_die_improvement(data: DieImprovementCreate, user: dict = Depend
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.die_id),
+        str(user["company_id"]), str(data.die_id),
         data.source_type, data.source_description,
         data.improvement_area, data.title, data.description,
         data.expected_benefit, data.expected_cost_saving_eur,
@@ -872,7 +903,7 @@ async def create_task(data: TaskQueueCreate, user: dict = Depends(require_permis
         SELECT id FROM @tmp;
     """
     _rows = db.execute_query(sql, [
-        str(current_user["company_id"]), str(data.assigned_to), str(data.department_id),
+        str(user["company_id"]), str(data.assigned_to), str(data.department_id),
         data.source_type, data.task_code, data.task_title,
         data.task_description, data.priority, data.due_date, data.estimated_minutes
     ])
@@ -918,14 +949,22 @@ async def list_subcontracting(status: Optional[str] = None, user: dict = Depends
 @router.get("/sharpening/{die_id}")
 @catch_api_errors
 async def get_sharpening_history(die_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: sharpening_number, sharpening_date, operator_id, strokes_since_last,
+    # material_removed_mm, total_material_removed_mm, remaining_life_mm,
+    # surface_roughness_ra, result, next_sharpen_at_strokes, notes, spare_part_id
+    # No company_id on sharpening_records — filter via join to dies
     return db.execute_query(
-        """SELECT id, die_id, sharpening_number, sharpening_date, sharpening_type,
-                  material_removed_mm, notes, performed_by, status, created_at
-           FROM maintenance.sharpening_records WHERE die_id = ? ORDER BY sharpening_number DESC AND """ + rls_sql,
-        [str(die_id)]
+        """SELECT sr.id, sr.die_id, sr.sharpening_number, sr.sharpening_date,
+                  sr.operator_id, sr.strokes_since_last, sr.material_removed_mm,
+                  sr.total_material_removed_mm, sr.remaining_life_mm,
+                  sr.surface_roughness_ra, sr.result, sr.next_sharpen_at_strokes,
+                  sr.notes, sr.spare_part_id, sr.created_at
+           FROM maintenance.sharpening_records sr
+           JOIN engineering.dies d ON d.id = sr.die_id
+           WHERE sr.die_id = ? AND d.company_id = ?
+           ORDER BY sr.sharpening_number DESC""",
+        [str(die_id), user['company_id']]
     )
 
 # ═══════════════════════════════════════════════════════════════
@@ -943,27 +982,43 @@ async def project_profitability(user: dict = Depends(get_current_user)):
 @router.get("/profitability/{project_id}")
 @catch_api_errors
 async def project_profitability_detail(project_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: period_month, revenue_pieces_eur, revenue_tooling_eur, revenue_extras_eur,
+    # total_revenue_eur, material_cost_eur, labor_cost_eur, machine_cost_eur,
+    # subcontract_cost_eur, overhead_cost_eur, scrap_cost_eur, quality_cost_eur,
+    # total_cost_eur, margin_eur, pieces_produced, pieces_shipped, scrap_pct, oee_pct
     return db.execute_query(
-        f"""SELECT id, project_id, period_month, revenue_eur, cost_eur, margin_eur,
-                  margin_pct, notes, created_at
-           FROM financial.project_profitability WHERE project_id = ? ORDER BY period_month AND {rls_sql}""",
-        [str(project_id)]
+        """SELECT id, project_id, period_month,
+                  revenue_pieces_eur, revenue_tooling_eur, revenue_extras_eur,
+                  total_revenue_eur, material_cost_eur, labor_cost_eur,
+                  machine_cost_eur, subcontract_cost_eur, overhead_cost_eur,
+                  scrap_cost_eur, quality_cost_eur, total_cost_eur, margin_eur,
+                  pieces_produced, pieces_shipped, scrap_pct, oee_pct, created_at
+           FROM financial.project_profitability
+           WHERE project_id = ? AND company_id = ?
+           ORDER BY period_month""",
+        [str(project_id), user['company_id']]
     )
 
 @router.get("/risk-scenarios/{project_id}")
 @catch_api_errors
 async def get_risk_scenarios(project_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: scenario_name, scenario_type, volume_variation_pct,
+    # material_price_variation_pct, scrap_variation_pct, labor_cost_variation_pct,
+    # projected_margin_eur, projected_margin_pct, breakeven_volume,
+    # payback_months, risk_assessment, recommendation
     return db.execute_query(
-        f"""SELECT id, project_id, scenario_type, description, probability,
-                  impact_eur, mitigation, status, created_at
-           FROM financial.project_risk_scenarios WHERE project_id = ? ORDER BY scenario_type AND {rls_sql}""",
-        [str(project_id)]
+        """SELECT id, project_id, scenario_name, scenario_type,
+                  volume_variation_pct, material_price_variation_pct,
+                  scrap_variation_pct, labor_cost_variation_pct,
+                  projected_margin_eur, projected_margin_pct,
+                  breakeven_volume, payback_months,
+                  risk_assessment, recommendation, created_at
+           FROM financial.project_risk_scenarios
+           WHERE project_id = ? AND company_id = ?
+           ORDER BY scenario_type""",
+        [str(project_id), user['company_id']]
     )
 
 # ═══════════════════════════════════════════════════════════════
@@ -978,13 +1033,23 @@ async def list_design_reviews(project_id: Optional[UUID] = None, user: dict = De
     db = get_db()
     if project_id:
         return db.execute_query(
-            f"""SELECT id, project_id, review_type, scheduled_date, status,
-                      participants, findings, actions, notes, created_at
-               FROM engineering.design_reviews WHERE project_id = ? ORDER BY scheduled_date AND {rls_sql}""", [str(project_id)] + rls_params)
+            f"""SELECT id, project_id, die_id, review_type, review_phase, status,
+                      scheduled_date, actual_date, lead_reviewer_id, result,
+                      action_items_count, action_items_closed, minutes_file_path,
+                      design_phase, approved_by, approved_at,
+                      notes, is_active, created_at, company_id
+               FROM engineering.design_reviews
+               WHERE project_id = ? AND {rls_sql}
+               ORDER BY scheduled_date DESC""", [str(project_id)] + rls_params)
     return db.execute_query(
-        """SELECT id, project_id, review_type, scheduled_date, status,
-                  participants, findings, actions, notes, created_at
-           FROM engineering.design_reviews ORDER BY scheduled_date DESC""")
+        f"""SELECT id, project_id, die_id, review_type, review_phase, status,
+                  scheduled_date, actual_date, lead_reviewer_id, result,
+                  action_items_count, action_items_closed, minutes_file_path,
+                  design_phase, approved_by, approved_at,
+                  notes, is_active, created_at, company_id
+           FROM engineering.design_reviews
+           WHERE {rls_sql}
+           ORDER BY scheduled_date DESC""", rls_params)
 
 @router.get("/simulations")
 @catch_api_errors
@@ -994,40 +1059,60 @@ async def list_simulations(project_id: Optional[UUID] = None, user: dict = Depen
     db = get_db()
     if project_id:
         return db.execute_query(
-            f"""SELECT id, project_id, simulation_type, die_id, status,
-                      result_summary, max_stress, max_strain, safety_factor,
-                      notes, created_at
-               FROM engineering.simulation_results WHERE project_id = ? ORDER BY created_at DESC AND {rls_sql}""", [str(project_id)] + rls_params)
+            f"""SELECT id, project_id, die_id, simulation_type, software_used, version_label,
+                      result_status, max_thinning_pct, max_thickening_pct, springback_mm,
+                      max_stress_mpa, formability_margin_pct, wrinkle_risk, crack_risk,
+                      tonnage_predicted_tn, result_file_path,
+                      notes, is_active, created_at, company_id
+               FROM engineering.simulation_results
+               WHERE project_id = ? AND {rls_sql}
+               ORDER BY created_at DESC""", [str(project_id)] + rls_params)
     return db.execute_query(
-        """SELECT id, project_id, simulation_type, die_id, status,
-                  result_summary, max_stress, max_strain, safety_factor,
-                  notes, created_at
-           FROM engineering.simulation_results ORDER BY created_at DESC""")
+        f"""SELECT id, project_id, die_id, simulation_type, software_used, version_label,
+                  result_status, max_thinning_pct, max_thickening_pct, springback_mm,
+                  max_stress_mpa, formability_margin_pct, wrinkle_risk, crack_risk,
+                  tonnage_predicted_tn, result_file_path,
+                  notes, is_active, created_at, company_id
+           FROM engineering.simulation_results
+           WHERE {rls_sql}
+           ORDER BY created_at DESC""", rls_params)
 
 @router.get("/process-parameters/{die_id}")
 @catch_api_errors
 async def get_process_parameters(die_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: machine_id, parameter_set_version, is_current, press_speed_spm,
+    # shut_height_mm, feed_length_mm, pilot_release_deg, feed_start_deg, feed_end_deg,
+    # lubrication_type, lubrication_amount_ml, lubrication_frequency, tonnage_setting_tn,
+    # cushion_pressure_bar, cushion_stroke_mm, coil_width_mm, coil_thickness_mm,
+    # coil_inner_dia_mm, approved_by, approved_at, notes
     return db.execute_query(
-        f"""SELECT id, die_id, parameter_name, parameter_value, unit,
-                  min_value, max_value, is_current, notes, created_at
-           FROM engineering.process_parameters WHERE die_id = ? AND is_current = 1 AND {rls_sql}""",
-        [str(die_id)]
+        """SELECT id, die_id, machine_id, parameter_set_version, is_current,
+                  press_speed_spm, shut_height_mm, feed_length_mm,
+                  pilot_release_deg, feed_start_deg, feed_end_deg,
+                  lubrication_type, lubrication_amount_ml, lubrication_frequency,
+                  tonnage_setting_tn, cushion_pressure_bar, cushion_stroke_mm,
+                  coil_width_mm, coil_thickness_mm, coil_inner_dia_mm,
+                  approved_by, approved_at, notes, created_at
+           FROM engineering.process_parameters
+           WHERE die_id = ? AND is_current = 1 AND company_id = ?""",
+        [str(die_id), user['company_id']]
     )
 
 @router.get("/die-stations/{die_id}")
 @catch_api_errors
 async def get_die_stations(die_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
     db = get_db()
+    # Schema: station_number, operation_type, operation_name, description,
+    # punch_id, critical_dimension, tonnage_required_tn, clearance_mm, notes
     return db.execute_query(
-        f"""SELECT id, die_id, station_number, operation_type, description,
-                  tooling_details, notes, created_at
-           FROM engineering.die_station_operations WHERE die_id = ? ORDER BY station_number AND {rls_sql}""",
-        [str(die_id)]
+        """SELECT id, die_id, station_number, operation_type, operation_name,
+                  description, punch_id, critical_dimension,
+                  tonnage_required_tn, clearance_mm, notes, created_at
+           FROM engineering.die_station_operations
+           WHERE die_id = ? AND company_id = ?
+           ORDER BY station_number""",
+        [str(die_id), user['company_id']]
     )
 
 # ═══════════════════════════════════════════════════════════════
@@ -1042,13 +1127,18 @@ async def list_warehouse_locations(zone: Optional[str] = None, user: dict = Depe
     db = get_db()
     if zone:
         return db.execute_query(
-            f"""SELECT id, location_code, warehouse_zone, description,
-                      capacity, current_stock, is_active, created_at
-               FROM logistics.warehouse_locations WHERE warehouse_zone = ? AND is_active = 1 AND {rls_sql}""", [zone] + rls_params)
+            f"""SELECT id, location_code, warehouse_zone, aisle, rack, shelf, position,
+                      location_type, max_weight_kg, max_pallets, is_temperature_controlled,
+                      is_active, created_at, company_id
+               FROM logistics.warehouse_locations
+               WHERE warehouse_zone = ? AND is_active = 1 AND {rls_sql}""", [zone] + rls_params)
     return db.execute_query(
-        """SELECT id, location_code, warehouse_zone, description,
-                  capacity, current_stock, is_active, created_at
-           FROM logistics.warehouse_locations WHERE is_active = 1 ORDER BY location_code""")
+        f"""SELECT id, location_code, warehouse_zone, aisle, rack, shelf, position,
+                  location_type, max_weight_kg, max_pallets, is_temperature_controlled,
+                  is_active, created_at, company_id
+           FROM logistics.warehouse_locations
+           WHERE is_active = 1 AND {rls_sql}
+           ORDER BY location_code""", rls_params)
 
 @router.get("/delivery-schedules")
 @catch_api_errors
@@ -1074,16 +1164,25 @@ async def list_delivery_schedules(customer_id: Optional[UUID] = None, status: Op
 @router.get("/cost-breakdown/{quotation_id}")
 @catch_api_errors
 async def get_cost_breakdown(quotation_id: UUID, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
-    f"""Desglose de costes troquel + pieza."""
+    """Desglose de costes troquel + pieza."""
     db = get_db()
+    # die_cost_breakdown schema: cost_category, description, quantity, unit_cost_eur,
+    # total_cost_eur, margin_pct, selling_price_eur, supplier_id, is_subcontracted, notes
     die_costs = db.execute_query(
-        f"""SELECT id, quotation_id, cost_category, description, amount_eur,
-                  notes, created_at
-           FROM commercial.die_cost_breakdown WHERE quotation_id = ? AND {rls_sql}""", [str(quotation_id)] + rls_params)
+        """SELECT id, quotation_id, project_id, cost_category, description,
+                  quantity, unit_cost_eur, total_cost_eur, margin_pct,
+                  selling_price_eur, supplier_id, is_subcontracted, notes, created_at
+           FROM commercial.die_cost_breakdown
+           WHERE quotation_id = ? AND company_id = ?""",
+        [str(quotation_id), user['company_id']]
+    )
+    # piece_cost_breakdown schema: cost_element, description, cost_per_piece_eur,
+    # annual_volume, annual_cost_eur, notes
     piece_costs = db.execute_query(
-        """SELECT id, quotation_id, cost_category, description, amount_eur,
-                  unit_cost_eur, notes, created_at
-           FROM commercial.piece_cost_breakdown WHERE quotation_id = ?""", [str(quotation_id)])
+        """SELECT id, quotation_id, project_id, cost_element, description,
+                  cost_per_piece_eur, annual_volume, annual_cost_eur, notes, created_at
+           FROM commercial.piece_cost_breakdown
+           WHERE quotation_id = ? AND company_id = ?""",
+        [str(quotation_id), user['company_id']]
+    )
     return {"die_costs": die_costs, "piece_costs": piece_costs}

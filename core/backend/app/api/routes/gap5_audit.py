@@ -70,7 +70,7 @@ async def log_cell_change(
     - IATF 16949 4.4.3 (Trazabilidad)
     """
     try:
-        usuario_id = UUID(current_user.get('sub'))
+        usuario_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.log_cell_change(request, usuario_id, company_id)
@@ -125,7 +125,7 @@ async def create_snapshot(
     ```
     """
     try:
-        usuario_id = UUID(current_user.get('sub'))
+        usuario_id = UUID(current_user.get('staff_id'))
         response = await service.create_snapshot(request, usuario_id)
         return response
 
@@ -172,7 +172,7 @@ async def create_alert_rule(
     ```
     """
     try:
-        usuario_id = UUID(current_user.get('sub'))
+        usuario_id = UUID(current_user.get('staff_id'))
         response = await service.create_alert_rule(request, usuario_id)
         return response
 
@@ -309,7 +309,7 @@ async def submit_gdpr_request(
     **Cumplimiento**: GDPR Art. 12 (30 días máximo respuesta)
     """
     try:
-        usuario_solicitante = UUID(current_user.get('sub'))
+        usuario_solicitante = UUID(current_user.get('staff_id'))
         response = await service.submit_gdpr_request(request, usuario_solicitante)
         return response
 

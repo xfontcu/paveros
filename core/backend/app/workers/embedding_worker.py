@@ -34,8 +34,8 @@
    EMBEDDING_BATCH_SIZE=20           (rows por ciclo)
    EMBEDDING_INTERVAL_S=30           (segundos entre ciclos si cola vacía)
    EMBEDDING_MAX_RETRIES=3           (intentos antes de marcar failed)
-   OLLAMA_BASE_URL=http://127.0.0.1:11434
-   EMBEDDING_MODEL=paverbd-embedding:latest
+   OLLAMA_BASE_URL=http://127.0.0.1:11435   (canonico; fuente de verdad: NSSM AppEnvironmentExtra / OLLAMA_HOST)
+   EMBEDDING_MODEL=nomic-embed-text:latest  (768-dim; configurado en NSSM)
    EMBEDDING_VECTOR_DIM=768          (dimensión esperada; 0 = no validar)
 ═══════════════════════════════════════════════════════════════════════
 """
@@ -77,8 +77,8 @@ EMBEDDING_WORKER_ENABLED: bool = _env_bool("EMBEDDING_WORKER_ENABLED", True)
 EMBEDDING_BATCH_SIZE: int       = _env_int("EMBEDDING_BATCH_SIZE", 20)
 EMBEDDING_INTERVAL_S: int       = _env_int("EMBEDDING_INTERVAL_S", 30)
 EMBEDDING_MAX_RETRIES: int      = _env_int("EMBEDDING_MAX_RETRIES", 3)
-EMBEDDING_VECTOR_DIM: int       = _env_int("EMBEDDING_VECTOR_DIM", 3584)
-OLLAMA_BASE_URL: str            = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+EMBEDDING_VECTOR_DIM: int       = _env_int("EMBEDDING_VECTOR_DIM", 768)
+OLLAMA_BASE_URL: str            = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11435").rstrip("/")
 # V456 fallback: paverbd-embedding:latest NO existe en Ollama (sin instalar).
 # Usar paverbd-experts:7b que devuelve vector 3584-dim vía /api/embeddings.
 # Cuando Director instale modelo embedding real (nomic-embed-text 768d), override EMBEDDING_MODEL env.

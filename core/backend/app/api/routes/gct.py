@@ -347,7 +347,7 @@ async def gct_staff_costs(
 async def gct_upsert_staff_cost(
     data: GctStaffCostCreate,
     db: Database = Depends(get_db),
-    user: dict = Depends(require_security_level(3)),
+    current_user: dict = Depends(require_security_level(3)),
 ):
     """Crear o actualizar coste de personal."""
     if data.id:
@@ -425,7 +425,7 @@ async def gct_assets(
 async def gct_upsert_asset(
     data: GctAssetCreate,
     db: Database = Depends(get_db),
-    user: dict = Depends(require_security_level(3)),
+    current_user: dict = Depends(require_security_level(3)),
 ):
     """Crear o actualizar activo."""
     if data.id:
@@ -508,7 +508,7 @@ async def gct_expenses(
 async def gct_upsert_expense(
     data: GctExpenseCreate,
     db: Database = Depends(get_db),
-    user: dict = Depends(require_security_level(3)),
+    current_user: dict = Depends(require_security_level(3)),
 ):
     """Crear o actualizar gasto."""
     if data.id:

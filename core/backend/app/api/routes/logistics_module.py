@@ -210,7 +210,7 @@ async def create_shipment(
     """
     params = [
         number,
-        current_user["company_id"],
+        user["company_id"],
         str(body.customer_id),
         str(body.order_id) if body.order_id else None,
         body.carrier,
@@ -364,7 +364,7 @@ async def create_delivery_note(
     """
     params = [
         number,
-        current_user["company_id"],
+        user["company_id"],
         str(body.shipment_id) if body.shipment_id else None,
         str(body.customer_id),
         body.delivery_date,
@@ -441,7 +441,7 @@ async def create_return(
     """
     params = [
         number,
-        current_user["company_id"],
+        user["company_id"],
         str(body.delivery_note_id) if body.delivery_note_id else None,
         str(body.customer_id),
         body.reason,

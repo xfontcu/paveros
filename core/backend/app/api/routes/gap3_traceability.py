@@ -73,7 +73,7 @@ async def log_traceability_event(
     - ISO 9001 8.2.4 (Control información externa)
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.log_traceability_event(request, company_id, user_id)
@@ -179,7 +179,7 @@ async def map_item_to_batch(
     **Uso**: Fundamental para rastrear qué lotes entraron en qué componentes.
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.map_item_to_batch(company_id, request, user_id)
@@ -236,7 +236,7 @@ async def log_machine_usage(
     - Machine downtime analysis
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.log_machine_usage(company_id, request, user_id)
@@ -295,7 +295,7 @@ async def log_operator_action(
     - Defectos reportados
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.log_operator_action(company_id, request, user_id)

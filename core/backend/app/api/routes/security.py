@@ -314,8 +314,11 @@ async def list_geofencing_rules(
     """
     from app.security.sql_safety import SafeQuery, WhereBuilder
 
-    rls_sql, rls_params = rls_company_filter(current_user, "gr.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    level = current_user.get("security_level", 1)
+    if level >= 5:
+        builder = WhereBuilder("1=1")
+    else:
+        builder = WhereBuilder("gr.company_id = :rls_co", rls_co=current_user["company_id"])
     builder.add("gr.is_active = :is_active", is_active=1)
 
     query = SafeQuery(f"""
@@ -326,7 +329,7 @@ async def list_geofencing_rules(
         ORDER BY gr.rule_name
     """, **builder.params)
 
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = query.fetch()
     return {"rules": rows, "count": len(rows)}
 
 
@@ -371,8 +374,15 @@ async def list_maintenance_windows(
     """
     from app.security.sql_safety import SafeQuery, WhereBuilder
 
-    rls_sql, rls_params = rls_company_filter(current_user, "mw.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    # dome_sec.ddl_maintenance_windows has no company_id — filter via approved_by FK to staff
+    level = current_user.get("security_level", 1)
+    if level >= 5:
+        builder = WhereBuilder("1=1")
+    else:
+        builder = WhereBuilder(
+            "mw.approved_by IN (SELECT id FROM box00_adn.staff WHERE company_id = :rls_co)",
+            rls_co=current_user["company_id"],
+        )
     builder.add("mw.is_active = :is_active", is_active=1)
 
     query = SafeQuery(f"""
@@ -383,7 +393,7 @@ async def list_maintenance_windows(
         ORDER BY mw.window_start
     """, **builder.params)
 
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = query.fetch()
     return {"windows": rows, "count": len(rows)}
 
 
@@ -554,8 +564,15 @@ async def get_activity_feed(
     """
     from app.security.sql_safety import SafeQuery, WhereBuilder
 
-    rls_sql, rls_params = rls_company_filter(current_user, "vaf.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    # dome_sec.v_activity_feed has no company_id — filter via staff_id subquery
+    level = current_user.get("security_level", 1)
+    if level >= 5:
+        builder = WhereBuilder("1=1")
+    else:
+        builder = WhereBuilder(
+            "vaf.staff_id IN (SELECT id FROM box00_adn.staff WHERE company_id = :rls_co)",
+            rls_co=current_user["company_id"],
+        )
 
     if category:
         builder.add("vaf.event_category = :category", category=category)
@@ -581,7 +598,7 @@ async def get_activity_feed(
         OFFSET :offset ROWS FETCH NEXT :limit ROWS ONLY
     """, offset=offset, limit=limit, **builder.params)
 
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = query.fetch()
     return {"events": rows, "limit": limit, "offset": offset}
 
 

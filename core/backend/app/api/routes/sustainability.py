@@ -96,15 +96,16 @@ async def list_carbon_targets(
 ):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Lista metas de reducción de carbono."""
+    """Lista metas de reducción de carbono."""
     rows = db.execute_query(
-        """SELECT id, company_id, target_year, target_quarter,
+        f"""SELECT id, company_id, target_year, target_quarter,
                   target_co2_tons, target_kwh, target_waste_kg,
                   baseline_year, reduction_pct, status
            FROM sustainability.carbon_targets
            WHERE is_active = 1
            AND {rls_sql}
-           ORDER BY target_year DESC, target_quarter"""
+           ORDER BY target_year DESC, target_quarter""",
+        tuple(rls_params) if rls_params else None,
     )
     return {"targets": rows, "count": len(rows)}
 
@@ -183,14 +184,15 @@ async def list_waste_records(
 ):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Registros de residuos y reciclaje."""
+    """Registros de residuos y reciclaje."""
     rows = db.execute_query(
-        """SELECT id, company_id, waste_date, waste_type, material_type,
+        f"""SELECT id, company_id, waste_date, waste_type, material_type,
                   weight_kg, destination, recycler_name, revenue_eur
            FROM sustainability.waste_records
            WHERE is_active = 1
            AND {rls_sql}
-           ORDER BY waste_date DESC"""
+           ORDER BY waste_date DESC""",
+        tuple(rls_params) if rls_params else None,
     )
     return {"waste": rows, "count": len(rows)}
 

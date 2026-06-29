@@ -107,7 +107,7 @@ export default function STTPage() {
 
         <Tabs
           activeKey={activeTab}
-          onChange={(k) => setActiveTab(k as ActiveTab)}
+          onChange={(k: any) => setActiveTab(k as ActiveTab)}
           items={items}
           data-testid="stt-tabs"
         />

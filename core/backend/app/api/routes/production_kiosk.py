@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from app.database import Database, get_db
 from app.api.dependencies import get_current_user, require_security_level, rls_company_filter
+from app.api._triple_check_gate import enforce_triple_check
 from app.api.error_handler import handle_api_error
 from app.api.error_handler_fixed import catch_api_errors
 
@@ -47,6 +48,8 @@ class StartRunRequest(BaseModel):
     die_id: Optional[UUID] = None
     operator_id: Optional[UUID] = None
     shift: Optional[str] = Field(None, max_length=10)
+    override_reason: Optional[str] = Field(None, max_length=500,
+        description="Motivo de la desviacion L5 si el triple-check C7 falla (IATF 8.7)")
 
 class MeasurementValue(BaseModel):
     item_id: int
@@ -116,6 +119,14 @@ def start_run(
     if existing:
         raise HTTPException(409, f"Ya existe un run activo para OF {of_id}")
 
+    # ── C7 GATE fail-closed (IATF 8.6.4) — triple-check ANTES de mecanizar ──
+    # Mantenimiento de troquel + recambios en stock (entity_type='die').
+    # Bloquea (409) si falla, salvo override documentado por supervisor L5+.
+    gate = enforce_triple_check(
+        db, user, entity_type="die", entity_id=die_id,
+        machine_id=machine_id, override_reason=body.override_reason,
+    )
+
     # Find control plan for this die (approved)
     cp_row = None
     if die_id:
@@ -140,7 +151,7 @@ def start_run(
            VALUES (?, ?, ?, ?, ?, 'setup', ?, ?);
            SELECT id FROM @tmp;""",
         [
-            user.get('company_id', 1),
+            user.get('company_id'),
             of_id,
             die_id,
             machine_id,
@@ -171,6 +182,12 @@ def start_run(
         "control_plan_id": control_plan_id,
         "initial_series_count": initial_count,
         "control_plan_items": cp_items,
+        "triple_check": {
+            "passed": gate.get("passed", False),
+            "override": gate.get("override", False),
+            "notary_id": gate.get("notary_id"),
+            "reasons": gate.get("reasons", []),
+        },
         "message": f"Run iniciado para OF {of_row[0].get('order_number', of_id)}",
     }
 
@@ -681,8 +698,8 @@ def get_run_status(
         """SELECT id, stop_code, stop_reason, stop_type, started_at, ended_at, duration_minutes
            FROM quality.production_stops WHERE run_id = ?
            AND {rls_sql}
-           ORDER BY started_at DESC""",
-        [rid],
+           ORDER BY started_at DESC""".format(rls_sql=rls_sql),
+        [rid] + rls_params,
     )
 
     run_data['stops'] = stops
@@ -709,13 +726,13 @@ def get_run_controls(
     controls = db.execute_query(
         """SELECT cm.id, cm.plan_item_id, cpi.characteristic, cpi.specification,
                   cm.stroke_number, cm.sample_number, cm.measured_value,
-                  cm.result, cm.source, cm.measured_at, cm.notes
+                  cm.result, cm.source, cm.measured_at, cm.visual_notes AS notes
            FROM quality.control_measurements cm
            LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id
            WHERE cm.of_id = ? AND cm.measured_at >= ?
            AND {rls_sql}
-           ORDER BY cm.measured_at DESC""",
-        [run.get('of_id'), run.get('started_at')],
+           ORDER BY cm.measured_at DESC""".format(rls_sql=rls_sql),
+        [run.get('of_id'), run.get('started_at')] + rls_params,
     )
 
     return {"controls": controls, "total": len(controls)}
@@ -740,7 +757,8 @@ def get_active_runs(
                SELECT id FROM quality.production_runs WHERE is_active = 1 AND status != 'finalizado'
            )
            AND {rls_sql}
-           ORDER BY started_at DESC""",
+           ORDER BY started_at DESC""".format(rls_sql=rls_sql),
+        rls_params,
     )
     return {"runs": rows, "total": len(rows)}
 
@@ -769,12 +787,13 @@ def get_shift_report(
         raise HTTPException(404, "Run no encontrado")
 
     # Get stops detail
+    stops_rls_sql, stops_rls_params = rls_company_filter(user, "")
     stops = db.execute_query(
         """SELECT stop_code, stop_reason, stop_type, started_at, ended_at, duration_minutes
            FROM quality.production_stops WHERE run_id = ?
            AND {rls_sql}
-           ORDER BY started_at""",
-        [rid],
+           ORDER BY started_at""".format(rls_sql=stops_rls_sql),
+        [rid] + stops_rls_params,
     )
 
     # Get controls timeline
@@ -786,8 +805,8 @@ def get_shift_report(
            LEFT JOIN quality.control_plan_items cpi ON cpi.cpi_id = cm.plan_item_id
            WHERE cm.of_id = ? AND cm.measured_at >= ?
            AND {rls_sql}
-           ORDER BY cm.measured_at""",
-        [run.get('of_id'), run.get('started_at')],
+           ORDER BY cm.measured_at""".format(rls_sql=rls_sql),
+        [run.get('of_id'), run.get('started_at')] + rls_params,
     )
 
     result = report[0]
@@ -802,9 +821,9 @@ def _get_run_or_404(db: Database, run_id: str) -> dict:
     """Get a production run or raise 404."""
     rows = db.execute_query(
         """SELECT id, company_id, of_id, die_id, machine_id, control_plan_id,
-                  status, total_strokes, good_pieces, bad_pieces,
-                  initial_series_approved, current_operator_id, shift,
-                  started_at, finished_at, next_control_at_stroke, is_active
+                  status, pieces_good, pieces_reject,
+                  current_operator_id, shift,
+                  started_at, finalized_at, is_active
            FROM quality.production_runs WHERE id = ?""",
         [run_id],
     )

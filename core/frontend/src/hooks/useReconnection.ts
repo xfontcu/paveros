@@ -42,7 +42,7 @@ export function useReconnection(config: ReconnectionConfig = {}): ReconnectionSt
     const [isConnected, setIsConnected] = useState(true);
     const [lastError, setLastError] = useState<string | null>(null);
     const retryCountRef = useRef(0);
-    const heartbeatTimeoutRef = useRef<NodeJS.Timeout>();
+    const heartbeatTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
     const reconnectRunningRef = useRef(false);
 
     const reconnect = async (): Promise<boolean> => {

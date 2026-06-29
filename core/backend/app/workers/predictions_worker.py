@@ -49,7 +49,7 @@
    PREDICTION_BATCH_SIZE=10           (rows por ciclo)
    PREDICTION_INTERVAL_S=60           (segundos entre ciclos si cola vacía)
    PREDICTION_MAX_RETRIES=2           (intentos antes de marcar failed)
-   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   OLLAMA_BASE_URL=http://127.0.0.1:11435   (canonico; fuente de verdad: NSSM AppEnvironmentExtra / OLLAMA_HOST)
    PREDICTION_MODEL=paverbd-experts:7b
 ═══════════════════════════════════════════════════════════════════════
 """
@@ -93,7 +93,7 @@ PREDICTION_WORKER_ENABLED: bool = _env_bool("PREDICTION_WORKER_ENABLED", True)
 PREDICTION_BATCH_SIZE: int       = _env_int("PREDICTION_BATCH_SIZE", 10)
 PREDICTION_INTERVAL_S: int       = _env_int("PREDICTION_INTERVAL_S", 60)
 PREDICTION_MAX_RETRIES: int      = _env_int("PREDICTION_MAX_RETRIES", 2)
-OLLAMA_BASE_URL: str             = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_BASE_URL: str             = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11435").rstrip("/")
 # paverbd-experts:7b genera razonamiento estructurado para los 5 modelos.
 # Override con PREDICTION_MODEL env si se instala modelo más especializado.
 PREDICTION_MODEL: str            = os.environ.get("PREDICTION_MODEL", "paverbd-experts:7b")

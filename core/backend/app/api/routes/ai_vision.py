@@ -267,22 +267,31 @@ async def inspect_image(
             "recommendations": ["Reintentar inspeccion"],
         }
 
-    # Guardar en BD
-    defects_json = json.dumps(result.get("defects", []), ensure_ascii=False)
-    recommendations_json = json.dumps(result.get("recommendations", []), ensure_ascii=False)
+    # Guardar en BD — mapeamos a las columnas reales de quality.vision_inspections
+    # (die_id es UNIQUEIDENTIFIER en la tabla; si viene como int desde el form, no se puede
+    #  insertar directamente — se omite para evitar error de tipo)
+    defect_details_str = json.dumps(result.get("defects", []), ensure_ascii=False)
+    company_id = current_user.get("company_id")
 
     db_id = db.execute_insert_returning_id("""
         INSERT INTO quality.vision_inspections
-            (inspection_uuid, staff_id, inspection_type, image_path, image_filename,
-             image_size_bytes, model_used, verdict, confidence,
-             defects_json, summary, recommendations_json,
-             die_id, manufacturing_order_id, raw_response, error_detail)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (inspected_by, inspection_type, image_path,
+             model_used, verdict, confidence_pct,
+             defect_details, analysis_text,
+             station_id, company_id)
+        SELECT
+            ?, ?, ?,
+            ?, ?, ?,
+            ?, ?,
+            vs.id, ?
+        FROM (SELECT TOP 1 id FROM quality.vision_stations
+              WHERE is_active = 1 AND company_id = ? ORDER BY station_code) vs
     """, (
-        inspection_id, staff_id, inspection_type, image_path, filename,
-        len(image_bytes), OLLAMA_MODEL_VISION, result["verdict"], result["confidence"],
-        defects_json, result.get("summary", ""), recommendations_json,
-        die_id, manufacturing_order_id, raw_response[:4000], error_detail,
+        staff_id, inspection_type, image_path,
+        OLLAMA_MODEL_VISION, result["verdict"], result["confidence"],
+        defect_details_str, result.get("summary", ""),
+        company_id,
+        company_id,
     ))
 
     return {
@@ -298,6 +307,7 @@ async def inspect_image(
         "model": OLLAMA_MODEL_VISION,
         "error": error_detail,
     }
+
 
 
 # ── GET /vision/inspections ─────────────────────────────────────────────────
@@ -330,13 +340,18 @@ async def list_inspections(
     )
 
     base_sql = """
-        SELECT v.id, v.inspection_uuid, v.inspection_type, v.verdict,
-               v.confidence, v.summary, v.image_filename,
-               v.die_id, v.manufacturing_order_id,
+        SELECT v.id,
+               CAST(v.id AS NVARCHAR(36)) AS inspection_uuid,
+               v.inspection_type, v.verdict,
+               v.confidence_pct AS confidence,
+               v.analysis_text AS summary,
+               v.image_path AS image_filename,
+               v.die_id,
+               CAST(NULL AS INT) AS manufacturing_order_id,
                (st.first_name + ' ' + st.last_name) AS inspector_name,
                FORMAT(v.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM quality.vision_inspections v
-        LEFT JOIN box00_adn.staff st ON st.id = v.staff_id
+        LEFT JOIN box00_adn.staff st ON st.id = v.inspected_by
         WHERE {}
         ORDER BY v.created_at DESC
     """.format(where)
@@ -353,21 +368,31 @@ async def list_inspections(
 @rls_required("ai.vision_inspections")
 @catch_api_errors
 async def get_inspection(
-    inspection_id: int,
+    inspection_id: str,
     current_user: dict = Depends(get_current_user),
 ):
     """Obtiene el detalle completo de una inspeccion visual."""
     rows = db.execute_query("""
-        SELECT v.id, v.inspection_uuid, v.staff_id, v.inspection_type,
-               v.image_path, v.image_filename, v.image_size_bytes,
-               v.model_used, v.verdict, v.confidence,
-               v.defects_json, v.summary, v.recommendations_json,
-               v.die_id, v.manufacturing_order_id,
-               v.raw_response, v.error_detail,
+        SELECT v.id,
+               CAST(v.id AS NVARCHAR(36)) AS inspection_uuid,
+               v.inspected_by AS staff_id,
+               v.inspection_type,
+               v.image_path,
+               v.image_path AS image_filename,
+               CAST(NULL AS INT) AS image_size_bytes,
+               v.model_used, v.verdict,
+               v.confidence_pct AS confidence,
+               v.defect_details AS defects_json,
+               v.analysis_text AS summary,
+               CAST(NULL AS NVARCHAR(MAX)) AS recommendations_json,
+               v.die_id,
+               CAST(NULL AS INT) AS manufacturing_order_id,
+               CAST(NULL AS NVARCHAR(MAX)) AS raw_response,
+               CAST(NULL AS NVARCHAR(2000)) AS error_detail,
                (st.first_name + ' ' + st.last_name) AS inspector_name,
                FORMAT(v.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM quality.vision_inspections v
-        LEFT JOIN box00_adn.staff st ON st.id = v.staff_id
+        LEFT JOIN box00_adn.staff st ON st.id = v.inspected_by
         WHERE v.id = ?
     """, (inspection_id,))
 
@@ -464,8 +489,8 @@ async def vision_stats(
                 SUM(CASE WHEN verdict = 'FAIL' THEN 1 ELSE 0 END) AS fail_count,
                 SUM(CASE WHEN verdict = 'REVIEW' THEN 1 ELSE 0 END) AS review_count,
                 SUM(CASE WHEN verdict = 'ERROR' THEN 1 ELSE 0 END) AS error_count,
-                AVG(confidence) AS avg_confidence,
-                COUNT(DISTINCT staff_id) AS unique_inspectors
+                AVG(confidence_pct) AS avg_confidence,
+                COUNT(DISTINCT inspected_by) AS unique_inspectors
             FROM quality.vision_inspections
             WHERE created_at >= DATEADD(day, -?, GETDATE())
         """, (days,))
@@ -474,7 +499,7 @@ async def vision_stats(
             SELECT inspection_type,
                    COUNT(*) AS count,
                    SUM(CASE WHEN verdict = 'FAIL' THEN 1 ELSE 0 END) AS fail_count,
-                   AVG(confidence) AS avg_confidence
+                   AVG(confidence_pct) AS avg_confidence
             FROM quality.vision_inspections
             WHERE created_at >= DATEADD(day, -?, GETDATE())
             GROUP BY inspection_type

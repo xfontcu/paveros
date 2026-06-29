@@ -16,6 +16,7 @@ import { axiosInstance as api, getErrorMessage, extractItems, setAuthRestoring }
 
 // Re-exportar helpers y guard para compatibilidad backwards con imports existentes
 export { getErrorMessage, extractItems, setAuthRestoring }
+export { api } // Exportar la instancia de axios para uso directo
 
 // ---- Troqueles ----
 export const dies = {
@@ -43,6 +44,7 @@ export const components = {
     etag: r.headers['etag'] || r.data?.modified_at
   })),
   create: (data: Record<string, unknown>) => api.post('/components/', data).then(r => r.data),
+  delete: (id: string, data?: Record<string, unknown>) => api.delete(`/components/${id}`, { data }).then(r => r.data),
   update: (id: string, data: Record<string, unknown>, etag?: string) => {
     const headers = etag ? { 'If-Match': etag } : {}
     return api.put(`/components/${id}`, data, { headers }).then(r => ({
@@ -1148,7 +1150,10 @@ export const safety = {
 
 // ---- IATF 16949 + VDA 6.3: Automotive Quality ----
 export const automotive = {
-  readiness: () => api.get('/quality-advanced/automotive-readiness').then(r => r.data),
+  // Ruta real backend: quality_advanced.router se monta en /api/v1 SIN segmento
+  // /quality-advanced (verificado 2026-06-20: /automotive-readiness → 200,
+  // /quality-advanced/automotive-readiness → 404). Igual para PPAP más abajo.
+  readiness: () => api.get('/automotive-readiness').then(r => r.data),
   // MSA Studies (ruta real backend: /api/v1/msa-studies; antes apuntaba mal a /quality-advanced/* → 404)
   msaStudies: (params?: { study_type?: string; verdict?: string }) =>
     api.get('/msa-studies', { params }).then(r => r.data),
@@ -1156,14 +1161,14 @@ export const automotive = {
     api.post('/msa-studies', data).then(r => r.data),
   updateMsaResults: (id: string, data: Record<string, unknown>) =>
     api.put(`/msa-studies/${id}/results`, data).then(r => r.data),
-  // PPAP
+  // PPAP (ruta real backend: /api/v1/ppap; antes /quality-advanced/ppap → 404)
   ppapList: (params?: { status?: string; customer?: string }) =>
-    api.get('/quality-advanced/ppap', { params }).then(r => r.data),
-  ppapDetail: (id: string) => api.get(`/quality-advanced/ppap/${id}`).then(r => r.data),
+    api.get('/ppap', { params }).then(r => r.data),
+  ppapDetail: (id: string) => api.get(`/ppap/${id}`).then(r => r.data),
   createPpap: (data: Record<string, unknown>) =>
-    api.post('/quality-advanced/ppap', data).then(r => r.data),
+    api.post('/ppap', data).then(r => r.data),
   updatePpapElements: (id: string, data: Record<string, unknown>) =>
-    api.put(`/quality-advanced/ppap/${id}/elements`, data).then(r => r.data),
+    api.put(`/ppap/${id}/elements`, data).then(r => r.data),
   // Capability Studies (ruta real backend: /api/v1/capability-studies)
   capabilityStudies: (params?: { study_type?: string; verdict?: string }) =>
     api.get('/capability-studies', { params }).then(r => r.data),
@@ -2120,6 +2125,7 @@ export const spareParts = {
   detail: (id: string) => api.get(`/spare-parts/detail/${id}`).then(r => r.data),
   create: (data: Record<string, unknown>) => api.post('/spare-parts/', data).then(r => r.data),
   update: (id: string, data: Record<string, unknown>) => api.put(`/spare-parts/${id}`, data).then(r => r.data),
+  patch: (id: string, data: Record<string, unknown>) => api.patch(`/spare-parts/${id}`, data).then(r => r.data),
   // Movements
   move: (id: string, data: Record<string, unknown>) => api.post(`/spare-parts/${id}/move`, data).then(r => r.data),
   movements: (id: string) => api.get(`/spare-parts/${id}/movements`).then(r => r.data),
@@ -2147,8 +2153,10 @@ export const spareParts = {
   supplierPerformance: () => api.get('/spare-parts/supplier-performance').then(r => r.data),
   // Reorder Drafts (GAP 2)
   reorderDrafts: (params?: Record<string, unknown>) => api.get('/spare-parts/reorder-drafts', { params }).then(r => r.data),
+  reorderHistory: (params?: Record<string, unknown>) => api.get('/spare-parts/reorder-drafts/history', { params }).then(r => r.data),
   generateReorderDrafts: () => api.post('/spare-parts/reorder-drafts/generate').then(r => r.data),
   updateDraftStatus: (id: string, status: string) => api.put(`/spare-parts/reorder-drafts/${id}/status`, null, { params: { status } }).then(r => r.data),
+  cancelReorderDraft: (id: string) => api.post(`/spare-parts/reorder-drafts/${id}/cancel`).then(r => r.data),
   // Certificates (GAP 4)
   certificates: (params?: Record<string, unknown>) => api.get('/spare-parts/certificates', { params }).then(r => r.data),
   createCertificate: (data: Record<string, unknown>) => api.post('/spare-parts/certificates', data).then(r => r.data),
@@ -2168,16 +2176,36 @@ export const spareParts = {
   downtimeSpare: (data: Record<string, unknown>) => api.post('/spare-parts/downtime-spare', data).then(r => r.data),
   autoConsume: (woId: string) => api.post(`/spare-parts/auto-consume/${woId}`).then(r => r.data),
   // Lifecycle Data (Mig 182)
+  // baseURL ya es /api/v1 → los paths deben empezar en /spare-parts (sin /api/ extra,
+  // que generaba /api/v1/api/spare-parts/... → 404). Verificado contra :8012 (2026-06-20).
   lifecycleStatus: (params?: { status?: string; die_number?: string }) =>
-    api.get('/api/spare-parts/lifecycle-status', { params }).then(r => r.data),
+    api.get('/spare-parts/lifecycle-status', { params }).then(r => r.data),
   sharpeningHistory: (spareId: string) =>
-    api.get(`/api/spare-parts/${spareId}/sharpening-history`).then(r => r.data),
+    api.get(`/spare-parts/${spareId}/sharpening-history`).then(r => r.data),
   registerSharpening: (spareId: string, data: { material_removed_mm: number; surface_roughness_ra?: number; result?: string; notes?: string }) =>
-    api.post(`/api/spare-parts/${spareId}/register-sharpening`, data).then(r => r.data),
+    api.post(`/spare-parts/${spareId}/register-sharpening`, data).then(r => r.data),
   movementCosts: (spareId: string) =>
-    api.get(`/api/spare-parts/${spareId}/movement-costs`).then(r => r.data),
+    api.get(`/spare-parts/${spareId}/movement-costs`).then(r => r.data),
   lifecycleSignalsSummary: () =>
-    api.get('/api/spare-parts/lifecycle-signals-summary').then(r => r.data),
+    api.get('/spare-parts/lifecycle-signals-summary').then(r => r.data),
+  // Recall / Trazabilidad simulacro (IATF 8.5.2) — consumido por SpareRecallTraceability.
+  // TODO(backend): las rutas GET /spare-parts/recall/* existen en
+  // app/api/routes/spare_parts/recall.py pero ese router NO está montado en main.py
+  // (verificado 2026-06-20 → HTTP 404). Mientras no se monte, degradamos con elegancia:
+  // ante 404 devolvemos colecciones vacías para que la página muestre su estado vacío
+  // en lugar de un error rojo. Cualquier otro error sí se propaga.
+  recallMaterialLots: () =>
+    api.get('/spare-parts/recall/material-lots')
+      .then(r => r.data)
+      .catch((e) => { if (e?.response?.status === 404) return { material_lots: [] }; throw e }),
+  recallUniverse: (materialLotId: string) =>
+    api.get(`/spare-parts/recall/universe/${materialLotId}`)
+      .then(r => r.data)
+      .catch((e) => { if (e?.response?.status === 404) return { material_lot_id: materialLotId, resumen: {}, afectados: [], count: 0 }; throw e }),
+  recallSubcontractHistory: (spareId: string) =>
+    api.get(`/spare-parts/recall/subcontract-history/${spareId}`)
+      .then(r => r.data)
+      .catch((e) => { if (e?.response?.status === 404) return { spare_id: spareId, history: [], count: 0 }; throw e }),
 }
 
 // ---- Inter-Company ----

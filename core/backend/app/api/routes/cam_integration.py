@@ -148,7 +148,7 @@ async def list_cam_programs(
     total_row = db.execute_query(
         "SELECT COUNT(*) AS total FROM engineering.cam_programs_pew cp " + where, params
     )
-    total = total_row["total"] if total_row else 0
+    total = total_row[0]["total"] if total_row else 0
 
     sql_programs = (
         "SELECT cp.id, cp.die_id, d.die_number, cp.component_def_id,"
@@ -182,7 +182,13 @@ async def get_cam_program(
     """Get CAM program detail including tool list."""
     rls_sql, rls_params = rls_company_filter(user, "cp.")
     sql_program_detail = (
-        "SELECT cp.*, d.die_number, d.description AS die_description,"
+        "SELECT cp.id, cp.die_id, cp.component_def_id, cp.program_name,"
+        " cp.program_type, cp.machine_category, cp.estimated_time_minutes,"
+        " cp.tool_list_json, cp.file_path, cp.worknc_project_id, cp.cam_source,"
+        " cp.status, cp.notes, cp.company_id, cp.created_by, cp.validated_by,"
+        " cp.released_by, cp.created_at, cp.updated_at, cp.validated_at,"
+        " cp.released_at, cp.is_active,"
+        " d.die_number,"
         " dc.position_code AS component_position,"
         " dc.component_category,"
         " s_cr.full_name AS created_by_name,"
@@ -201,7 +207,7 @@ async def get_cam_program(
         raise HTTPException(404, "CAM program not found")
 
     # Parse tool_list_json if present
-    result = dict(row)
+    result = dict(row[0])
     if result.get("tool_list_json"):
         try:
             result["tool_list"] = json.loads(result["tool_list_json"])
@@ -449,7 +455,7 @@ async def list_cam_tools(
     total_row = db.execute_query(
         "SELECT COUNT(*) AS total FROM engineering.cam_tool_libraries t " + where, params
     )
-    total = total_row["total"] if total_row else 0
+    total = total_row[0]["total"] if total_row else 0
 
     sql_tools = (
         "SELECT t.id, t.tool_code, t.tool_type, t.diameter_mm, t.length_mm,"

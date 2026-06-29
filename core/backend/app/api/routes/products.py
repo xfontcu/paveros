@@ -314,7 +314,7 @@ def create_customer(data: CustomerCreate, db: Database = Depends(get_db), curren
         data.delivery_terms, data.default_currency, data.payment_terms_days,
         data.odette_code, data.duns_number, data.edi_enabled,
         data.customer_type, data.customer_tier, data.is_active_supplier,
-        current_user["company_id"], current_user.get("user_id"),
+        current_user["company_id"], current_user.get("staff_id"),
     ]
     result = db.execute_query(sql, params)
     return result[0] if result else {"id": new_id}
@@ -333,7 +333,7 @@ def update_customer(customer_id: UUID, data: CustomerUpdate, db: Database = Depe
         raise HTTPException(400, "No hay campos para actualizar")
     sets.append("modified_at = SYSDATETIME()")
     sets.append("modified_by = ?")
-    params.append(current_user.get("user_id"))
+    params.append(current_user.get("staff_id"))
     params.append(str(customer_id))
     affected = db.execute_non_query(
         f"UPDATE engineering.customers SET {', '.join(sets)} WHERE id = ? AND is_active = 1", params
@@ -348,7 +348,7 @@ def deactivate_customer(customer_id: UUID, db: Database = Depends(get_db), curre
     """Soft-delete de un cliente."""
     affected = db.execute_non_query(
         "UPDATE engineering.customers SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ? WHERE id = ? AND is_active = 1",
-        [current_user.get("user_id"), str(customer_id)],
+        [current_user.get("staff_id"), str(customer_id)],
     )
     if affected == 0:
         raise HTTPException(404, "Cliente no encontrado")
@@ -941,7 +941,7 @@ def create_product(data: ProductCreate, db: Database = Depends(get_db), current_
         new_id, data.internal_code, data.customer_part_number, data.drawing_number,
         data.name, data.description, data.project_code, str(data.customer_id),
         data.product_family, data.product_type, data.image_url,
-        current_user["company_id"], current_user.get("user_id"),
+        current_user["company_id"], current_user.get("staff_id"),
     ]
     result = db.execute_query(sql, params)
     return result[0] if result else {"id": new_id}
@@ -962,7 +962,7 @@ def update_product(product_id: UUID, data: ProductUpdate, db: Database = Depends
         raise HTTPException(400, "No hay campos para actualizar")
     sets.append("modified_at = SYSDATETIME()")
     sets.append("modified_by = ?")
-    params.append(current_user.get("user_id"))
+    params.append(current_user.get("staff_id"))
     params.append(str(product_id))
     affected = db.execute_non_query(
         f"UPDATE engineering.products SET {', '.join(sets)} WHERE id = ? AND is_active = 1", params
@@ -977,7 +977,7 @@ def deactivate_product(product_id: UUID, db: Database = Depends(get_db), current
     """Soft-delete de un producto."""
     affected = db.execute_non_query(
         "UPDATE engineering.products SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ? WHERE id = ? AND is_active = 1",
-        [current_user.get("user_id"), str(product_id)],
+        [current_user.get("staff_id"), str(product_id)],
     )
     if affected == 0:
         raise HTTPException(404, "Producto no encontrado")
@@ -1080,7 +1080,7 @@ def create_version(product_id: UUID, data: VersionCreate, db: Database = Depends
         data.approval_status, data.change_reason, data.ecn_number,
         data.change_origin, data.die_impact_notes, data.price_impact_notes,
         data.die_cost_delta_eur, data.piece_price_delta_eur,
-        current_user.get("user_id"),
+        current_user.get("staff_id"),
     ]
     result = db.execute_query(sql, params)
     return result[0] if result else {"id": new_id, "version_number": new_ver}

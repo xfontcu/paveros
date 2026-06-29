@@ -44,10 +44,11 @@ async def m365_connect(current_user: dict = Depends(get_current_user)):
     """Returns the Microsoft OAuth2 authorization URL.
     Frontend opens this URL in a popup window."""
     if not m365_service.is_configured:
-        raise HTTPException(
-            status_code=503,
-            detail="Microsoft 365 no esta configurado. Configure M365_TENANT_ID, M365_CLIENT_ID, M365_CLIENT_SECRET en .env",
-        )
+        return {
+            "configured": False,
+            "auth_url": None,
+            "message": "M365 integration not configured. Contact administrator.",
+        }
 
     staff_id = current_user.get("staff_id")
     auth_url = m365_service.get_auth_url(staff_id)
@@ -213,10 +214,12 @@ async def get_calendar(
 ):
     """Get current user's M365 calendar events."""
     if not m365_service.is_configured:
-        raise HTTPException(
-            status_code=503,
-            detail="Microsoft 365 no esta configurado",
-        )
+        return {
+            "days_ahead": days,
+            "count": 0,
+            "events": [],
+            "message": "M365 integration not configured",
+        }
 
     staff_id = current_user.get("staff_id")
     events = await m365_service.get_calendar(staff_id=staff_id, days=days)

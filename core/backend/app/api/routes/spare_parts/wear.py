@@ -42,13 +42,15 @@ def wear_prediction(
     rls_sql, rls_params = rls_company_filter(current_user, "")
     f"""Predicción de desgaste de componentes instalados."""
     sql = "SELECT * FROM maintenance.v_component_wear_prediction"
+    conds = []
     params = []
     if die_id:
-        sql += " WHERE die_id = ?"
+        conds.append("die_id = ?")
         params.append(die_id)
-    sql += " ORDER BY COALESCE(length_wear_pct, 0) DESC, COALESCE(regrind_pct, 0) DESC"
-    sql += f" AND {rls_sql}"
+    conds.append(rls_sql)
     params.extend(rls_params)
+    sql += " WHERE " + " AND ".join(conds)
+    sql += " ORDER BY COALESCE(length_wear_pct, 0) DESC, COALESCE(regrind_pct, 0) DESC"
     return db.execute_query(sql, params)
 
 # ── GAP 9: Cost per regrind cycle ─────────────────────────────────────────

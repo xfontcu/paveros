@@ -49,30 +49,64 @@ def list_control_fixtures(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Lista utillajes de control activos de la empresa del usuario."""
+    """Lista utillajes de control activos de la empresa del usuario.
+
+    Esquema real STAGING (engineering.control_fixtures):
+      fixture_id (uniqueidentifier), fixture_code (nvarchar),
+      linked_part_id (uniqueidentifier), fixture_type (nvarchar),
+      msa_status (nvarchar), next_calibration_due (date),
+      lifecycle_status (nvarchar, valores en castellano: en_uso,
+      calibracion_periodica, calibrado_*, liberado_a_calidad, reparado,
+      retirado, pieza_obsoleta), retired_at/retired_reason,
+      company_id (uniqueidentifier), created_at (datetime2), created_by.
+
+    El response_model pide columnas que NO existen en el esquema real
+    (description, manufacturer_id, calibration_interval_days,
+    last_calibration_date, company_id:int). Se sirven con alias / CAST
+    seguro. El enum lifecycle_status (active|calibration|retired) se
+    normaliza desde los valores reales en castellano via CASE.
+    """
+    # Expresion CASE reutilizable: normaliza lifecycle_status real (castellano)
+    # a los miembros validos del enum FixtureLifecycleStatusEnum.
+    status_norm = (
+        "CASE LOWER(LTRIM(RTRIM(cf.lifecycle_status))) "
+        " WHEN 'retirado' THEN 'retired' "
+        " WHEN 'pieza_obsoleta' THEN 'retired' "
+        " WHEN 'calibracion_periodica' THEN 'calibration' "
+        " ELSE 'active' END"
+    )
+
     rls_sql, rls_params = rls_company_filter(current_user, "cf.")
 
     conds = [rls_sql]
     params: list = list(rls_params)
 
     if lifecycle_status:
-        conds.append("cf.lifecycle_status = ?")
+        # Filtra sobre el estado normalizado al enum (active|calibration|retired).
+        conds.append(f"({status_norm}) = ?")
         params.append(lifecycle_status)
 
     if product_id:
-        conds.append("cf.product_id = ?")
+        conds.append("cf.linked_part_id = ?")
         params.append(product_id)
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT cf.id, cf.code, cf.description, cf.product_id,
-                   cf.manufacturer_id, cf.lifecycle_status,
-                   cf.calibration_interval_days,
-                   cf.last_calibration_date, cf.next_calibration_date,
-                   cf.company_id, cf.created_at
+        f"""SELECT cf.fixture_id                       AS id,
+                   cf.fixture_code                     AS code,
+                   cf.fixture_type                     AS description,
+                   cf.linked_part_id                   AS product_id,
+                   CAST('00000000-0000-0000-0000-000000000000' AS uniqueidentifier)
+                       AS manufacturer_id,
+                   ({status_norm})                     AS lifecycle_status,
+                   CAST(NULL AS INT)                   AS calibration_interval_days,
+                   CAST(NULL AS DATE)                  AS last_calibration_date,
+                   cf.next_calibration_due             AS next_calibration_date,
+                   CAST(0 AS INT)                      AS company_id,
+                   cf.created_at                       AS created_at
             FROM engineering.control_fixtures cf
             WHERE {where}
-            ORDER BY cf.code ASC""",
+            ORDER BY cf.fixture_code ASC""",
         params,
     )
 
@@ -150,19 +184,36 @@ def get_fixture_lifecycle_log(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Devuelve el log de ciclo de vida de un utillaje especifico."""
+    """Devuelve el log de ciclo de vida de un utillaje especifico.
+
+    Esquema real STAGING (engineering.fixture_lifecycle_log):
+      log_id (uniqueidentifier), fixture_id (uniqueidentifier),
+      event_type (nvarchar), event_data (nvarchar),
+      occurred_at (datetime2), occurred_by (uniqueidentifier).
+
+    El response_model pide id/event_date/performed_by/notes/from_status/
+    to_status: se sirven via alias (log_id->id, occurred_at->event_date,
+    occurred_by->performed_by, event_data->notes) y CAST NULL para los
+    campos sin columna real (from_status/to_status, enum opcional).
+    """
     fixture = db.execute_query(
-        "SELECT id FROM engineering.control_fixtures WHERE id = ?",
+        "SELECT fixture_id FROM engineering.control_fixtures WHERE fixture_id = ?",
         [fixture_id],
     )
     if not fixture:
         raise HTTPException(status_code=404, detail="Utillaje de control no encontrado")
 
     return db.execute_query(
-        """SELECT id, fixture_id, event_type, event_date,
-                  performed_by, notes, from_status, to_status
+        """SELECT log_id                       AS id,
+                  fixture_id                    AS fixture_id,
+                  event_type                    AS event_type,
+                  occurred_at                   AS event_date,
+                  occurred_by                   AS performed_by,
+                  event_data                    AS notes,
+                  CAST(NULL AS NVARCHAR(20))    AS from_status,
+                  CAST(NULL AS NVARCHAR(20))    AS to_status
            FROM engineering.fixture_lifecycle_log
            WHERE fixture_id = ?
-           ORDER BY event_date ASC""",
+           ORDER BY occurred_at ASC""",
         [fixture_id],
     )

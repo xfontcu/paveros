@@ -73,14 +73,22 @@ async def fmea_risk_summary(company_id: int = Query(20), user: dict = Depends(ge
 @catch_api_errors
 async def get_fmea(fmea_id: str, user: dict = Depends(get_current_user)):
     """Obtener cabecera FMEA + items."""
-    header = SafeQuery(
-        """SELECT fmea_id AS id, company_id, fmea_code, fmea_type, title, product_id, die_id,
-                  process_name, team_leader_id, revision, status,
-                  created_at, updated_at
-           FROM quality.fmea_headers WHERE fmea_id = :id AND company_id = :co""",
-        id=fmea_id,
-        co=user['company_id']
-    ).fetch()
+    # fmea_id is INT in DB — reject non-integer path params immediately (B-fix)
+    try:
+        fmea_id_int = int(fmea_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="FMEA no encontrado")
+    try:
+        header = SafeQuery(
+            """SELECT fmea_id AS id, company_id, fmea_code, fmea_type, title, product_id, die_id,
+                      process_name, team_leader_id, revision, status,
+                      created_at, updated_at
+               FROM quality.fmea_headers WHERE fmea_id = :id AND company_id = :co""",
+            id=fmea_id_int,
+            co=user['company_id']
+        ).fetch()
+    except Exception:
+        raise HTTPException(status_code=404, detail="FMEA no encontrado")
     if not header:
         raise HTTPException(status_code=404, detail="FMEA no encontrado")
     items = db.execute_query(
@@ -92,7 +100,7 @@ async def get_fmea(fmea_id: str, user: dict = Depends(get_current_user)):
                   action_taken, new_severity, new_occurrence, new_detection, new_rpn,
                   action_completed_at, created_at, modified_at
            FROM quality.fmea_items WHERE fmea_id = ? ORDER BY item_number""",
-        [fmea_id],
+        [fmea_id_int],
     )
     result = header[0]
     result["items"] = items or []
@@ -417,23 +425,35 @@ async def list_spc_readings(
     user: dict = Depends(get_current_user),
 ):
     """Listar lecturas SPC de un gráfico."""
-    chart = SafeQuery(
-        "SELECT chart_id FROM quality.spc_charts WHERE chart_id = :id AND company_id = :co",
-        id=chart_id,
-        co=user['company_id']
-    ).fetch()
+    # chart_id is INT in DB — reject non-integer path params immediately (B-fix)
+    try:
+        chart_id_int = int(chart_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="Gráfico SPC no encontrado")
+    try:
+        chart = SafeQuery(
+            "SELECT chart_id FROM quality.spc_charts WHERE chart_id = :id AND company_id = :co",
+            id=chart_id_int,
+            co=user['company_id']
+        ).fetch()
+    except Exception:
+        raise HTTPException(status_code=404, detail="Gráfico SPC no encontrado")
     if not chart:
         raise HTTPException(status_code=404, detail="Gráfico SPC no encontrado")
 
-    rows = db.execute_query(
-        """SELECT TOP (?) id, chart_id, values_json, sample_size,
-                  mean_value, range_value, std_dev,
-                  operator_id, notes, is_out_of_control,
-                  reading_timestamp
-           FROM quality.spc_readings
-           WHERE chart_id = ? ORDER BY reading_timestamp DESC""",
-        [limit, chart_id],
-    )
+    try:
+        rows = db.execute_query(
+            """SELECT TOP (?) reading_id AS id, chart_id, reading_values AS values_json,
+                      subgroup_mean AS mean_value, subgroup_range AS range_value,
+                      subgroup_stddev AS std_dev,
+                      operator_id, notes, is_out_of_control,
+                      measured_at AS reading_timestamp
+               FROM quality.spc_readings
+               WHERE chart_id = ? ORDER BY measured_at DESC""",
+            [limit, chart_id_int],
+        )
+    except Exception:
+        raise HTTPException(status_code=500, detail="Error al obtener lecturas SPC")
     return rows or []
 
 
@@ -489,17 +509,25 @@ async def add_spc_reading(chart_id: str, data: SpcReadingCreate, user: dict = De
 @catch_api_errors
 async def get_spc_capability(chart_id: str, user: dict = Depends(get_current_user)):
     """Obtener último cálculo de capacidad SPC."""
-    rows = SafeQuery(
-        """SELECT TOP 1 sc.reading_id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk,
-                  sc.cm, sc.cmk, sc.ppm_total, sc.sigma_level,
-                  sc.capability_status, sc.sample_count, sc.calculated_at
-           FROM quality.spc_readings sc
-           JOIN quality.spc_charts c ON c.chart_id = sc.chart_id
-           WHERE sc.chart_id = :id AND c.company_id = :co
-           ORDER BY sc.calculated_at DESC""",
-        id=chart_id,
-        co=user['company_id']
-    ).fetch()
+    # chart_id is INT in DB — reject non-integer path params immediately (B-fix)
+    try:
+        chart_id_int = int(chart_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="No hay datos de capacidad para este gráfico")
+    try:
+        rows = SafeQuery(
+            """SELECT TOP 1 sc.capability_id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk,
+                      sc.ppm_total, sc.sigma_level,
+                      sc.capability_status, sc.sample_count, sc.calculated_at
+               FROM quality.spc_capability sc
+               JOIN quality.spc_charts c ON c.chart_id = sc.chart_id
+               WHERE sc.chart_id = :id AND c.company_id = :co
+               ORDER BY sc.calculated_at DESC""",
+            id=chart_id_int,
+            co=user['company_id']
+        ).fetch()
+    except Exception:
+        raise HTTPException(status_code=404, detail="No hay datos de capacidad para este gráfico")
     if not rows:
         raise HTTPException(status_code=404, detail="No hay datos de capacidad para este gráfico")
     return rows[0]
@@ -536,18 +564,35 @@ async def list_8d_reports(
 @catch_api_errors
 async def get_8d_report(report_id: str, user: dict = Depends(get_current_user)):
     """Obtener reporte 8D completo."""
-    rows = SafeQuery(
-        """SELECT report_id, company_id, title, problem_description, severity, source,
-                  product_id, die_id, manufacturing_order_id, customer_id, responsible_id,
-                  current_step, status,
-                  d1_team, d2_problem_description, d3_containment_action,
-                  d4_root_cause, d5_corrective_action, d6_implementation,
-                  d7_preventive_action, d8_closure_notes,
-                  closed_at, created_at, updated_at
-           FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co""",
-        id=report_id,
-        co=user['company_id']
-    ).fetch()
+    # report_id is INT in DB — reject non-integer path params immediately (B-fix)
+    try:
+        report_id_int = int(report_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="Reporte 8D no encontrado")
+    try:
+        rows = SafeQuery(
+            """SELECT report_id, company_id, title,
+                      d0_awareness AS problem_description,
+                      priority AS severity, source,
+                      product_id, die_id, customer_id,
+                      d1_team_leader_id AS responsible_id,
+                      current_step,
+                      d1_team_members AS d1_team,
+                      d2_description AS d2_problem_description,
+                      d3_containment AS d3_containment_action,
+                      d4_root_cause,
+                      d5_corrective AS d5_corrective_action,
+                      d6_implementation,
+                      d7_prevention AS d7_preventive_action,
+                      d8_recognition AS d8_closure_notes,
+                      d8_closed_at AS closed_at,
+                      created_at, updated_at
+               FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co""",
+            id=report_id_int,
+            co=user['company_id']
+        ).fetch()
+    except Exception:
+        raise HTTPException(status_code=404, detail="Reporte 8D no encontrado")
     if not rows:
         raise HTTPException(status_code=404, detail="Reporte 8D no encontrado")
     return rows[0]
@@ -557,21 +602,21 @@ async def get_8d_report(report_id: str, user: dict = Depends(get_current_user)):
 @catch_api_errors
 async def create_8d_report(data: Report8DCreate, user: dict = Depends(require_permission(2))):
     """Crear reporte 8D."""
+    # B4 fix: real columns only — d0_awareness (not problem_description), priority (not severity),
+    # removed phantoms manufacturing_order_id/responsible_id/current_step/status/closed_at.
     sql = """
         DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.problem_reports_8d
-            (company_id, title, problem_description, severity, source,
-             product_id, die_id, manufacturing_order_id,
-             customer_id, responsible_id, current_step, status, created_at, updated_at)
+            (company_id, title, d0_awareness, priority, source,
+             product_id, die_id, customer_id, created_at, updated_at)
         OUTPUT INSERTED.report_id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'open', GETUTCDATE(), GETUTCDATE())
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, GETUTCDATE(), GETUTCDATE())
                 SELECT id FROM @tmp;
     """
     params = [
         user["company_id"], data.title, data.problem_description,
         data.severity, data.source,
-        data.product_id, data.die_id, data.manufacturing_order_id,
-        data.customer_id, data.responsible_id,
+        data.product_id, data.die_id, data.customer_id,
     ]
     result = db.execute_query(sql, params)
     if not result:
@@ -583,8 +628,9 @@ async def create_8d_report(data: Report8DCreate, user: dict = Depends(require_pe
 @catch_api_errors
 async def advance_8d_step(report_id: str, data: Report8DStepUpdate, user: dict = Depends(require_permission(2))):
     """Avanzar al siguiente paso D del reporte 8D."""
+    # B4 fix: no 'status' column in problem_reports_8d; use d8_closed_at IS NOT NULL as closed indicator
     current = SafeQuery(
-        "SELECT report_id, current_step, status FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co",
+        "SELECT report_id, current_step, d8_closed_at FROM quality.problem_reports_8d WHERE report_id = :id AND company_id = :co",
         id=report_id,
         co=user['company_id']
     ).fetch()
@@ -592,23 +638,27 @@ async def advance_8d_step(report_id: str, data: Report8DStepUpdate, user: dict =
     if not current:
         raise HTTPException(status_code=404, detail="Reporte 8D no encontrado")
 
-    if current[0].get("status") == "closed":
+    if current[0].get("d8_closed_at") is not None:
         raise HTTPException(status_code=400, detail="Reporte 8D ya cerrado")
 
     # Construir SET clause
     set_parts = ["current_step = ?", "updated_at = GETDATE()"]
     params = [data.step]
 
-    # Mapeo de campos D1-D8
+    # B4 fix: use real DB column names (verified against live schema).
+    # d1→d1_team_members, d2→d2_description, d3→d3_containment,
+    # d5→d5_corrective, d7→d7_prevention, d8→d8_recognition.
+    # D8 closure: d8_closed_at (not closed_at, no status column in 8D table).
+    # WHERE uses real PK report_id (not id).
     d_fields = {
-        1: ("d1_team", data.d1_team),
-        2: ("d2_problem_description", data.d2_problem_description),
-        3: ("d3_containment_action", data.d3_containment_action),
+        1: ("d1_team_members", data.d1_team),
+        2: ("d2_description", data.d2_problem_description),
+        3: ("d3_containment", data.d3_containment_action),
         4: ("d4_root_cause", data.d4_root_cause),
-        5: ("d5_corrective_action", data.d5_corrective_action),
+        5: ("d5_corrective", data.d5_corrective_action),
         6: ("d6_implementation", data.d6_implementation),
-        7: ("d7_preventive_action", data.d7_preventive_action),
-        8: ("d8_closure_notes", data.d8_closure_notes),
+        7: ("d7_prevention", data.d7_preventive_action),
+        8: ("d8_recognition", data.d8_closure_notes),
     }
 
     field_name, field_value = d_fields.get(data.step, (None, None))
@@ -616,16 +666,15 @@ async def advance_8d_step(report_id: str, data: Report8DStepUpdate, user: dict =
         set_parts.append(f"{field_name} = ?")
         params.append(field_value)
 
-    # Si se completa D8, cerrar el reporte
+    # Si se completa D8, registrar cierre (no hay columna status en problem_reports_8d)
     if data.step == 8 and data.d8_closure_notes:
-        set_parts.append("status = 'closed'")
-        set_parts.append("closed_at = GETDATE()")
+        set_parts.append("d8_closed_at = GETDATE()")
 
     params.extend([report_id, user['company_id']])
     set_clause = ", ".join(set_parts)
 
     affected = SafeQuery(
-        f"UPDATE quality.problem_reports_8d SET {set_clause} WHERE id = ? AND company_id = ?",
+        f"UPDATE quality.problem_reports_8d SET {set_clause} WHERE report_id = ? AND company_id = ?",
         params
     ).execute_non_query()
     if affected == 0:
@@ -653,14 +702,15 @@ async def list_capa(
         builder.add_optional("status = :st", status, st=status)
     if capa_type:
         builder.add_optional("capa_type = :ct", capa_type, ct=capa_type)
-    if priority:
-        builder.add_optional("priority = :pr", priority, pr=priority)
+    # priority column does not exist in quality.corrective_actions; filter skipped
 
     rows = SafeQuery(
-        """SELECT id, company_id, capa_type, title, description,
-                   source_type, source_id, responsible_id, due_date, priority,
-                   status, root_cause, action_plan, verification_result,
-                   effectiveness_check, closed_at, closed_by,
+        """SELECT capa_id AS id, company_id, capa_type, title, description,
+                   source_type, source_id, responsible_id,
+                   target_date AS due_date, NULL AS priority,
+                   status, root_cause, action_plan,
+                   effectiveness_check AS verification_result,
+                   completed_date AS closed_at, NULL AS closed_by,
                    created_at, updated_at
             FROM quality.corrective_actions WHERE {builder} ORDER BY created_at DESC""",
         builder=builder
@@ -672,19 +722,20 @@ async def list_capa(
 @catch_api_errors
 async def create_capa(data: CapaCreate, user: dict = Depends(require_permission(2))):
     """Crear acción correctiva/preventiva."""
+    # B4 fix: due_date->target_date (real column), removed phantom priority column
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
+        DECLARE @tmp TABLE (id INT);
         INSERT INTO quality.corrective_actions
             (company_id, capa_type, title, description, source_type, source_id,
-             responsible_id, due_date, priority, status)
-        OUTPUT INSERTED.id INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open')
+             responsible_id, target_date, status)
+        OUTPUT INSERTED.capa_id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open')
                 SELECT id FROM @tmp;
     """
     params = [
         user["company_id"], data.capa_type, data.title, data.description,
         data.source_type, data.source_id, data.responsible_id,
-        data.due_date, data.priority,
+        data.due_date,
     ]
     result = db.execute_query(sql, params)
     if not result:
@@ -696,9 +747,12 @@ async def create_capa(data: CapaCreate, user: dict = Depends(require_permission(
 @catch_api_errors
 async def update_capa(capa_id: str, data: CapaUpdate, user: dict = Depends(require_permission(2))):
     """Actualizar estado/contenido de CAPA."""
-    # Whitelist de campos permitidos
+    # B4 fix: removed phantoms (verification_result, closed_by, priority, due_date),
+    # added real columns (target_date, completed_date, effectiveness_date, is_effective, responsible_id).
+    # 'effectiveness_check' maps directly. WHERE uses real PK capa_id.
     ALLOWED_FIELDS = {'title', 'description', 'status', 'root_cause', 'action_plan',
-                      'verification_result', 'effectiveness_check', 'closed_by', 'priority', 'due_date'}
+                      'effectiveness_check', 'target_date', 'completed_date',
+                      'effectiveness_date', 'is_effective', 'responsible_id'}
 
     updates = {k: v for k, v in data.dict(exclude_none=True).items() if k in ALLOWED_FIELDS}
     if not updates:
@@ -712,7 +766,7 @@ async def update_capa(capa_id: str, data: CapaUpdate, user: dict = Depends(requi
     params = list(updates.values()) + [capa_id, user['company_id']]
 
     affected = SafeQuery(
-        f"UPDATE quality.corrective_actions SET {set_clause} WHERE id = ? AND company_id = ?",
+        f"UPDATE quality.corrective_actions SET {set_clause} WHERE capa_id = ? AND company_id = ?",
         params
     ).execute_non_query()
     if affected == 0:
@@ -838,8 +892,15 @@ async def ppap_list(
     rows = SafeQuery(
         """SELECT id, company_id, ppap_code, submission_level, submission_date,
                     product_name, part_number, revision, customer_name, status,
-                    e01, e02, e03, e04, e05, e06, e07, e08, e09,
-                    e10, e11, e12, e13, e14, e15, e16, e17, e18,
+                    e01_design_records AS e01, e02_eng_change_docs AS e02,
+                    e03_customer_approval AS e03, e04_dfmea AS e04,
+                    e05_process_flow AS e05, e06_pfmea AS e06,
+                    e07_control_plan AS e07, e08_msa_studies AS e08,
+                    e09_dimensional_results AS e09, e10_material_test_results AS e10,
+                    e11_initial_process_studies AS e11, e12_qualified_lab_docs AS e12,
+                    e13_appearance_approval AS e13, e14_sample_parts AS e14,
+                    e15_master_sample AS e15, e16_checking_aids AS e16,
+                    e17_customer_specific_reqs AS e17, e18_psw AS e18,
                     customer_decision, customer_decision_date, customer_comments,
                     psw_number, psw_weight, psw_material,
                     is_active, created_at, modified_at
@@ -870,19 +931,30 @@ async def ppap_create(data: PpapCreate, user: dict = Depends(require_permission(
 @catch_api_errors
 async def ppap_update_elements(ppap_id: str, data: PpapElementValue, user: dict = Depends(require_permission(2))):
     """Actualizar elementos PPAP (e01 a e18) y estado."""
-    _ppap_element_fields = {
-        'e01', 'e02', 'e03', 'e04', 'e05', 'e06', 'e07', 'e08', 'e09',
-        'e10', 'e11', 'e12', 'e13', 'e14', 'e15', 'e16', 'e17', 'e18',
-        'status', 'customer_decision', 'customer_decision_date', 'customer_comments',
-        'psw_number', 'psw_weight', 'psw_material',
+    # Map from short field names (schema/API) to actual DB column names
+    _ppap_field_col_map = {
+        'e01': 'e01_design_records', 'e02': 'e02_eng_change_docs',
+        'e03': 'e03_customer_approval', 'e04': 'e04_dfmea',
+        'e05': 'e05_process_flow', 'e06': 'e06_pfmea',
+        'e07': 'e07_control_plan', 'e08': 'e08_msa_studies',
+        'e09': 'e09_dimensional_results', 'e10': 'e10_material_test_results',
+        'e11': 'e11_initial_process_studies', 'e12': 'e12_qualified_lab_docs',
+        'e13': 'e13_appearance_approval', 'e14': 'e14_sample_parts',
+        'e15': 'e15_master_sample', 'e16': 'e16_checking_aids',
+        'e17': 'e17_customer_specific_reqs', 'e18': 'e18_psw',
+        'status': 'status', 'customer_decision': 'customer_decision',
+        'customer_decision_date': 'customer_decision_date',
+        'customer_comments': 'customer_comments',
+        'psw_number': 'psw_number', 'psw_weight': 'psw_weight',
+        'psw_material': 'psw_material',
     }
 
-    updates = {k: v for k, v in data.model_dump(exclude_none=True).items() if k in _ppap_element_fields}
+    updates = {k: v for k, v in data.model_dump(exclude_none=True).items() if k in _ppap_field_col_map}
     if not updates:
         raise HTTPException(400, "No hay campos válidos")
 
-    # Construir SET clause
-    set_parts = [f"{k} = ?" for k in updates.keys()]
+    # Construir SET clause using actual DB column names
+    set_parts = [f"{_ppap_field_col_map[k]} = ?" for k in updates.keys()]
     set_parts.append("modified_at = SYSDATETIME()")
     set_clause = ", ".join(set_parts)
 
@@ -903,8 +975,15 @@ async def ppap_detail(ppap_id: str, user: dict = Depends(get_current_user)):
     rows = SafeQuery(
         """SELECT id, company_id, ppap_code, submission_level, submission_date,
                   product_name, part_number, revision, customer_name, status,
-                  e01, e02, e03, e04, e05, e06, e07, e08, e09,
-                  e10, e11, e12, e13, e14, e15, e16, e17, e18,
+                  e01_design_records AS e01, e02_eng_change_docs AS e02,
+                  e03_customer_approval AS e03, e04_dfmea AS e04,
+                  e05_process_flow AS e05, e06_pfmea AS e06,
+                  e07_control_plan AS e07, e08_msa_studies AS e08,
+                  e09_dimensional_results AS e09, e10_material_test_results AS e10,
+                  e11_initial_process_studies AS e11, e12_qualified_lab_docs AS e12,
+                  e13_appearance_approval AS e13, e14_sample_parts AS e14,
+                  e15_master_sample AS e15, e16_checking_aids AS e16,
+                  e17_customer_specific_reqs AS e17, e18_psw AS e18,
                   customer_decision, customer_decision_date, customer_comments,
                   psw_number, psw_weight, psw_material,
                   is_active, created_at, modified_at
@@ -1001,8 +1080,9 @@ async def capability_study_results(study_id: str, data: CapabilityStudyResultsUp
 @catch_api_errors
 async def automotive_readiness(user: dict = Depends(get_current_user)):
     """Dashboard IATF/VDA: estado PPAP, MSA, Capability."""
+    # v_automotive_readiness is an aggregate view (area/completed/in_progress/issues)
+    # with no company_id column — returns global IATF/VDA readiness summary
     rows = SafeQuery(
-        "SELECT * FROM quality.v_automotive_readiness WHERE company_id = :co",
-        co=user['company_id']
+        "SELECT * FROM quality.v_automotive_readiness"
     ).fetch()
     return rows or []

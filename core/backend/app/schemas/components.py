@@ -87,6 +87,7 @@ class ComponentDefUpdate(BaseModel):
     unit_cost_eur: Optional[Decimal] = Field(None, ge=0, description="Coste unitario en EUR")
     min_stock_level: Optional[int] = Field(None, ge=0, description="Nivel mínimo de stock")
     reorder_quantity: Optional[int] = Field(None, ge=0, description="Cantidad de reorden")
+    estimated_fab_minutes: Optional[Decimal] = Field(None, ge=0, description="Estimación manual de tiempo de fabricación (minutos); planificación. El cálculo real, si hay programa CAM, vive en cam_programs.")
     # ── V613-V631 Audit fields ─────────────────────────────────────────────
     # IATF 16949 / AIAG-VDA — tolerancias y clasificación KPC/KCC
     characteristic_class: Optional[str] = Field(None, pattern=r"^(KPC|KCC|STD)$")

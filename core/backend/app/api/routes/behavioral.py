@@ -76,7 +76,7 @@ def report_behavioral_data(
     - Retorna "block" si >= 85 → bloquea sesión
     """
 
-    user_id = current_user.get("id")
+    user_id = current_user.get("staff_id")
     company_id = current_user.get("company_id")
 
     if not user_id or not company_id:
@@ -213,7 +213,7 @@ def get_behavioral_status(
     Usado por frontend para decidir si pedir re-registro.
     """
 
-    user_id = current_user.get("id")
+    user_id = current_user.get("staff_id")
     company_id = current_user.get("company_id")
 
     if not user_id or not company_id:

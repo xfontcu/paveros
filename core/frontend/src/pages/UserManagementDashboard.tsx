@@ -57,7 +57,7 @@ const UserManagementDashboard: React.FC = () => {
   const { data: statsData } = useQuery({
     queryKey: ["rbac-stats"],
     queryFn: async () => {
-      const response = await api.get("/api/gap8/statistics");
+      const response = await api.get("/gap8/statistics");
       return response.data as RbacStats;
     },
     refetchInterval: 60000,
@@ -66,7 +66,7 @@ const UserManagementDashboard: React.FC = () => {
   const { data: usersData, isLoading: usersLoading, refetch: refetchUsers } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
-      const response = await api.get("/api/gap8/users?limit=100");
+      const response = await api.get("/gap8/users?limit=100");
       return response.data;
     },
   });
@@ -74,7 +74,7 @@ const UserManagementDashboard: React.FC = () => {
   const { data: rolesData, isLoading: rolesLoading } = useQuery({
     queryKey: ["roles"],
     queryFn: async () => {
-      const response = await api.get("/api/gap8/roles?limit=100");
+      const response = await api.get("/gap8/roles?limit=100");
       return response.data;
     },
   });
@@ -82,14 +82,14 @@ const UserManagementDashboard: React.FC = () => {
   const { data: permsData, isLoading: permsLoading } = useQuery({
     queryKey: ["permissions"],
     queryFn: async () => {
-      const response = await api.get("/api/gap8/permissions?limit=100");
+      const response = await api.get("/gap8/permissions?limit=100");
       return response.data;
     },
   });
 
   const assignRoleMutation = useMutation({
     mutationFn: async (data: { user_id: string; role_id: string; reason?: string }) => {
-      const response = await api.post(`/api/gap8/users/${data.user_id}/roles`, data);
+      const response = await api.post(`/gap8/users/${data.user_id}/roles`, data);
       return response.data;
     },
     onSuccess: () => {

@@ -549,12 +549,10 @@ def export_dies_excel(
     rls_sql, rls_params = rls_company_filter(current_user, "d.")
 
     sql_dies_export = (
-        "SELECT TOP " + str(int(MAX_EXPORT_ROWS)) + " d.die_number, d.description, d.status, d.die_type,"
-        " d.num_cavities, d.total_strokes, d.last_maintenance_date,"
-        " d.next_maintenance_due, d.location,"
-        " CONCAT(s.first_name, ' ', s.last_name) AS responsible"
+        "SELECT TOP " + str(int(MAX_EXPORT_ROWS)) + " d.die_number, d.notes, d.status,"
+        " d.total_strokes_lifetime, d.current_strokes, d.last_maintenance_date,"
+        " d.next_maintenance_due, d.storage_location"
         " FROM engineering.dies d"
-        " LEFT JOIN box00_adn.staff s ON s.id = d.responsible_id"
         " WHERE d.is_active = 1 AND " + rls_sql +
         " ORDER BY d.die_number"
     )
@@ -564,8 +562,8 @@ def export_dies_excel(
     ws = wb.active
     ws.title = "Troqueles"
 
-    headers = ["Troquel", "Descripcion", "Estado", "Tipo", "Cavidades",
-               "Golpes totales", "Ultimo mto.", "Proximo mto.", "Ubicacion", "Responsable"]
+    headers = ["Troquel", "Notas", "Estado",
+               "Golpes totales", "Golpes actuales", "Ultimo mto.", "Proximo mto.", "Ubicacion"]
     for c, h in enumerate(headers, 1):
         ws.cell(row=1, column=c, value=h)
     _style_header_row(ws, 1, len(headers))
@@ -573,15 +571,13 @@ def export_dies_excel(
     alt_fill = PatternFill(start_color="F0F0F0", end_color="F0F0F0", fill_type="solid")
     for r, row in enumerate(rows, start=2):
         ws.cell(row=r, column=1, value=row.get("die_number"))
-        ws.cell(row=r, column=2, value=row.get("description"))
+        ws.cell(row=r, column=2, value=row.get("notes"))
         ws.cell(row=r, column=3, value=row.get("status"))
-        ws.cell(row=r, column=4, value=row.get("die_type"))
-        ws.cell(row=r, column=5, value=row.get("num_cavities"))
-        ws.cell(row=r, column=6, value=row.get("total_strokes"))
-        ws.cell(row=r, column=7, value=str(row.get("last_maintenance_date") or ""))
-        ws.cell(row=r, column=8, value=str(row.get("next_maintenance_due") or ""))
-        ws.cell(row=r, column=9, value=row.get("location"))
-        ws.cell(row=r, column=10, value=row.get("responsible"))
+        ws.cell(row=r, column=4, value=row.get("total_strokes_lifetime"))
+        ws.cell(row=r, column=5, value=row.get("current_strokes"))
+        ws.cell(row=r, column=6, value=str(row.get("last_maintenance_date") or ""))
+        ws.cell(row=r, column=7, value=str(row.get("next_maintenance_due") or ""))
+        ws.cell(row=r, column=8, value=row.get("storage_location"))
         if r % 2 == 0:
             for c in range(1, len(headers) + 1):
                 ws.cell(row=r, column=c).fill = alt_fill

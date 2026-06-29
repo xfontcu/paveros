@@ -72,8 +72,59 @@ export function setAuthRestoring(v: boolean) {
   if (!v) _auth401Count = 0
 }
 
+// ---- Rate limiting: protección contra brute force ----
+const RATE_LIMIT_MAX_REQUESTS = 10
+const RATE_LIMIT_WINDOW_MS = 10000 // 10 segundos
+const requestTimestamps: { [key: string]: number[] } = {}
+
+function getRateLimitKey(config: any): string {
+  // Rate limit por método + path
+  return `${config.method?.toUpperCase() || 'GET'}:${config.url || ''}`
+}
+
+function checkRateLimit(config: any): { allowed: boolean; message?: string } {
+  const key = getRateLimitKey(config)
+  const now = Date.now()
+
+  if (!requestTimestamps[key]) {
+    requestTimestamps[key] = [now]
+    return { allowed: true }
+  }
+
+  // Limpiar timestamps antiguos
+  requestTimestamps[key] = requestTimestamps[key].filter(ts => now - ts < RATE_LIMIT_WINDOW_MS)
+
+  if (requestTimestamps[key].length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldestTimestamp = requestTimestamps[key][0]
+    const waitTime = Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldestTimestamp)) / 1000)
+    return {
+      allowed: false,
+      message: `Too many requests. Please wait ${waitTime} seconds.`
+    }
+  }
+
+  requestTimestamps[key].push(now)
+  return { allowed: true }
+}
+
 // ---- Optimistic locking interceptors ----
 installOptimisticLock(axiosInstance)
+
+// ---- REQUEST interceptor: rate limiting ----
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const rateCheck = checkRateLimit(config)
+    if (!rateCheck.allowed) {
+      // Rechazar request bloqueado por rate limit
+      const error: any = new Error(rateCheck.message)
+      error.config = config
+      error.isRateLimited = true
+      return Promise.reject(error)
+    }
+    return config
+  },
+  (err) => Promise.reject(err)
+)
 
 // ---- RESPONSE interceptor: maneja errores y 401 ----
 axiosInstance.interceptors.response.use(

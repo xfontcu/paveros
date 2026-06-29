@@ -20,6 +20,7 @@ from app.api.dependencies import get_current_user, rls_company_filter, require_s
 from app.api.error_handler import handle_api_error
 from app.security.rls_decorator import rls_required, SQLValidator
 from app.services.resilience import health_checker
+from app.services.healthcheck_gate import get_gate_status, is_switchover_required  # FASE 1 E3
 from app.config import settings
 from app.api.error_handler_fixed import catch_api_errors
 
@@ -90,6 +91,69 @@ async def system_health(
 
 
 # -------------------------------------------------------------------
+# GET /health/gate — FASE 1 E3 Switchover Circuit-Breaker Status
+# -------------------------------------------------------------------
+@router.get("/health/gate", tags=["System Health", "E3 Switchover"])
+@catch_api_errors
+async def healthcheck_gate_status(
+    current_user: dict = Depends(require_security_level(4)),  # Requiere nivel Director
+):
+    """
+    Obtiene estado del circuit-breaker de switchover (FASE 1 E3).
+
+    Estados del gate:
+    - closed: Operación normal (todos los checks OK)
+    - half_open: Recuperándose (algunos checks fallaron, ahora recuperándose)
+    - open: SWITCHOVER REQUERIDO (2+ métricas críticas fallaron)
+
+    Métricas monitoreadas:
+    - CPU: 75% threshold
+    - Memory: 85% threshold
+    - DB Latency P95: 200ms threshold
+    - RLS Denial Rate: 5% threshold
+
+    Requiere: Security Level 4 (Director) para ver estado sensible.
+    """
+    try:
+        gate_status = get_gate_status()
+        switchover_required = is_switchover_required()
+
+        return {
+            "circuit_breaker": {
+                "state": gate_status.state.value,
+                "failed_metrics": gate_status.failed_metrics,
+                "total_metrics": gate_status.total_metrics,
+                "switchover_required": switchover_required,
+            },
+            "stats": {
+                "checks_total": gate_status.checks_total,
+                "switchover_signals": gate_status.switchover_signals,
+                "last_check": gate_status.last_check.isoformat() if gate_status.last_check else None,
+            },
+            "metrics": [
+                {
+                    "name": m.name,
+                    "status": m.status.value,
+                    "value": m.value,
+                    "threshold": m.threshold,
+                    "detail": m.detail,
+                    "timestamp": m.timestamp.isoformat(),
+                }
+                for m in gate_status.metrics
+            ],
+            "advisory": "SWITCHOVER GATE OPEN - Prepare failover" if switchover_required else "Gate healthy",
+        }
+    except Exception as e:
+        logger.exception("Healthcheck gate status: unexpected error")
+        return {
+            "circuit_breaker": {
+                "state": "unknown",
+                "error": str(e)[:200],
+            }
+        }
+
+
+# -------------------------------------------------------------------
 # GET /display/production — TV mode: production floor data
 # -------------------------------------------------------------------
 @router.get("/display/production", tags=["TV Display"])
@@ -117,16 +181,16 @@ async def display_production(
 
     machines = db.execute_query("""
         SELECT COUNT(*) AS total,
-               SUM(CASE WHEN operational_status = 'running' THEN 1 ELSE 0 END) AS running,
-               SUM(CASE WHEN operational_status = 'stopped' THEN 1 ELSE 0 END) AS stopped,
-               SUM(CASE WHEN operational_status = 'maintenance' THEN 1 ELSE 0 END) AS maintenance
+               SUM(CASE WHEN status = 'in_use' THEN 1 ELSE 0 END) AS running,
+               SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END) AS stopped,
+               SUM(CASE WHEN status = 'decommissioned' THEN 1 ELSE 0 END) AS maintenance
         FROM master.machines WHERE is_active = 1
     """)
 
     alerts = db.execute_query("""
-        SELECT TOP 5 eb.event_type, eb.payload_json, eb.created_at
+        SELECT TOP 5 eb.event_type, eb.event_category, eb.payload_json, eb.created_at
         FROM nexus.event_bus eb
-        WHERE eb.severity IN ('critical', 'warning')
+        WHERE eb.data_source_priority <= 2
           AND eb.created_at > DATEADD(HOUR, -8, SYSDATETIME())
         ORDER BY eb.created_at DESC
     """)
@@ -191,7 +255,7 @@ async def display_maintenance(
     """Maintenance display: open WOs, low stock, die health. Requires auth (level 2+)."""
     wos = db.execute_query("""
         SELECT COUNT(*) AS total_open,
-               SUM(CASE WHEN priority IN ('critical', 'urgent') THEN 1 ELSE 0 END) AS urgent
+               SUM(CASE WHEN priority = 1 THEN 1 ELSE 0 END) AS urgent
         FROM maintenance.work_orders
         WHERE is_active = 1 AND status NOT IN ('completed', 'cancelled', 'closed')
     """)

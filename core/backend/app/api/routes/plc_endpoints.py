@@ -8,7 +8,7 @@ Endpoints:
   GET  /plc/edge-ai-events       → Listado de eventos Edge AI recientes
 
 Stored Procedures usados:
-  iot.sp_plc_arm_request         (autorización de arranque con triple check)
+  production.sp_plc_arm_request  (autorización de arranque con triple check C7)
   iot.sp_ingest_parada_event     (V252, evento Edge AI de parada)
 """
 import json
@@ -45,19 +45,40 @@ def plc_arm_request(
     Retorna token de autorización si los tres checks son verdes,
     o razones de bloqueo si alguno falla.
     """
-    staff_id = current_user.get("staff_id", "SYSTEM")
+    staff_id = current_user.get("staff_id")
+    company_id = current_user.get("company_id")
+
+    # El triple-check canonico soporta production_order|die. Mapear la OF a su troquel.
+    entity_type = data.entity_type
+    entity_id = data.entity_id
+    if entity_type == "manufacturing_order":
+        of_row = db.execute_query(
+            "SELECT die_id FROM maintenance.manufacturing_orders WHERE id = ?",
+            [data.entity_id],
+        )
+        if not of_row or not of_row[0].get("die_id"):
+            raise HTTPException(404, f"OF {data.entity_id} no encontrada o sin troquel asignado")
+        entity_type = "die"
+        entity_id = str(of_row[0]["die_id"])
 
     try:
-        result = db.execute_query(
-            """
-            EXEC iot.sp_plc_arm_request
-                @machine_id   = ?,
-                @entity_type  = ?,
-                @entity_id    = ?,
-                @requested_by = ?
-            """,
-            (data.machine_id, data.entity_type, data.entity_id, staff_id),
-        )
+        with db.connection() as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute(
+                    """
+                    DECLARE @token NVARCHAR(200), @authorized BIT, @reasons NVARCHAR(MAX), @expires DATETIME2;
+                    EXEC production.sp_plc_arm_request
+                        @machine_id=?, @entity_type=?, @entity_id=?, @company_id=?, @requested_by=?,
+                        @token=@token OUTPUT, @arm_authorized=@authorized OUTPUT,
+                        @reasons=@reasons OUTPUT, @expires_at=@expires OUTPUT;
+                    SELECT @token, @authorized, @reasons, @expires;
+                    """,
+                    [data.machine_id, entity_type, entity_id, company_id, staff_id],
+                )
+                row = cur.fetchone()
+            finally:
+                cur.close()
     except Exception as exc:
         logger.error("sp_plc_arm_request error machine=%s: %s", data.machine_id, exc)
         raise HTTPException(
@@ -65,20 +86,30 @@ def plc_arm_request(
             detail=f"Error al procesar solicitud de arranque PLC: {exc}",
         )
 
-    if not result:
+    if not row:
         raise HTTPException(
-            status_code=404,
-            detail=f"No se encontró respuesta para la solicitud de arranque machine_id={data.machine_id}",
+            status_code=502,
+            detail=f"sp_plc_arm_request no devolvió resultado para machine_id={data.machine_id}",
         )
 
-    row = result[0]
+    # @reasons es un array JSON; resumimos las dimensiones fallidas para 'reason'
+    reason_text = None
+    if row[2]:
+        try:
+            items = json.loads(row[2])
+            fails = [i.get("detail") for i in items
+                     if isinstance(i, dict) and i.get("passed") in (False, 0)]
+            reason_text = "; ".join([d for d in fails if d]) or None
+        except Exception:
+            reason_text = str(row[2])[:500]
+
     return PLCArmRequestResponse(
-        arm_token=row.get("arm_token"),
-        arm_authorized=bool(row.get("arm_authorized", False)),
+        arm_token=row[0],
+        arm_authorized=bool(row[1]) if row[1] is not None else False,
         machine_id=data.machine_id,
         entity_type=data.entity_type,
         entity_id=data.entity_id,
-        reason=row.get("reason"),
+        reason=reason_text,
     )
 
 

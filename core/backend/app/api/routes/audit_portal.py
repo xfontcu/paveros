@@ -85,7 +85,7 @@ async def my_audits(
               {where_status}
                     AND {rls_sql}
             ORDER BY a.planned_date DESC""",
-        tuple([staff_id, staff_id, staff_id, staff_id] + ([status] if status else [] + rls_params)),
+        tuple([staff_id, staff_id, staff_id, staff_id] + ([status] if status else []) + rls_params),
     )
     return {"audits": rows, "count": len(rows)}
 
@@ -160,7 +160,7 @@ async def audit_summary(
     rls_sql, rls_params = rls_company_filter(current_user, "a.")
     f"""Detalle de una auditoria con equipo, standard y conteo de hallazgos."""
     rows = db.execute_query(
-        """SELECT a.id, a.audit_number, a.company_id, a.audit_type, a.audit_scope,
+        f"""SELECT a.id, a.audit_number, a.company_id, a.audit_type, a.audit_scope,
                   a.status, a.planned_date, a.actual_date, a.duration_days,
                   a.departments_audited, a.overall_result, a.overall_score,
                   a.total_findings, a.major_findings, a.minor_findings, a.observations,
@@ -168,8 +168,8 @@ async def audit_summary(
                   s.standard_code, s.standard_name, s.version AS standard_version
            FROM compliance.audits a
            JOIN compliance.standards s ON s.id = a.standard_id
-           WHERE a.id = ? AND a.is_active = 1""",
-        (audit_id,),
+           WHERE a.id = ? AND a.is_active = 1 AND {rls_sql}""",
+        (audit_id, *rls_params),
     )
     if not rows:
         raise HTTPException(404, "Auditoria no encontrada")
@@ -192,7 +192,6 @@ async def audit_summary(
         """SELECT finding_type, status, COUNT(*) AS cnt
            FROM compliance.audit_findings
            WHERE audit_id = ? AND is_active = 1
-           AND {rls_sql}
            GROUP BY finding_type, status""",
         (audit_id,),
     )
@@ -309,30 +308,40 @@ async def audit_evidence(
     audit_id: str,
     current_user: dict = Depends(require_security_level(2)),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "f.")
-    f"""Resumen de evidencia cruzada: hallazgos con NCR vinculadas, know-how, etc."""
+    """Resumen de evidencia cruzada: hallazgos con NCR vinculadas, know-how, etc."""
+    # RLS: company_id filter — applied on compliance.audits (has RLS policy)
+    rls_sql, rls_params = rls_company_filter(current_user, "a.")
+
+    # Verify audit exists with explicit RLS filter (prevents service-account
+    # SQLPrepare failures when relying solely on the implicit RLS predicate)
+    audit_check = db.execute_query(
+        f"SELECT a.id FROM compliance.audits a WHERE a.id = ? AND a.is_active = 1 AND {rls_sql}",
+        tuple([audit_id] + rls_params),
+    )
+    if not audit_check:
+        raise HTTPException(status_code=404, detail="Auditoria no encontrada")
+
+    # audit_findings has no company_id column and no RLS policy — no filter needed
     rows = db.execute_query(
         """SELECT f.id, f.finding_number, f.finding_type, f.description,
                   f.evidence, f.ncr_id, f.knowhow_id, f.status,
                   f.corrective_action, f.preventive_action
            FROM compliance.audit_findings f
            WHERE f.audit_id = ? AND f.is_active = 1
-           AND {rls_sql}
            ORDER BY f.finding_number""",
         (audit_id,),
     )
 
-    # Compliance matrix entries for the standard
+    # compliance_matrix has no company_id column — RLS applied on audits join instead
     matrix = db.execute_query(
-        """SELECT cm.clause_number, cm.clause_title, cm.compliance_level,
+        f"""SELECT cm.clause_number, cm.clause_title, cm.compliance_level,
                   cm.evidence_description, cm.responsible_role, cm.last_review_date
            FROM compliance.compliance_matrix cm
            JOIN compliance.audits a ON a.standard_id = cm.standard_id
            WHERE a.id = ? AND cm.is_active = 1
-           AND {rls_sql}
+             AND {rls_sql}
            ORDER BY cm.clause_number""",
-        (audit_id,),
+        tuple([audit_id] + rls_params),
     )
 
     return {
@@ -350,18 +359,22 @@ async def audit_access_log(
     limit: int = Query(100, ge=1, le=1000),
     current_user: dict = Depends(require_security_level(4)),
 ):
+    """Log de acceso a auditorias (via middleware de auditoria general)."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "al.")
-    f"""Log de acceso a auditorias (via middleware de auditoria general)."""
     rows = db.execute_query(
-        """SELECT TOP (?) al.id, al.timestamp, al.user_id, al.action,
-                  al.resource, al.ip_address, al.details
-           FROM nexus.audit_ledger al
-           WHERE al.resource LIKE '%audit%'
-              OR al.resource LIKE '%compliance%'
-           AND {rls_sql}
-           ORDER BY al.timestamp DESC""",
-        (limit,),
+        f"""SELECT TOP (?) al.id,
+                  al.operation_timestamp AS timestamp,
+                  al.user_id,
+                  al.operation AS action,
+                  al.table_name AS resource,
+                  CAST(NULL AS NVARCHAR(45)) AS ip_address,
+                  al.old_values AS details
+           FROM dome_audit.audit_log al
+           WHERE (al.table_name LIKE '%audit%' OR al.table_name LIKE '%compliance%')
+             AND {rls_sql}
+           ORDER BY al.operation_timestamp DESC""",
+        tuple([limit] + rls_params),
     )
     return {"access_log": rows, "count": len(rows)}
 

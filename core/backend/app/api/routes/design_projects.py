@@ -94,25 +94,30 @@ async def list_projects(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
-    f"""List design projects with optional filters."""
-    q = "SELECT * FROM engineering.v_design_project_summary WHERE 1=1"
+    """List design projects with optional filters."""
+    # RLS: build company_id subquery against base table (view omits company_id)
+    rls_sql, rls_params = rls_company_filter(user, "p.")
+    q = (
+        "SELECT v.* FROM engineering.v_design_project_summary v"
+        " JOIN engineering.design_projects p ON p.id = v.id"
+        " WHERE 1=1"
+    )
     params: list = []
     if status:
-        q += " AND status = ?"
+        q += " AND v.status = ?"
         params.append(status)
     if project_type:
-        q += " AND project_type = ?"
+        q += " AND v.project_type = ?"
         params.append(project_type)
     if lead_designer_id:
-        q += " AND lead_designer_name IS NOT NULL"
+        q += " AND p.lead_designer_id = ?"
+        params.append(str(lead_designer_id))
     if search:
-        q += " AND (project_code LIKE ? OR title LIKE ?)"
+        q += " AND (v.project_code LIKE ? OR v.title LIKE ?)"
         params.extend([f"%{search}%", f"%{search}%"])
-    q += " ORDER BY priority ASC, created_at DESC"
-    q += f" AND {rls_sql}"
+    q += f" AND {rls_sql}"  # RLS BEFORE ORDER BY
     params.extend(rls_params)
+    q += " ORDER BY v.priority ASC, v.created_at DESC"
     rows = db.execute_query(q, params)
     return {"items": rows or [], "total": len(rows or [])}
 
@@ -171,7 +176,7 @@ async def create_project(
             budget_id, feasibility_id, created_by)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
         [
-            current_user["company_id"], code, body.title, body.description,
+            user.get("company_id"), code, body.title, body.description,
             str(body.customer_id) if body.customer_id else None,
             str(body.die_id) if body.die_id else None,
             str(body.product_id) if body.product_id else None,
@@ -331,19 +336,30 @@ async def list_time_entries(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "te.")
-    f"""List time entries for a project's tasks."""
-    rows = db.execute_query(
-        """SELECT te.*, t.task_name,
-                  s.first_name + ' ' + s.last_name AS designer_name
-           FROM engineering.design_time_entries te
-           JOIN engineering.design_tasks t ON t.id = te.task_id
-           LEFT JOIN box00_adn.staff s ON s.id = te.designer_id
-           WHERE t.project_id = ?
-           AND {rls_sql}
-           ORDER BY te.date DESC""",
+    """List time entries for a project's tasks."""
+    # Verify project exists (returns 404 for missing project_id)
+    exists = db.execute_query(
+        "SELECT id FROM engineering.design_projects WHERE id = ? AND is_active = 1",
         [str(project_id)],
+    )
+    if not exists:
+        raise HTTPException(status_code=404, detail="Proyecto no encontrado")
+
+    # RLS: company_id filter on time entries
+    rls_sql, rls_params = rls_company_filter(user, "te.")
+    rows = db.execute_query(
+        "SELECT te.id, te.task_id, te.designer_id, te.date AS entry_date,"
+        " te.hours, te.description, te.created_at, te.created_by,"
+        " te.modified_at, te.modified_by, te.company_id, te.is_active,"
+        " te.is_demo_data, t.task_name,"
+        " s.first_name + ' ' + s.last_name AS designer_name"
+        " FROM engineering.design_time_entries te"
+        " JOIN engineering.design_tasks t ON t.id = te.task_id"
+        " LEFT JOIN box00_adn.staff s ON s.id = te.designer_id"
+        " WHERE t.project_id = ? AND t.is_active = 1"
+        " AND " + rls_sql +
+        " ORDER BY te.date DESC, te.created_at DESC",
+        [str(project_id)] + rls_params,
     )
     return {"items": rows or []}
 

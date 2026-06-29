@@ -81,7 +81,7 @@ def create_weibull_validation(
                 SELECT id FROM @tmp;
     """, [
         data.spare_id, data.component_def_id, data.beta_shape, data.eta_scale,
-        data.r_squared, data.sample_size, data.validation_notes, current_user.get("id")
+        data.r_squared, data.sample_size, data.validation_notes, current_user.get("staff_id")
     ])
     return result[0] if result else {"status": "created"}
 

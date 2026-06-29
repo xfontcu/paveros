@@ -157,7 +157,7 @@ def check_in(
                 check_in_id, data.employee_id, company_id,
                 data.location_id, data.device_id,
                 data.latitude, data.longitude, data.notes,
-                current_user.get("user_id")
+                current_user.get("staff_id")
             )
         )
 
@@ -165,7 +165,7 @@ def check_in(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "CHR_CHECKIN", "empleado", data.employee_id,
+            (current_user.get("staff_id"), company_id, "CHR_CHECKIN", "empleado", data.employee_id,
              f"Checked in at {datetime.now().isoformat()}")
         )
 
@@ -238,7 +238,7 @@ def check_out(
                 duration_minutes,
                 data.location_id, data.device_id,
                 data.latitude, data.longitude, data.notes,
-                current_user.get("user_id"),
+                current_user.get("staff_id"),
                 data.check_in_id
             )
         )
@@ -247,7 +247,7 @@ def check_out(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "CHR_CHECKOUT", "empleado", record["employee_id"],
+            (current_user.get("staff_id"), company_id, "CHR_CHECKOUT", "empleado", record["employee_id"],
              f"Checked out after {duration_minutes} minutes")
         )
 
@@ -468,7 +468,7 @@ def correct_chr_entry(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "CHR_CORRECT", "chr_record", id,
+            (current_user.get("staff_id"), company_id, "CHR_CORRECT", "chr_record", id,
              f"Corrected {data.field}: {data.reason}")
         )
 

@@ -17,12 +17,13 @@ from app.schemas.base_schemas import CompanyMixin
 # --- Enumeraciones ---
 
 class DieStatusEnum(str, Enum):
+    # Alineado EXACTO con CHECK ck_dies_status (forense 2026-06-25): solo estos 6 valores.
     ACTIVE = "active"
-    IN_MAINTENANCE = "in_maintenance"
-    INACTIVE = "inactive"
-    SCRAPPED = "scrapped"
-    IN_STORAGE = "in_storage"
     DESIGN = "design"
+    MANUFACTURING = "manufacturing"
+    MAINTENANCE = "maintenance"
+    RETIRED = "retired"
+    SCRAPPED = "scrapped"
 
 
 # --- Esquemas Base ---
@@ -48,7 +49,7 @@ class DieCreate(CompanyMixin):
         strip_width_mm: Strip width (mm, optional, non-negative)
         progression_mm: Progression (mm, optional, non-negative)
         num_stages: Number of stages (optional, positive)
-        status: Die status (active, in_maintenance, inactive, scrapped, in_storage, design)
+        status: Die status (active, design, manufacturing, maintenance, retired, scrapped)
         notes: Notes (optional, max 2000 chars)
         die_number: Die number (auto-generated if empty, optional)
         company_id: Company isolation (RLS enforced)
@@ -134,4 +135,34 @@ class DieListItem(BaseModel):
     next_maintenance_due: Optional[Any] = None
     created_at: Optional[Any] = None
     modified_at: Optional[Any] = None
+    model_config = {"from_attributes": True}
+
+
+# --- Esquemas de Attachments ---
+
+class DieAttachmentFileTypeEnum(str, Enum):
+    PDF = "pdf"
+    DWG = "dwg"
+    DXF = "dxf"
+    JPG = "jpg"
+    JPEG = "jpeg"
+    PNG = "png"
+    STEP = "step"
+    STP = "stp"
+
+
+class DieAttachmentCreate(BaseModel):
+    file_type: DieAttachmentFileTypeEnum = Field(description="Tipo de archivo (pdf, dwg, dxf, jpg, png, step, stp)")
+
+
+class DieAttachmentResponse(BaseModel):
+    id: UUID
+    die_id: UUID
+    file_path: str = Field(description="Ruta relativa del archivo")
+    file_type: str
+    original_filename: str
+    uploaded_by: str = Field(description="staff_id del usuario que subió")
+    uploaded_at: datetime
+    is_active: bool = True
+
     model_config = {"from_attributes": True}

@@ -137,7 +137,7 @@ def list_digital_thread_links(
     where = f"WHERE {' AND '.join(conditions)}" if conditions else ""
 
     rows = db.execute_query(
-        f"""SELECT TOP ({limit}) id, source_schema, source_table, source_id,
+        f"""SELECT TOP ({limit}) link_id, source_schema, source_table, source_id,
                 target_schema, target_table, target_id,
                 link_type, link_metadata, created_by, created_at
             FROM nexus.digital_thread_links
@@ -170,16 +170,24 @@ def create_digital_thread_link(body: DigitalThreadLinkCreate, user: dict = Depen
 @catch_api_errors
 def get_entity_links(source_schema: str, source_table: str, source_id: str, user: dict = Depends(get_current_user)):
     """Get all digital thread links for an entity (both as source and target)."""
+    # source_id column in nexus.digital_thread_links is INT; a non-integer path
+    # param (e.g. a UUID placeholder) would cause a SQL type-conversion error.
+    # Validate early and return 404 rather than letting SQL Server raise DataError.
+    try:
+        source_id_int = int(source_id)
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=404, detail="Entity not found")
+
     rows = db.execute_query(
-        """SELECT id, source_schema, source_table, source_id,
+        """SELECT link_id, source_schema, source_table, source_id,
                   target_schema, target_table, target_id,
                   link_type, link_metadata, created_by, created_at
            FROM nexus.digital_thread_links
            WHERE (source_schema = ? AND source_table = ? AND source_id = ?)
               OR (target_schema = ? AND target_table = ? AND target_id = ?)
            ORDER BY created_at DESC""",
-        (source_schema, source_table, source_id,
-         source_schema, source_table, source_id)
+        (source_schema, source_table, source_id_int,
+         source_schema, source_table, source_id_int)
     )
     return {"links": rows, "count": len(rows)}
 
@@ -229,7 +237,7 @@ def list_capabilities(
 @router.post("/digital-thread/capabilities")
 @handle_api_error
 @catch_api_errors
-def create_capability(body: ProductionCapabilityCreate, user: dict = Depends(require_permission(2))):
+def create_capability(body: ProductionCapabilityCreate, current_user: dict = Depends(require_permission(2))):
     """Create a new production capability."""
     new_id = db.execute_insert_returning_id(
         """INSERT INTO manufacturing.production_capabilities
@@ -366,7 +374,7 @@ def list_handovers(
 @router.post("/digital-thread/handovers")
 @handle_api_error
 @catch_api_errors
-def create_handover(body: ShiftHandoverCreate, user: dict = Depends(require_permission(2))):
+def create_handover(body: ShiftHandoverCreate, current_user: dict = Depends(require_permission(2))):
     """Create a new shift handover."""
     new_id = db.execute_insert_returning_id(
         """INSERT INTO manufacturing.shift_handovers
@@ -494,8 +502,34 @@ def get_system_census(user: dict = Depends(get_current_user)):
 @router.get("/digital-thread/schema-summary")
 @catch_api_errors
 def get_schema_summary(user: dict = Depends(get_current_user)):
-    """Schema summary from nexus.v_schema_summary view."""
-    rows = db.execute_query("SELECT * FROM nexus.v_schema_summary")
+    """Schema summary — tables/views/procedures/triggers per schema."""
+    # nexus.v_schema_summary times out due to an expensive correlated
+    # IN-subquery on sys.triggers. Use an equivalent inline query that
+    # rewrites the triggers JOIN as a simple correlated scalar subquery,
+    # which SQL Server can execute efficiently via index seeks.
+    rows = db.execute_query(
+        """SELECT
+               s.name AS schema_name,
+               COUNT(DISTINCT t.object_id) AS tables,
+               COUNT(DISTINCT v.object_id) AS views,
+               COUNT(DISTINCT p.object_id) AS procedures,
+               (SELECT COUNT(*)
+                FROM sys.triggers tr
+                INNER JOIN sys.tables tt ON tr.parent_id = tt.object_id
+                WHERE tt.schema_id = s.schema_id) AS triggers
+           FROM sys.schemas s
+           LEFT JOIN sys.tables t ON t.schema_id = s.schema_id
+           LEFT JOIN sys.views v
+               ON v.schema_id = s.schema_id AND v.is_ms_shipped = 0
+           LEFT JOIN sys.procedures p
+               ON p.schema_id = s.schema_id AND p.is_ms_shipped = 0
+           WHERE s.schema_id > 4 AND s.schema_id < 16384
+           GROUP BY s.name, s.schema_id
+           HAVING COUNT(DISTINCT t.object_id) > 0
+               OR COUNT(DISTINCT v.object_id) > 0
+               OR COUNT(DISTINCT p.object_id) > 0
+           ORDER BY s.name"""
+    )
     return {"schemas": rows, "count": len(rows)}
 
 

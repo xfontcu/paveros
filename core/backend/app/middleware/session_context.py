@@ -104,6 +104,7 @@ class SessionContextMiddleware(BaseHTTPMiddleware):
             system_mode=ctx_extra["system_mode"],
             department_id=ctx_extra.get("department_id"),  # V703: capa dept fn estricta
             effective_token_level=effective_token_level,    # V703: capa GRUPO/EMPRESA bypass
+            session_type=payload.get("session_type"),       # #1: real(None) vs demo-login
         )
 
     def _get_session_extras(self, staff_id: str, company_id: str) -> dict:

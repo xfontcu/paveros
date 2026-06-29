@@ -42,7 +42,7 @@ router = APIRouter(prefix="/gap6", tags=["GAP 6 - Geometric Clustering"])
 )
 async def create_cluster(
     request: CreateClusterRequest,
-    token_data: dict = Depends(verify_token),
+    token_data: RLSContext = Depends(verify_token),
 ) -> CreateClusterResponse:
     """
     Create a new geometric cluster for 3D parts.
@@ -66,7 +66,7 @@ async def create_cluster(
     - 500: Database error
     """
     try:
-        company_id = token_data.get("company_id", 1)
+        company_id = token_data.company_id
         service = Gap6Service(company_id=company_id)
 
         logger.debug(f"Creating cluster: {request.cluster_name}")
@@ -104,7 +104,7 @@ async def create_cluster(
 )
 async def assign_part_to_cluster(
     request: AssignPartToClusterRequest,
-    token_data: dict = Depends(verify_token),
+    token_data: RLSContext = Depends(verify_token),
 ) -> AssignPartResponse:
     """
     Assign a 3D part to a geometric cluster.
@@ -128,7 +128,7 @@ async def assign_part_to_cluster(
     - 500: Database error
     """
     try:
-        company_id = token_data.get("company_id", 1)
+        company_id = token_data.company_id
         service = Gap6Service(company_id=company_id)
 
         logger.debug(
@@ -165,7 +165,7 @@ async def assign_part_to_cluster(
 )
 async def find_similar_parts(
     request: FindSimilarPartsRequest,
-    token_data: dict = Depends(verify_token),
+    token_data: RLSContext = Depends(verify_token),
 ) -> FindSimilarPartsResponse:
     """
     Find similar 3D parts within tolerance using parametric bounding box search.
@@ -191,7 +191,7 @@ async def find_similar_parts(
     - 500: Database error
     """
     try:
-        company_id = token_data.get("company_id", 1)
+        company_id = token_data.company_id
         service = Gap6Service(company_id=company_id)
 
         logger.debug(
@@ -228,7 +228,7 @@ async def find_similar_parts(
 )
 async def register_3d_parameters(
     request: RegisterPart3DParametersRequest,
-    token_data: dict = Depends(verify_token),
+    token_data: RLSContext = Depends(verify_token),
 ) -> RegisterPart3DResponse:
     """
     Register new 3D geometric parameters for a die component.
@@ -263,7 +263,7 @@ async def register_3d_parameters(
     - 500: Database error
     """
     try:
-        company_id = token_data.get("company_id", 1)
+        company_id = token_data.company_id
         service = Gap6Service(company_id=company_id)
 
         logger.debug(
@@ -311,7 +311,7 @@ async def register_3d_parameters(
 )
 async def get_cluster_stats(
     cluster_id: UUID,
-    token_data: dict = Depends(verify_token),
+    token_data: RLSContext = Depends(verify_token),
 ) -> ClusterStatsResponse:
     """
     Get statistics for a geometric cluster.
@@ -334,7 +334,7 @@ async def get_cluster_stats(
     - 500: Database error
     """
     try:
-        company_id = token_data.get("company_id", 1)
+        company_id = token_data.company_id
         service = Gap6Service(company_id=company_id)
 
         logger.debug(f"Getting stats for cluster {cluster_id}")

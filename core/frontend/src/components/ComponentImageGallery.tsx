@@ -68,7 +68,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
       const data = await imagesApi.list(entityType, entityId)
       setImages(Array.isArray(data) ? data : [])
     } catch {
-      setError('Error al cargar imagenes')
+      setError(t('images.errorLoading', 'Error al cargar imagenes'))
       setImages([])
     } finally {
       setLoading(false)
@@ -94,7 +94,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
       setShowUploadForm(false)
     } catch (err: unknown) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
-      setError(detail || 'Error al subir imagen')
+      setError(detail || t('images.errorUploading', 'Error al subir imagen'))
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -109,7 +109,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
       await loadImages()
       if (lightboxImage?.id === imageId) setLightboxImage(null)
     } catch {
-      setError('Error al eliminar')
+      setError(t('images.errorDeleting', 'Error al eliminar'))
     }
   }
 
@@ -119,7 +119,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
       await imagesApi.setPrimary(imageId)
       await loadImages()
     } catch {
-      setError('Error al marcar como principal')
+      setError(t('images.errorSetPrimary', 'Error al marcar como principal'))
     }
   }
 
@@ -175,10 +175,10 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
               disabled={uploading}
               className="text-sm file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-paver-blue file:text-white file:cursor-pointer file:text-xs"
             />
-            {uploading && <span className="text-xs text-blue-600 animate-pulse">Subiendo...</span>}
+            {uploading && <span className="text-xs text-blue-600 animate-pulse">{t('common.uploading', 'Subiendo...')}</span>}
           </div>
           <p className="text-xs text-gray-600 dark:text-gray-300">
-            JPG, PNG, GIF, WebP, SVG. Max 20MB. SHA-256 anti-duplicados.
+            {t('images.formats', 'JPG, PNG, GIF, WebP, SVG. Max 20MB. SHA-256 anti-duplicados.')}
           </p>
         </div>
       )}
@@ -244,7 +244,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
                   <div className="absolute top-1.5 left-1.5">
                     <span className="inline-flex items-center gap-0.5 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">
                       <Star size={10} fill="currentColor" />
-                      Principal
+                      {t('images.primary', 'Principal')}
                     </span>
                   </div>
                 )}
@@ -263,7 +263,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
                       <button
                         onClick={e => { e.stopPropagation(); handleSetPrimary(img.id) }}
                         className="bg-yellow-400/90 hover:bg-yellow-400 rounded-full p-1 shadow"
-                        title="Marcar como principal"
+                        title={t('images.setPrimary', 'Marcar como principal')}
                       >
                         <Star size={12} className="text-yellow-900" />
                       </button>
@@ -271,7 +271,7 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
                     <button
                       onClick={e => { e.stopPropagation(); handleDelete(img.id) }}
                       className="bg-red-500/90 hover:bg-red-500 rounded-full p-1 shadow"
-                      title="Eliminar"
+                      title={t('common.delete')}
                     >
                       <Trash2 size={12} className="text-white" />
                     </button>
@@ -327,13 +327,13 @@ export default function ComponentImageGallery({ entityType, entityId, entityLabe
                   {!readOnly && !lightboxImage.is_primary && (
                     <Button size="sm" variant="secondary" onClick={() => { handleSetPrimary(lightboxImage.id); setLightboxImage(null) }}>
                       <Star size={14} className="mr-1" />
-                      Principal
+                      {t('images.primary', 'Principal')}
                     </Button>
                   )}
                   {!readOnly && (
                     <Button size="sm" variant="danger" onClick={() => { handleDelete(lightboxImage.id); setLightboxImage(null) }}>
                       <Trash2 size={14} className="mr-1" />
-                      Eliminar
+                      {t('common.delete')}
                     </Button>
                   )}
                 </div>

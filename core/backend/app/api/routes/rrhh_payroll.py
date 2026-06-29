@@ -256,7 +256,7 @@ def calculate_payroll(
             # AUDIT: Detailed trail
             audit_critical_operation(
                 db=db,
-                user_id=current_user.get("user_id"),
+                user_id=current_user.get("staff_id"),
                 company_id=company_id,
                 action="PAYROLL_BLOCKED",
                 resource_id=f"{data.year}-{data.month:02d}",
@@ -276,7 +276,7 @@ def calculate_payroll(
 
         audit_critical_operation(
             db=db,
-            user_id=current_user.get("user_id"),
+            user_id=current_user.get("staff_id"),
             company_id=company_id,
             action="PAYROLL_CALCULATED",
             resource_id=f"{data.year}-{data.month:02d}",
@@ -521,7 +521,7 @@ def approve_payroll(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "PAYROLL_APPROVE", "payroll", id,
+            (current_user.get("staff_id"), company_id, "PAYROLL_APPROVE", "payroll", id,
              f"Payroll {data.status}: {data.notes}")
         )
 
@@ -583,7 +583,7 @@ def export_payroll(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "PAYROLL_EXPORT", "payroll", "batch",
+            (current_user.get("staff_id"), company_id, "PAYROLL_EXPORT", "payroll", "batch",
              f"Exported payroll {data.year}-{data.month:02d} as {data.format.upper()}")
         )
 

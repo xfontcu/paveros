@@ -68,7 +68,7 @@ async def create_scoring_rule(
     - ISO 9001 8.4 (Supplier Control)
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.create_or_update_scoring_rule(request, company_id, user_id)
@@ -124,7 +124,7 @@ async def update_quality_indicator(
     - AT_RISK: < 70
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.update_quality_indicator(company_id, supplier_id, body, user_id)
@@ -246,7 +246,7 @@ async def calculate_supplier_scores(
     ```
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.calculate_supplier_scores(
@@ -374,7 +374,7 @@ async def create_alert_threshold(
     ```
     """
     try:
-        user_id = UUID(current_user.get('sub'))
+        user_id = UUID(current_user.get('staff_id'))
         company_id = UUID(current_user.get('company_id'))
 
         response = await service.create_alert_threshold(company_id, request, user_id)

@@ -72,7 +72,7 @@ def list_companies(
 ):
     """Listar empresas del grupo para dropdowns."""
     rows = db.execute_query("""
-        SELECT id, name, trade_name, tax_id, is_active
+        SELECT id, name, tax_id, is_active
         FROM box00_adn.companies
         WHERE is_active = 1
         ORDER BY name
@@ -81,7 +81,6 @@ def list_companies(
         {
             "id": str(r["id"]),
             "name": r["name"],
-            "trade_name": r.get("trade_name"),
             "tax_id": r.get("tax_id"),
         }
         for r in rows
@@ -112,28 +111,17 @@ def inter_company_summary(
         sql += " AND producer_company_id = ?"
         params.append(producer_company_id)
 
-    sql += " ORDER BY created_at DESC"
-
-    q += f" AND {rls_sql}"
+    sql += f" AND {rls_sql}"
     params.extend(rls_params)
+    sql += " ORDER BY owner_company_id"
     rows = db.execute_query(sql, params)
     return [
         {
-            "of_id": str(r["of_id"]),
-            "of_number": r.get("of_number"),
-            "owner_company": r.get("owner_company"),
             "owner_company_id": str(r["owner_company_id"]) if r.get("owner_company_id") else None,
-            "producer_company": r.get("producer_company"),
             "producer_company_id": str(r["producer_company_id"]) if r.get("producer_company_id") else None,
-            "material_supplier": r.get("material_supplier"),
-            "material_company": r.get("material_company"),
-            "die_number": r.get("die_number"),
-            "quantity": r.get("quantity"),
-            "status": r.get("status"),
-            "internal_invoice_required": bool(r.get("internal_invoice_required")),
-            "production_cost_internal": float(r.get("production_cost_internal") or 0),
-            "material_cost_internal": float(r.get("material_cost_internal") or 0),
-            "total_internal_cost": float(r.get("total_internal_cost") or 0),
+            "total_ofs": r.get("total_ofs", 0),
+            "completed": r.get("completed", 0),
+            "in_progress": r.get("in_progress", 0),
         }
         for r in rows
     ]
@@ -151,13 +139,13 @@ def margin_by_company(
     return [
         {
             "company_id": str(r["company_id"]),
-            "company": r["company"],
-            "total_ofs": r.get("total_ofs", 0),
-            "completed": r.get("completed", 0),
-            "active": r.get("active", 0),
-            "total_internal_cost": float(r.get("total_internal_cost") or 0),
-            "total_invoiced_to_others": float(r.get("total_invoiced_to_others") or 0),
-            "total_paid_to_others": float(r.get("total_paid_to_others") or 0),
+            "company": r["name"],
+            "total_ofs": r.get("internal_invoices", 0),
+            "completed": 0,
+            "active": 0,
+            "total_internal_cost": float(r.get("total_internal_eur") or 0),
+            "total_invoiced_to_others": 0.0,
+            "total_paid_to_others": 0.0,
         }
         for r in rows
     ]
@@ -214,12 +202,12 @@ def list_internal_invoices(
         where.append("ii.concept = ?")
         params.append(concept)
 
+    where.append(rls_sql)
+    params.extend(rls_params)
     where_clause = " AND ".join(where)
 
     # Count
     count_sql = f"SELECT COUNT(*) AS total FROM commercial.internal_invoices ii WHERE {where_clause}"
-    where.append(rls_sql)
-    params.extend(rls_params)
     total = db.execute_scalar(count_sql, params) or 0
 
     # Data
@@ -252,17 +240,12 @@ def list_internal_invoices(
             "of_id": str(r["of_id"]) if r.get("of_id") else None,
             "of_number": r.get("of_number"),
             "concept": r["concept"],
-            "description": r.get("description"),
+            "notes": r.get("notes"),
             "quantity": r.get("quantity"),
             "unit_price_eur": float(r["unit_price_eur"]) if r.get("unit_price_eur") is not None else None,
-            "subtotal_eur": float(r["subtotal_eur"]),
-            "tax_rate": float(r["tax_rate"]),
-            "tax_eur": float(r.get("tax_eur") or 0),
+            "transfer_price_eur": float(r["transfer_price_eur"]) if r.get("transfer_price_eur") is not None else None,
             "total_eur": float(r.get("total_eur") or 0),
             "status": r["status"],
-            "issued_at": str(r["issued_at"]) if r.get("issued_at") else None,
-            "accepted_at": str(r["accepted_at"]) if r.get("accepted_at") else None,
-            "paid_at": str(r["paid_at"]) if r.get("paid_at") else None,
             "created_at": str(r["created_at"]),
         })
 

@@ -82,6 +82,9 @@ export interface ComponentDef {
   min_stock_level: number
   instances_count: number
   smart_code_base?: string
+  // Index signature: permite tratar ComponentDef como Record<string, unknown>
+  // (p.ej. al pasarlo como payload genérico a mutaciones de actualización).
+  [key: string]: unknown
 }
 
 export interface ComponentInstance {

@@ -31,11 +31,12 @@ def get_bd_status(
     last_health = []
     try:
         last_health = db.execute_query("""
-            SELECT TOP 1 id, operation_type, started_at, completed_at, duration_seconds,
-                   result_summary, status
+            SELECT TOP 1 id, task_type AS operation_type, start_time AS started_at,
+                   end_time AS completed_at, duration_sec AS duration_seconds,
+                   details AS result_summary, result AS status
             FROM maintenance.maintenance_log
-            WHERE operation_type = 'health_check'
-            ORDER BY started_at DESC
+            WHERE task_type = 'health_check'
+            ORDER BY start_time DESC
         """)
     except (KeyError, IndexError, ValueError):
         logger.debug("maintenance_log query data error")
@@ -309,9 +310,9 @@ def run_monthly_report(
     try:
         db.execute_query("EXEC maintenance.sp_monthly_report")
         report = db.execute_query("""
-            SELECT TOP 1 notes FROM maintenance.maintenance_log
-            WHERE operation_type = 'monthly_report'
-            ORDER BY started_at DESC
+            SELECT TOP 1 details AS notes FROM maintenance.maintenance_log
+            WHERE task_type = 'monthly_report'
+            ORDER BY start_time DESC
         """)
         return {
             "status": "completed",
@@ -408,7 +409,7 @@ def list_schedules(
     result = []
     for row in rows:
         schedule_desc = _decode_schedule(row) if row.get('freq_type') else "Sin schedule"
-        start_time = row.get('active_start_time', 0)
+        start_time = row.get('active_start_time') or 0
         hours = start_time // 10000
         minutes = (start_time % 10000) // 100
         result.append({
@@ -508,7 +509,7 @@ def list_reports(
     params = []
     where = "WHERE 1=1"
     if operation_type:
-        where += " AND operation_type = ?"
+        where += " AND task_type = ?"
         params.append(operation_type)
 
     count = db.execute_query(
@@ -518,11 +519,13 @@ def list_reports(
 
     offset = (page - 1) * page_size
     rows = db.execute_query(f"""
-        SELECT id, operation_type, started_at, completed_at, duration_seconds,
-               tables_affected, errors_found, notes, executed_by
+        SELECT id, task_type AS operation_type, start_time AS started_at,
+               end_time AS completed_at, duration_sec AS duration_seconds,
+               tables_processed AS tables_affected, errors_count AS errors_found,
+               details AS notes, NULL AS executed_by
         FROM maintenance.maintenance_log
         {where}
-        ORDER BY started_at DESC
+        ORDER BY start_time DESC
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
     """, params + [offset, page_size])
 
@@ -548,8 +551,10 @@ def get_report_detail(
 ):
     """Detalle completo de un informe de mantenimiento."""
     rows = db.execute_query("""
-        SELECT id, operation_type, started_at, completed_at, duration_seconds,
-               tables_affected, errors_found, notes, executed_by
+        SELECT id, task_type AS operation_type, start_time AS started_at,
+               end_time AS completed_at, duration_sec AS duration_seconds,
+               tables_processed AS tables_affected, errors_count AS errors_found,
+               details AS notes, NULL AS executed_by
         FROM maintenance.maintenance_log
         WHERE id = ?
     """, [report_id])
@@ -615,13 +620,13 @@ def maintenance_summary_for_ai(
     """Resumen completo de mantenimiento para consumo de IA 32B."""
     # Últimos 30 días de operaciones
     ops = db.execute_query("""
-        SELECT operation_type, COUNT(*) as count,
-               AVG(duration_seconds) as avg_duration,
-               MAX(errors_found) as max_errors,
-               SUM(errors_found) as total_errors
+        SELECT task_type AS operation_type, COUNT(*) as count,
+               AVG(duration_sec) as avg_duration,
+               MAX(errors_count) as max_errors,
+               SUM(errors_count) as total_errors
         FROM maintenance.maintenance_log
-        WHERE started_at >= DATEADD(DAY, -30, GETUTCDATE())
-        GROUP BY operation_type
+        WHERE start_time >= DATEADD(DAY, -30, GETUTCDATE())
+        GROUP BY task_type
     """)
 
     # Alertas activas
@@ -634,10 +639,10 @@ def maintenance_summary_for_ai(
 
     # Último informe mensual
     last_monthly = db.execute_query("""
-        SELECT TOP 1 notes, started_at, duration_seconds
+        SELECT TOP 1 details AS notes, start_time AS started_at, duration_sec AS duration_seconds
         FROM maintenance.maintenance_log
-        WHERE operation_type = 'monthly_report'
-        ORDER BY started_at DESC
+        WHERE task_type = 'monthly_report'
+        ORDER BY start_time DESC
     """)
 
     # Índices fragmentados actuales

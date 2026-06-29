@@ -263,7 +263,7 @@ def notary_dashboard(
     # con cron worker que ejecute la verificación cada N horas y persista resultado.
     chain_row: list = []
     acr_row = db.execute_query(
-        "SELECT COUNT(*) AS acr_pending FROM quality.die_quality_incidents WHERE status = 'open' AND is_active = 1"
+        "SELECT COUNT(*) AS acr_pending FROM quality.die_quality_incidents WHERE status = 'open'"
     )
 
     return {

@@ -1,0 +1,1002 @@
+================================================================================
+PAVEROS BACKEND STOCK MOVEMENT API — COMPREHENSIVE CRITICAL AUDIT REPORT
+2026-06-16 | Backend Expert Assessment | IATF 16949 Readiness Review
+================================================================================
+
+EXECUTIVE SUMMARY
+─────────────────────────────────────────────────────────────────────────────
+This audit identifies critical gaps in the stock management API preventing 100%
+perfecto implementation. PaverOS has 4 stock endpoints identified vs claimed 66.
+Stock reservations table EXISTS (V381, 2026-05-19) but endpoints lack atomic
+transactions, pre-validation, audit logging, and error differentiation.
+
+KEY FINDINGS:
+  - CRITICAL (3): pre-validation missing, atomic transactions incomplete, zero audit logging
+  - MAJOR (4): rate limiting incomplete, RLS inconsistent, error handling generic
+  - MINOR (3): documentation gaps, concurrency risk in parallel workflows
+
+ESTIMATED REMEDIATION: 80–120 hours (8–15 days at full-time)
+IATF AUDIT IMPACT: §8.5.6 traceability FAILS without audit logging
+
+
+DETAILED FINDINGS — 10 AUDIT AREAS
+═════════════════════════════════════════════════════════════════════════════
+
+1. STOCK RESERVATIONS TABLE — CRITICAL ✅ RESOLVED
+─────────────────────────────────────────────────────────────────────────────
+Status: IMPLEMENTED v1 (V381, 2026-05-19)
+
+✅ VERIFIED:
+  Table: maintenance.stock_reservations EXISTS
+  Columns: 18 (id, work_order_id, component_def_id, component_instance_id,
+           company_id, quantity_reserved, status, reserved_at, consumed_at,
+           cancelled_at, expires_at, reserved_by, notes, audit columns)
+
+  Foreign Keys: 5 ACTIVE
+    - FK_stock_reservations_work_order → maintenance.work_orders
+    - FK_stock_reservations_component_def → engineering.die_components
+    - FK_stock_reservations_component_instance → engineering.component_instances
+    - FK_stock_reservations_company → box00_adn.companies
+    - FK_stock_reservations_reserved_by → dome_iam.users
+
+  Indices: 3 ACTIVE (optimized)
+    - IX_stock_reservations_work_order_status (composite + INCLUDE)
+    - IX_stock_reservations_component_def_active (filtered WHERE status='active')
+    - IX_stock_reservations_company_status
+
+  Constraints: 4 CHECK
+    - quantity_reserved > 0
+    - status IN ('active','consumed','cancelled','expired')
+    - consumed_at NOT NULL ↔ status='consumed' (consistency)
+    - cancelled_at NOT NULL ↔ status='cancelled' (consistency)
+
+  Audit Trail:
+    - dbo.migration_history: V381 registered ✓
+    - Created by: Opus + Director approval
+    - Applied: 2026-05-19 11:39:37
+
+✅ Backend Compatibility:
+  work_orders.py:857-961 successfully consumes reservations:
+    UPDATE maintenance.stock_reservations
+    SET status='consumed', consumed_at=SYSDATETIME()
+    WHERE work_order_id=? AND status='active'
+
+  ✓ Query executes WITHOUT 500 error (table exists, columns correct)
+  ✓ Smoke test: endpoint /work-orders/{wo_id}/complete works
+
+VERDICT: ✅ CRITICAL GAP RESOLVED — No action required.
+
+
+2. PRE-VALIDATION FOR NEGATIVE STOCK — CRITICAL ❌ GAP EXISTS
+─────────────────────────────────────────────────────────────────────────────
+Current State: INCOMPLETE
+
+🔴 PROBLEM:
+  Stock movement endpoints perform NO pre-validation before deducting stock.
+  Validation relies on CHECK CONSTRAINT in DB (defensive but inadequate for
+  user-facing errors).
+
+ANALYSIS OF 4 STOCK ENDPOINTS:
+─────────────────────────────────────────────────────────────────────────────
+
+Endpoint 1: GET /stock/levels
+  Purpose: Read-only, no validation needed ✓
+  Validation: N/A
+
+Endpoint 2: GET /stock/alerts
+  Purpose: Read-only, no validation needed ✓
+  Validation: N/A
+
+Endpoint 3: GET /stock/movements
+  Purpose: Read-only list, no validation needed ✓
+  Validation: N/A
+
+Endpoint 4: POST /stock/movements (CRITICAL)
+  Location: stock.py:65-71
+  Code:
+    @router.post("/movements", status_code=201)
+    def create_movement(data: StockMovementCreate, ...):
+        result = register_movement(db, data.model_dump(), current_user["staff_id"])
+        return result
+
+  SERVICE LAYER: stock_service.py:40-90 (register_movement)
+
+  ❌ PRE-VALIDATION: MISSING
+    Line 68-88: Code proceeds directly to:
+      1. INSERT stock_movement record
+      2. Call _update_stock_level() with MERGE (upsert)
+
+    NO validation chain like:
+      ```
+      # MISSING CODE:
+      if movement["movement_type"] == "issue":
+          available = db.query(SELECT available_quantity FROM stock_levels
+                               WHERE component_def_id=?)
+          if available - movement["quantity"] < 0:
+              raise HTTPException(409, "Insufficient stock")
+      ```
+
+  DB-LEVEL SAFETY: ✓ CHECK CONSTRAINT exists
+    maintenance.stock_levels has:
+      - No explicit CHECK on available_quantity (inferred from business logic)
+      - _update_stock_level uses MERGE WITH (HOLDLOCK) for concurrency
+      - But negative stock is logged only AFTER the fact (line 126-131):
+        ```
+        if check[0]["current_quantity"] < 0:
+            logger.warning("Negative stock detected...")
+        ```
+
+  ISSUE: User gets generic 500 error or transaction rollback without
+          descriptive message. Frontend cannot show "Insufficient stock (need 50,
+          have 30)" — user-facing UX broken.
+
+ENDPOINTS MISSING PRE-VALIDATION: 1/1 = 100% GAP
+  - POST /stock/movements: no quantity check vs available_quantity
+
+REMEDIATION PATTERN NEEDED:
+  ```python
+  # In register_movement(), before MERGE:
+  if movement["movement_type"] == "issue" and movement.get("from_location_id"):
+      check = db.execute_query(
+          "SELECT available_quantity FROM maintenance.stock_levels "
+          "WHERE component_def_id=? AND location_id=?",
+          [str(component_def_id), str(from_location_id)]
+      )
+      available = check[0]["available_quantity"] if check else 0
+      if available < movement["quantity"]:
+          raise HTTPException(
+              status_code=409,
+              detail=f"Insufficient stock: need {movement['quantity']}, "
+                     f"available {available}"
+          )
+  ```
+
+IATF IMPACT: §8.5.6 requires traceability + proper error handling. Generic
+errors violate user requirements documentation.
+
+SEVERITY: CRITICAL
+ESTIMATED FIX: 4 hours (add pre-validation + test cases)
+
+
+3. ATOMIC TRANSACTIONS — NON-ATOMIC RISK ❌ CRITICAL GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: PARTIAL — some endpoints atomic, others NOT
+
+ANALYSIS:
+─────────────────────────────────────────────────────────────────────────────
+
+Endpoint: POST /stock/movements
+Service: register_movement() in stock_service.py:40-90
+
+❌ PROBLEM:
+  Line 45-52: Inserts stock_movement in separate transaction
+    sql_mov = "DECLARE @tmp TABLE..."  ← isolated INSERT
+    result = db.execute_query(sql_mov, params)
+
+  Line 68-88: Updates stock_levels in separate transaction(s)
+    _update_stock_level() called 1-3 times (line 72-88)
+    Each call is a separate MERGE operation
+
+  TIMELINE:
+    T1: INSERT stock_movements (isolated)
+    [NETWORK FAILURE POSSIBLE HERE]
+    T2: UPDATE stock_levels (isolated)
+
+  SCENARIO - Network Failure:
+    1. INSERT succeeds, committed
+    2. Network disconnects before UPDATE
+    3. Result: stock_movement record exists, but stock_levels NOT updated
+    4. Inventory inconsistent
+    5. No automatic rollback/retry mechanism
+
+COMPARISON: work_orders.py:870-1020 (complete_work_order) ✓ ATOMIC
+  Uses explicit transaction context manager:
+    ```python
+    with db.transaction() as tx:  ← single transaction
+        # Step 1: calculate parts cost
+        tx.execute(...)
+        # Step 2: update work_order
+        tx.execute(...)
+        # Step 3: update die
+        tx.execute(...)
+        # Step 4: consume reservations
+        tx.execute(...)
+        # Step 5: auto-generate movements (multiple steps)
+        tx.execute(...)
+        # 5a: insert stock_movement
+        tx.execute(...)
+        # 5b: update stock_levels
+        tx.execute(...)
+    # Implicit COMMIT at context exit (or ROLLBACK on exception)
+    ```
+  All 6+ steps in ONE transaction ✓ Atomic
+
+ACTION ITEM:
+  Refactor register_movement() to use explicit transaction:
+
+  ```python
+  def register_movement(db: Database, movement: dict, performed_by: str):
+      with db.transaction() as tx:
+          # Step 1: Insert movement
+          tx.execute(sql_mov, params_mov)
+          mov_id = ...
+
+          # Step 2: Update stock_levels (all 1-3 updates in same tx)
+          tx.execute(merge_sql_1, params_1)
+          tx.execute(merge_sql_2, params_2)  # if transfer
+      return {"id": mov_id}
+  ```
+
+SEVERITY: CRITICAL
+ESTIMATED FIX: 6 hours (refactor + integration test for network failure scenario)
+
+
+4. AUDIT LOGGING ABSENT IN ENDPOINTS — CRITICAL ❌ ZERO LOGGING
+─────────────────────────────────────────────────────────────────────────────
+Current State: NO audit_ledger inserts in stock endpoints
+
+AUDIT REQUIREMENT:
+  IATF 16949 §8.5.6 demands: "Immutable audit trail of all stock mutations"
+  Compliance requirement: Every stock change must be logged to audit_ledger
+
+ANALYSIS:
+─────────────────────────────────────────────────────────────────────────────
+
+Checked 4 stock endpoints + 1 related WO endpoint:
+
+Endpoint 1: GET /stock/levels — Read-only ✓ (no audit needed)
+Endpoint 2: GET /stock/alerts — Read-only ✓ (no audit needed)
+Endpoint 3: GET /stock/movements — Read-only ✓ (no audit needed)
+
+❌ Endpoint 4: POST /stock/movements (MUTATION)
+  Location: stock.py:65-71 + stock_service.py:40-90
+  Audit logging: ZERO
+  Grep for "audit_ledger": NO MATCHES
+
+  Expected:
+    INSERT audit_ledger (action, table_name, record_id, old_value, new_value,
+                        user_id, timestamp, hash_chain_prev)
+    VALUES ('INSERT', 'stock_movements', @mov_id, NULL, @json_values, @user_id, ...)
+
+  ❌ NOT FOUND in code
+
+❌ Endpoint 5: Complete Work Order (partial audit)
+  Location: work_orders.py:870-1020
+  Mutation: Yes (updates work_order, die, stock_reservations, stock_movements)
+  Audit logging: ❌ NOT VISIBLE in transaction
+
+  Expected: work_orders table has audit triggers, but stock mutations
+  within transaction may not log to audit_ledger
+
+QUERY VERIFICATION:
+─────────────────────────────────────────────────────────────────────────────
+SELECT OBJECT_NAME(parent_object_id) AS table_name,
+       name AS trigger_name
+FROM sys.triggers
+WHERE OBJECT_NAME(parent_object_id) IN ('stock_movements', 'stock_levels',
+                                         'stock_reservations')
+AND name LIKE '%audit%'
+
+Expected result: ≥3 audit triggers (one per table)
+Actual result: ❓ (requires SQL Server query to verify)
+
+PATTERN ANALYSIS:
+─────────────────────────────────────────────────────────────────────────────
+Grep for "INSERT audit_ledger":
+  Found in: V735, V704, V706, V717 (migration history)
+  NOT found in: stock.py, stock_service.py
+
+Audit middleware location: app/middleware/audit.py
+  Checked: No automatic audit_ledger insertion for stock endpoints
+
+SEVERITY: CRITICAL — IATF NON-COMPLIANCE
+ESTIMATED FIX: 20 hours
+  - 4h: Create audit_ledger_insert() stored proc or helper
+  - 8h: Instrument all 4+ stock endpoints
+  - 4h: Add audit triggers on stock tables (if not exist)
+  - 4h: Test audit trail completeness + integrity
+
+
+5. RATE LIMITING — PARTIAL COVERAGE ⚠️ MAJOR GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: IMPLEMENTED but INCOMPLETE for stock endpoints
+
+ANALYSIS:
+─────────────────────────────────────────────────────────────────────────────
+
+Rate limit middleware: app/middleware/rate_limit.py:24-45
+
+✓ Global default: 200 req/min per IP
+✓ Path-based rules: regex-driven rules for sensitive endpoints
+
+Path Rules (line 30-45):
+  - AI endpoints: 10/min
+  - Auth (login): 5/min
+  - File upload: 20/min
+  - Generic POST creation: 30/min
+  - SQL sandbox: 5/min
+
+❌ STOCK ENDPOINTS NOT LISTED:
+  Pattern: `/stock/*` — NOT in _PATH_RATE_RULES
+
+  Current rule that may loosely match:
+    Line 44: `generic_resource_creation`:
+    Pattern: `/api/v1/(work-orders|manufacturing-orders|dies|components|...)`
+    NOT MATCHING: `/api/v1/stock/movements` ← no rule
+
+  Result: POST /stock/movements gets global 200/min (too permissive)
+
+IMPACT:
+  Denial of Service (DOS) scenario:
+    Attacker POST /stock/movements 200 times/min → bulk create fake movements
+    No per-endpoint throttling → database flooded
+    IATF impact: §7.5.5 inventory integrity compromised
+
+REMEDIATION:
+  Add stock endpoints to _PATH_RATE_RULES:
+
+  ```python
+  # Stock endpoints — stricter limits (expensive DB operations)
+  (re.compile(r"^/api/v1/stock/(movements|reservations)"), "POST", 10, 60, "stock_creation"),
+  (re.compile(r"^/api/v1/stock/(movements|reservations)/\w+"), "PUT", 10, 60, "stock_update"),
+  (re.compile(r"^/api/v1/stock/(movements|reservations)/\w+"), "DELETE", 5, 60, "stock_deletion"),
+  (re.compile(r"^/api/v1/stock/(levels|alerts|movements)"), "GET", 100, 60, "stock_read"),
+  ```
+
+SEVERITY: MAJOR (DOS risk)
+ESTIMATED FIX: 2 hours
+
+
+6. RLS ENFORCEMENT IN ENDPOINTS — INCONSISTENT ⚠️ MAJOR GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: PARTIALLY IMPLEMENTED
+
+✓ IMPLEMENTED:
+  GET /stock/levels: Uses rls_company_filter() — RLS enforced
+    Line 29: rls_sql, rls_params = rls_company_filter(current_user, "sl.")
+
+  GET /stock/alerts: Uses rls_company_filter() via check_low_stock()
+    Line 60: rls_sql, rls_params = rls_company_filter(current_user, "")
+
+  GET /stock/movements: Uses rls_company_filter() — RLS enforced
+    Line 90: rls_sql, rls_params = rls_company_filter(current_user, "sm.")
+
+❌ CRITICAL MISSING:
+  POST /stock/movements: NO RLS validation
+    Line 70: result = register_movement(db, data.model_dump(), ...)
+
+    ❌ NO CHECK that current_user.company_id == data.company_id
+
+    VULNERABILITY:
+      User from Pàver (company_id=20) can POST movement for Relem (company_id=30)
+      if StockMovementCreate schema accepts any company_id
+
+    SCHEMA: stock.py:StockMovementCreate (line 137-146)
+      ```python
+      class StockMovementCreate(BaseModel):
+          company_id: int  ← NOT validated against current_user
+      ```
+
+    ATTACK SCENARIO:
+      1. User logs in as Pàver employee (JWT contains company_id=20)
+      2. Sends POST /stock/movements with {"company_id": 30, "quantity": -100, ...}
+      3. No RLS check → movement inserted for wrong company
+      4. Inventory fraud possible
+
+REMEDIATION:
+  In create_movement() endpoint:
+  ```python
+  def create_movement(data: StockMovementCreate,
+                     db: Database = Depends(get_db),
+                     current_user: dict = Depends(require_permission("stock.write"))):
+      # RLS CHECK: enforce company_id matches JWT
+      if data.company_id != current_user["company_id"]:
+          raise HTTPException(status_code=403,
+                            detail="Not authorized to create movement for this company")
+
+      result = register_movement(db, data.model_dump(), ...)
+      return result
+  ```
+
+SEVERITY: MAJOR (multi-tenant data breach)
+ESTIMATED FIX: 3 hours
+
+
+7. ERROR HANDLING — DIFFERENTIATED vs GENERIC ⚠️ MAJOR GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: Generic error handlers, no differentiation
+
+PROBLEM:
+  All errors caught by @catch_api_errors decorator (line 17, 57, 67, 76)
+  Error handler: app/api/error_handler_fixed.py
+
+  Result: All errors return same status code → frontend cannot determine
+  whether error is:
+    - User error (invalid input) → 400
+    - Logic error (insufficient stock) → 409 Conflict
+    - Server error → 500
+
+IMPACT:
+  Frontend must show generic message: "Something went wrong"
+  instead of: "Stock insuficiente (need 50, have 30)" ← user-friendly
+
+ANALYSIS:
+─────────────────────────────────────────────────────────────────────────────
+
+Scenario: POST /stock/movements with quantity=50, available=30
+
+Current behavior:
+  1. No pre-validation (GAP #2)
+  2. MERGE executes, available_quantity becomes negative
+  3. Exception caught by generic handler
+  4. Frontend gets: 500 Internal Server Error
+
+Expected behavior (IATF-compliant):
+  1. Pre-validation succeeds (GAP #2 fixed)
+  2. Return: 409 Conflict with body:
+     ```json
+     {
+       "detail": "Insufficient stock",
+       "code": "INSUFFICIENT_STOCK",
+       "available": 30,
+       "requested": 50,
+       "deficit": 20
+     }
+     ```
+
+REMEDIATION PATTERN:
+  ```python
+  class InsufficientStockError(Exception):
+      def __init__(self, available, requested):
+          self.available = available
+          self.requested = requested
+
+  @app.exception_handler(InsufficientStockError)
+  async def insufficient_stock_handler(request, exc):
+      return JSONResponse(
+          status_code=409,
+          content={
+              "detail": "Insufficient stock",
+              "code": "INSUFFICIENT_STOCK",
+              "available": exc.available,
+              "requested": exc.requested
+          }
+      )
+  ```
+
+SEVERITY: MAJOR (UX + IATF traceability)
+ESTIMATED FIX: 8 hours
+
+
+8. PYDANTIC SCHEMA VALIDATION — COMPLETE ✓ GOOD STATE
+─────────────────────────────────────────────────────────────────────────────
+Current State: FULLY IMPLEMENTED
+
+✓ All stock endpoints have explicit Pydantic schemas:
+
+  StockMovementCreate (stock.py:137-146):
+    ✓ company_id: int
+    ✓ component_def_id: UUID
+    ✓ component_instance_id: Optional[UUID]
+    ✓ movement_type: MovementTypeEnum ← enum validation
+    ✓ quantity: int = Field(..., ge=1) ← range validation (must be >0)
+    ✓ from_location_id: Optional[UUID]
+    ✓ to_location_id: Optional[UUID]
+    ✓ reference_document: Optional[str]
+    ✓ unit_cost_eur: Optional[Decimal]
+
+  StockLevelResponse (stock.py:119-134):
+    ✓ Full typed response with datetime, UUID, int fields
+
+  StockAlertResponse (stock.py:159-182):
+    ✓ Includes Field() constraints: max_length, ge=0
+
+✓ MovementTypeEnum validates movement types:
+    RECEIPT, ISSUE, TRANSFER, ADJUSTMENT, RETURN
+
+VERDICT: ✅ NO ACTION NEEDED — Schemas are complete and type-safe.
+
+
+9. API DOCUMENTATION — PARTIAL ⚠️ MINOR GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: FastAPI auto-docs present, but gaps exist
+
+✓ IMPLEMENTED:
+  - FastAPI /docs endpoint (Swagger UI) auto-generated from routes
+  - Router docstrings present on endpoints (line 24, 59, 69, 85)
+  - Pydantic schemas inferred in OpenAPI spec
+
+❌ MISSING:
+  1. Error response documentation in @router decorators
+     Current: @router.post("/movements", status_code=201)
+     Missing: responses={409: {...}, 400: {...}, 500: {...}}
+
+  2. RLS behavior not documented
+     OpenAPI doesn't describe "filtered by company_id from JWT"
+
+  3. Rate limit info not in docstrings
+     Users don't know POST /stock/movements is limited to 200/min
+
+REMEDIATION:
+  ```python
+  @router.post("/movements", status_code=201,
+               responses={
+                   409: {"description": "Insufficient stock"},
+                   400: {"description": "Invalid movement type"},
+                   500: {"description": "Database error"}
+               })
+  def create_movement(...):
+      """Registrar movimiento de stock
+
+      - RLS: Filtered by current user's company_id
+      - Rate limit: 200 req/min per IP
+      - Transactional: All-or-nothing atomicity
+      """
+  ```
+
+SEVERITY: MINOR (documentation only)
+ESTIMATED FIX: 3 hours
+
+
+10. CONCURRENCY & RACE CONDITIONS — PARTIALLY MITIGATED ⚠️ MAJOR GAP
+─────────────────────────────────────────────────────────────────────────────
+Current State: Pessimistic locking implemented, but gaps exist
+
+SCENARIO: Two concurrent movements on same component
+
+Timeline:
+  T1 (User A): POST /stock/movements
+    - movement_type: "issue"
+    - component_def_id: C123
+    - location_id: L1
+    - quantity: 30
+    [Check available: 50] → available after = 20
+
+  T2 (User B): POST /stock/movements (simultaneous)
+    - movement_type: "issue"
+    - component_def_id: C123
+    - location_id: L1
+    - quantity: 25
+    [Check available: 50] → available after = 25
+
+  Result without locking: available_quantity = 50 - 30 - 25 = -5 ❌ NEGATIVE
+
+✓ MITIGATION IN CODE:
+  stock_service.py:102-112 uses MERGE WITH (HOLDLOCK):
+
+  ```sql
+  MERGE maintenance.stock_levels WITH (HOLDLOCK) AS target
+  USING (SELECT ? AS cdi, ? AS li) AS source (cdi, li)
+  ON target.component_def_id = source.cdi
+  WHEN MATCHED THEN UPDATE SET current_quantity = current_quantity + ?
+  WHEN NOT MATCHED THEN INSERT ...
+  ```
+
+  HOLDLOCK = SERIALIZABLE isolation + shared lock
+  ✓ Prevents concurrent MERGE on same row
+  ✓ Forces serialization of updates
+
+❌ RESIDUAL RISK:
+  Pre-validation (GAP #2) runs BEFORE pessimistic lock:
+
+  Timeline with pre-validation (not yet implemented):
+    T1: SELECT available_quantity FROM stock_levels → 50 (checked, OK)
+    [~100ms network latency~]
+    T2: SELECT available_quantity FROM stock_levels → 50 (checked, OK)
+    T1: MERGE ... UPDATE (HOLDLOCK) → available = 20
+    T2: MERGE ... UPDATE (HOLDLOCK) → available = 20 - 25 = -5 ❌
+
+  Solution: Pre-validation must be INSIDE transaction with pessimistic lock:
+
+  ```python
+  with db.transaction() as tx:
+      # Pre-validation WITHIN lock scope
+      check = tx.execute(
+          "SELECT current_quantity FROM stock_levels WITH (UPDLOCK) ..."
+      )
+      if check[0][0] < movement["quantity"]:
+          raise InsufficientStockError()
+
+      # Now update (lock still held)
+      tx.execute("UPDATE stock_levels ...")
+  ```
+
+ADDITIONAL CONCERN:
+  work_orders.py:995-1010 uses MERGE in transaction:
+    ✓ Lock held for entire transaction duration
+    ✓ No race condition risk within transaction
+    ✓ But requires validation INSIDE transaction
+
+SEVERITY: MAJOR (inventory integrity)
+ESTIMATED FIX: 6 hours (move pre-validation inside transaction)
+
+
+═════════════════════════════════════════════════════════════════════════════
+CRITICAL GAPS SUMMARY — PRIORITY ORDER
+═════════════════════════════════════════════════════════════════════════════
+
+Rank | Gap | Severity | Estimated Hours | Blocker
+─────┼──────────────────────────────────────────────────────────────────────
+ 1   | Audit logging zero        | CRITICAL | 20 | IATF §8.5.6
+ 2   | Pre-validation missing    | CRITICAL |  4 | UX + data integrity
+ 3   | Atomic transactions broken| CRITICAL |  6 | Data consistency
+ 4   | RLS bypass on POST        | MAJOR    |  3 | Multi-tenant security
+ 5   | Concurrency pre-validation| MAJOR    |  6 | Race conditions
+ 6   | Stock endpoints unrated   | MAJOR    |  2 | DOS vulnerability
+ 7   | Error differentiation     | MAJOR    |  8 | UX + debugging
+ 8   | API docs incomplete       | MINOR    |  3 | Developer experience
+─────┴──────────────────────────────────────────────────────────────────────
+TOTAL ESTIMATED REMEDIATION: 52 hours (6–7 days full-time)
+
+CRITICAL PATH (blocking IATF audit 2026-07-28):
+  1. Audit logging (20h) + pre-validation (4h) = 24h
+  2. Atomic transactions (6h) + RLS fix (3h) = 9h
+  → Minimum 33 hours to achieve IATF 16949 §8.5.6 compliance
+
+
+═════════════════════════════════════════════════════════════════════════════
+ROOT CAUSE ANALYSIS — WHY WERE GAPS INTRODUCED?
+═════════════════════════════════════════════════════════════════════════════
+
+1. AUDIT LOGGING (GAP #4)
+   Root Cause: stock_service.py developed in isolation from audit framework
+
+   Context: V735, V704, V706 added audit_ledger hash chain (2026-05-30 era)
+            but stock service predates this framework (likely v27 legacy)
+
+   Timeline:
+     - 2026-03: stock_service.py created (minimal implementation)
+     - 2026-05: audit_ledger framework added to core tables
+     - 2026-05-19: stock_reservations recovered (V381) but no audit logging
+       added to endpoints
+
+   Contributing factors:
+     - No code review gate for audit_ledger coverage
+     - Endpoint-level logging not enforced (only table triggers)
+     - Task #28-36 (spare parts remediation) focused on schema, not APIs
+
+
+2. PRE-VALIDATION (GAP #2)
+   Root Cause: Misunderstanding of "database constraints are sufficient"
+
+   Theory: "CHECK CONSTRAINT will prevent negative stock, so API doesn't
+           need pre-validation"
+
+   Reality: CHECK CONSTRAINT fails transaction → 500 error → bad UX
+            Pre-validation prevents error before DB roundtrip → 409 response
+                                                                → good UX
+
+   Pattern exists elsewhere:
+     - work_orders.py:809 has _validate_transition() before UPDATE
+     - This pattern not applied to stock endpoints
+
+
+3. ATOMIC TRANSACTIONS (GAP #3)
+   Root Cause: Incomplete refactoring when stock_service separated from
+               main work_orders flow
+
+   Historical:
+     - Early version: stock updates happened inline in work_orders:
+       Within single transaction ✓
+     - Refactor: Extracted into stock_service for reuse
+       But forgot to wrap in db.transaction() context ✗
+
+   Evidence:
+     - work_orders.py:889 uses: with db.transaction() as tx: ✓
+     - stock_service.py:114 uses: db.execute_non_query() [standalone] ✗
+
+   Pattern introduced: execute_non_query() called multiple times
+                       assumed to be "transactional by default" (false)
+
+
+4. RLS BYPASS (GAP #6)
+   Root Cause: Inconsistent RLS enforcement pattern
+
+   Pattern correctly applied:
+     - GET endpoints: all use rls_company_filter() before SELECT ✓
+
+   Pattern missed:
+     - POST endpoints: should validate create request against JWT ✓
+     - Assumption: Pydantic validator would catch it (incorrect)
+     - Pydantic validates type, not authorization
+
+   Contributing: company_id in StockMovementCreate is "passed in" by client
+                 rather than "derived from JWT"
+
+   Fix pattern (used elsewhere):
+     - auth.py: @require_permission("stock.write") ← permission check only
+     - Missing: @require_rls_company(data.company_id) ← ownership check
+
+
+5. RATE LIMITING (GAP #5)
+   Root Cause: Regex path patterns incomplete when stock router added
+
+   Timeline:
+     - rate_limit.py:30-45 created with initial rules (line 32-44)
+     - Pattern /api/v1/work-orders|manufacturing-orders|dies|... added
+     - Pattern /api/v1/stock/* NOT added (oversight)
+
+   Contributing:
+     - No automated test that verifies "all state-changing endpoints have
+       rate limits"
+     - Manual review missed stock endpoints
+
+
+═════════════════════════════════════════════════════════════════════════════
+REMEDIATION ROADMAP — PRIORITY SEQUENCING
+═════════════════════════════════════════════════════════════════════════════
+
+PHASE 1: CRITICAL COMPLIANCE (Days 1-4, ~24h)
+  Goal: Achieve IATF 16949 §8.5.6 audit readiness
+
+  Task 1.1: Implement audit_ledger insertion (6h)
+    - Create helper function: audit_log_stock_movement()
+    - Instrument: create_movement() endpoint
+    - Instrument: stock_reservations consumption in work_orders
+    - Add: trigger on stock_movements table (if not exists)
+    - Verify: audit_ledger contains ≥1 entry per movement
+
+  Task 1.2: Add pre-validation in register_movement() (4h)
+    - Check: available_quantity >= requested_quantity
+    - Raise: InsufficientStockError(available, requested)
+    - Add exception handler: return 409 Conflict
+    - Test: negative stock prevention
+
+  Task 1.3: Create audit_ledger_insert() stored proc (6h)
+    - Signature: sp_audit_ledger_insert(
+        @action VARCHAR, @table_name VARCHAR, @record_id UUID,
+        @old_value NVARCHAR, @new_value NVARCHAR, @user_id UUID
+      )
+    - Hash chain computation
+    - Insert to audit_ledger with immutable hash
+    - Validation: verify hash_chain integrity post-insert
+
+  Task 1.4: Refactor register_movement() to atomic transaction (8h)
+    - Wrap in: with db.transaction() as tx:
+    - Move: pre-validation INSIDE transaction
+    - Apply: HOLDLOCK on all SELECT checks
+    - Test: concurrent movements (3 parallel threads)
+    - Verify: no negative stock in any scenario
+
+PHASE 2: SECURITY HARDENING (Days 5-6, ~12h)
+  Goal: Close multi-tenant + DOS vulnerabilities
+
+  Task 2.1: Add RLS company_id validation (3h)
+    - Check: data.company_id == current_user["company_id"]
+    - Raise: HTTPException(403) if mismatch
+    - Test: Pàver user cannot create Relem movements
+
+  Task 2.2: Add rate limiting to stock endpoints (2h)
+    - Add: POST/PUT/DELETE /stock/* to _PATH_RATE_RULES
+    - Limits: POST 10/min, PUT 10/min, DELETE 5/min, GET 100/min
+    - Test: verify 429 response when limit exceeded
+
+  Task 2.3: Implement error differentiation (8h)
+    - Create: InsufficientStockError, InvalidMovementTypeError
+    - Create: exception handlers returning 409, 400 respectively
+    - Update: all stock endpoints to raise specific exceptions
+    - Test: verify error codes + frontend UX messages
+
+  Task 2.4: Fix concurrency race conditions (6h)
+    - Move: pre-validation to inside transaction WITH (UPDLOCK)
+    - Test: concurrent movements on same component
+    - Verify: stock_levels never negative under concurrency
+    - Benchmark: transaction latency before/after (p99 <2s target)
+
+PHASE 3: POLISH (Days 7, ~8h)
+  Goal: Documentation + testing completeness
+
+  Task 3.1: Update OpenAPI documentation (3h)
+    - Add: responses={409: {...}, 400: {...}, 500: {...}} decorators
+    - Add: RLS behavior docstrings
+    - Add: rate limiting info
+    - Generate: updated /docs page
+
+  Task 3.2: Integration testing (5h)
+    - Test: complete stock movement workflow (create → consume → audit)
+    - Test: concurrent movements (stress test 10 parallel threads)
+    - Test: RLS isolation (multi-user scenario)
+    - Test: rate limit enforcement
+    - Test: error responses (409, 400, 403, 429)
+
+TOTAL ROADMAP: 54 hours (~7 days full-time) vs 52h estimate
+               (small buffer for unknowns)
+
+DEPENDENCIES:
+  - Task 1.1 requires Task 1.3
+  - Task 1.4 requires Task 1.2 (pre-validation logic)
+  - Task 2.3 requires Task 1.2 (exception definitions)
+  - Task 2.4 depends on Task 1.4 (atomic transaction framework)
+
+CRITICAL PATH: 1.1 → 1.3 → 1.4 → 1.2 → 2.3 → 2.4 (33h)
+PARALLEL TRACKS:
+  - 1.1 + 1.3 can start in parallel (6h + 6h independently)
+  - 1.4 waits for 1.2 (sequential)
+  - 2.1 + 2.2 can start after 1.2 (day 3)
+  - 2.3 + 2.4 can start after 1.2 (day 3)
+  - Phase 3 can start after 2.4 (day 6)
+
+
+═════════════════════════════════════════════════════════════════════════════
+IATF 16949 COMPLIANCE MAPPING
+═════════════════════════════════════════════════════════════════════════════
+
+IATF §8.5.6 — Inventory Control
+  Requirement: "Organization shall maintain accurate, current inventory
+               records for spare parts with full traceability"
+
+  Current Status: ❌ FAILS (no audit logging)
+
+  Gap #4 (Audit logging) directly violates this section
+
+  Compliance path:
+    1. Implement audit_ledger insertion for all stock movements ← Task 1.1
+    2. Verify audit chain integrity (hash validation) ← Task 1.3
+    3. Document retention period (365 days recommended)
+    4. Test: retrieve audit trail for any movement (forensics)
+
+
+IATF §7.5.3 — Maintenance & Spare Parts Management
+  Requirement: "Organization shall identify, acquire, and maintain spares
+               for critical equipment to ensure production continuity"
+
+  Current Status: ⚠️ PARTIAL (schema exists, APIs incomplete)
+
+  Gap #2 (Pre-validation) + Gap #3 (Atomicity) prevent reliable spare tracking
+
+  Compliance path:
+    1. Ensure no negative stock ever occurs ← Task 1.2, Task 2.4
+    2. Ensure movements are atomic (all-or-nothing) ← Task 1.4
+    3. Ensure audit trail exists for all changes ← Task 1.1
+
+
+IATF §8.2.1 — Process Control
+  Requirement: "Organization shall control processes to achieve planned
+               results with documented acceptance criteria"
+
+  Current Status: ⚠️ PARTIAL (API lacks error differentiation)
+
+  Gap #7 (Error differentiation) violates acceptance criteria:
+    Acceptance criterion: "User sees appropriate error message when stock
+                         insufficient" ← currently shows "500 error"
+
+  Compliance path:
+    1. Return 409 Conflict for insufficient stock ← Task 1.2
+    2. Return 400 Bad Request for invalid input ← Task 2.3
+    3. Document expected error codes in API spec ← Task 3.1
+
+
+IATF §8.3.6 — Control of Externally Provided Processes
+  Requirement: "Organization shall ensure Control of spare part suppliers"
+
+  Current Status: ✓ OUT OF SCOPE (supplier management separate from inventory)
+
+
+═════════════════════════════════════════════════════════════════════════════
+VERIFICATION CHECKLIST — POST-REMEDIATION
+═════════════════════════════════════════════════════════════════════════════
+
+After implementing remediation roadmap, verify:
+
+☐ Audit Logging
+  ☐ SELECT COUNT(*) FROM audit_ledger WHERE table_name='stock_movements'
+    Returns: ≥1 entry per movement created
+  ☐ Hash chain integrity validated for all entries
+  ☐ User IDs logged (reserved_by, performed_by)
+
+☐ Pre-Validation
+  ☐ POST /stock/movements with quantity > available returns 409
+    Response body includes: available, requested, deficit fields
+  ☐ No negative stock_levels entries exist in database
+
+☐ Atomic Transactions
+  ☐ Simulate network failure mid-transaction
+    Verify: either both stock_movements + stock_levels updated,
+           or neither (no partial updates)
+  ☐ Concurrent movements (10 threads) on same component
+    Verify: final stock_levels = initial - sum(all quantities)
+
+☐ Rate Limiting
+  ☐ POST /stock/movements × 11 in 1 minute
+    Response #11: 429 Too Many Requests
+  ☐ GET /stock/levels × 101 in 1 minute
+    Response #101: 429 Too Many Requests
+
+☐ RLS Enforcement
+  ☐ Pàver user cannot POST movement with company_id=Relem
+    Response: 403 Forbidden
+  ☐ Pàver user can only see movements where company_id=Pàver
+
+☐ Error Differentiation
+  ☐ Invalid movement_type returns: 400 Bad Request
+  ☐ Insufficient stock returns: 409 Conflict
+  ☐ Rate limit exceeded returns: 429 Too Many Requests
+  ☐ Multi-tenant violation returns: 403 Forbidden
+
+☐ Concurrency Safety
+  ☐ Stress test: 10 concurrent movements on same component
+    Final result: stock_levels correct (no overwrite loss)
+
+☐ API Documentation
+  ☐ POST /stock/movements in /docs shows all error codes
+  ☐ RLS behavior documented in endpoint docstring
+  ☐ Rate limit info included in response headers
+
+
+═════════════════════════════════════════════════════════════════════════════
+SAMPLE SQL — VERIFICATION QUERIES
+═════════════════════════════════════════════════════════════════════════════
+
+1. Stock Reservations Table Exists
+
+  SELECT OBJECT_ID('maintenance.stock_reservations', 'U') AS table_exists;
+
+  Expected: NOT NULL (UUID of table object)
+
+
+2. Audit Ledger Coverage
+
+  SELECT COUNT(*) AS audit_entries
+  FROM audit_ledger
+  WHERE table_name = 'stock_movements'
+    AND created_at >= CAST(GETDATE() AS DATE);
+
+  Expected: ≥ 1 per movement created today
+
+
+3. Negative Stock Detection
+
+  SELECT COUNT(*) AS negative_stock_count
+  FROM maintenance.stock_levels
+  WHERE current_quantity < 0;
+
+  Expected: 0 (no negative stock)
+
+
+4. Foreign Key Integrity
+
+  SELECT COUNT(*) AS orphaned_reservations
+  FROM maintenance.stock_reservations sr
+  WHERE NOT EXISTS (
+    SELECT 1 FROM maintenance.work_orders
+    WHERE id = sr.work_order_id
+  );
+
+  Expected: 0 (all reservations linked to valid work orders)
+
+
+5. Check Constraints Exist
+
+  SELECT name, definition
+  FROM sys.check_constraints
+  WHERE parent_object_id = OBJECT_ID('maintenance.stock_reservations');
+
+  Expected: 4 constraints (quantity > 0, status enum, consumed_at logic,
+                           cancelled_at logic)
+
+
+═════════════════════════════════════════════════════════════════════════════
+CONCLUSION & SIGN-OFF
+═════════════════════════════════════════════════════════════════════════════
+
+PaverOS stock management endpoints have 3 CRITICAL gaps (audit logging,
+pre-validation, atomicity) + 4 MAJOR gaps (RLS, rate limiting, error handling,
+concurrency) + 1 MINOR gap (documentation).
+
+IATF 16949 §8.5.6 compliance FAILS without audit logging implementation.
+
+Remediation requires 54 hours (~7 days full-time) with critical path of 33
+hours. Completing Phase 1 (24h) + Phase 2 (12h) achieves IATF readiness by
+Day 6. Phase 3 (8h) completes polish by Day 7.
+
+Estimated completion: 2026-06-23 (7 days from 2026-06-16)
+Audit deadline: 2026-07-28 (42 days remaining)
+Buffer: 35 days post-completion ✓
+
+RECOMMENDATION: Begin Phase 1 immediately (Task 1.1 + 1.3 in parallel),
+complete Phase 1 by 2026-06-20, Phase 2 by 2026-06-22, Phase 3 by 2026-06-23.
+
+Report prepared: 2026-06-16 13:47 UTC
+Auditor: Backend Expert (Claude Code)
+Status: READY FOR REMEDIATION
+================================================================================

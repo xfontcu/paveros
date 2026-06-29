@@ -153,7 +153,7 @@ async def create_inventory_item(
             pallet_id, quality_approved, weight_kg, boxes_count)
            VALUES (?,?,?,?,?,?,?,?,?,?)""",
         [
-            current_user["company_id"],
+            user["company_id"],
             str(body.product_id) if body.product_id else None,
             str(body.of_id) if body.of_id else None,
             body.lot_code, body.quantity, body.location_code,
@@ -266,7 +266,7 @@ async def create_picking_order(
            (company_id, picking_code, order_id, delivery_note_id, assigned_to, carrier, notes)
            VALUES (?,?,?,?,?,?,?)""",
         [
-            current_user["company_id"], code,
+            user["company_id"], code,
             str(body.order_id) if body.order_id else None,
             str(body.delivery_note_id) if body.delivery_note_id else None,
             str(body.assigned_to) if body.assigned_to else None,

@@ -68,7 +68,7 @@ def mark_overdue_loans(
 
     logger.info(
         "sp_mark_overdue_loans ejecutado por %s — %d filas afectadas",
-        current_user.get("id"),
+        current_user.get("staff_id"),
         rows_affected,
     )
     return AdminJobResponse(
@@ -108,7 +108,7 @@ def mark_expired_consumables(
 
     logger.info(
         "sp_mark_expired_consumables ejecutado por %s — %d filas afectadas",
-        current_user.get("id"),
+        current_user.get("staff_id"),
         rows_affected,
     )
     return AdminJobResponse(
@@ -147,7 +147,7 @@ def escalate_overdue_requests(
 
     logger.info(
         "sp_escalate_overdue_requests ejecutado por %s — %d solicitudes escaladas",
-        current_user.get("id"),
+        current_user.get("staff_id"),
         rows_affected,
     )
     return AdminJobResponse(

@@ -106,27 +106,29 @@ async def copilot_audit_log(
 
     Shows what was sent to Copilot, what was sanitized, what was blocked.
     """
-    from app.security.sql_safety import SafeQuery, WhereBuilder
-
-    # Build WHERE clause using SafeQuery + WhereBuilder (prevents SQL injection)
-    builder = WhereBuilder("1=1")
+    # Build WHERE clause with direct pyodbc '?' parameterization
+    where_parts = ["1=1"]
+    where_params: list = []
 
     if was_blocked is not None:
-        builder.add("was_blocked = :was_blocked", was_blocked=1 if was_blocked else 0)
+        where_parts.append("was_blocked = ?")
+        where_params.append(1 if was_blocked else 0)
 
     if context_type:
-        builder.add("context_type = :context_type", context_type=context_type)
+        where_parts.append("context_type = ?")
+        where_params.append(context_type)
+
+    where_clause = " AND ".join(where_parts)
+    params_tuple = tuple(where_params) if where_params else None
 
     # COUNT query
-    count_query = SafeQuery(
-        f"SELECT COUNT(*) FROM ai.copilot_audit_log WHERE {builder}",
-        **builder.params
+    total = db.execute_scalar(
+        f"SELECT COUNT(*) FROM ai.copilot_audit_log WHERE {where_clause}",
+        params_tuple,
     )
-    total = db.execute_scalar(str(count_query), count_query.params_tuple)
 
-    # SELECT query
-    select_query = SafeQuery(
-        f"""
+    # SELECT query — ORDER BY required before OFFSET/FETCH
+    select_sql = f"""
         SELECT
             cal.id,
             s.first_name + ' ' + s.last_name AS staff_name,
@@ -141,15 +143,13 @@ async def copilot_audit_log(
             FORMAT(cal.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at
         FROM ai.copilot_audit_log cal
         LEFT JOIN rrhh.staff s ON s.id = cal.staff_id
-        WHERE {builder}
+        WHERE {where_clause}
         ORDER BY cal.created_at DESC
-    """,
-        **builder.params
-    )
+    """
 
     rows = db.execute_query(
-        paginate_query(str(select_query), pagination),
-        select_query.params_tuple,
+        paginate_query(select_sql, pagination),
+        params_tuple,
     )
 
     return paginated_response(rows, total or 0, pagination)

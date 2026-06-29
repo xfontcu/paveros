@@ -63,10 +63,12 @@ _PROGRAM_UPDATE_FIELDS = {
 def _get_program_or_404(db: Database, program_id: UUID, current_user: dict = None) -> dict:
     """Obtiene programa CNC activo o lanza 404 (con RLS si current_user disponible)."""
     if current_user:
+        rls_sql, rls_params = rls_company_filter(current_user, "p.")
+        params = [str(program_id)] + rls_params
         result = db.execute_query(
             f"SELECT p.id, p.status, p.die_id, p.machine_type, p.version_id, p.file_hash_sha256, p.company_id "
             f"FROM maintenance.cnc_programs p WHERE p.id = ? AND p.is_active = 1 AND {rls_sql}",
-            [str(program_id)]
+            params
         )
     else:
         result = db.execute_query(

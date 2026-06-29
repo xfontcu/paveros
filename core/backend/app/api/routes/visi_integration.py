@@ -646,18 +646,33 @@ def get_machining_estimate(
     current_user: dict = Depends(get_current_user),
 ):
     """Consulta estimación de tiempos de mecanizado para un troquel (RLS enforced)."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "vme.")
-    query = """
-        SELECT vme.position_code, vme.operation_type, vme.die_id, vme.component_id,
-               vme.est_minutes_per_unit, vme.est_setup_minutes, vme.est_total_min,
-               vme.est_total_hours, vme.material_group, vme.is_standard, vme.created_at
-        FROM costing.v_machining_time_estimate vme
-        WHERE vme.die_id = ? AND """ + rls_sql + """
-        ORDER BY vme.position_code
-    """
+    # RLS: apply company_id filter on engineering.dies (the view has no company_id column)
+    rls_sql, rls_params = rls_company_filter(current_user, "d.")
+    query = (
+        "SELECT vme.position_code, vme.component_def_id AS component_id,"
+        " vme.die_id, vme.die_number, vme.component_category,"
+        " vme.material_grade, vme.hardness_spec, vme.surface_treatment,"
+        " vme.est_desbaste_min, vme.est_acabado_min,"
+        " vme.est_edm_hilo_min, vme.est_rectificado_min,"
+        " vme.est_total_min,"
+        " vme.analyzed_at AS created_at"
+        " FROM costing.v_machining_time_estimate vme"
+        " JOIN engineering.dies d ON d.id = vme.die_id"
+        " WHERE vme.die_id = ? AND " + rls_sql +
+        " ORDER BY vme.position_code"
+    )
     estimates = db.execute_query(query, [str(die_id)] + list(rls_params))
     if not estimates:
+        # If no estimates, check whether the die itself exists (to distinguish 404 vs empty result)
+        die_rls_sql, die_rls_params = rls_company_filter(current_user, "")
+        die_check_sql = "SELECT id FROM engineering.dies WHERE id = ?"
+        die_check_params: list = [str(die_id)]
+        if die_rls_params:
+            die_check_sql += " AND company_id = ?"
+            die_check_params += list(die_rls_params)
+        die_exists = db.execute_query(die_check_sql, die_check_params)
+        if not die_exists:
+            raise HTTPException(status_code=404, detail="Troquel no encontrado")
         return {"items": [], "total_min": 0, "total_hours": 0}
 
     total_min = sum(float(e.get("est_total_min") or 0) for e in estimates)
@@ -1089,21 +1104,25 @@ def list_color_standards(
     if machining_type:
         if machining_type not in _VALID_MACHINING_TYPES:
             raise HTTPException(status_code=400, detail=f"Tipo de mecanizado no valido: {machining_type}")
-        conditions.append("machining_type = ?")
+        conditions.append("machining_operation = ?")
         params.append(machining_type)
 
     if vdwf_only:
-        conditions.append("vdwf_compatible = 1")
+        conditions.append("is_vdwf = 1")
 
     where = " AND ".join(conditions)
     sql = f"""
-        SELECT color_id, r, g, b,
-               tolerance_type, tolerance_inner, tolerance_outer,
-               surface_finish, machining_type, vdwf_compatible,
-               description_es, description_en, is_active
+        SELECT sort_order AS color_id, color_r AS r, color_g AS g, color_b AS b,
+               tolerance_type,
+               tolerance_lower_mm AS tolerance_inner, tolerance_upper_mm AS tolerance_outer,
+               surface_finish_text AS surface_finish, machining_operation AS machining_type,
+               is_vdwf AS vdwf_compatible,
+               CAST(NULL AS NVARCHAR(MAX)) AS description_es,
+               CAST(NULL AS NVARCHAR(MAX)) AS description_en,
+               is_active
         FROM engineering.visi_color_standards
         WHERE {where}
-        ORDER BY color_id ASC
+        ORDER BY sort_order ASC
     """
     return db.execute_query(sql, params)
 
@@ -1116,10 +1135,15 @@ def get_color_standard(
 ):
     """Obtener un estandar de color por su ID."""
     result = db.execute_query(
-        """SELECT color_id, r, g, b, tolerance_type, tolerance_inner, tolerance_outer,
-               surface_finish, machining_type, vdwf_compatible, description_es, description_en,
+        """SELECT sort_order AS color_id, color_r AS r, color_g AS g, color_b AS b,
+               tolerance_type,
+               tolerance_lower_mm AS tolerance_inner, tolerance_upper_mm AS tolerance_outer,
+               surface_finish_text AS surface_finish, machining_operation AS machining_type,
+               is_vdwf AS vdwf_compatible,
+               CAST(NULL AS NVARCHAR(MAX)) AS description_es,
+               CAST(NULL AS NVARCHAR(MAX)) AS description_en,
                is_active, created_at
-        FROM engineering.visi_color_standards WHERE color_id = ?""",
+        FROM engineering.visi_color_standards WHERE sort_order = ?""",
         [color_id],
     )
     if not result:
@@ -1137,9 +1161,9 @@ def create_color_standard(
     if data.machining_type not in _VALID_MACHINING_TYPES:
         raise HTTPException(status_code=400, detail=f"Tipo de mecanizado no valido: {data.machining_type}")
 
-    # Verificar que no exista
+    # Verificar que no exista (por sort_order)
     existing = db.execute_query(
-        "SELECT color_id FROM engineering.visi_color_standards WHERE color_id = ?",
+        "SELECT sort_order FROM engineering.visi_color_standards WHERE sort_order = ?",
         [data.color_id],
     )
     if existing:
@@ -1147,16 +1171,16 @@ def create_color_standard(
 
     sql = """
         INSERT INTO engineering.visi_color_standards
-            (color_id, r, g, b, tolerance_type, tolerance_inner, tolerance_outer,
-             surface_finish, machining_type, vdwf_compatible, description_es, description_en)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (sort_order, color_r, color_g, color_b, tolerance_type,
+             tolerance_lower_mm, tolerance_upper_mm,
+             surface_finish_text, machining_operation, is_vdwf)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
     db.execute_non_query(sql, [
         data.color_id, data.r, data.g, data.b,
         data.tolerance_type, data.tolerance_inner, data.tolerance_outer,
         data.surface_finish, data.machining_type,
         1 if data.vdwf_compatible else 0,
-        data.description_es, data.description_en,
     ])
     logger.info("Color standard %d creado por %s", data.color_id, current_user["staff_id"])
     return {"color_id": data.color_id, "message": "Estandar de color creado"}
@@ -1171,7 +1195,7 @@ def update_color_standard(
 ):
     """Actualizar un estandar de color VISI."""
     existing = db.execute_query(
-        "SELECT color_id FROM engineering.visi_color_standards WHERE color_id = ?",
+        "SELECT sort_order FROM engineering.visi_color_standards WHERE sort_order = ?",
         [color_id],
     )
     if not existing:
@@ -1181,40 +1205,35 @@ def update_color_standard(
     params = []
 
     if data.r is not None:
-        updates.append("r = ?")
+        updates.append("color_r = ?")
         params.append(data.r)
     if data.g is not None:
-        updates.append("g = ?")
+        updates.append("color_g = ?")
         params.append(data.g)
     if data.b is not None:
-        updates.append("b = ?")
+        updates.append("color_b = ?")
         params.append(data.b)
     if data.tolerance_type is not None:
         updates.append("tolerance_type = ?")
         params.append(data.tolerance_type)
     if data.tolerance_inner is not None:
-        updates.append("tolerance_inner = ?")
+        updates.append("tolerance_lower_mm = ?")
         params.append(data.tolerance_inner)
     if data.tolerance_outer is not None:
-        updates.append("tolerance_outer = ?")
+        updates.append("tolerance_upper_mm = ?")
         params.append(data.tolerance_outer)
     if data.surface_finish is not None:
-        updates.append("surface_finish = ?")
+        updates.append("surface_finish_text = ?")
         params.append(data.surface_finish)
     if data.machining_type is not None:
         if data.machining_type not in _VALID_MACHINING_TYPES:
             raise HTTPException(status_code=400, detail=f"Tipo de mecanizado no valido: {data.machining_type}")
-        updates.append("machining_type = ?")
+        updates.append("machining_operation = ?")
         params.append(data.machining_type)
     if data.vdwf_compatible is not None:
-        updates.append("vdwf_compatible = ?")
+        updates.append("is_vdwf = ?")
         params.append(1 if data.vdwf_compatible else 0)
-    if data.description_es is not None:
-        updates.append("description_es = ?")
-        params.append(data.description_es)
-    if data.description_en is not None:
-        updates.append("description_en = ?")
-        params.append(data.description_en)
+    # description_es / description_en do not exist in the STAGING schema — skip silently
     if data.is_active is not None:
         updates.append("is_active = ?")
         params.append(1 if data.is_active else 0)
@@ -1223,7 +1242,7 @@ def update_color_standard(
         raise HTTPException(status_code=400, detail="Sin campos para actualizar")
 
     params.append(color_id)
-    sql = f"UPDATE engineering.visi_color_standards SET {', '.join(updates)} WHERE color_id = ?"
+    sql = f"UPDATE engineering.visi_color_standards SET {', '.join(updates)} WHERE sort_order = ?"
     db.execute_non_query(sql, params)
     logger.info("Color standard %d actualizado por %s", color_id, current_user["staff_id"])
     return {"message": "Estandar de color actualizado"}

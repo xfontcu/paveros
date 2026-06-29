@@ -497,7 +497,7 @@ async def create_machine(
                 data.purchase_cost_eur, data.depreciation_years, data.residual_value_eur, data.insurance_value_eur,
                 data.maintenance_budget_eur_year,
                 data.opcua_endpoint, data.iot_device_id, 1 if data.is_iot_connected else 0,
-                data.notes, current_user.get("user_id"),
+                data.notes, current_user.get("staff_id"),
             ]
         )
 
@@ -511,7 +511,7 @@ async def create_machine(
                 """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 ["machines", "master", "CREATE", str(created[0]["id"]), current_user.get("email", "system"),
-                 current_user.get("user_id"), f"Machine {data.asset_code} created"]
+                 current_user.get("staff_id"), f"Machine {data.asset_code} created"]
             )
         logger.info("Machine created: %s (%s)", data.asset_code, data.name)
         return created[0] if created else {"message": f"Maquina '{data.asset_code}' creada"}
@@ -599,7 +599,7 @@ async def update_machine(
 
         updates.append("modified_at = SYSDATETIME()")
         updates.append("modified_by = ?")
-        params.append(current_user.get("user_id"))
+        params.append(current_user.get("staff_id"))
         params.append(str(machine_id))
 
         db.execute_non_query(
@@ -611,7 +611,7 @@ async def update_machine(
             """INSERT INTO dbo.audit_ledger (table_name, schema_name, operation, record_id, user_name, modified_by, new_values)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
             ["machines", "master", "UPDATE", str(machine_id), current_user.get("email", "system"),
-             current_user.get("user_id"), "Machine updated"]
+             current_user.get("staff_id"), "Machine updated"]
         )
         logger.info("Machine updated: %s", machine_id)
         return {"message": "Maquina actualizada"}
@@ -648,7 +648,7 @@ def delete_machine(
 
     db.execute_non_query(
         "UPDATE master.machines SET is_active = 0, modified_at = SYSDATETIME(), modified_by = ? WHERE id = ?",
-        [current_user.get("user_id"), str(machine_id)]
+        [current_user.get("staff_id"), str(machine_id)]
     )
     logger.info("Machine deleted: %s (%s)", machine["asset_code"], machine["name"])
     return {"message": f"Maquina '{machine['asset_code']}' eliminada"}
@@ -707,7 +707,7 @@ def assign_phase_to_machine(
         """INSERT INTO master.machine_phase_assignments (machine_id, phase_type_id, machine_rate_override, is_primary, notes, created_by)
            VALUES (?, ?, ?, ?, ?, ?)""",
         [str(machine_id), data.phase_type_id, data.machine_rate_override,
-         1 if data.is_primary else 0, data.notes, current_user.get("user_id")]
+         1 if data.is_primary else 0, data.notes, current_user.get("staff_id")]
     )
     logger.info("Phase %s assigned to machine %s", data.phase_type_id, machine_id)
     return {"message": "Fase asignada a la maquina"}
@@ -798,7 +798,7 @@ def create_maintenance_log(
                 data.hours_at_intervention, data.duration_hours, data.machine_stopped_hours,
                 data.description, data.root_cause, parts_json,
                 data.total_cost_eur, data.next_maintenance_date, data.notes,
-                current_user.get("user_id"),
+                current_user.get("staff_id"),
             ]
         )
 
@@ -894,7 +894,7 @@ def create_calibration(
                 data.calibration_date, data.expiry_date,
                 data.certificate_number, data.calibration_body, data.result,
                 data.uncertainty_declared, data.document_path, data.performed_by,
-                data.notes, current_user.get("user_id"),
+                data.notes, current_user.get("staff_id"),
             ]
         )
 

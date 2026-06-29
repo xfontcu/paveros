@@ -135,19 +135,19 @@ def list_engines(
 ):
     """Dashboard de todos los motores de cálculo."""
     conditions = []
-    params = {}
+    param_list = []
     if domain:
         # SECURITY: Validate domain against whitelist before using in query parameter
         domain_lower = domain.lower().strip()
         if domain_lower not in _ALLOWED_ENGINE_DOMAINS:
             raise HTTPException(400, f"Dominio '{domain}' no permitido. Dominios válidos: {sorted(_ALLOWED_ENGINE_DOMAINS)}")
-        conditions.append("domain = @domain")
-        params["domain"] = domain_lower
+        conditions.append("domain = ?")
+        param_list.append(domain_lower)
     if active_only:
         conditions.append("is_active = 1")
     where = " AND ".join(conditions) if conditions else "1=1"
     sql = "SELECT * FROM dome_core.v_engine_dashboard WHERE {} ORDER BY id".format(where)
-    rows = db.execute_query(sql, params)
+    rows = db.execute_query(sql, param_list if param_list else None)
     return {"items": rows, "total": len(rows)}
 
 
@@ -174,45 +174,6 @@ def get_engine_dag(
     return {"nodes": nodes, "edges": edges}
 
 
-@router.get("/engines/{engine_code}")
-@handle_api_error
-@catch_api_errors
-def get_engine_detail(
-    engine_code: str,
-    db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
-):
-    """Detalle completo de un motor."""
-    rows = db.execute_query(
-        "SELECT * FROM dome_core.v_engine_dashboard WHERE engine_code = @code",
-        {"code": engine_code}
-    )
-    if not rows:
-        raise HTTPException(404, f"Motor '{engine_code}' no encontrado")
-    return rows[0]
-
-
-@router.get("/engines/{engine_code}/log")
-@handle_api_error
-@catch_api_errors
-def get_engine_log(
-    engine_code: str,
-    limit: int = Query(50, ge=1, le=500),
-    db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
-):
-    """Log de ejecuciones de un motor."""
-    rows = db.execute_query(
-        """SELECT TOP (@limit) el.*, ce.engine_code, ce.engine_name
-           FROM dome_core.engine_execution_log el
-           JOIN dome_core.calculation_engines ce ON ce.id = el.engine_id
-           WHERE ce.engine_code = @code
-           ORDER BY el.executed_at DESC""",
-        {"code": engine_code, "limit": limit}
-    )
-    return {"items": rows, "total": len(rows)}
-
-
 @router.post("/engines/{engine_code}/execute")
 @handle_api_error
 @catch_api_errors
@@ -223,8 +184,8 @@ def execute_engine_manual(
 ):
     """Ejecutar motor manualmente (L3+). Actualiza métricas."""
     engine = db.execute_query(
-        "SELECT id, engine_type, primary_object FROM dome_core.calculation_engines WHERE engine_code = @code AND is_active = 1",
-        {"code": engine_code}
+        "SELECT id, engine_type, primary_object FROM dome_core.calculation_engines WHERE engine_code = ? AND is_active = 1",
+        [engine_code]
     )
     if not engine:
         raise HTTPException(404, f"Motor '{engine_code}' no encontrado o inactivo")
@@ -245,15 +206,15 @@ def execute_engine_manual(
         except (TypeError, KeyError, IndexError) as e:
             logger.debug("Error esperado ejecutando motor (tipo data): %s", str(e))
             db.execute_non_query(
-                "UPDATE dome_core.calculation_engines SET last_error = @err, updated_at = SYSUTCDATETIME() WHERE id = @id",
-                {"err": "Error interno del servidor"[:500], "id": eng["id"]}
+                "UPDATE dome_core.calculation_engines SET last_error = ?, updated_at = SYSUTCDATETIME() WHERE id = ?",
+                ["Error interno del servidor"[:500], eng["id"]]
             )
             raise HTTPException(500, "Error interno ejecutando motor de cálculo")
         except Exception as e:
             logger.exception("Error inesperado ejecutando motor de calculo %s", engine_code)
             db.execute_non_query(
-                "UPDATE dome_core.calculation_engines SET last_error = @err, updated_at = SYSUTCDATETIME() WHERE id = @id",
-                {"err": "Error interno del servidor"[:500], "id": eng["id"]}
+                "UPDATE dome_core.calculation_engines SET last_error = ?, updated_at = SYSUTCDATETIME() WHERE id = ?",
+                ["Error interno del servidor"[:500], eng["id"]]
             )
             raise HTTPException(500, "Error interno ejecutando motor de cálculo")
     elif eng["engine_type"] == "view" and eng["primary_object"]:
@@ -268,8 +229,8 @@ def execute_engine_manual(
         """UPDATE dome_core.calculation_engines
            SET last_execution = SYSUTCDATETIME(), execution_count = execution_count + 1,
                last_error = NULL, updated_at = SYSUTCDATETIME()
-           WHERE id = @id""",
-        {"id": eng["id"]}
+           WHERE id = ?""",
+        [eng["id"]]
     )
 
     return {"engine": engine_code, "executed": True, "result_preview": result[:10] if result else []}
@@ -289,8 +250,8 @@ def get_die_tco(
 ):
     """TCO completo de un troquel: mecanizado+recambios+afilados+subcontratación+paradas."""
     rows = db.execute_query(
-        "SELECT * FROM costing.v_die_tco WHERE die_id = @die_id",
-        {"die_id": str(die_id)}
+        "SELECT * FROM costing.v_die_tco WHERE die_id = ?",
+        [str(die_id)]
     )
     if not rows:
         raise HTTPException(404, "Troquel no encontrado en TCO")
@@ -312,16 +273,16 @@ def get_oee_per_die(
 ):
     """OEE agregado por troquel."""
     rls_sql, rls_params = rls_company_filter(user)
-    sql = "SELECT * FROM telemetry.v_oee_per_die WHERE total_shifts >= @min_shifts"
-    params = {"min_shifts": min_shifts}
+    sql = "SELECT * FROM telemetry.v_oee_per_die WHERE total_shifts >= ?"
+    param_list = [min_shifts]
     if rls_sql != "1=1":
         sql += " AND " + rls_sql
-        params.update(dict(zip([f"rls_param_{i}" for i in range(len(rls_params))], rls_params)))
+        param_list.extend(rls_params)
     elif company_id:
-        sql += " AND company_id = @cid"
-        params["cid"] = company_id
+        sql += " AND company_id = ?"
+        param_list.append(company_id)
     sql += " ORDER BY avg_oee_pct ASC"
-    rows = db.execute_query(sql, params)
+    rows = db.execute_query(sql, param_list)
     return {"items": rows, "total": len(rows)}
 
 
@@ -335,8 +296,8 @@ def get_oee_die_detail(
 ):
     """OEE detalle de un troquel específico."""
     rows = db.execute_query(
-        "SELECT * FROM telemetry.v_oee_per_die WHERE die_id = @die_id",
-        {"die_id": str(die_id)}
+        "SELECT * FROM telemetry.v_oee_per_die WHERE die_id = ?",
+        [str(die_id)]
     )
     if not rows:
         raise HTTPException(404, "Troquel sin datos OEE")
@@ -361,21 +322,22 @@ def get_budget_reconciliation(
     _ALLOWED_BUDGET_STATUSES = {'green', 'yellow', 'orange', 'red', 'no_budget'}
     rls_sql, rls_params = rls_company_filter(user)
     conditions = []
-    params = {}
+    param_list = []
     if status:
         if status.lower() not in _ALLOWED_BUDGET_STATUSES:
             raise HTTPException(400, f"Estado '{status}' no permitido. Estados válidos: green, yellow, orange, red, no_budget")
-        conditions.append("budget_status = @status")
-        params["status"] = status.lower()
+        conditions.append("budget_status = ?")
+        param_list.append(status.lower())
     if rls_sql != "1=1":
         conditions.append(rls_sql)
+        param_list.extend(rls_params)
     elif company_id:
-        conditions.append("company_id = @cid")
-        params["cid"] = company_id
+        conditions.append("company_id = ?")
+        param_list.append(company_id)
     where = " AND ".join(conditions) if conditions else "1=1"
     rows = db.execute_query(
         f"SELECT * FROM costing.v_budget_reconciliation WHERE {where} ORDER BY dev_total_pct DESC",
-        params
+        param_list if param_list else None
     )
     return {"items": rows, "total": len(rows)}
 
@@ -396,16 +358,16 @@ def get_wear_predictions(
     # SECURITY: Whitelist of allowed wear_level values
     _ALLOWED_WEAR_LEVELS = {'ok', 'caution', 'warning', 'critical'}
     conditions = []
-    params = {}
+    param_list = []
     if level:
         if level.lower() not in _ALLOWED_WEAR_LEVELS:
             raise HTTPException(400, f"Nivel '{level}' no permitido. Niveles válidos: ok, caution, warning, critical")
-        conditions.append("wear_level = @level")
-        params["level"] = level.lower()
+        conditions.append("wear_level = ?")
+        param_list.append(level.lower())
     where = " AND ".join(conditions) if conditions else "1=1"
     rows = db.execute_query(
         f"SELECT * FROM engineering.v_nonlinear_wear_prediction WHERE {where} ORDER BY degradation_index DESC",
-        params
+        param_list if param_list else None
     )
     return {"items": rows, "total": len(rows)}
 
@@ -420,8 +382,8 @@ def get_wear_prediction_detail(
 ):
     """Predicción desgaste detallada de un troquel."""
     rows = db.execute_query(
-        "SELECT * FROM engineering.v_nonlinear_wear_prediction WHERE die_id = @die_id",
-        {"die_id": str(die_id)}
+        "SELECT * FROM engineering.v_nonlinear_wear_prediction WHERE die_id = ?",
+        [str(die_id)]
     )
     if not rows:
         raise HTTPException(404, "Troquel sin datos de desgaste")
@@ -445,6 +407,73 @@ def get_wear_params(
     return {"items": rows, "total": len(rows)}
 
 
+# ══════════════════════════════════════════════════════════════════════════════
+# 10. PIPELINES — list (Motor 8) — GET must be before wildcard GET /engines/{engine_code}
+# ══════════════════════════════════════════════════════════════════════════════
+
+@router.get("/engines/pipelines")
+@handle_api_error
+@catch_api_errors
+def list_pipelines(
+    active_only: bool = Query(True),
+    db: Database = Depends(get_db),
+    user: dict = Depends(get_current_user),
+):
+    """Lista de pipelines de decisión."""
+    cond = "is_active = 1" if active_only else "1=1"
+    rows = db.execute_query(
+        f"""SELECT id, pipeline_code, pipeline_name, description, engine_chain, trigger_event,
+               trigger_schedule, stop_on_failure, notify_on_complete, is_active,
+               execution_count, last_execution, avg_total_ms, created_at
+        FROM dome_core.decision_pipelines WHERE {cond} ORDER BY id"""
+    )
+    return {"items": rows, "total": len(rows)}
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ENGINE DETAIL (wildcard — MUST be registered AFTER all specific static GET routes
+# to avoid FastAPI matching e.g. /engines/oee-per-die as engine_code='oee-per-die')
+# ══════════════════════════════════════════════════════════════════════════════
+
+@router.get("/engines/{engine_code}")
+@handle_api_error
+@catch_api_errors
+def get_engine_detail(
+    engine_code: str,
+    db: Database = Depends(get_db),
+    user: dict = Depends(get_current_user),
+):
+    """Detalle completo de un motor."""
+    rows = db.execute_query(
+        "SELECT * FROM dome_core.v_engine_dashboard WHERE engine_code = ?",
+        [engine_code]
+    )
+    if not rows:
+        raise HTTPException(404, f"Motor '{engine_code}' no encontrado")
+    return rows[0]
+
+
+@router.get("/engines/{engine_code}/log")
+@handle_api_error
+@catch_api_errors
+def get_engine_log(
+    engine_code: str,
+    limit: int = Query(50, ge=1, le=500),
+    db: Database = Depends(get_db),
+    user: dict = Depends(get_current_user),
+):
+    """Log de ejecuciones de un motor."""
+    rows = db.execute_query(
+        f"""SELECT TOP ({int(limit)}) el.*, ce.engine_code, ce.engine_name
+           FROM dome_core.engine_execution_log el
+           JOIN dome_core.calculation_engines ce ON ce.id = el.engine_id
+           WHERE ce.engine_code = ?
+           ORDER BY el.executed_at DESC""",
+        [engine_code]
+    )
+    return {"items": rows, "total": len(rows)}
+
+
 @router.put("/engines/wear-params/{param_id}")
 @handle_api_error
 @catch_api_errors
@@ -464,21 +493,22 @@ def update_wear_params(
         'intervention_threshold', 'replacement_threshold',
     }
     updates = []
-    params = {"id": param_id}
+    param_list = []
     for field, value in body.dict(exclude_none=True).items():
         if field not in _ALLOWED_WEAR_FIELDS:
             raise HTTPException(400, f"Campo no permitido: {field}")
-        updates.append(f"{field} = @{field}")
-        params[field] = value
+        updates.append(f"{field} = ?")
+        param_list.append(value)
     if not updates:
         raise HTTPException(400, "No fields to update")
     updates.append("created_at = SYSUTCDATETIME()")  # touch
-    sql = f"UPDATE engineering.wear_model_params SET {', '.join(updates)} WHERE id = @id"
-    db.execute_non_query(sql, params)
+    param_list.append(param_id)
+    sql = f"UPDATE engineering.wear_model_params SET {', '.join(updates)} WHERE id = ?"
+    db.execute_non_query(sql, param_list)
     row = db.execute_query("""SELECT id, component_category, material_type, weibull_beta, weibull_eta,
                temperature_factor, material_hardness_factor, lubrication_factor, speed_factor,
                intervention_threshold, replacement_threshold, is_active, source, created_at
-        FROM engineering.wear_model_params WHERE id = @id""", {"id": param_id})
+        FROM engineering.wear_model_params WHERE id = ?""", [param_id])
     return row[0] if row else {"error": "Not found"}
 
 
@@ -496,8 +526,8 @@ def run_cpk_evaluation(
 ):
     """Ejecutar evaluación Cpk Rolling con reglas Western Electric (L3+)."""
     rows = db.execute_query(
-        "EXEC quality.sp_cpk_rolling_evaluation @window_size=@ws, @cpk_warning=@cw, @cpk_critical=@cc, @auto_block=@ab",
-        {"ws": body.window_size, "cw": body.cpk_warning, "cc": body.cpk_critical, "ab": 1 if body.auto_block else 0}
+        "EXEC quality.sp_cpk_rolling_evaluation ?, ?, ?, ?",
+        [body.window_size, body.cpk_warning, body.cpk_critical, 1 if body.auto_block else 0]
     )
     return {
         "results": rows,
@@ -520,8 +550,8 @@ def run_autolearn(
 ):
     """Ejecutar auto-learning de rate factors desde OTs completadas (L3+)."""
     rows = db.execute_query(
-        "EXEC costing.sp_autolearn_rate_factors @learning_rate=@lr, @min_samples=@ms, @max_adjustment_pct=@ma",
-        {"lr": body.learning_rate, "ms": body.min_samples, "ma": body.max_adjustment_pct}
+        "EXEC costing.sp_autolearn_rate_factors ?, ?, ?",
+        [body.learning_rate, body.min_samples, body.max_adjustment_pct]
     )
     # Historial feedback
     feedback = db.execute_query(
@@ -544,8 +574,8 @@ def run_predictive_reorder(
 ):
     """Calcular necesidades de reaprovisionamiento predictivo (L3+)."""
     rows = db.execute_query(
-        "EXEC maintenance.sp_predictive_reorder @horizon_days=@hd, @safety_factor=@sf",
-        {"hd": body.horizon_days, "sf": body.safety_factor}
+        "EXEC maintenance.sp_predictive_reorder ?, ?",
+        [body.horizon_days, body.safety_factor]
     )
     return {
         "items": rows,
@@ -571,37 +601,14 @@ def check_tonnage_gate(
     rows = db.execute_query(
         """DECLARE @ok BIT, @msg NVARCHAR(500);
            EXEC engineering.sp_tonnage_gate_check
-               @die_id=@did, @machine_id=@mid, @safety_margin_pct=@sm,
+               ?, ?, ?,
                @result_ok=@ok OUTPUT, @result_message=@msg OUTPUT;
            SELECT @ok AS result_ok, @msg AS result_message;""",
-        {"did": body.die_id, "mid": body.machine_id, "sm": body.safety_margin_pct}
+        [body.die_id, body.machine_id, body.safety_margin_pct]
     )
     if rows:
         return rows[0]
     return {"result_ok": False, "result_message": "Error ejecutando gate check"}
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# 10. PIPELINES (Motor 8)
-# ══════════════════════════════════════════════════════════════════════════════
-
-@router.get("/engines/pipelines")
-@handle_api_error
-@catch_api_errors
-def list_pipelines(
-    active_only: bool = Query(True),
-    db: Database = Depends(get_db),
-    user: dict = Depends(get_current_user),
-):
-    """Lista de pipelines de decisión."""
-    cond = "is_active = 1" if active_only else "1=1"
-    rows = db.execute_query(
-        f"""SELECT id, pipeline_code, pipeline_name, description, engine_chain, trigger_event,
-               trigger_schedule, stop_on_failure, notify_on_complete, is_active,
-               execution_count, last_execution, avg_total_ms, created_at
-        FROM dome_core.decision_pipelines WHERE {cond} ORDER BY id"""
-    )
-    return {"items": rows, "total": len(rows)}
 
 
 @router.post("/engines/pipelines/{pipeline_code}/execute")
@@ -614,8 +621,8 @@ def execute_pipeline(
 ):
     """Ejecutar pipeline de decisión encadenado (L3+)."""
     rows = db.execute_query(
-        "EXEC dome_core.sp_execute_pipeline @pipeline_code=@code",
-        {"code": pipeline_code}
+        "EXEC dome_core.sp_execute_pipeline ?",
+        [pipeline_code]
     )
     return {"pipeline": pipeline_code, "result": rows[0] if rows else {}}
 
@@ -631,11 +638,11 @@ def get_pipeline_log(
 ):
     """Log de ejecuciones de un pipeline."""
     rows = db.execute_query(
-        """SELECT TOP (@limit) pl.*, dp.pipeline_code, dp.pipeline_name
+        f"""SELECT TOP ({int(limit)}) pl.*, dp.pipeline_code, dp.pipeline_name
            FROM dome_core.pipeline_execution_log pl
            JOIN dome_core.decision_pipelines dp ON dp.id = pl.pipeline_id
-           WHERE dp.pipeline_code = @code
+           WHERE dp.pipeline_code = ?
            ORDER BY pl.executed_at DESC""",
-        {"code": pipeline_code, "limit": limit}
+        [pipeline_code]
     )
     return {"items": rows, "total": len(rows)}

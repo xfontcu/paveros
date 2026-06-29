@@ -11,6 +11,7 @@ logger = logging.getLogger(__name__)
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
+from app.api.dependencies import require_security_level  # authz server-side: GET = L3 supervision
 from app.schemas.gap1_schemas import (
     QualityReportRequest,
     QualityReportResponse,
@@ -64,7 +65,7 @@ async def get_quality_report(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_quality_report(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
@@ -103,7 +104,7 @@ async def get_production_analytics(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_production_analytics(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
@@ -142,7 +143,7 @@ async def get_supplier_performance(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_supplier_performance(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
@@ -182,10 +183,12 @@ async def get_traceability_analytics(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_traceability_analytics(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
+    except HTTPException:
+        raise  # deja pasar el 503 honesto (feature diferida)
     except Exception as e:
         logger.exception("gap1_reporting: unhandled error")
         raise HTTPException(status_code=500, detail="Internal error")
@@ -222,7 +225,7 @@ async def get_executive_summary(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_executive_summary(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
@@ -261,7 +264,7 @@ async def get_batch_metrics(
     try:
         service = Gap1ReportingService(db_session)
         report = await service.get_batch_metrics(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return report
@@ -300,7 +303,7 @@ async def export_report(
     try:
         service = Gap1ReportingService(db_session)
         export = await service.export_report(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             request=request
         )
         return export
@@ -315,7 +318,8 @@ async def export_report(
 @router.get(
     "/dashboard/metrics",
     summary="Get real-time dashboard metrics",
-    description="Retrieve current status of all key metrics"
+    description="Retrieve current status of all key metrics",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_dashboard_metrics(
     current_user = Depends(get_current_user),
@@ -343,16 +347,16 @@ async def get_dashboard_metrics(
             start_date=(datetime.now() - __import__('datetime').timedelta(days=7)).date(),
             end_date=datetime.now().date()
         )
-        quality = await service.get_quality_report(current_user.company_id, quality_req)
+        quality = await service.get_quality_report(current_user["company_id"], quality_req)
 
         prod_req = ProductionAnalyticsRequest(days_back=7)
-        production = await service.get_production_analytics(current_user.company_id, prod_req)
+        production = await service.get_production_analytics(current_user["company_id"], prod_req)
 
         supplier_req = SupplierPerformanceRequest(limit=50)
-        suppliers = await service.get_supplier_performance(current_user.company_id, supplier_req)
+        suppliers = await service.get_supplier_performance(current_user["company_id"], supplier_req)
 
         exec_req = ExecutiveSummaryRequest(include_recommendations=False)
-        executive = await service.get_executive_summary(current_user.company_id, exec_req)
+        executive = await service.get_executive_summary(current_user["company_id"], exec_req)
 
         return {
             "timestamp": datetime.now(),
@@ -361,8 +365,8 @@ async def get_dashboard_metrics(
                 "avg_response_time": sum(m.avg_response_minutes for m in quality.daily_metrics) / max(len(quality.daily_metrics), 1)
             },
             "production_summary": {
-                "active_orders": sum(1 for p in production.production_data if p.status == "IN_PROGRESS"),
-                "completion_rate": (sum(p.order_count for p in production.production_data if p.status == "COMPLETED") /
+                "active_orders": sum(1 for p in production.production_data if p.status == "en_produccion"),
+                "completion_rate": (sum(p.order_count for p in production.production_data if p.status == "completada") /
                                    max(sum(p.order_count for p in production.production_data), 1) * 100)
             },
             "supplier_summary": {

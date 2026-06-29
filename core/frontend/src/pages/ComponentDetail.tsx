@@ -15,11 +15,11 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import {
   Package, Tag, Wrench, Image as ImageIcon, FileText, Layers, Ruler,
   Shield, Euro, Clock, Hash, ArrowLeft, XCircle, AlertTriangle, Edit, Save, X,
-  CheckSquare, GitMerge,
+  CheckSquare, GitMerge, Trash2,
 } from 'lucide-react'
 import { components } from '../services/api'
 import { Card } from '../components/ui'
@@ -103,6 +103,8 @@ interface EditForm {
   unit_cost_eur: string
   min_stock_level: string
   reorder_quantity: string
+  estimated_fab_minutes: string
+  lot_id: string
 }
 
 function emptyEditForm(): EditForm {
@@ -111,6 +113,7 @@ function emptyEditForm(): EditForm {
     nominal_length_mm: '', minimum_safe_length_mm: '', max_regrind_cycles: '',
     supplier_id: '', supplier_ref: '',
     unit_cost_eur: '', min_stock_level: '', reorder_quantity: '',
+    estimated_fab_minutes: '', lot_id: '',
   }
 }
 
@@ -133,6 +136,7 @@ const deriveLegacyCategory = (typeCode: string): string => {
 
 export default function ComponentDetail() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const [comp, setComp] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -144,6 +148,11 @@ export default function ComponentDetail() {
   const [coatings, setCoatings] = useState<Array<{id: string; name: string}>>([])
   const [suppliers, setSuppliers] = useState<Array<{id: string; name: string}>>([])
   const [mdctTypes, setMdctTypes] = useState<MdctComponentType[]>([])
+  const [lots, setLots] = useState<Array<{id: string; name: string; lot_code?: string; lot_number?: string}>>([])
+  const [showDeactivateModal, setShowDeactivateModal] = useState(false)
+  const [deactivateReason, setDeactivateReason] = useState('')
+  const [deactivating, setDeactivating] = useState(false)
+  const [deactivateError, setDeactivateError] = useState<string | null>(null)
 
   // Lazy panels: CSR links + Interchangeability groups
   const [csrLinks, setCsrLinks] = useState<any[]>([])
@@ -186,12 +195,14 @@ export default function ComponentDetail() {
         api.get('/masters/coatings').then(r => r.data),
         api.get('/masters/suppliers').then(r => r.data),
         api.get('/components/mdct/types').then(r => r.data),
-      ]).then(([mats, coat, sup, mt]) => {
+        api.get('/raw-materials/lots').then(r => r.data).catch(() => []),
+      ]).then(([mats, coat, sup, mt, lots_data]) => {
         const norm = (d: any) => Array.isArray(d) ? d : (d?.items ?? [])
         setMaterials(norm(mats))
         setCoatings(norm(coat))
         setSuppliers(norm(sup))
         setMdctTypes(norm(mt))
+        setLots(norm(lots_data))
       }).catch(() => { /* silent */ })
     })
     setEditForm({
@@ -206,6 +217,8 @@ export default function ComponentDetail() {
       unit_cost_eur: comp.unit_cost_eur != null ? String(comp.unit_cost_eur) : '',
       min_stock_level: comp.min_stock_level != null ? String(comp.min_stock_level) : '',
       reorder_quantity: comp.reorder_quantity != null ? String(comp.reorder_quantity) : '',
+      estimated_fab_minutes: comp.estimated_fab_minutes != null ? String(comp.estimated_fab_minutes) : '',
+      lot_id: comp.lot_id || '',
     })
   }, [editing, comp])
 
@@ -263,6 +276,8 @@ export default function ComponentDetail() {
       if (f.unit_cost_eur) payload.unit_cost_eur = parseFloat(f.unit_cost_eur)
       if (f.min_stock_level) payload.min_stock_level = parseInt(f.min_stock_level, 10)
       if (f.reorder_quantity) payload.reorder_quantity = parseInt(f.reorder_quantity, 10)
+      if (f.estimated_fab_minutes) payload.estimated_fab_minutes = parseFloat(f.estimated_fab_minutes)
+      if (f.lot_id) payload.lot_id = f.lot_id
 
       const etag = (comp as any)?._etag
       const result = await components.update(id, payload, etag)
@@ -279,6 +294,32 @@ export default function ComponentDetail() {
       }
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleDeactivate = async () => {
+    if (!id || !deactivateReason.trim()) return
+    setDeactivating(true)
+    setDeactivateError(null)
+    try {
+      await components.delete(id, {
+        reason: deactivateReason.trim()
+      })
+      setShowDeactivateModal(false)
+      // Mostrar toastr exitoso y redirigir
+      setTimeout(() => {
+        navigate('/components')
+      }, 1500)
+    } catch (e: any) {
+      const errMsg = e?.response?.data?.detail || e?.message || 'Error al desactivar'
+      // Manejo de error TR_spi_block_deactivate_mounted
+      if (errMsg.includes('TR_spi_block_deactivate_mounted') || errMsg.includes('mounted')) {
+        setDeactivateError(t('components.deactivateError.mounted') || 'No se puede desactivar: hay componentes instalados. Retire las piezas primero.')
+      } else {
+        setDeactivateError(errMsg)
+      }
+    } finally {
+      setDeactivating(false)
     }
   }
 
@@ -416,13 +457,23 @@ export default function ComponentDetail() {
           </div>
         </div>
 
-        {/* Botón Editar — CMP-EDIT #107 */}
-        <button
-          onClick={() => setEditing(true)}
-          className="inline-flex items-center gap-2 px-3 py-2 bg-paver-gold hover:bg-paver-gold/90 text-white rounded-md text-sm font-semibold transition-colors"
-        >
-          <Edit className="w-4 h-4" /> Editar
-        </button>
+        {/* Botones Editar + Desactivar — CMP-EDIT #107 + Deactivate */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setEditing(true)}
+            className="inline-flex items-center gap-2 px-3 py-2 bg-paver-gold hover:bg-paver-gold/90 text-white rounded-md text-sm font-semibold transition-colors"
+          >
+            <Edit className="w-4 h-4" /> Editar
+          </button>
+          {comp.is_active && (
+            <button
+              onClick={() => setShowDeactivateModal(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md text-sm font-semibold transition-colors"
+            >
+              <Trash2 className="w-4 h-4" /> {t('components.deactivate') || 'Desactivar'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Modal de edición — agrupado en 3 secciones por experto ergonomía visual */}
@@ -563,6 +614,27 @@ export default function ComponentDetail() {
                         className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
                     </label>
                   </div>
+                  <label className="block">
+                    <span className="text-xs text-gray-600">Tiempo fabricación estimado (min)</span>
+                    <input type="number" step="0.01" min="0" value={editForm.estimated_fab_minutes} onChange={e => setEditForm(f => ({ ...f, estimated_fab_minutes: e.target.value }))}
+                      className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border" />
+                  </label>
+                  <label className="block md:col-span-2">
+                    <span className="text-xs text-gray-600">Lote (IATF 3.2 - Trazabilidad)</span>
+                    {lots.length === 0 ? (
+                      <div className="mt-1 text-xs text-gray-500 italic">No hay lotes disponibles. Crear en Raw Materials primero.</div>
+                    ) : (
+                      <select value={editForm.lot_id} onChange={e => setEditForm(f => ({ ...f, lot_id: e.target.value }))}
+                        className="mt-1 block w-full border-gray-300 rounded-md text-sm py-1.5 px-2 border">
+                        <option value="">— sin lote —</option>
+                        {lots.map(lot => (
+                          <option key={lot.id} value={lot.id}>
+                            {lot.lot_code || lot.lot_number || lot.name || lot.id}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </label>
                 </div>
               </section>
 
@@ -575,6 +647,66 @@ export default function ComponentDetail() {
               </button>
               <button onClick={handleSave} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 bg-paver-gold hover:bg-paver-gold/90 text-white rounded-md text-sm font-semibold disabled:opacity-60">
                 <Save className="w-4 h-4" /> {saving ? 'Guardando…' : 'Guardar cambios'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de desactivación */}
+      {showDeactivateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/50" onClick={() => !deactivating && setShowDeactivateModal(false)} />
+          <div className="relative bg-white rounded-lg shadow-2xl max-w-md w-full">
+            <div className="bg-red-50 border-b border-red-200 px-5 py-3 flex items-center gap-3">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <h2 className="text-lg font-semibold text-red-900">{t('components.deactivateTitle') || 'Desactivar Recambio'}</h2>
+              <button onClick={() => setShowDeactivateModal(false)} disabled={deactivating} className="ml-auto text-red-600 hover:text-red-800 disabled:opacity-50">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-sm text-gray-700">
+                {t('components.deactivateWarning') || 'Desactivarás este componente. Si tiene instancias instaladas en troqueles, no se puede desactivar.'}
+              </p>
+
+              <label className="block">
+                <span className="text-xs font-semibold text-gray-600 mb-1 block">
+                  {t('components.deactivateReason') || 'Razón de desactivación'} <span className="text-red-600">*</span>
+                </span>
+                <textarea
+                  value={deactivateReason}
+                  onChange={e => setDeactivateReason(e.target.value)}
+                  placeholder={t('components.deactivateReasonPlaceholder') || 'Ej: Obsoleto, reemplazado por otro modelo, fuera de stock...'}
+                  className="w-full border border-gray-300 rounded-md text-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
+                  rows={3}
+                  disabled={deactivating}
+                />
+              </label>
+
+              {deactivateError && (
+                <div className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">
+                  {deactivateError}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-gray-50 border-t border-gray-200 px-5 py-3 flex justify-end gap-2">
+              <button
+                onClick={() => setShowDeactivateModal(false)}
+                disabled={deactivating}
+                className="px-3 py-2 text-sm text-gray-600 hover:text-gray-900 disabled:opacity-50"
+              >
+                {t('common.cancel') || 'Cancelar'}
+              </button>
+              <button
+                onClick={handleDeactivate}
+                disabled={deactivating || !deactivateReason.trim()}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md text-sm font-semibold disabled:opacity-60 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+                {deactivating ? (t('common.deactivating') || 'Desactivando...') : (t('components.deactivate') || 'Desactivar')}
               </button>
             </div>
           </div>
@@ -874,6 +1006,8 @@ export default function ComponentDetail() {
           <InfoRow label="Surface area (mm²)" value={comp.surface_area_mm2} mono />
           <InfoRow label="Cutting perimeter (mm)" value={comp.cutting_perimeter_mm} mono />
           <InfoRow label="Exterior perimeter (mm)" value={comp.exterior_perimeter_mm} mono />
+          <InfoRow label="Tiempo fabricación estimado (min)" value={comp.effective_fab_minutes} mono />
+          <InfoRow label="Origen tiempo fab." value={comp.fab_time_source} />
         </Section>
 
         {/* 13. Longitudes / Regrind */}

@@ -29,7 +29,7 @@ export async function initializeCsrfToken(): Promise<void> {
     // Si el token ya está en el meta tag, no necesitamos inicializar
     const existingMeta = document.querySelector('meta[name="csrf-token"]')
     if (existingMeta?.getAttribute('content')) {
-      logger.debug('[CSRF] Token ya disponible en meta tag')
+      logger.dev.debug('[CSRF] Token ya disponible en meta tag')
       return
     }
 
@@ -47,7 +47,7 @@ export async function initializeCsrfToken(): Promise<void> {
       } else {
         existingMeta.setAttribute('content', token)
       }
-      logger.debug('[CSRF] Token inicializado correctamente')
+      logger.dev.debug('[CSRF] Token inicializado correctamente')
     } else {
       logger.warn('[CSRF] Respuesta vacía del endpoint /auth/csrf')
     }

@@ -191,7 +191,7 @@ def create_puesto(
         db.execute_update(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "CREATE", "puesto", puesto_id,
+            (current_user.get("staff_id"), company_id, "CREATE", "puesto", puesto_id,
              f"Created job role: {data.nombre}")
         )
 

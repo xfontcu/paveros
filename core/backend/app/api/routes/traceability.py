@@ -216,30 +216,54 @@ def component_lifecycle(
 ):
     """Vida completa de un componente por su barcode.
 
-    Usa la vista v_component_lifecycle para obtener todo el historial
-    del componente: fabricación, instalaciones, mantenimientos,
-    tratamientos térmicos, etc.
+    Obtiene todo el historial del componente: instalaciones, mantenimientos,
+    afilados, tratamientos térmicos, etc., desde component_lifecycle_log.
     """
-    result = db.execute_query(
-        """SELECT * FROM maintenance.v_component_lifecycle
-           WHERE barcode_id = ?
-           ORDER BY event_date ASC""",
+    # Verify the component instance exists (404 if not found)
+    instance = db.execute_query(
+        """SELECT ci.id, ci.status, ci.current_length_mm, ci.regrind_count,
+                  ci.total_strokes, ci.smart_code_instance,
+                  dc.position_code, dc.component_category,
+                  d.die_number
+           FROM engineering.component_instances ci
+           LEFT JOIN engineering.die_components dc ON dc.id = ci.component_def_id
+           LEFT JOIN engineering.dies d ON d.id = ci.current_die_id
+           WHERE ci.barcode_id = ? AND ci.is_active = 1""",
         [instance_barcode]
     )
-    if not result:
+    if not instance:
         raise HTTPException(
             status_code=404,
-            detail=f"No se encontró historial para el componente '{instance_barcode}'"
+            detail=f"No se encontró el componente '{instance_barcode}'"
         )
+
+    # Fetch lifecycle events directly from component_lifecycle_log
+    events = db.execute_query(
+        """SELECT cll.id, cll.event_type, cll.created_at,
+                  cll.strokes_at_event, cll.strokes_since_last_event,
+                  cll.length_at_event_mm, cll.length_loss_mm,
+                  cll.destination, cll.event_notes,
+                  CONCAT(s.first_name, ' ', s.last_name) AS performed_by_name,
+                  d.die_number AS event_die_number
+           FROM maintenance.component_lifecycle_log cll
+           JOIN engineering.component_instances ci
+               ON ci.id = cll.component_instance_id
+           LEFT JOIN box00_adn.staff s ON s.id = cll.performed_by
+           LEFT JOIN engineering.dies d ON d.id = cll.die_id
+           WHERE ci.barcode_id = ?
+           ORDER BY cll.created_at ASC""",
+        [instance_barcode]
+    )
 
     logger.info(
         "Lifecycle consultado para componente %s por %s (%d eventos)",
-        instance_barcode, current_user["staff_id"], len(result),
+        instance_barcode, current_user["staff_id"], len(events),
     )
     return {
         "barcode_id": instance_barcode,
-        "events_count": len(result),
-        "lifecycle": result,
+        "component": instance[0],
+        "events_count": len(events),
+        "lifecycle": events,
     }
 
 

@@ -10,6 +10,7 @@ import logging
 from typing import Optional
 from uuid import UUID, uuid4
 from datetime import datetime
+import pyodbc
 from fastapi import APIRouter, HTTPException, Query, Depends, UploadFile, File, Form
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
@@ -571,7 +572,7 @@ async def upload_with_approval(
                 "die_code": context.die_code,
                 "document_type": document_type,
                 "entity_type": entity_type,
-                "uploader": current_user.get("username"),
+                "uploader": current_user.get("full_name") or current_user.get("staff_id"),
             }
         }
     except HTTPException:
@@ -902,47 +903,43 @@ async def get_analysis_result(
     db: Database = Depends(get_db),
 ):
     """Obtiene resultado del análisis de documento por IA"""
+    company_id = current_user.get("company_id")
+
     try:
-        company_id = current_user.get("company_id")
-
-        async def fetch_result():
-            result_rows = db.execute_query("""
-                SELECT id, company_id, document_id, requested_model, status,
-                       analysis_result, confidence_score, error_message, processing_time_ms,
-                       completed_at
-                FROM ai.document_analysis_tasks
-                WHERE id = ? AND company_id = ?
-            """, (analysis_task_id, str(company_id)))
-            return result_rows
-
-        try:
-            result_rows = await network_retry_strategy.execute_with_retry(
-                fetch_result,
-                operation_name="get_analysis_result_fetch"
+        result_rows = db.execute_query("""
+            SELECT id, company_id, document_id, requested_model, status,
+                   analysis_result, confidence_score, error_message, processing_time_ms,
+                   completed_at
+            FROM ai.document_analysis_tasks
+            WHERE id = ? AND company_id = ?
+        """, (analysis_task_id, str(company_id)))
+    except pyodbc.ProgrammingError as e:
+        sqlstate = e.args[0] if e.args else ""
+        if sqlstate == "42S02":
+            logger.warning(
+                "ai.document_analysis_tasks table not found (schema not migrated): %s",
+                str(e)[:120],
             )
-        except DependencyFailureError as e:
-            logger.error(f"Analysis result fetch failed after retries: {e.detail}")
-            raise HTTPException(status_code=503, detail="Analysis result service temporarily unavailable")
+            raise HTTPException(
+                status_code=503,
+                detail="AI document analysis feature not available in this environment",
+            )
+        logger.error("Database error fetching analysis result: %s", str(e)[:200])
+        raise HTTPException(status_code=503, detail="Database error fetching analysis result")
 
-        if not result_rows:
-            raise HTTPException(404, "Analysis task not found")
+    if not result_rows:
+        raise HTTPException(404, "Analysis task not found")
 
-        result = result_rows[0]
+    result = result_rows[0]
 
-        return {
-            "analysis_task_id": str(result["id"]),
-            "document_id": str(result["document_id"]),
-            "requested_model": result["requested_model"],
-            "status": result["status"],
-            "analysis_result": result["analysis_result"],
-            "confidence_score": result["confidence_score"],
-            "error_message": result["error_message"],
-            "processing_time_ms": result["processing_time_ms"],
-            "completed_at": result["completed_at"],
-        }
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error("Error fetching analysis result: %s", str(e))
-        raise HTTPException(500, "Error fetching analysis result")
+    return {
+        "analysis_task_id": str(result["id"]),
+        "document_id": str(result["document_id"]),
+        "requested_model": result["requested_model"],
+        "status": result["status"],
+        "analysis_result": result["analysis_result"],
+        "confidence_score": result["confidence_score"],
+        "error_message": result["error_message"],
+        "processing_time_ms": result["processing_time_ms"],
+        "completed_at": result["completed_at"],
+    }

@@ -7,7 +7,7 @@ from app.schemas.dies import DieCreate, DieUpdate, DieResponse, DieListItem, Die
 from app.schemas.common import PaginatedResponse
 from app.services.die_number_generator import generate_die_number
 from app.services.csv_import_service import import_components_from_csv
-from app.api.dependencies import get_current_user, require_permission, rls_company_filter
+from app.api.dependencies import get_current_user, require_permission, require_security_level, rls_company_filter
 from app.api.error_handler import handle_api_error
 from app.api.error_handler_fixed import catch_api_errors
 from app.api.pagination import PaginationParams, get_pagination, paginated_response
@@ -313,7 +313,7 @@ def add_die_product(
     return {"id": result[0]["id"], "message": "Producto vinculado correctamente"}
 
 
-@router.delete("/{die_id}/products/{map_id}")
+@router.delete("/{die_id}/products/{map_id}", dependencies=[Depends(require_security_level(4))])  # DELETE requiere L4+ (gestion)
 @catch_api_errors
 def remove_die_product(
     die_id: UUID,
@@ -673,7 +673,7 @@ def update_bom_entry(
         raise HTTPException(status_code=404, detail="Entrada BOM no encontrada")
     return {"message": "Entrada BOM actualizada"}
 
-@router.delete("/{die_id}/bom/{bom_id}")
+@router.delete("/{die_id}/bom/{bom_id}", dependencies=[Depends(require_security_level(4))])  # DELETE requiere L4+ (gestion)
 @handle_api_error
 @catch_api_errors
 def delete_bom_entry(
@@ -692,3 +692,172 @@ def delete_bom_entry(
     if rows == 0:
         raise HTTPException(status_code=404, detail="Entrada BOM no encontrada")
     return {"message": "Entrada BOM eliminada"}
+
+
+# ============================================================================
+# Attachments - File Upload
+# ============================================================================
+
+import os
+import uuid
+from pathlib import Path
+
+ALLOWED_FILE_TYPES = {"pdf", "dwg", "dxf", "jpg", "jpeg", "png", "step", "stp"}
+MAX_FILE_SIZE_MB = 5
+UPLOAD_BASE_PATH = "F:\\PaverOS\\Uploads"
+
+
+@router.post("/{die_id}/attachments", status_code=201)
+@catch_api_errors
+def upload_die_attachment(
+    die_id: UUID,
+    file: UploadFile = File(...),
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Subir archivo adjunto a troquel. Solo guarda ruta en BD, archivo en disco."""
+    # Validar que el troquel existe y pertenece a la company del usuario
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    die = db.execute_query(
+        f"SELECT id FROM engineering.dies WHERE id = ? AND is_active = 1 AND {rls_sql}",
+        [str(die_id), *rls_params]
+    )
+    if not die:
+        raise HTTPException(status_code=404, detail="Troquel no encontrado")
+
+    # Validar extension
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Nombre de archivo vacío")
+
+    file_ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
+    if file_ext not in ALLOWED_FILE_TYPES:
+        raise HTTPException(status_code=400, detail=f"Tipo de archivo no permitido: {file_ext}. Permitidos: {', '.join(ALLOWED_FILE_TYPES)}")
+
+    # Leer contenido y validar tamaño
+    file_content = file.file.read()
+    file_size_mb = len(file_content) / (1024 * 1024)
+    if file_size_mb > MAX_FILE_SIZE_MB:
+        raise HTTPException(status_code=413, detail=f"Archivo demasiado grande ({file_size_mb:.1f}MB > {MAX_FILE_SIZE_MB}MB)")
+
+    # Crear directorio para el troquel
+    die_dir = os.path.join(UPLOAD_BASE_PATH, "dies", str(die_id))
+    Path(die_dir).mkdir(parents=True, exist_ok=True)
+
+    # Generar nombre único (timestamp + uuid corto + nombre original)
+    import datetime
+    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    unique_name = f"{timestamp}_{uuid.uuid4().hex[:8]}_{file.filename}"
+    file_path_full = os.path.join(die_dir, unique_name)
+
+    # Guardar en disco
+    try:
+        with open(file_path_full, "wb") as f:
+            f.write(file_content)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al guardar archivo: {str(e)}")
+
+    # Guardar en BD (ruta relativa: dies/{die_id}/{filename})
+    relative_path = f"dies/{die_id}/{unique_name}"
+    sql = """
+        DECLARE @attachment_id TABLE (id UNIQUEIDENTIFIER);
+        INSERT INTO engineering.dies_attachments
+            (die_id, file_path, file_type, original_filename, uploaded_by, company_id)
+        OUTPUT INSERTED.id INTO @attachment_id
+        VALUES (?, ?, ?, ?, ?, ?);
+        SELECT id FROM @attachment_id;
+    """
+    params = [
+        str(die_id),
+        relative_path,
+        file_ext,
+        file.filename,
+        current_user["staff_id"],
+        current_user["company_id"],
+    ]
+    result = db.execute_query(sql, params)
+    if not result:
+        raise HTTPException(status_code=500, detail="Error al registrar archivo en BD")
+
+    return {
+        "file_id": result[0]["id"],
+        "file_path": relative_path,
+        "file_name": file.filename,
+        "file_type": file_ext,
+        "uploaded_by": current_user["staff_id"],
+        "uploaded_at": datetime.datetime.utcnow().isoformat(),
+    }
+
+
+@router.get("/{die_id}/attachments")
+@catch_api_errors
+def list_die_attachments(
+    die_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Listar archivos adjuntos de un troquel"""
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    sql = f"""
+        SELECT da.id, da.die_id, da.file_path, da.file_type, da.original_filename,
+               da.uploaded_by, da.uploaded_at, da.is_active
+        FROM engineering.dies_attachments da
+        WHERE da.die_id = ? AND da.is_active = 1 AND {rls_sql}
+        ORDER BY da.uploaded_at DESC
+    """
+    return db.execute_query(sql, [str(die_id), *rls_params]) or []
+
+
+@router.delete("/{die_id}/attachments/{attachment_id}", dependencies=[Depends(require_security_level(4))])  # DELETE requiere L4+ (gestion)
+@catch_api_errors
+def delete_die_attachment(
+    die_id: UUID,
+    attachment_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("gmao.write")),
+):
+    """Soft delete de archivo adjunto"""
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    sql = f"""
+        UPDATE engineering.dies_attachments
+        SET is_active = 0
+        WHERE id = ? AND die_id = ? AND {rls_sql}
+    """
+    rows = db.execute_non_query(sql, [str(attachment_id), str(die_id), *rls_params])
+    if rows == 0:
+        raise HTTPException(status_code=404, detail="Archivo adjunto no encontrado")
+    return {"message": "Archivo adjunto eliminado"}
+
+
+@router.get("/{die_id}/attachments/{attachment_id}/download")
+@catch_api_errors
+def download_die_attachment(
+    die_id: UUID,
+    attachment_id: UUID,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """Descargar archivo adjunto"""
+    rls_sql, rls_params = rls_company_filter(current_user, "")
+    sql = f"""
+        SELECT file_path, original_filename, file_type
+        FROM engineering.dies_attachments
+        WHERE id = ? AND die_id = ? AND is_active = 1 AND {rls_sql}
+    """
+    result = db.execute_query(sql, [str(attachment_id), str(die_id), *rls_params])
+    if not result:
+        raise HTTPException(status_code=404, detail="Archivo adjunto no encontrado")
+
+    attachment = result[0]
+    file_path_full = os.path.join(UPLOAD_BASE_PATH, attachment["file_path"])
+
+    # Verificar que el archivo existe
+    if not os.path.exists(file_path_full):
+        raise HTTPException(status_code=404, detail="Archivo no encontrado en disco")
+
+    # Retornar archivo
+    from fastapi.responses import FileResponse
+    return FileResponse(
+        path=file_path_full,
+        filename=attachment["original_filename"],
+        media_type="application/octet-stream"
+    )

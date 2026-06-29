@@ -53,6 +53,26 @@ export interface DieLifecycleEvent {
   [key: string]: unknown
 }
 
+/** Color del semáforo de desgaste devuelto por el backend. */
+export type WearSemaforoColor = 'VERDE' | 'AMARILLO' | 'ROJO' | 'SIN_DATO'
+
+/** Respuesta de GET /dies/{dieId}/wear-semaphore (consumida por WearSemaphoreDisplay). */
+export interface DieWearSemaphore {
+  semaforo: WearSemaforoColor
+  semaforo_mensaje?: string
+  life_index_pct?: number | null
+  life_remaining_pct?: number | null
+  total_sharpens?: number | null
+  max_sharpens?: number | null
+  components_installed?: number | null
+  cmm_alert_count?: number | null
+  total_hits?: number | null
+  hits_since_sharpen?: number | null
+  ultimo_afilado?: string | null
+  avg_component_health?: number | null
+  [key: string]: unknown
+}
+
 export interface DieCheckNumberResponse {
   exists: boolean
   die_number: string

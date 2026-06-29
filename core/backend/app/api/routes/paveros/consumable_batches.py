@@ -52,35 +52,69 @@ def list_consumable_batches(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Lista lotes de consumibles con filtros opcionales de estado y tipo."""
+    """Lista lotes de consumibles con filtros opcionales de estado y tipo.
+
+    Alineado al esquema REAL de master.consumable_batches en PaverBD_STAGING:
+      - id              <- batch_id (uniqueidentifier)
+      - consumable_type <- sub_type (real: 'directo'/'indirecto' -> enum 'direct'/'indirect')
+      - lifecycle_status<- lifecycle_status (real ya en es: recibido/abierto/agotado/caducado)
+      - batch_ref       <- COALESCE(manufacturer_batch_code, consumable_code) (non-null)
+      - quantity_received <- received_quantity ; quantity_remaining <- current_stock
+      - expiry_date  <- expires_at  ; received_date <- received_at ; opened_date <- opened_at
+      - created_at   <- created_at
+    Campos del response_model sin columna fuente real -> default seguro del tipo:
+      - component_def_id (UUID, no-opt): no existe FK en la tabla -> NULL uuid
+      - company_id (int): la columna real es uniqueidentifier -> 0 (el filtrado RLS
+        sigue operando sobre la columna real cb.company_id en el WHERE)
+      - supplier_id (UUID, opt): no existe -> NULL ; quality_status (opt): no existe -> NULL
+    """
     rls_sql, rls_params = rls_company_filter(current_user, "cb.")
+
+    # Expresion que normaliza el sub_type real (es) al miembro del enum (en).
+    consumable_type_expr = (
+        "CASE LOWER(cb.sub_type) "
+        "WHEN 'indirecto' THEN 'indirect' WHEN 'indirect' THEN 'indirect' "
+        "WHEN 'directo' THEN 'direct' WHEN 'direct' THEN 'direct' "
+        "ELSE 'direct' END"
+    )
 
     conds = [rls_sql]
     params: list = list(rls_params)
 
     if lifecycle_status:
-        conds.append("cb.lifecycle_status = ?")
+        # La columna real ya almacena los valores del enum (recibido/abierto/...).
+        conds.append("LOWER(cb.lifecycle_status) = LOWER(?)")
         params.append(lifecycle_status)
 
     if consumable_type:
-        conds.append("cb.consumable_type = ?")
+        # Filtra contra la expresion normalizada (direct/indirect).
+        conds.append(f"{consumable_type_expr} = LOWER(?)")
         params.append(consumable_type)
 
     if component_def_id:
-        conds.append("cb.component_def_id = ?")
-        params.append(component_def_id)
+        # No existe columna fuente real para component_def_id en la tabla.
+        # Sin columna que filtrar -> el filtro no puede coincidir con ninguna fila.
+        conds.append("1 = 0")
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT cb.id, cb.component_def_id, cb.consumable_type,
-                   cb.lifecycle_status, cb.batch_ref,
-                   cb.quantity_received, cb.quantity_remaining,
-                   cb.expiry_date, cb.received_date, cb.opened_date,
-                   cb.company_id, cb.supplier_id, cb.quality_status,
+        f"""SELECT cb.batch_id AS id,
+                   CAST(0x0 AS uniqueidentifier) AS component_def_id,
+                   {consumable_type_expr} AS consumable_type,
+                   LOWER(cb.lifecycle_status) AS lifecycle_status,
+                   COALESCE(cb.manufacturer_batch_code, cb.consumable_code, '') AS batch_ref,
+                   cb.received_quantity AS quantity_received,
+                   cb.current_stock AS quantity_remaining,
+                   CAST(cb.expires_at AS date) AS expiry_date,
+                   CAST(cb.received_at AS date) AS received_date,
+                   CAST(cb.opened_at AS date) AS opened_date,
+                   CAST(0 AS int) AS company_id,
+                   CAST(NULL AS uniqueidentifier) AS supplier_id,
+                   CAST(NULL AS nvarchar(20)) AS quality_status,
                    cb.created_at
             FROM master.consumable_batches cb
             WHERE {where}
-            ORDER BY cb.expiry_date ASC, cb.received_date ASC""",
+            ORDER BY cb.expires_at ASC, cb.received_at ASC""",
         params,
     )
 

@@ -71,7 +71,7 @@ def request_master_data(
             data.requested_value,
             data.context_description,
             data.triggered_by_operation,
-            current_user.get("id"),
+            current_user.get("staff_id"),
         ],
     )
 
@@ -129,7 +129,7 @@ def resolve_master_data_request(
             data.resolution,
             data.resolution_notes,
             str(data.created_master_id) if data.created_master_id else None,
-            current_user.get("id"),
+            current_user.get("staff_id"),
         ],
     )
 

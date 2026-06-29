@@ -265,7 +265,7 @@ export function MasterDataSelect({
       notFoundContent={loading ? <Spin size="small" /> : null}
       options={options}
       optionFilterProp="data-search"
-      filterOption={(input, option) => {
+      filterOption={(input: any, option: any) => {
         const searchable = (option as DefaultOptionType & { 'data-search'?: string })['data-search'] ?? ''
         return searchable.includes(input.toLowerCase())
       }}

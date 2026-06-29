@@ -57,11 +57,13 @@ def list_component_instances(
     """Lista instancias de componente con campos PaverOS, filtrable por quality_status."""
     rls_sql, rls_params = rls_company_filter(current_user, "ci.")
 
-    conds = [rls_sql]
+    conds = [rls_sql, "ci.is_active = 1"]
     params: list = list(rls_params)
 
     if quality_status:
-        conds.append("ci.quality_status = ?")
+        # quality_status real es nvarchar; normalizamos a minusculas para
+        # casar con el enum QualityStatusEnum (quality_hold|approved|rejected).
+        conds.append("LOWER(ci.quality_status) = LOWER(?)")
         params.append(quality_status)
 
     if component_def_id:
@@ -69,12 +71,26 @@ def list_component_instances(
         params.append(component_def_id)
 
     where = " AND ".join(conds)
+    # Esquema real engineering.component_instances (STAGING):
+    #   - 'barcode'           -> columna real barcode_id
+    #   - 'lifecycle_status'  -> columna real status
+    #   - 'manufacturer_id'   -> nullable en BD; el modelo exige UUID no-nulo,
+    #                            por eso COALESCE a GUID cero (default seguro).
+    #   - 'company_id'        -> es uniqueidentifier/NULL en BD; el modelo exige
+    #                            int no-nulo, por eso default seguro 0.
+    #   - 'quality_status'    -> LOWER para casar con el enum del response_model.
     return db.execute_query(
-        f"""SELECT ci.id, ci.component_def_id, ci.barcode,
-                   ci.quality_status, ci.manufacturer_id,
+        f"""SELECT ci.id, ci.component_def_id,
+                   ci.barcode_id AS barcode,
+                   LOWER(ci.quality_status) AS quality_status,
+                   COALESCE(ci.manufacturer_id,
+                            CAST('00000000-0000-0000-0000-000000000000' AS uniqueidentifier))
+                       AS manufacturer_id,
                    ci.current_length_mm, ci.minimum_safe_length_mm,
-                   ci.grinding_offset_mm, ci.lifecycle_status,
-                   ci.company_id, ci.created_at
+                   ci.grinding_offset_mm,
+                   ci.status AS lifecycle_status,
+                   CAST(0 AS int) AS company_id,
+                   ci.created_at
             FROM engineering.component_instances ci
             WHERE {where}
             ORDER BY ci.created_at DESC""",
@@ -102,7 +118,7 @@ def release_component_instance(
 ):
     """Libera un component_instance de quality_hold a approved (Calidad)."""
     rows = db.execute_query(
-        """SELECT id, quality_status, manufacturer_id
+        """SELECT id, LOWER(quality_status) AS quality_status, manufacturer_id
            FROM engineering.component_instances
            WHERE id = ?""",
         [instance_id],
@@ -119,20 +135,22 @@ def release_component_instance(
         )
 
     # Actualizar quality_status en BD (el trigger tr_quality_release_requires_role
-    # y tr_quality_release_requires_certificate verifican en el nivel SQL)
+    # y tr_quality_release_requires_certificate verifican en el nivel SQL).
+    # Columnas reales (STAGING): released_by_user_id, released_at,
+    # released_certificate_path, modified_at, modified_by.
     db.execute_non_query(
         """UPDATE engineering.component_instances
            SET quality_status = 'approved',
-               quality_released_by = ?,
-               quality_released_at = SYSUTCDATETIME(),
-               quality_certificate_id = ?,
-               quality_release_notes = ?,
-               modified_at = SYSUTCDATETIME()
+               released_by_user_id = ?,
+               released_at = SYSUTCDATETIME(),
+               released_certificate_path = ?,
+               modified_at = SYSUTCDATETIME(),
+               modified_by = ?
            WHERE id = ?""",
         [
-            current_user.get("id"),
+            current_user.get("staff_id"),
             str(data.certificate_id) if data.certificate_id else None,
-            data.release_notes,
+            current_user.get("staff_id"),
             instance_id,
         ],
     )
@@ -140,5 +158,5 @@ def release_component_instance(
         "status": "released",
         "instance_id": instance_id,
         "new_quality_status": "approved",
-        "released_by": current_user.get("id"),
+        "released_by": current_user.get("staff_id"),
     }

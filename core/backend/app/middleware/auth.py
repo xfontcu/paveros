@@ -45,14 +45,18 @@ async def verify_token(
     Stub que reutiliza get_current_user (la implementación real). El RLSContext
     se construye a partir del payload del JWT que get_current_user ya parsea.
     """
-    # current_user es el dict devuelto por get_current_user (decoded JWT)
+    # current_user es el dict devuelto por get_current_user (decoded JWT).
+    # OJO (2026-06-24): get_current_user devuelve la clave de identidad como
+    # `staff_id`, NO `user_id`; y el rol como `role_code`. Tomar `user_id`
+    # directamente dejaba RLSContext.user_id="" (auditoría vacía, Biblia 5).
+    # Fallback encadenado staff_id -> user_id para robustez.
     if isinstance(current_user, dict):
         return RLSContext(
-            user_id=str(current_user.get("user_id", "")),
+            user_id=str(current_user.get("staff_id") or current_user.get("user_id", "")),
             company_id=current_user.get("company_id"),
             security_level=int(current_user.get("security_level", 1)),
             email=current_user.get("email"),
-            role=current_user.get("role")
+            role=current_user.get("role") or current_user.get("role_code")
         )
     # Si get_current_user devuelve un objeto con atributos
     return RLSContext(

@@ -136,7 +136,7 @@ export const TraceabilityTimeline: React.FC = () => {
           <Space>
             <Select
               value={searchType}
-              onChange={(value) => setSearchType(value as 'item' | 'batch')}
+              onChange={(value: any) => setSearchType(value as 'item' | 'batch')}
               options={[
                 { label: 'Buscar por Lote', value: 'batch' },
                 { label: 'Buscar por Componente', value: 'item' }
@@ -146,7 +146,7 @@ export const TraceabilityTimeline: React.FC = () => {
             <Input
               placeholder={searchType === 'batch' ? 'ID del lote' : 'ID del componente'}
               value={searchId}
-              onChange={(e) => setSearchId(e.target.value)}
+              onChange={(e: any) => setSearchId(e.target.value)}
               style={{ width: 300 }}
               onPressEnter={handleSearch}
             />
@@ -259,7 +259,7 @@ export const TraceabilityTimeline: React.FC = () => {
                   dataIndex: 'event_type',
                   key: 'event_type',
                   width: 100,
-                  render: (type) => (
+                  render: (type: any) => (
                     <Tag color={eventTypeColors[type] || 'gray'}>
                       {eventTypeLabels[type] || type}
                     </Tag>
@@ -270,7 +270,7 @@ export const TraceabilityTimeline: React.FC = () => {
                   dataIndex: 'event_timestamp',
                   key: 'event_timestamp',
                   width: 180,
-                  render: (ts) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')
+                  render: (ts: any) => dayjs(ts).format('YYYY-MM-DD HH:mm:ss')
                 },
                 {
                   title: 'Ubicación',
@@ -283,14 +283,14 @@ export const TraceabilityTimeline: React.FC = () => {
                   dataIndex: 'quantity_processed',
                   key: 'quantity_processed',
                   width: 80,
-                  render: (qty) => qty || '-'
+                  render: (qty: any) => qty || '-'
                 },
                 {
                   title: 'Defectos',
                   dataIndex: 'quantity_defect',
                   key: 'quantity_defect',
                   width: 80,
-                  render: (qty) => (
+                  render: (qty: any) => (
                     <span style={{ color: qty ? '#ff4d4f' : 'inherit' }}>
                       {qty || '-'}
                     </span>
@@ -301,7 +301,7 @@ export const TraceabilityTimeline: React.FC = () => {
                   dataIndex: 'status',
                   key: 'status',
                   width: 100,
-                  render: (status) => status ? (
+                  render: (status: any) => status ? (
                     <Tag color={status === 'OK' ? 'green' : 'red'}>
                       {status}
                     </Tag>
@@ -327,7 +327,7 @@ export const TraceabilityTimeline: React.FC = () => {
         <Form
           form={form}
           layout="vertical"
-          onFinish={(values) => logEventMutation.mutate(values)}
+          onFinish={(values: any) => logEventMutation.mutate(values)}
         >
           <Form.Item
             name="event_type"

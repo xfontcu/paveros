@@ -432,6 +432,13 @@ def get_onboarding_tasks(
     user: dict   = Depends(_require_rrhh),
 ):
     """Lista las 7 tareas de onboarding de un staff (con estado completado/pendiente)."""
+    staff_check = db.execute_query(
+        "SELECT id FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [str(staff_id)]
+    )
+    if not staff_check:
+        raise HTTPException(status_code=404, detail="Operario no encontrado")
+
     rows = db.execute_query("""
         SELECT ot.id, ot.task_type, ot.completed_at, ot.notes,
                v.first_name+' '+v.last_name AS verified_by_name,
@@ -630,19 +637,27 @@ def safety_training_attendees(
 def get_staff_trainings(
     staff_id: UUID,
     db: Database = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    user: dict = Depends(_require_rrhh),
 ):
     """Formaciones de seguridad en las que participa un operario."""
+    staff_check = db.execute_query(
+        "SELECT id FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [str(staff_id)]
+    )
+    if not staff_check:
+        raise HTTPException(status_code=404, detail="Operario no encontrado")
+
     rows = db.execute_query("""
         SELECT st.id, st.training_code, st.training_type, st.title,
                st.status, st.scheduled_date, st.duration_hours,
                st.trainer_name, st.is_mandatory,
-               sta.completed_at, sta.result
+               sta.attended, sta.passed, sta.score,
+               sta.certificate_expiry
         FROM rrhh.safety_training_attendees sta
         JOIN rrhh.safety_trainings st ON st.id = sta.training_id
         WHERE sta.staff_id = ?
           AND st.is_active = 1
-        ORDER BY COALESCE(sta.completed_at, st.scheduled_date) DESC
+        ORDER BY st.scheduled_date DESC
     """, [str(staff_id)])
     result = []
     for r in rows:
@@ -651,11 +666,13 @@ def get_staff_trainings(
             "training_code": r.get("training_code"),
             "training_type": r.get("training_type"),
             "title": r.get("title"),
-            "status": "completed" if r.get("completed_at") else r.get("status", "planned"),
+            "status": "completed" if r.get("passed") else r.get("status", "planned"),
             "scheduled_date": str(r["scheduled_date"]) if r.get("scheduled_date") else None,
-            "completed_date": str(r["completed_at"]) if r.get("completed_at") else None,
+            "attended": bool(r.get("attended")) if r.get("attended") is not None else None,
+            "passed": bool(r.get("passed")) if r.get("passed") is not None else None,
+            "score": r.get("score"),
+            "certificate_expiry": str(r["certificate_expiry"]) if r.get("certificate_expiry") else None,
             "hours": r.get("duration_hours"),
             "is_mandatory": r.get("is_mandatory"),
-            "result": r.get("result"),
         })
     return result

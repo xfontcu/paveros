@@ -299,7 +299,7 @@ def staff_breakdown(
         filters.append("group_code = ?")
         params.append(group_code)
     if search:
-        filters.append("full_name LIKE ?")
+        filters.append("staff_name LIKE ?")
         params.append(f"%{search}%")
 
     where = ("WHERE " + " AND ".join(filters)) if filters else ""
@@ -315,7 +315,7 @@ def staff_breakdown(
         SELECT *
         FROM rrhh.v_staff_salary_breakdown
         {where}
-        ORDER BY full_name
+        ORDER BY staff_name
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
         """,
         params + [offset, page_size],
@@ -355,19 +355,19 @@ def convenio_summary(
     global_stats = db.execute_query(
         f"""
         SELECT
-            COUNT(*)                                    AS total_staff,
-            COUNT(group_code)                           AS staff_with_group,
-            ISNULL(SUM(convenio_total_annual_eur), 0)  AS total_convenio_eur,
-            ISNULL(SUM(gross_annual_eur), 0)            AS total_empresa_eur,
-            ISNULL(SUM(voluntary_annual_eur), 0)        AS total_voluntary_eur,
-            CASE WHEN ISNULL(SUM(convenio_total_annual_eur), 0) > 0
+            COUNT(*)                                                                                       AS total_staff,
+            COUNT(group_code)                                                                              AS staff_with_group,
+            ISNULL(SUM(base_salary_annual_eur + ISNULL(extra_payments_eur,0) + ISNULL(transport_plus_eur,0)), 0) AS total_convenio_eur,
+            ISNULL(SUM(total_annual_package_eur), 0)                                                       AS total_empresa_eur,
+            ISNULL(SUM(voluntary_improvement_eur), 0)                                                      AS total_voluntary_eur,
+            CASE WHEN ISNULL(SUM(base_salary_annual_eur + ISNULL(extra_payments_eur,0) + ISNULL(transport_plus_eur,0)), 0) > 0
                  THEN ROUND(
-                     ISNULL(SUM(voluntary_annual_eur), 0) * 100.0
-                     / ISNULL(SUM(convenio_total_annual_eur), 1),
+                     ISNULL(SUM(voluntary_improvement_eur), 0) * 100.0
+                     / NULLIF(SUM(base_salary_annual_eur + ISNULL(extra_payments_eur,0) + ISNULL(transport_plus_eur,0)), 0),
                      2
                  )
                  ELSE 0
-            END                                         AS pct_voluntary_avg
+            END                                                                                            AS pct_voluntary_avg
         FROM rrhh.v_staff_salary_breakdown
         {rls_where}
         """,
@@ -378,11 +378,11 @@ def convenio_summary(
     by_dept = db.execute_query(
         f"""
         SELECT
-            ISNULL(department_name, 'Sin departamento')  AS department_name,
-            COUNT(*)                                      AS staff_count,
-            ISNULL(SUM(convenio_total_annual_eur), 0)   AS convenio_total_eur,
-            ISNULL(SUM(gross_annual_eur), 0)             AS empresa_total_eur,
-            ISNULL(SUM(voluntary_annual_eur), 0)         AS voluntary_total_eur
+            ISNULL(department_name, 'Sin departamento')                                                                    AS department_name,
+            COUNT(*)                                                                                                        AS staff_count,
+            ISNULL(SUM(base_salary_annual_eur + ISNULL(extra_payments_eur,0) + ISNULL(transport_plus_eur,0)), 0)           AS convenio_total_eur,
+            ISNULL(SUM(total_annual_package_eur), 0)                                                                       AS empresa_total_eur,
+            ISNULL(SUM(voluntary_improvement_eur), 0)                                                                      AS voluntary_total_eur
         FROM rrhh.v_staff_salary_breakdown
         {rls_where}
         GROUP BY department_name
@@ -395,13 +395,13 @@ def convenio_summary(
     by_group = db.execute_query(
         f"""
         SELECT
-            ISNULL(group_code, 'Sin asignar')    AS group_code,
-            ISNULL(group_name, 'Sin grupo')      AS group_name,
-            COUNT(*)                             AS staff_count,
-            ISNULL(MIN(gross_annual_eur), 0)    AS min_gross_annual_eur,
-            ISNULL(MAX(gross_annual_eur), 0)    AS max_gross_annual_eur,
-            ISNULL(AVG(gross_annual_eur), 0)    AS avg_gross_annual_eur,
-            ISNULL(SUM(gross_annual_eur), 0)    AS total_gross_annual_eur
+            ISNULL(group_code, 'Sin asignar')              AS group_code,
+            ISNULL(group_name, 'Sin grupo')                AS group_name,
+            COUNT(*)                                       AS staff_count,
+            ISNULL(MIN(total_annual_package_eur), 0)       AS min_gross_annual_eur,
+            ISNULL(MAX(total_annual_package_eur), 0)       AS max_gross_annual_eur,
+            ISNULL(AVG(total_annual_package_eur), 0)       AS avg_gross_annual_eur,
+            ISNULL(SUM(total_annual_package_eur), 0)       AS total_gross_annual_eur
         FROM rrhh.v_staff_salary_breakdown
         {rls_where}
         GROUP BY group_code, group_name

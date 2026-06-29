@@ -116,7 +116,7 @@ def auto_consume_wo_components(
             "spare_id": str(c["spare_id"]),
             "wo_id": wo_id,
             "reason": f"Autoconsumo cierre OT {wo_id}",
-            "performed_by": str(current_user.get("id")) if current_user.get("id") else None,
+            "performed_by": str(current_user.get("staff_id")) if current_user.get("staff_id") else None,
             "maintenance_type": maintenance_type,
         }
         for c in components

@@ -53,7 +53,7 @@ def quality_release(spare_id: str, db: Database = Depends(get_db), current_user:
         (company_id, spare_id, movement_type, from_status, to_status,
          quantity, reason, performed_by) VALUES (?,?,'liberacion_calidad','pendiente_calidad','disponible',
          1,'Liberacion calidad aprobada',?)""",
-        [cid, spare_id, current_user.get("id")])
+        [cid, spare_id, current_user.get("staff_id")])
     return {"status": "released", "id": spare_id, "new_status": "disponible"}
 
 

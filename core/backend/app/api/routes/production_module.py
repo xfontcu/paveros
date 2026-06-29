@@ -12,6 +12,7 @@ from app.schemas.production import (
     WorkcenterCreate, TimeEntryCreate, DowntimeCreate,
 )
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter, require_security_level
+from app.api._triple_check_gate import enforce_triple_check
 from app.api.error_handler import handle_api_error
 from app.api.error_handler_fixed import catch_api_errors
 
@@ -258,12 +259,22 @@ def update_production_order(
 def start_production_order(
     po_id: UUID,
     db: Database = Depends(get_db),
+    override_reason: Optional[str] = Query(None, max_length=500,
+        description="Motivo de la desviacion L5 si el triple-check C7 falla (IATF 8.7)"),
     current_user: dict = Depends(require_permission("production.write")),
 ):
     """Iniciar orden de producción."""
     po = _get_po_or_404(db, po_id)
     if po["status"] not in ("planificada", "preparando", "pausada"):
         raise HTTPException(status_code=400, detail=f"No se puede iniciar desde estado '{po['status']}'")
+
+    # ── C7 GATE fail-closed (IATF 8.6.4) — triple-check ANTES de iniciar ──
+    # production_order: mantenimiento de troquel + materia prima aprobada + recambios.
+    # Bloquea (409) si falla, salvo override documentado por supervisor L5+.
+    gate = enforce_triple_check(
+        db, current_user, entity_type="production_order", entity_id=po_id,
+        override_reason=override_reason,
+    )
 
     sql = """
         UPDATE production.production_orders
@@ -273,8 +284,15 @@ def start_production_order(
         WHERE id = ? AND is_active = 1
     """
     db.execute_non_query(sql, [current_user["staff_id"], str(po_id)])
-    logger.info("Orden produccion %s iniciada por %s", po_id, current_user["staff_id"])
-    return {"message": "Orden iniciada", "status": "en_produccion"}
+    logger.info("Orden produccion %s iniciada por %s (c7 override=%s)",
+                po_id, current_user["staff_id"], gate.get("override", False))
+    return {"message": "Orden iniciada", "status": "en_produccion",
+            "triple_check": {
+                "passed": gate.get("passed", False),
+                "override": gate.get("override", False),
+                "notary_id": gate.get("notary_id"),
+                "reasons": gate.get("reasons", []),
+            }}
 
 @router.post("/orders/{po_id}/complete")
 @catch_api_errors

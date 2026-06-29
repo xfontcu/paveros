@@ -1015,8 +1015,8 @@ _VALID_BIOMETRIC_TYPES = {"fingerprint", "iris", "face", "voice"}
 def get_staff_biometrics(staff_id: str, db: Database = Depends(get_db), user: dict = Depends(_require_l5)):
     """Datos biometricos de un empleado (metadata, sin el hash real)."""
     return db.execute_query("""
-        SELECT id, biometric_type, hash_algorithm, enrolled_at, is_primary,
-               last_used_at, revoked_at, revocation_reason,
+        SELECT sb.id, sb.biometric_type, sb.hash_algorithm, sb.enrolled_at, sb.is_primary,
+               sb.last_used_at, sb.revoked_at, sb.revocation_reason,
                CONCAT(eb.first_name, ' ', eb.last_name) as enrolled_by_name
         FROM box00_adn.staff_biometrics sb
         LEFT JOIN box00_adn.staff eb ON eb.id = sb.enrolled_by

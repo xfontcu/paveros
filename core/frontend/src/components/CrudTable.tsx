@@ -7,6 +7,7 @@
  * Headers envueltos en <EditableLabel> para doble clic → editar en idioma activo.
  */
 import { useState, useEffect, useCallback, type ChangeEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pencil, Trash2, Plus, X, Loader2 } from 'lucide-react'
 import api, { getErrorMessage } from '../services/api'
 import EditableLabel from './EditableLabel'
@@ -43,6 +44,7 @@ export default function CrudTable({
   canEdit = true,
   canDelete = true,
 }: CrudTableProps) {
+  const { t } = useTranslation()
   const [data, setData] = useState<RecordRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -123,7 +125,7 @@ export default function CrudTable({
   }
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Está seguro de eliminar este registro?')) return
+    if (!window.confirm(t('common.confirmDelete'))) return
     try {
       setLoading(true)
       await api.delete(`/crud/${entity}/${id}`)
@@ -149,7 +151,7 @@ export default function CrudTable({
             onClick={handleOpenCreate}
             className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm font-medium"
           >
-            <Plus size={16} /> Crear Nuevo
+            <Plus size={16} /> {t('common.create')}
           </button>
         )}
       </div>
@@ -164,7 +166,7 @@ export default function CrudTable({
       <input
         type="search"
         data-zerotyping-exempt="search"
-        placeholder="Buscar…"
+        placeholder={t('common.search')}
         value={searchTerm}
         onChange={(e: ChangeEvent<HTMLInputElement>) => handleSearch(e.target.value)}
         className="mb-3 w-full max-w-xs px-3 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -195,7 +197,7 @@ export default function CrudTable({
                     </th>
                   ))}
                   <th className="px-3 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
-                    Acciones
+                    {t('common.actions')}
                   </th>
                 </tr>
               </thead>
@@ -214,7 +216,7 @@ export default function CrudTable({
                       {canEdit && (
                         <button
                           onClick={() => void handleOpenEdit(record)}
-                          title="Editar"
+                          title={t('common.edit')}
                           className="p-1 text-blue-600 hover:bg-blue-50 rounded"
                         >
                           <Pencil size={16} />
@@ -223,7 +225,7 @@ export default function CrudTable({
                       {canDelete && (
                         <button
                           onClick={() => void handleDelete(record.id as string)}
-                          title="Eliminar"
+                          title={t('common.delete')}
                           className="p-1 text-red-600 hover:bg-red-50 rounded ml-1"
                         >
                           <Trash2 size={16} />
@@ -238,7 +240,7 @@ export default function CrudTable({
                       colSpan={columns.length + 1}
                       className="px-3 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
                     >
-                      Sin datos
+                      {t('common.noData')}
                     </td>
                   </tr>
                 )}
@@ -253,17 +255,17 @@ export default function CrudTable({
                 disabled={page === 1}
                 className="px-3 py-1 rounded border disabled:opacity-40 hover:bg-gray-50 text-sm"
               >
-                ‹ Anterior
+                ‹ {t('common.previous')}
               </button>
               <span className="text-sm text-gray-600">
-                Página {page} de {totalPages}
+                {t('common.page')} {page} {t('common.of')} {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
                 className="px-3 py-1 rounded border disabled:opacity-40 hover:bg-gray-50 text-sm"
               >
-                Siguiente ›
+                {t('common.next')} ›
               </button>
             </div>
           )}
@@ -282,7 +284,7 @@ export default function CrudTable({
           >
             <div className="flex items-center justify-between px-4 py-3 border-b">
               <h3 className="font-bold text-lg">
-                {editingId ? 'Editar' : 'Crear Nuevo'} — {title}
+                {editingId ? t('common.edit') : t('common.create')} — {title}
               </h3>
               <button
                 onClick={() => setDialogOpen(false)}
@@ -358,7 +360,7 @@ export default function CrudTable({
                 disabled={saving}
                 className="px-3 py-1.5 rounded border border-gray-300 hover:bg-gray-100 text-sm"
               >
-                Cancelar
+                {t('common.cancel')}
               </button>
               <button
                 onClick={() => void handleSave()}
@@ -366,7 +368,7 @@ export default function CrudTable({
                 className="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50 flex items-center gap-1"
               >
                 {saving && <Loader2 size={14} className="animate-spin" />}
-                {saving ? 'Guardando…' : 'Guardar'}
+                {saving ? t('common.saving') : t('common.save')}
               </button>
             </div>
           </div>

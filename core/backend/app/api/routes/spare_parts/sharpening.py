@@ -60,8 +60,15 @@ def get_sharpening_history(
     current_user: dict = Depends(get_current_user),
 ):
     """Returns sharpening history for a specific spare part."""
+    # NOTE: la vista maintenance.v_sharpening_history_traced NO tiene columna
+    # `sharpened_at`. Las columnas de fecha reales (verificadas en sys.columns
+    # de PaverBD_STAGING) son `sharpening_date` (date) y `created_at` (datetime2).
+    # Ordenamos por la fecha del evento de afilado y desempatamos por el timestamp
+    # de creación para un orden estable.
     return db.execute_query(
-        "SELECT * FROM maintenance.v_sharpening_history_traced WHERE spare_part_id = ? ORDER BY sharpened_at DESC",
+        "SELECT * FROM maintenance.v_sharpening_history_traced "
+        "WHERE spare_part_id = ? "
+        "ORDER BY sharpening_date DESC, created_at DESC",
         [spare_id],
     )
 
@@ -76,7 +83,7 @@ def register_sharpening(
     current_user: dict = Depends(get_current_user),
 ):
     """Registers a sharpening event via sp_register_sharpening."""
-    operator_id = current_user.get("id")
+    operator_id = current_user.get("staff_id")
     db.execute_non_query(
         "EXEC maintenance.sp_register_sharpening @spare_part_id=?, @operator_id=?, @material_removed_mm=?, @surface_roughness_ra=?, @result=?, @notes=?",
         [spare_id, operator_id, data.material_removed_mm, data.surface_roughness_ra, data.result, data.notes],

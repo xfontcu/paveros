@@ -317,14 +317,18 @@ ESQUEMA DE LA BASE DE DATOS:
                 detail=f"SQL generado contiene patrones prohibidos. Sesion rechazada.",
             )
 
-    # Guardar sesion en BD
-    db.execute_non_query("""
+    # Guardar sesion en BD y recuperar el id generado.
+    # conversation_id: NOT NULL sin default — usamos NEWID() para sesiones ad-hoc del sandbox.
+    # Las columnas session_id/question/model_used no existen en STAGING; id tiene newsequentialid().
+    inserted = db.execute_query("""
         INSERT INTO ai.sql_sandbox_sessions
-            (session_id, staff_id, question, generated_sql, explanation,
-             risk_level, status, model_used)
-        VALUES (?, ?, ?, ?, ?, ?, 'generated', ?)
-    """, (session_id, staff_id, body.question, generated_sql, explanation,
-          risk_level, OLLAMA_MODEL_32B))
+            (conversation_id, staff_id, generated_sql, explanation,
+             risk_level, status, estimated_impact)
+        OUTPUT INSERTED.id
+        VALUES (NEWID(), ?, ?, ?, ?, 'generated', ?)
+    """, (staff_id, generated_sql, explanation,
+          risk_level, body.question[:500] if body.question else None))
+    session_id = str(inserted[0]["id"]) if inserted else session_id
 
     return {
         "session_id": session_id,
@@ -352,9 +356,9 @@ async def preview_sql(
 
     # Cargar sesion
     session = db.execute_query("""
-        SELECT session_id, generated_sql, risk_level, status
+        SELECT id AS session_id, generated_sql, risk_level, status
         FROM ai.sql_sandbox_sessions
-        WHERE session_id = ? AND staff_id = ?
+        WHERE id = ? AND staff_id = ?
     """, (body.session_id, staff_id))
 
     if not session:
@@ -477,10 +481,11 @@ async def preview_sql(
         db.return_connection(conn)
 
     # Actualizar estado sesion
+    # preview_rows y updated_at no existen en STAGING; usar rows_affected y modified_at.
     db.execute_non_query("""
         UPDATE ai.sql_sandbox_sessions
-        SET status = 'previewed', preview_rows = ?, updated_at = GETDATE()
-        WHERE session_id = ?
+        SET status = 'previewed', rows_affected = ?, modified_at = GETDATE()
+        WHERE id = ?
     """, (rows_estimated, body.session_id))
 
     return {
@@ -507,9 +512,9 @@ async def approve_sql(
     approver_id = current_user["staff_id"]
 
     session = db.execute_query("""
-        SELECT session_id, status, risk_level, generated_sql
+        SELECT id AS session_id, status, risk_level, generated_sql
         FROM ai.sql_sandbox_sessions
-        WHERE session_id = ?
+        WHERE id = ?
     """, (session_id,))
 
     if not session:
@@ -521,11 +526,12 @@ async def approve_sql(
 
     new_status = "approved" if body.approved else "rejected"
 
+    # approval_notes y updated_at no existen en STAGING; usar estimated_impact y modified_at.
     db.execute_non_query("""
         UPDATE ai.sql_sandbox_sessions
         SET status = ?, approved_by = ?, approved_at = GETDATE(),
-            approval_notes = ?, updated_at = GETDATE()
-        WHERE session_id = ?
+            estimated_impact = ?, modified_at = GETDATE()
+        WHERE id = ?
     """, (new_status, approver_id, body.notes, session_id))
 
     return {
@@ -551,9 +557,9 @@ async def execute_sql(
     executor_id = current_user["staff_id"]
 
     session = db.execute_query("""
-        SELECT session_id, generated_sql, status, risk_level
+        SELECT id AS session_id, generated_sql, status, risk_level
         FROM ai.sql_sandbox_sessions
-        WHERE session_id = ?
+        WHERE id = ?
     """, (session_id,))
 
     if not session:
@@ -607,11 +613,12 @@ async def execute_sql(
             "rows_affected": rows_affected,
         }
 
+        # executed_by/executed_at/execution_time_ms/updated_at → map to real STAGING cols.
         db.execute_non_query("""
             UPDATE ai.sql_sandbox_sessions
-            SET status = 'executing', executed_by = ?, executed_at = GETDATE(),
-                rows_affected = ?, execution_time_ms = ?, updated_at = GETDATE()
-            WHERE session_id = ?
+            SET status = 'executing', approved_by = ?, approved_at = GETDATE(),
+                rows_affected = ?, execution_ms = ?, modified_at = GETDATE()
+            WHERE id = ?
         """, (executor_id, rows_affected, int(elapsed * 1000), session_id))
 
     except (ValueError, TypeError, IndexError):
@@ -649,10 +656,11 @@ async def execute_sql(
             logger.debug("SQL execute cleanup: error closing cursor")
         db.return_connection(conn)
 
+        # error_detail/updated_at → map to real STAGING cols error_message/modified_at.
         db.execute_non_query("""
             UPDATE ai.sql_sandbox_sessions
-            SET status = 'error', error_detail = ?, updated_at = GETDATE()
-            WHERE session_id = ?
+            SET status = 'error', error_message = ?, modified_at = GETDATE()
+            WHERE id = ?
         """, (error, session_id))
 
     return {
@@ -707,8 +715,8 @@ async def commit_sql(
 
     db.execute_non_query("""
         UPDATE ai.sql_sandbox_sessions
-        SET status = ?, updated_at = GETDATE()
-        WHERE session_id = ?
+        SET status = ?, committed_at = GETDATE(), modified_at = GETDATE()
+        WHERE id = ?
     """, (new_status, session_id))
 
     return {
@@ -758,8 +766,8 @@ async def rollback_sql(
 
     db.execute_non_query("""
         UPDATE ai.sql_sandbox_sessions
-        SET status = 'rolled_back', updated_at = GETDATE()
-        WHERE session_id = ?
+        SET status = 'rolled_back', rolled_back_at = GETDATE(), modified_at = GETDATE()
+        WHERE id = ?
     """, (session_id,))
 
     return {
@@ -777,13 +785,28 @@ async def list_pending_sessions(
     current_user: dict = Depends(get_current_user),
 ):
     """Lista sesiones sandbox pendientes (generadas, previewed, approved, executing)."""
+    # Columns mapped to actual STAGING schema:
+    #   session_id  → s.id
+    #   question    → s.estimated_impact (stores user question text, max 500 chars)
+    #   model_used  → NULL (no column in STAGING)
+    #   preview_rows → s.rows_affected
+    #   executed_by  → NULL (no column in STAGING)
+    #   full_name   → st.first_name + ' ' + st.last_name
+    #   updated_at  → s.modified_at
     rows = db.execute_query("""
-        SELECT s.session_id, s.staff_id, st.full_name AS requester_name,
-               s.question, s.risk_level, s.status, s.model_used,
-               s.rows_affected, s.preview_rows,
-               s.approved_by, s.executed_by,
+        SELECT s.id AS session_id,
+               s.staff_id,
+               st.first_name + ' ' + st.last_name AS requester_name,
+               s.estimated_impact AS question,
+               s.risk_level,
+               s.status,
+               CAST(NULL AS NVARCHAR(200)) AS model_used,
+               s.rows_affected,
+               s.rows_affected AS preview_rows,
+               s.approved_by,
+               CAST(NULL AS UNIQUEIDENTIFIER) AS executed_by,
                FORMAT(s.created_at, 'yyyy-MM-ddTHH:mm:ss') AS created_at,
-               FORMAT(s.updated_at, 'yyyy-MM-ddTHH:mm:ss') AS updated_at
+               FORMAT(s.modified_at, 'yyyy-MM-ddTHH:mm:ss') AS updated_at
         FROM ai.sql_sandbox_sessions s
         LEFT JOIN box00_adn.staff st ON st.id = s.staff_id
         WHERE s.status IN ('generated', 'previewed', 'approved', 'executing')

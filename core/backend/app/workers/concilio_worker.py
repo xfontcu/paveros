@@ -35,7 +35,7 @@ Configuracion env (con defaults):
   CONCILIO_WORKER_ENABLED=true     (false para deshabilitar)
   CONCILIO_INTERVAL_S=60           (segundos entre ciclos)
   CONCILIO_MODEL=paverbd-experts:7b
-  OLLAMA_BASE_URL=http://127.0.0.1:11434
+  OLLAMA_BASE_URL=http://127.0.0.1:11435   (canonico; fuente de verdad: NSSM AppEnvironmentExtra / OLLAMA_HOST)
   CONCILIO_EXPERTS_PER_CYCLE=47    (maximo expertos por ciclo; 0=todos)
 """
 
@@ -76,7 +76,7 @@ def _env_int(key: str, default: int) -> int:
 CONCILIO_WORKER_ENABLED: bool     = _env_bool("CONCILIO_WORKER_ENABLED", True)
 CONCILIO_INTERVAL_S: int           = _env_int("CONCILIO_INTERVAL_S", 60)
 CONCILIO_MODEL: str                = os.environ.get("CONCILIO_MODEL", "paverbd-experts:7b")
-OLLAMA_BASE_URL: str               = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_BASE_URL: str               = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11435").rstrip("/")
 CONCILIO_EXPERTS_PER_CYCLE: int    = _env_int("CONCILIO_EXPERTS_PER_CYCLE", 47)
 
 # Timeouts HTTP: modelo 7b puede tardar en generar JSON largo

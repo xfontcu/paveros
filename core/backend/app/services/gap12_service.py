@@ -92,6 +92,14 @@ class Gap12Service:
         failure_type: str
     ) -> Dict[str, Any]:
         """Calculate MTBF using Weibull distribution"""
+        # Validar machine_id como UUID ANTES del try (un 400 limpio no debe quedar atrapado por el except→500)
+        try:
+            UUID(str(machine_id))
+        except (ValueError, AttributeError, TypeError):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"error": "machine_id no es un UUID válido"}
+            )
         try:
             async with db.connection() as conn:
                 async with conn.cursor() as cursor:
@@ -119,26 +127,30 @@ class Gap12Service:
                             SELECT mtbf_id, machine_id, failure_type, total_failures,
                                    total_operating_hours, mtbf_hours, weibull_shape,
                                    weibull_scale, failure_rate, next_expected_failure,
-                                   confidence_level, last_recalculation
+                                   confidence_level, last_recalculation, data_status
                             FROM maintenance.equipment_mtbf
-                            WHERE mtbf_id = ?
-                        """, (row[0],))
+                            WHERE mtbf_id = ? AND company_id = ?
+                        """, (row[0], str(company_id)))
 
                         mtbf_row = await cursor.fetchone()
                         if mtbf_row:
+                            # NULL-safe: en INSUFFICIENT_DATA/UNSTABLE_FIT las métricas son NULL (honesto, #7)
+                            def _f(v):
+                                return float(v) if v is not None else None
                             return {
                                 "mtbf_id": mtbf_row[0],
                                 "machine_id": mtbf_row[1],
                                 "failure_type": mtbf_row[2],
                                 "total_failures": mtbf_row[3],
-                                "total_operating_hours": float(mtbf_row[4]),
-                                "mtbf_hours": float(mtbf_row[5]),
-                                "weibull_shape": float(mtbf_row[6]),
-                                "weibull_scale": float(mtbf_row[7]),
-                                "failure_rate": float(mtbf_row[8]),
+                                "total_operating_hours": _f(mtbf_row[4]),
+                                "mtbf_hours": _f(mtbf_row[5]),
+                                "weibull_shape": _f(mtbf_row[6]),
+                                "weibull_scale": _f(mtbf_row[7]),
+                                "failure_rate": _f(mtbf_row[8]),
                                 "next_expected_failure": mtbf_row[9],
-                                "confidence_level": float(mtbf_row[10]),
-                                "last_recalculation": mtbf_row[11]
+                                "confidence_level": _f(mtbf_row[10]),
+                                "last_recalculation": mtbf_row[11],
+                                "data_status": mtbf_row[12]
                             }
         except Exception as e:
             logger.error(f"Error in calculate_mtbf: {str(e)}")

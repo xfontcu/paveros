@@ -1,0 +1,309 @@
+================================================================================
+SPARE PARTS INVENTORY — LOT_ID FEATURE MOCKUP & SCREENSHOTS
+================================================================================
+
+┌─ PÁGINA 1: INVENTARIO CON LOT_ID ────────────────────────────────────────┐
+│                                                                            │
+│  ◄ ■ Inventario de Recambios                                [Actualizar]  │
+│                                                                            │
+│  ┌─ FILTROS ─────────────────────────────────────────────────────────────┐
+│  │  Búsqueda              │  Filtrar por lote                             │
+│  │  [P-0042 o punzón...] │  [▼ Todos los lotes                        ] │
+│  └───────────────────────────────────────────────────────────────────────┘
+│                                                                            │
+│  TABLA DE INVENTARIO                                                      │
+│  ┌──────┬──────────────┬──────────┬─────────────┬────────────┬──────┬──────┬───┐
+│  │ V6.4 │ Componente   │ Categoría│ Lote        │ Estado     │ Cant │Coste │   │
+│  ├──────┼──────────────┼──────────┼─────────────┼────────────┼──────┼──────┼───┤
+│  │P-0042│Punzón corte  │ punch    │LOT-2026-01 │ Disponible │ 3    │45.50€│ ⋯ │
+│  │      │              │          │  [edit ✎]  │            │      │      │   │
+│  ├──────┼──────────────┼──────────┼─────────────┼────────────┼──────┼──────┼───┤
+│  │M-1203│Matriz        │ die      │ —           │ En afilado │ 1    │320€  │ ⋯ │
+│  │      │              │          │  [edit ✎]  │            │      │      │   │
+│  ├──────┼──────────────┼──────────┼─────────────┼────────────┼──────┼──────┼───┤
+│  │C-0567│Casquillo     │ guide    │LOT-2026-02 │ Pend.Calidad│ 2   │12.25€│ ⋯ │
+│  │      │              │          │  [edit ✎]  │            │      │      │   │
+│  ├──────┼──────────────┼──────────┼─────────────┼────────────┼──────┼──────┼───┤
+│  │S-0892│Muelle        │ spring   │ —           │ Cuarentena │ 1    │5.00€ │ ⋯ │
+│  │      │              │          │  [edit ✎]  │            │      │      │   │
+│  └──────┴──────────────┴──────────┴─────────────┴────────────┴──────┴──────┴───┘
+│  Total: 7 | Disponibles: 4 | Sin lote: 3 | Valor total: 2,453.75€          │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+NOTAS SOBRE LA TABLA:
+- Columna "Lote" ancho ~200px
+- Valores: "LOT-2026-01" o "—" (vacío)
+- Botón edit (✎) abre input inline
+- Estados coloreados (verde/amarillo/rojo/gris)
+- RLS: solo recambios de usuario company_id
+
+
+┌─ PÁGINA 2: EDICIÓN INLINE DE LOT_ID ───────────────────────────────────┐
+│                                                                          │
+│  TABLA ACTUAL (antes de hacer click):                                   │
+│  ┌─────────────┬──────────────────┬───────────────┬─────────┐           │
+│  │ V6.4        │ Componente       │ Lote          │ Acciones│           │
+│  ├─────────────┼──────────────────┼───────────────┼─────────┤           │
+│  │ P-0042      │ Punzón corte     │ LOT-2026-01   │  [✎]    │           │
+│  │             │                  │ [edit]        │         │           │
+│  └─────────────┴──────────────────┴───────────────┴─────────┘           │
+│                                                                          │
+│  CLICK EN [✎] → INPUT APARECE:                                          │
+│  ┌─────────────┬──────────────────┬───────────────┬─────────┐           │
+│  │ P-0042      │ Punzón corte     │ [LOT-2026-01] │  [save] │           │
+│  │             │                  │ [cancel ✕]    │ [✕]    │           │
+│  └─────────────┴──────────────────┴───────────────┴─────────┘           │
+│                                                                          │
+│  USER EDITA: borrar "LOT-2026-01", tipear "LOT-2026-99"                 │
+│  → Input: [LOT-2026-99] + [✓] Save [✕] Cancel                          │
+│                                                                          │
+│  CLICK [✓] SAVE:                                                        │
+│  → Spinner corto (0.5s)                                                 │
+│  → PATCH /api/v1/spare-parts/P-0042 { lot_id: "LOT-2026-99" }          │
+│  → 200 OK → input cierra                                                │
+│  → Tabla actualiza: "LOT-2026-99"                                       │
+│                                                                          │
+│  TABLA ACTUALIZADA:                                                     │
+│  ┌─────────────┬──────────────────┬───────────────┬─────────┐           │
+│  │ P-0042      │ Punzón corte     │ LOT-2026-99   │  [✎]    │           │
+│  │             │                  │ [edit]        │         │           │
+│  └─────────────┴──────────────────┴───────────────┴─────────┘           │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+VALIDACIONES:
+- Permite vacío (null)
+- No renuire formato específico (backend valida)
+- Si falla PATCH → alert() + log error
+
+
+┌─ PÁGINA 3: FILTRO DROPDOWN ────────────────────────────────────────────┐
+│                                                                         │
+│  HEADER FILTROS:                                                       │
+│  ┌─────────────────────────────┬──────────────────────────────────┐   │
+│  │ Búsqueda                    │ Filtrar por lote               │   │
+│  │ [P-0042 o componente...]   │ [▼ LOT-2026-01              ] │   │
+│  └─────────────────────────────┴──────────────────────────────────┘   │
+│                                                                         │
+│  CLICK EN [▼]:                                                         │
+│  ┌──────────────────────────────────────────┐                        │
+│  │ ✓ Todos los lotes         (7 items)     │                        │
+│  ├──────────────────────────────────────────┤                        │
+│  │   LOT-2026-01            (3 items)       │                        │
+│  │   LOT-2026-02            (2 items)       │                        │
+│  │   LOT-2025-Q4            (1 item)        │                        │
+│  └──────────────────────────────────────────┘                        │
+│                                                                         │
+│  SELECCIONAR "LOT-2026-01":                                            │
+│  → Dropdown cierra                                                     │
+│  → Tabla filtra solo items con lot_id="LOT-2026-01"                   │
+│  → Muestra 3 rows (P-0042, M-0789, C-0456)                            │
+│  → Resumen actualizado: "Total: 3"                                     │
+│                                                                         │
+│  SELECCIONAR "Todos los lotes":                                        │
+│  → Tabla vuelve a mostrar todos 7 items                                │
+│  → Resumen: "Total: 7"                                                 │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PÁGINA 4: MODAL COMPONENTDETAIL ──────────────────────────────────────┐
+│                                                                         │
+│  VISTA: Detalles de Componente (antes)                                 │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ INFORMACIÓN                                                     │  │
+│  │ ┌─────────────────────────────────────────────────────────────┐ │  │
+│  │ │ ID: P-0042                                                  │ │  │
+│  │ │ Posición: P01                                               │ │  │
+│  │ │ Revisión: A                                                 │ │  │
+│  │ │ ... (más campos)                                            │ │  │
+│  │ └─────────────────────────────────────────────────────────────┘ │  │
+│  │                                                                 │  │
+│  │                       [Editar] [Desactivar]                     │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  CLICK [Editar] → MODAL DE EDICIÓN ABIERTO:                           │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ Editar componente P-0042                                    [✕] │  │
+│  ├─────────────────────────────────────────────────────────────────┤  │
+│  │                                                                 │  │
+│  │ IDENTIDAD TÉCNICA                                               │  │
+│  │ Tipo de componente       [▼ punzón corte...           ]         │  │
+│  │ Material                 [▼ acero 1045...            ]         │  │
+│  │ Recubrimiento            [▼ nitrurado...             ]         │  │
+│  │                                                                 │  │
+│  │ DIMENSIONES Y DESGASTE                                          │  │
+│  │ Longitud nominal (mm)    [ 45.50      ]                        │  │
+│  │ Longitud mín. segura     [ 42.00      ]                        │  │
+│  │ Máx. ciclos rectificado  [ 5          ]                        │  │
+│  │                                                                 │  │
+│  │ COMERCIAL Y STOCK                                               │  │
+│  │ Proveedor                [▼ Proveedor A...           ]         │  │
+│  │ Ref. proveedor           [ PZ-001-45...             ]         │  │
+│  │ Coste unitario (€)       [ 120.50    ]                         │  │
+│  │ Stock mínimo             [ 2         ]                         │  │
+│  │ Lote reposición          [ 5         ]                         │  │
+│  │ Tiempo fab. estimado     [ 120.5     ]                         │  │
+│  │                                                                 │  │
+│  │ Lote (IATF 3.2 - Trazabilidad)                                 │  │
+│  │ [▼ LOT-2026-01                            ]         ← NUEVO    │  │
+│  │  ├─ — sin lote —                                              │  │
+│  │  ├─ LOT-2026-01                                               │  │
+│  │  ├─ LOT-2026-02                                               │  │
+│  │  └─ LOT-2025-Q4                                               │  │
+│  │                                                                 │  │
+│  │ ERRORES (si hay):                                               │  │
+│  │ [bg-red-50 con mensaje]                                        │  │
+│  │                                                                 │  │
+│  │                     [Cancelar] [✓ Guardar cambios]              │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  USER SELECCIONA LOTE → "LOT-2026-99" → [Guardar]                     │
+│  → PUT /api/v1/components/P-0042 { ..., lot_id: "LOT-2026-99" }       │
+│  → 200 OK → modal cierra → recarga detalle                            │
+│  → Nuevo lot_id visible en página                                     │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PÁGINA 5: MULTIIDIOMA (i18n) ─────────────────────────────────────────┐
+│                                                                         │
+│  IDIOMA: ESPAÑOL (ES)                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ "Filtrar por lote"          (label selector)                   │  │
+│  │ "Lote"                       (header tabla)                     │  │
+│  │ "Seleccionar lote..."        (placeholder dropdown)             │  │
+│  │ "No hay lotes"               (si lista vacía)                   │  │
+│  │ "Editar lote"                (tooltip botón ✎)                │  │
+│  │ "Lote actualizado..."        (toast success)                    │  │
+│  │ "Error al actualizar lote"   (toast error)                      │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  IDIOMA: ENGLISH (EN)                                                  │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ "Filter by lot"              (label selector)                   │  │
+│  │ "Lot"                        (header tabla)                     │  │
+│  │ "Select lot..."              (placeholder dropdown)             │  │
+│  │ "No lots available"          (si lista vacía)                   │  │
+│  │ "Edit lot"                   (tooltip botón ✎)                │  │
+│  │ "Lot updated successfully"   (toast success)                    │  │
+│  │ "Error updating lot"         (toast error)                      │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  IDIOMA: CATALÀ (CA)                                                   │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ "Filtrar per lot"            (label selector)                   │  │
+│  │ "Lot"                        (header tabla)                     │  │
+│  │ "Seleccionar lot..."         (placeholder dropdown)             │  │
+│  │ "No hi ha lots disponibles"  (si lista vacía)                   │  │
+│  │ "Editar lot"                 (tooltip botón ✎)                │  │
+│  │ "Lot actualitzat correctament" (toast success)                 │  │
+│  │ "Error al actualitzar el lot" (toast error)                    │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  IDIOMA: PORTUGUÊS (PT)                                                │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ "Filtrar por lote"           (label selector)                   │  │
+│  │ "Lote"                       (header tabla)                     │  │
+│  │ "Selecionar lote..."         (placeholder dropdown)             │  │
+│  │ "Nenhum lote disponível"     (si lista vacía)                   │  │
+│  │ "Editar lote"                (tooltip botón ✎)                │  │
+│  │ "Lote atualizado com sucesso" (toast success)                  │  │
+│  │ "Erro ao atualizar lote"     (toast error)                      │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│                                                                         │
+│  TODO CAMBIO DE IDIOMA VIVE EN:                                        │
+│  ├─ src/locales/es.json (9 claves nuevas)                             │
+│  ├─ src/locales/en.json (9 claves nuevas)                             │
+│  ├─ src/locales/ca.json (9 claves nuevas)                             │
+│  └─ src/locales/pt.json (9 claves nuevas)                             │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PÁGINA 6: RESUMEN ESTADÍSTICO (PIE CHART) ────────────────────────────┐
+│                                                                         │
+│  BOTTOM CARD - ESTADÍSTICAS:                                           │
+│                                                                         │
+│  ┌─────────────────┬──────────────────┬──────────────────┬─────────────┐
+│  │ Total           │ Disponibles      │ Sin lote         │ Valor total │
+│  ├─────────────────┼──────────────────┼──────────────────┼─────────────┤
+│  │ 7               │ 4                │ 3                │ 2,453.75 EUR│
+│  │ recambios       │ en stock         │ (IATF alerta)    │             │
+│  └─────────────────┴──────────────────┴──────────────────┴─────────────┘
+│                                                                         │
+│  INTERPRETACIÓN:                                                       │
+│  - "Sin lote": recambios con lot_id=NULL                               │
+│  - Indica brecha IATF 3.2 (debe asignarse lote)                       │
+│  - "Disponibles": status='disponible'                                  │
+│  - "Valor total": sum(cost_total_live_eur)                             │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+┌─ PÁGINA 7: FLUJO COMPLETO USUARIO ─────────────────────────────────────┐
+│                                                                         │
+│  ESCENARIO: Usuario debe asignar lotes a recambios sin lote            │
+│                                                                         │
+│  PASO 1: Abrir inventario                                              │
+│  $ click https://192.168.0.131/spare-parts-inventory                  │
+│  → Página carga, tabla muestra todos 7 recambios                       │
+│  → 3 filas tienen lot_id vacío (—)                                     │
+│                                                                         │
+│  PASO 2: Filtrar "Sin lote" opcionalmente                              │
+│  $ click [Filtrar por lote] → "Todos" (muestra todos)                 │
+│  (O podría hacer filtro "None" si quisiera solo sin lote)             │
+│                                                                         │
+│  PASO 3: Editar primer recambio sin lote                               │
+│  $ click [✎] en fila S-0892                                           │
+│  → Input aparece: [ LOT-2026-01 ]                                      │
+│                                                                         │
+│  PASO 4: Seleccionar lote                                              │
+│  $ click input → dropdown interno muestra opciones                     │
+│  $ type "LOT-2026-01" o select de lista                                │
+│  → Input: [LOT-2026-01]                                                │
+│                                                                         │
+│  PASO 5: Guardar                                                       │
+│  $ click [✓ Save]                                                      │
+│  → Spinner (0.5s)                                                      │
+│  → API: PATCH /spare-parts/S-0892 { lot_id: "LOT-2026-01" }           │
+│  → Respuesta 200 OK                                                    │
+│  → Input cierra                                                        │
+│  → Tabla actualiza: S-0892 ahora muestra "LOT-2026-01"                │
+│                                                                         │
+│  PASO 6: Repetir para otros 2 sin lote                                 │
+│  $ click [✎] en M-1203                                                │
+│  $ type "LOT-2026-02"                                                  │
+│  $ click [✓]                                                           │
+│  → Guardado ✓                                                          │
+│                                                                         │
+│  PASO 7: Verificar resumen                                             │
+│  → Scroll down                                                         │
+│  → "Sin lote: 1" (solo queda 1 por asignar)                            │
+│  → "Valor total: 2,453.75 EUR" (sin cambios)                           │
+│                                                                         │
+│  PASO 8: Auditoría                                                      │
+│  → BD registra 3 updates:                                              │
+│    - audit_ledger[S-0892]: { field: "lot_id", old: NULL, new: "LOT-X" }
+│    - audit_ledger[M-1203]: { field: "lot_id", old: NULL, new: "LOT-Y" }
+│    - (usuario=staff_id, timestamp=NOW(), company_id=RLS)              │
+│                                                                         │
+│  ✅ CUMPLIMIENTO IATF 3.2: Todos recambios tienen lot_id rastreado    │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+FIN MOCKUP
+================================================================================
+
+OBSERVACIONES:
+1. Todos los inputs + dropdowns tienen validación cliente-lado (trim, null)
+2. Errores API se muestran en alert() nativo (puede mejorarse con toast)
+3. RLS garantiza que usuario solo ve su empresa_id
+4. lot_id es OPCIONAL (puede ser NULL) pero IATF recomienda completar
+5. Multiidioma funciona con i18n hook useTranslation() de react-i18next
+6. Build sin errores TypeScript en archivos modificados
+7. Testing recomendado: escenarios 1-6 en sección "Pruebas" del informe
+

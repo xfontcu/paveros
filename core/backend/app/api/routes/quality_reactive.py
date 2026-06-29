@@ -224,7 +224,7 @@ def create_nc(body: NcCreate, user: dict = Depends(require_permission(2))):
             source_measurement_id, stroke_number, quantity_affected, status)
            VALUES (?,?,?,?,?, ?,?,?,?,?, ?,?,?,?,?, ?,?,?)""",
         [
-            current_user["company_id"], nc_code, body.source_type, body.title, body.description,
+            user["company_id"], nc_code, body.source_type, body.title, body.description,
             body.defect_type, body.severity, body.die_id, body.product_id, body.machine_id,
             body.operator_id, body.customer_id, body.source_of_id, body.source_wo_id,
             body.source_measurement_id, body.stroke_number, body.quantity_affected, "abierta",
@@ -566,7 +566,7 @@ def create_aql(body: AqlCreate, user: dict = Depends(require_permission(2))):
             aql_value, sample_size, accept_number, reject_number, status)
            VALUES (?,?,?,?,?, ?,?,?,?,?)""",
         [
-            current_user["company_id"], inspection_code, body.of_id, body.lot_size,
+            user["company_id"], inspection_code, body.of_id, body.lot_size,
             body.inspection_level, body.aql_value, sample_size, ac, re, "pendiente",
         ],
     )
@@ -774,14 +774,14 @@ def spc_dashboard(user: dict = Depends(get_current_user)):
 @router.get("/quality-reactive/spc/chart/{chart_id}")
 @handle_api_error
 @catch_api_errors
-def spc_chart_data(chart_id: str, user: dict = Depends(get_current_user)):
+def spc_chart_data(chart_id: int, user: dict = Depends(get_current_user)):
     """X-bar R chart data — last 25 subgroups."""
     rls_sql, rls_params = rls_company_filter(user, "")
     _rows = db.execute_query(
         f"""SELECT chart_id, chart_code, chart_type, characteristic_name,
-                  control_plan_id, machine_id, die_id, product_id,
-                  nominal_value, ucl, lcl, center_line,
-                  usl, lsl, sample_size, is_active, created_at
+                  machine_id, die_id, product_id,
+                  target_value, ucl, lcl, center_line,
+                  usl, lsl, subgroup_size, unit_of_measure, is_active, created_at
            FROM quality.spc_charts WHERE chart_id = ? AND is_active = 1 AND {rls_sql}""",
         [chart_id] + rls_params,
     )
@@ -802,11 +802,11 @@ def spc_chart_data(chart_id: str, user: dict = Depends(get_current_user)):
 @router.get("/quality-reactive/spc/capability/{chart_id}")
 @handle_api_error
 @catch_api_errors
-def spc_capability(chart_id: str, user: dict = Depends(get_current_user)):
+def spc_capability(chart_id: int, user: dict = Depends(get_current_user)):
     """Get latest capability indices for a chart."""
     rls_sql, rls_params = rls_company_filter(user, "c.")
     _rows = db.execute_query(
-        f"""SELECT TOP 1 sc.id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk, sc.ppm_total,
+        f"""SELECT TOP 1 sc.capability_id, sc.chart_id, sc.cp, sc.cpk, sc.pp, sc.ppk, sc.ppm_total,
                   sc.capability_status, sc.sample_count, sc.calculated_at
            FROM quality.spc_capability sc
            JOIN quality.spc_charts c ON c.chart_id = sc.chart_id

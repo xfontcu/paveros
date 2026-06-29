@@ -9,6 +9,7 @@ from app.api.error_handler_fixed import catch_api_errors
 from app.database import Database, get_db
 from app.schemas.stock import (
     SparePartCreateRequest, SparePartUpdateRequest, SparePartMoveRequest,
+    SparePartDeactivateRequest,
     KioskSpareMove,
     LocationCreateRequest, LocationUpdateRequest,
     MinStockRuleCreateRequest, MinStockRuleUpdateRequest,
@@ -171,7 +172,7 @@ def create_spare_part(data: SparePartCreateRequest, db: Database = Depends(get_d
             (company_id, spare_id, movement_type, to_location_id, from_status, to_status,
              quantity, die_id, reason, performed_by) VALUES (?,?,?,?,NULL,?,1,?,?,?)""",
             [cid, str(result[0]["id"]), mt, data.location_id, initial_status, data.die_id,
-             f"Alta nuevo recambio - {data.part_type}", current_user.get("id")])
+             f"Alta nuevo recambio - {data.part_type}", current_user.get("staff_id")])
     return result[0] if result else {"status": "created", "spare_code": spare_code}
 
 
@@ -200,7 +201,7 @@ def move_spare_part(spare_id: str, data: SparePartMoveRequest, db: Database = De
             "EXEC maintenance.sp_move_spare_part @spare_id=?,@movement_type=?,@to_location_id=?,@to_status=?,@wo_id=?,@of_id=?,@die_id=?,@reason=?,@performed_by=?,@authorized_by=?",
             [spare_id, data.movement_type, data.to_location_id, data.to_status,
              data.wo_id, data.of_id, data.die_id, data.reason,
-             current_user.get("id"), data.authorized_by])
+             current_user.get("staff_id"), data.authorized_by])
         return result[0] if result else {"status": "moved"}
     except (TypeError, ValueError, KeyError, IndexError):
         logger.warning("Spare movement: invalid data structure for spare %s", spare_id)
@@ -322,6 +323,78 @@ def update_stroke_count(
         params
     )
     return {"status": "updated", "id": spare_id, "current_strokes": data.current_strokes}
+
+
+@router.delete("/{spare_id}", status_code=200)
+@handle_api_error
+@catch_api_errors
+def delete_spare_part(
+    spare_id: str,
+    data: SparePartDeactivateRequest,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("stock.write")),
+):
+    """Soft delete spare part (is_active=0) with OBSESIÓN CRÍTICA validation.
+
+    REQUISITOS:
+    1. security_level >= 4 (L4+ verificado por require_permission)
+    2. Bloquea si pieza está montada (TR_spi_block_deactivate_mounted trigger)
+    3. Auditoría inmutable (trigger trg_audit_maintenance_spare_part_inventory)
+    4. Registra movimiento de desactivación con reason
+
+    Returns:
+        - 200: {"status": "deactivated", "id": spare_id}
+        - 403: security_level < 4
+        - 404: recambio no encontrado
+        - 409: pieza montada (MOUNTED_BLOCKED)
+        - 422: recambio ya inactivo (NOT_FOUND)
+    """
+    # Verificar security_level >= 4 (L4+)
+    sec_level = current_user.get("security_level", 0)
+    if sec_level < 4:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Requiere nivel de seguridad 4 o superior (actual: {sec_level})"
+        )
+
+    # Llamar SP con OUTPUT parameters
+    try:
+        output_status = ""
+        deactivated_by = current_user.get("staff_id") or current_user.get("user_id") or "SYSTEM"
+
+        result = db.execute_query(
+            """DECLARE @status NVARCHAR(10);
+               EXEC maintenance.sp_deactivate_spare_part
+                   @spare_id=?,
+                   @deactivated_by=?,
+                   @reason=?,
+                   @output_status=@status OUTPUT;
+               SELECT @status AS status""",
+            [spare_id, deactivated_by, data.reason or "Soft delete via API"]
+        )
+
+        if result:
+            output_status = result[0].get("status", "ERROR")
+
+        # Interpretar resultados del SP
+        if output_status == "SUCCESS":
+            return {"status": "deactivated", "id": spare_id}
+        elif output_status == "NOT_FOUND":
+            raise HTTPException(status_code=404, detail="Recambio no encontrado o ya inactivo")
+        elif output_status == "MOUNTED_BLOCKED":
+            raise HTTPException(
+                status_code=409,
+                detail="No se puede desactivar: pieza está montada. Desmóntala primero."
+            )
+        else:
+            raise HTTPException(status_code=422, detail=f"Error al desactivar: {output_status}")
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("Spare part deletion error for %s", spare_id)
+        raise HTTPException(status_code=500, detail=f"Error interno: {str(e)}")
+
 
 # ── 12. Downtime Spare Related ────────────────────────────────────────────────
 

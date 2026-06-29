@@ -101,17 +101,27 @@ async def get_operator_assignments(
     db: Database = Depends(get_db),
     _user: dict = Depends(get_current_user),
 ):
+    """Current active sessions for a specific operator."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(_user, "oms.")
-    f"""Current active sessions for a specific operator."""
+    # Leading comment prevents execute_query from prepending "SET NOCOUNT ON; " as a
+    # separate batch statement — pyodbc SQLPrepare fails on batches referencing
+    # temporal tables (master.machines has sys_start_time/sys_end_time).
+    # With the comment, the SQL is passed as-is (single pure-SELECT statement).
     rows = db.execute_query(
-        """SELECT oms.*, m.name AS machine_name, m.machine_category
+        f"""-- SET NOCOUNT ON (pure-select, no batch wrapper needed)
+SELECT oms.id, oms.operator_id, oms.machine_id, oms.role,
+               oms.wo_id, oms.of_id, oms.run_id,
+               oms.started_at, oms.ended_at, oms.duration_minutes,
+               oms.cost_allocation_pct, oms.is_active,
+               oms.created_at, oms.company_id,
+               m.name AS machine_name, m.machine_category
            FROM production.operator_machine_sessions oms
            INNER JOIN master.machines m ON m.id = oms.machine_id
            WHERE oms.operator_id = ? AND oms.is_active = 1
            AND {rls_sql}
            ORDER BY oms.role, oms.started_at""",
-        (str(operator_id),)
+        (str(operator_id), *rls_params)
     )
     return _serialize_rows(rows)
 
@@ -124,15 +134,22 @@ async def get_machine_operators(
     db: Database = Depends(get_db),
     _user: dict = Depends(get_current_user),
 ):
+    """Who is currently assigned to this machine."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(_user, "")
-    f"""Who is currently assigned to this machine."""
+    # Leading comment prevents execute_query from prepending "SET NOCOUNT ON; " as a
+    # separate batch statement — pyodbc SQLPrepare fails on batches referencing
+    # temporal tables (v_machine_operator_status joins master.machines temporal table).
+    # With the comment, the SQL is passed as-is (single pure-SELECT statement).
     rows = db.execute_query(
-        """SELECT * FROM production.v_machine_operator_status
+        f"""-- SET NOCOUNT ON (pure-select, no batch wrapper needed)
+SELECT machine_id, company_id, machine_name, machine_category,
+               operator_id, operator_name, role, occupancy_status
+           FROM production.v_machine_operator_status
            WHERE machine_id = ?
            AND {rls_sql}
            ORDER BY role""",
-        (str(machine_id),)
+        (str(machine_id), *rls_params)
     )
     return _serialize_rows(rows)
 
@@ -429,16 +446,20 @@ async def get_operators_on_shift(
     """Get operators currently active (from staff with active status)."""
     rows = db.execute_query(
         """SELECT s.id, s.first_name + ' ' + s.last_name AS name,
-                  s.badge_number, s.department, s.position,
+                  s.badge_rfid, ISNULL(d.name, 'Unassigned') AS department, s.job_title,
                   ISNULL(a.machine_count, 0) AS machine_count,
                   a.machines_list,
                   a.primary_machine,
                   a.total_allocation_pct
            FROM box00_adn.staff s
+           LEFT JOIN box00_adn.departments d ON d.id = s.department_id
            LEFT JOIN production.v_operator_current_assignments a ON a.operator_id = s.id
            WHERE s.is_active = 1
-             AND s.department IN ('produccion', 'mecanizado', 'matriceria', 'mantenimiento',
-                                  'taller', 'fabricacion', 'cnc', 'prensas', 'calidad')
+             AND (
+               LOWER(d.name) IN ('producción', 'mecanizado', 'matriceria', 'mantenimiento',
+                                  'taller', 'fabricación', 'cnc', 'prensas', 'calidad')
+               OR d.id IS NULL
+             )
            ORDER BY s.first_name, s.last_name"""
     )
     return _serialize_rows(rows)

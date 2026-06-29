@@ -46,6 +46,9 @@ from enum import Enum
 from pydantic import ValidationError as PydanticValidationError
 from starlette.requests import Request
 from starlette.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.utils.sql_errors import is_missing_stored_proc, FEATURE_NOT_DEPLOYED_DETAIL
 
 # ============= ERROR CODES ENUM =============
 
@@ -512,6 +515,11 @@ def unified_error_handler(
                 response = await func(request, *args, **kwargs)
                 return response
 
+            except StarletteHTTPException:
+                # FastAPI/Starlette HTTPException (404/403/409/...) must be handled
+                # natively by FastAPI, NOT swallowed by the generic 500 handler below.
+                raise
+
             except APIError as api_error:
                 if log_errors:
                     error_logger.log_error(
@@ -544,6 +552,18 @@ def unified_error_handler(
                 return JSONResponse(status_code=400, content=response_data)
 
             except Exception as unexpected_error:
+                if is_missing_stored_proc(unexpected_error):
+                    # SQL 2812: procedimiento almacenado no instalado =>
+                    # funcionalidad no desplegada. 503 honesto, no 500 crudo.
+                    feature_error = APIError(
+                        status_code=503,
+                        error_code=ErrorCodeEnum.SERVICE_UNAVAILABLE,
+                        message=FEATURE_NOT_DEPLOYED_DETAIL,
+                        detail=str(unexpected_error) if log_errors else None,
+                    )
+                    response_data = feature_error.to_dict()
+                    response_data["error"]["correlation_id"] = correlation_id
+                    return JSONResponse(status_code=503, content=response_data)
                 if log_errors:
                     error_logger.log_exception(
                         unexpected_error,
@@ -584,6 +604,11 @@ def unified_error_handler(
                 response = func(request, *args, **kwargs)
                 return response
 
+            except StarletteHTTPException:
+                # FastAPI/Starlette HTTPException (404/403/409/...) must be handled
+                # natively by FastAPI, NOT swallowed by the generic 500 handler below.
+                raise
+
             except APIError as api_error:
                 if log_errors:
                     error_logger.log_error(
@@ -616,6 +641,18 @@ def unified_error_handler(
                 return JSONResponse(status_code=400, content=response_data)
 
             except Exception as unexpected_error:
+                if is_missing_stored_proc(unexpected_error):
+                    # SQL 2812: procedimiento almacenado no instalado =>
+                    # funcionalidad no desplegada. 503 honesto, no 500 crudo.
+                    feature_error = APIError(
+                        status_code=503,
+                        error_code=ErrorCodeEnum.SERVICE_UNAVAILABLE,
+                        message=FEATURE_NOT_DEPLOYED_DETAIL,
+                        detail=str(unexpected_error) if log_errors else None,
+                    )
+                    response_data = feature_error.to_dict()
+                    response_data["error"]["correlation_id"] = correlation_id
+                    return JSONResponse(status_code=503, content=response_data)
                 if log_errors:
                     error_logger.log_exception(
                         unexpected_error,

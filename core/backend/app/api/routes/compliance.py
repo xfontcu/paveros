@@ -44,31 +44,23 @@ class DataRightRequest(BaseModel):
 
 
 @router.get("/retention-policies")
-@rls_required("compliance.data_retention_policies")
 @catch_api_errors
 async def list_retention_policies(
     current_user: dict = Depends(require_security_level(3)),
 ):
     """Lista todas las políticas de retención de datos RGPD activas.
 
-    RLS: Filtra por company_id del usuario (L5+ ve todas las empresas).
+    compliance.data_retention_policies es una tabla de configuración global
+    sin company_id — no aplica filtro RLS por empresa.
     """
-    from app.security.sql_safety import SafeQuery, WhereBuilder
-
-    rls_sql, rls_params = rls_company_filter(current_user, "drp.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
-    builder.add("drp.is_active = :is_active", is_active=1)
-
-    query = SafeQuery(f"""
-        SELECT drp.policy_code, drp.policy_name, drp.data_category, drp.schema_name,
-               drp.retention_months, drp.legal_basis, drp.action_on_expiry,
-               drp.responsible_role, drp.next_review_date, drp.is_active
-        FROM compliance.data_retention_policies drp
-        WHERE {builder}
-        ORDER BY drp.data_category, drp.schema_name
-    """, **builder.params)
-
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = db.execute_query(
+        """SELECT drp.policy_code, drp.policy_name, drp.data_category, drp.schema_name,
+                  drp.retention_months, drp.legal_basis, drp.action_on_expiry,
+                  drp.responsible_role, drp.next_review_date, drp.is_active
+           FROM compliance.data_retention_policies drp
+           WHERE drp.is_active = 1
+           ORDER BY drp.data_category, drp.schema_name"""
+    )
     return {"policies": rows, "count": len(rows)}
 
 
@@ -194,7 +186,6 @@ async def anonymize_staff(
 # ── Auditorías ───────────────────────────────────────────────────────────────
 
 
-@rls_required("compliance.audits")
 @router.get("/audits")
 @catch_api_errors
 async def list_audits(
@@ -207,7 +198,10 @@ async def list_audits(
     from app.security.sql_safety import SafeQuery, WhereBuilder
 
     rls_sql, rls_params = rls_company_filter(current_user, "a.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    if rls_params:
+        builder = WhereBuilder("a.company_id = :rls_company_id", rls_company_id=rls_params[0])
+    else:
+        builder = WhereBuilder()
     builder.add("a.is_active = :is_active", is_active=1)
 
     query = SafeQuery(f"""
@@ -219,7 +213,7 @@ async def list_audits(
         ORDER BY a.planned_date DESC
     """, **builder.params)
 
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = query.fetch()
     return {"audits": rows, "count": len(rows)}
 
 
@@ -237,7 +231,10 @@ async def get_audit_findings(
     from app.security.sql_safety import SafeQuery, WhereBuilder
 
     rls_sql, rls_params = rls_company_filter(current_user, "a.")
-    builder = WhereBuilder(rls_sql, **dict(enumerate(rls_params)))
+    if rls_params:
+        builder = WhereBuilder("a.company_id = :rls_company_id", rls_company_id=rls_params[0])
+    else:
+        builder = WhereBuilder()
     builder.add("af.audit_id = :audit_id", audit_id=audit_id)
     builder.add("af.is_active = :is_active", is_active=1)
 
@@ -251,7 +248,7 @@ async def get_audit_findings(
         ORDER BY af.finding_number
     """, **builder.params)
 
-    rows = db.execute_query(str(query), query.params_tuple)
+    rows = query.fetch()
     return {"findings": rows, "count": len(rows)}
 
 
@@ -304,6 +301,28 @@ async def compliance_dashboard(
         },
         "tisax": tisax_summary,
     }
+
+
+@router.get("/audit/trail")
+@catch_api_errors
+async def get_audit_trail(
+    current_user: dict = Depends(require_security_level(1)),
+):
+    """Devuelve el rastro de auditoría filtrado por company_id del usuario.
+
+    RLS: Filtra por company_id del usuario autenticado.
+    Nivel mínimo: L1 (cualquier usuario autenticado).
+    """
+    company_id = current_user.get("company_id")
+    rows = db.execute_query(
+        """SELECT id, user_id, company_id, action, resource, resource_id,
+                  details, severity, timestamp
+           FROM security.audit_trail
+           WHERE company_id = ?
+           ORDER BY timestamp DESC""",
+        (company_id,),
+    )
+    return {"audit_trail": rows, "count": len(rows)}
 
 
 @router.get("/standard/{code}")

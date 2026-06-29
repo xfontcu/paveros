@@ -105,10 +105,11 @@ async def list_tickets(
     if search:
         q += " AND (title LIKE ? OR ticket_code LIKE ?)"
         params.extend([f"%{search}%", f"%{search}%"])
-    q += " ORDER BY created_at DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
-    params.extend([offset, limit])
+    # RLS filter MUST come before ORDER BY / OFFSET / FETCH
     q += f" AND {rls_sql}"
     params.extend(rls_params)
+    q += " ORDER BY created_at DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
+    params.extend([offset, limit])
     rows = db.execute_query(q, params)
     return {"items": rows or [], "offset": offset, "limit": limit}
 

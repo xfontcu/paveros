@@ -103,13 +103,11 @@ def get_department_queue(
 
     rows = db.execute_query(
         f"""
-        SELECT TOP (?) t.id, t.task_type, t.priority, t.status,
-               t.assigned_to, t.machine_id, t.created_at,
-               DATEDIFF(MINUTE, t.created_at, SYSDATETIME()) AS age_minutes,
-               t.payload_json
-        FROM nexus.task_queue t
+        SELECT TOP (?) t.id, t.source_type, t.priority, t.status,
+               t.assigned_to, t.created_at,
+               DATEDIFF(MINUTE, t.created_at, SYSDATETIME()) AS age_minutes
+        FROM maintenance.task_queue t
         WHERE t.department_id = ?{status_filter}
-          AND t.is_active = 1
         ORDER BY t.priority DESC, t.created_at ASC
         """,
         [limit] + params,
@@ -161,10 +159,9 @@ def get_company_queue(
                MAX(DATEDIFF(MINUTE, t.created_at, SYSDATETIME())) AS max_age_minutes,
                SUM(CASE WHEN t.status = 'overdue' THEN 1 ELSE 0 END) AS overdue_count
         FROM box00_adn.departments d
-        LEFT JOIN nexus.task_queue t
+        LEFT JOIN maintenance.task_queue t
                ON t.department_id = d.id
               AND t.status IN ('pending','assigned')
-              AND t.is_active = 1
         WHERE d.company_id = ? AND d.is_active = 1
         GROUP BY d.id, d.name
         ORDER BY pending_tasks DESC
@@ -219,16 +216,15 @@ def get_holding_queue(
     """Cola priorizada de tareas a nivel holding (cross-empresa)."""
     rows = db.execute_query(
         """
-        SELECT TOP (?) t.id, t.task_type, t.priority, t.status,
+        SELECT TOP (?) t.id, t.source_type, t.priority, t.status,
                t.department_id, d.name AS department_name,
                d.company_id, c.name AS company_name,
                DATEDIFF(MINUTE, t.created_at, SYSDATETIME()) AS age_minutes,
                t.created_at
-        FROM nexus.task_queue t
+        FROM maintenance.task_queue t
         JOIN box00_adn.departments d ON d.id = t.department_id
         JOIN box00_adn.companies c ON c.id = d.company_id
         WHERE t.status IN ('pending','assigned')
-          AND t.is_active = 1
         ORDER BY t.priority DESC, t.created_at ASC
         """,
         [limit],

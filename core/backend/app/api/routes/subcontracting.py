@@ -441,11 +441,10 @@ async def pending_receipts(
 @router.get("/subcontracting/dashboard")
 @catch_api_errors
 async def dashboard(
-    company_id: int = Query(default=1),
     user: dict = Depends(get_current_user),
 ):
     """Subcontracting dashboard KPIs."""
-    # RLS: company_id filter
+    # RLS: company_id filter (UNIQUEIDENTIFIER from JWT — do NOT pass int param)
     rls_sql, rls_params = rls_company_filter(user, "")
     stats = db.execute_query(f"""
         SELECT
@@ -459,27 +458,27 @@ async def dashboard(
                    AND delivery_date_requested < CAST(GETUTCDATE() AS DATE) THEN 1 ELSE 0 END) AS overdue,
           SUM(COALESCE(total_eur, 0)) AS total_cost_eur
         FROM procurement.subcontract_orders
-        WHERE is_active = 1 AND company_id = ?
+        WHERE is_active = 1
         AND {rls_sql}
-    """, [company_id] + rls_params) or [{}]
+    """, rls_params) or [{}]
 
     by_type = db.execute_query(f"""
         SELECT service_type, COUNT(*) AS cnt, SUM(COALESCE(total_eur, 0)) AS cost_eur
         FROM procurement.subcontract_orders
-        WHERE is_active = 1 AND company_id = ?
+        WHERE is_active = 1
         AND {rls_sql}
         GROUP BY service_type
         ORDER BY cnt DESC
-    """, [company_id] + rls_params) or []
+    """, rls_params) or []
 
     by_supplier = db.execute_query(f"""
         SELECT TOP 10 supplier_name, COUNT(*) AS cnt, SUM(COALESCE(total_eur, 0)) AS cost_eur
         FROM procurement.subcontract_orders
-        WHERE is_active = 1 AND company_id = ?
+        WHERE is_active = 1
         AND {rls_sql}
         GROUP BY supplier_name
         ORDER BY cnt DESC
-    """, [company_id] + rls_params) or []
+    """, rls_params) or []
 
     return {
         "stats": stats[0] if stats else {},

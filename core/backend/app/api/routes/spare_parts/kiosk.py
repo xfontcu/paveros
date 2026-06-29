@@ -34,15 +34,16 @@ router = APIRouter()
 @handle_api_error
 @catch_api_errors
 def kiosk_spare_check(die_id: str, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
+    """Quick stock check for kiosk — die components with available stock and locations."""
+    # RLS: company_id filter (goes INSIDE the WHERE, before any ORDER BY)
     rls_sql, rls_params = rls_company_filter(current_user, "")
-    f"""Quick stock check for kiosk — die components with available stock and locations."""
     return db.execute_query(f"""
-        SELECT * FROM maintenance.v_kiosk_spare_check
+        SELECT *
+        FROM maintenance.v_kiosk_spare_check
         WHERE die_id = ?
-        AND {rls_sql}
+          AND {rls_sql}
         ORDER BY CASE stock_status WHEN 'sin_stock' THEN 0 WHEN 'bajo' THEN 1 ELSE 2 END,
-            position_code
+                 position_code
     """, [die_id] + rls_params)
 
 
@@ -65,7 +66,7 @@ def kiosk_register_change(data: KioskSpareMove, db: Database = Depends(get_db), 
                 @spare_id=?,@movement_type='salida_montaje',@to_location_id=NULL,
                 @to_status='chatarra',@wo_id=NULL,@of_id=NULL,
                 @die_id=?,@reason=?,@performed_by=?,@authorized_by=NULL""",
-            [data.spare_id, spare[0].get("die_id"), data.reason, current_user.get("id")])
+            [data.spare_id, spare[0].get("die_id"), data.reason, current_user.get("staff_id")])
         return result[0] if result else {"status": "changed", "spare_id": data.spare_id}
     except (TypeError, ValueError, KeyError, IndexError):
         logger.warning("Spare status change: invalid data structure for spare %s", data.spare_id)

@@ -22,11 +22,12 @@ Cálculos server-side (POST /approve):
 """
 import logging
 from decimal import Decimal, ROUND_HALF_UP
-from typing import List
+from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from app.api._triple_check_gate import enforce_triple_check
 from app.api.dependencies import (
     SecurityLevel,
     require_security_level,
@@ -94,6 +95,8 @@ async def create_rar_card(
     request: Request,
     payload: RunAtRateCardCreate,
     db: Database = Depends(get_db),
+    override_reason: Optional[str] = Query(None, max_length=500,
+        description="Motivo de la desviacion L5 si el triple-check C7 falla (IATF 8.7)"),
     current_user: dict = Depends(require_security_level(int(SecurityLevel.WRITE))),
 ):
     """Crea Run-at-Rate Card. Estado inicial RUNNING (run_started_at = NOW)."""
@@ -112,6 +115,15 @@ async def create_rar_card(
                 "code": "V684_RAR_CODE_DUPLICATE",
                 "message": f"rar_code '{payload.rar_code}' ya existe",
             },
+        )
+
+    # ── C7 GATE fail-closed (IATF 8.6.4) — la RaR arranca en RUNNING (mecanizado a
+    # cadencia). Triple-check del troquel antes de arrancar; override L5 documentado. ──
+    if payload.die_id is not None:
+        enforce_triple_check(
+            db, current_user, entity_type="die", entity_id=payload.die_id,
+            machine_id=str(payload.machine_id) if payload.machine_id else None,
+            override_reason=override_reason,
         )
 
     insert_sql = """

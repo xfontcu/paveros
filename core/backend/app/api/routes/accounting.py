@@ -115,8 +115,10 @@ async def get_plan_cuenta(
 ):
     """Obtiene detalles de una cuenta específica"""
     company_id = current_user.get("company_id")
+    # SCHEMA FIX: saldo_actual_debe/saldo_actual_haber do not exist in accounting.plan_cuentas
+    # actual columns: id, company_id, codigo_cuenta, descripcion, created_at, is_active, tipo_cuenta, grupo_cuenta
     query = """
-    SELECT id, codigo_cuenta, descripcion, tipo_cuenta, saldo_actual_debe, saldo_actual_haber
+    SELECT id, codigo_cuenta, descripcion, tipo_cuenta, grupo_cuenta, is_active, created_at
     FROM accounting.plan_cuentas
     WHERE company_id = ? AND codigo_cuenta = ?
     """
@@ -500,8 +502,10 @@ async def get_cuenta_bancaria(
 ):
     """Obtiene detalles de una cuenta + movimientos recientes"""
     company_id = current_user.get("company_id")
+    # SCHEMA FIX: saldo_conciliado does not exist in banking.cuenta_bancaria
+    # actual columns: id, company_id, numero_cuenta, saldo_actual, created_at, titular, estado
     query = """
-    SELECT id, numero_cuenta, titular, saldo_actual, saldo_conciliado, estado
+    SELECT id, numero_cuenta, titular, saldo_actual, estado, created_at
     FROM banking.cuenta_bancaria
     WHERE id = ? AND company_id = ?
     """
@@ -509,14 +513,17 @@ async def get_cuenta_bancaria(
     if not row:
         raise HTTPException(status_code=404, detail="Cuenta no encontrada")
 
-    # Últimos 10 movimientos
-    mov_query = """
-    SELECT TOP 10 id, fecha_movimiento, importe, concepto, tipo_movimiento
-    FROM banking.movimiento_bancario
-    WHERE cuenta_bancaria_id = ?
-    ORDER BY fecha_movimiento DESC
-    """
-    movimientos = db.execute_query(mov_query, (cuenta_id,))
+    # Últimos 10 movimientos — banking.movimiento_bancario may not exist yet; return empty if absent
+    try:
+        mov_query = """
+        SELECT TOP 10 id, fecha_movimiento, importe, concepto, tipo_movimiento
+        FROM banking.movimiento_bancario
+        WHERE cuenta_bancaria_id = ?
+        ORDER BY fecha_movimiento DESC
+        """
+        movimientos = db.execute_query(mov_query, (cuenta_id,))
+    except Exception:
+        movimientos = []
 
     return {"cuenta": row[0], "movimientos_recientes": movimientos or []}
 

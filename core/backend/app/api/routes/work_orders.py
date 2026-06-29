@@ -3,9 +3,11 @@ Fase 3: Flujo operativo completo con transiciones validadas.
 Incluye auto-carga de fases desde plantillas al crear OT con componentes."""
 import logging
 from decimal import Decimal
-from typing import Literal, Optional
+from typing import Literal, Optional, List
+import uuid as _uuid_module
 from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Depends, Request, Response
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, Field
 from app.database import Database, get_db
 from app.config import settings
@@ -15,7 +17,7 @@ from app.schemas.work_orders import (
 from app.services.wo_number_generator import generate_wo_number
 from app.api.dependencies import get_current_user, require_permission, rls_company_filter
 from app.api.routes.work_order_operations import auto_load_phases_logic
-from app.core.error_handler_unified import unified_error_handler
+from app.core.error_handler_unified import unified_error_handler, ResourceNotFoundError
 from app.services.retry_patterns import DatabaseRecoveryStrategy
 from app.exceptions import DatabaseFailureError
 from app.utils.optimistic_locking import set_etag_from_row, validate_if_match_for
@@ -28,7 +30,7 @@ db_retry_strategy = DatabaseRecoveryStrategy()
 
 @router.get("/iatf-check/{die_id}")
 @unified_error_handler
-def iatf_check(
+def iatf_check(request: Request, 
     die_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
@@ -50,7 +52,7 @@ def iatf_check(
         [str(die_id)]
     )
     if not die:
-        raise HTTPException(404, "Troquel no encontrado o inactivo")
+        return JSONResponse(status_code=404, content={"detail": f"Die not found (ID: {die_id})"})
     die_row = die[0]
 
     drawings = db.execute_query(
@@ -146,7 +148,7 @@ class WOCancelRequest(BaseModel):
 
 @router.get("/")
 @unified_error_handler
-def list_work_orders(
+def list_work_orders(request: Request, 
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     status: Optional[str] = None,
@@ -207,7 +209,7 @@ def list_work_orders(
 # ─── LOT SHEET BY INSTANCE (sin necesidad de wo_id) ─────────────────
 @router.get("/lot-sheet-by-instance/{instance_id}")
 @unified_error_handler
-def get_lot_sheet_by_instance(instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def get_lot_sheet_by_instance(request: Request, instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "wo.")
     f"""Busca la OT más reciente para la instancia y devuelve la hoja de lote completa."""
@@ -245,7 +247,7 @@ def get_lot_sheet_by_instance(instance_id: UUID, db: Database = Depends(get_db),
             AND {rls_sql}
         """, [iid] + rls_params)
         if not instance:
-            raise HTTPException(404, "Instancia no encontrada")
+            return JSONResponse(status_code=404, content={"detail": f"ComponentInstance not found (ID: {instance_id})"})
         return {
             "instance": instance[0],
             "work_order": None,
@@ -259,11 +261,11 @@ def get_lot_sheet_by_instance(instance_id: UUID, db: Database = Depends(get_db),
 
     # Delegate to the full lot-sheet endpoint logic
     wo_id_found = wo_rows[0]["id"]
-    return get_lot_sheet(UUID(str(wo_id_found)), instance_id, db, current_user)
+    return get_lot_sheet(request, UUID(str(wo_id_found)), instance_id, db, current_user)
 
 @router.get("/{wo_id}")
 @unified_error_handler
-def get_work_order(
+def get_work_order(request: Request, 
     wo_id: UUID,
     response: Response,
     db: Database = Depends(get_db),
@@ -271,7 +273,7 @@ def get_work_order(
 ):
     """Detalle de orden de trabajo. Incluye ETag para bloqueo optimista."""
     # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "wc.")
+    rls_sql, rls_params = rls_company_filter(current_user, "wo.")
     sql = f"""
         SELECT wo.*, d.die_number,
                CONCAT(s.first_name, ' ', s.last_name) AS assigned_to_name,
@@ -285,12 +287,12 @@ def get_work_order(
     """
     result = db.execute_query(sql, [str(wo_id)] + rls_params)
     if not result:
-        raise HTTPException(status_code=404, detail="Orden de trabajo no encontrada")
+        return JSONResponse(status_code=404, content={"detail": f"WorkOrder not found (ID: {wo_id})"})
     return set_etag_from_row(response, result[0], lock_column="row_version")
 
 @router.post("/", status_code=201)
 @unified_error_handler
-async def create_work_order(data: WorkOrderCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+async def create_work_order(request: Request, data: WorkOrderCreate, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Crear nueva orden de trabajo.
 
     Si se incluye el array 'components', auto-carga fases desde plantillas
@@ -441,7 +443,7 @@ async def update_work_order(
 
 @router.get("/{wo_id}/maintenance-sheet")
 @unified_error_handler
-def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def get_maintenance_sheet(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "wo.")
     f"""Hoja de mantenimiento: todos los componentes del troquel con instancias
@@ -456,10 +458,11 @@ def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_u
         AND {rls_sql}
     """, [str(wo_id)] + rls_params)
     if not wo:
-        raise HTTPException(status_code=404, detail="Orden de trabajo no encontrada")
+        return JSONResponse(status_code=404, content={"detail": f"WorkOrder not found (ID: {wo_id})"})
     wo = wo[0]
 
-    # 2. All die_components for this die
+    # 2. All die_components for this die (RLS via dc.company_id)
+    dc_rls_sql, dc_rls_params = rls_company_filter(current_user, "dc.")
     comps = db.execute_query(f"""
         SELECT dc.id AS component_def_id, dc.position_code, dc.component_category,
                dc.nominal_length_mm, dc.minimum_safe_length_mm AS min_safe_length_mm,
@@ -479,12 +482,13 @@ def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_u
             ON sl.component_def_id = dc.id
             AND sl.is_active = 1
         WHERE dc.die_id = ? AND dc.is_active = 1
-        AND {rls_sql}
+        AND {dc_rls_sql}
         ORDER BY dc.position_code
-    """, [str(wo["die_id"] + rls_params), str(wo["die_id"])])
+    """, [str(wo["die_id"]), str(wo["die_id"])] + dc_rls_params)
 
     # 3. Actions already recorded in this WO
-    actions = db.execute_query(f"""
+    # work_order_components has no company_id — filter by work_order_id is sufficient
+    actions = db.execute_query("""
         SELECT wc.id, wc.component_def_id, wc.component_instance_id,
                wc.action_type, wc.quantity, wc.old_instance_id,
                wc.old_instance_destination, wc.stock_processed, wc.notes,
@@ -493,9 +497,8 @@ def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_u
         FROM maintenance.work_order_components wc
         LEFT JOIN box00_adn.staff s ON s.id = wc.created_by
         WHERE wc.work_order_id = ?
-        AND {rls_sql}
         ORDER BY wc.created_at DESC
-    """, [str(wo_id)] + rls_params)
+    """, [str(wo_id)])
 
     # 4. Group actions by component_def_id
     actions_by_def = {}
@@ -523,7 +526,7 @@ def get_maintenance_sheet(wo_id: UUID, db: Database = Depends(get_db), current_u
 
 @router.get("/{wo_id}/available-replacements/{component_def_id}")
 @unified_error_handler
-def get_available_replacements(
+def get_available_replacements(request: Request, 
     wo_id: UUID, component_def_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
@@ -537,12 +540,12 @@ def get_available_replacements(
         [str(wo_id)]
     )
     if not wo:
-        raise HTTPException(status_code=404, detail="Orden de trabajo no encontrada")
+        return JSONResponse(status_code=404, content={"detail": "Orden de trabajo no encontrada"})
 
     return db.execute_query(f"""
         SELECT ci.id AS instance_id, ci.barcode_id, ci.status,
                ci.current_length_mm, ci.regrind_count, ci.total_strokes,
-               l.location_name
+               l.name AS location_name
         FROM engineering.component_instances ci
         LEFT JOIN master.locations l ON l.id = ci.location_id
         WHERE ci.component_def_id = ?
@@ -554,7 +557,7 @@ def get_available_replacements(
 
 @router.post("/{wo_id}/components", status_code=201)
 @unified_error_handler
-def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def add_component_action(request: Request, wo_id: UUID, data: WOComponentAction, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Registrar acción sobre componente en la OT con gestión transaccional:
     - replaced/installed: descuenta stock de la nueva instancia, actualiza estados
     - removed: marca instancia como removed, registra destino (sharpening/scrapped)
@@ -562,6 +565,16 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
     - inspected/adjusted: solo registra la acción
 
     Todo en una única transacción. Si falla, no se registra nada."""
+    # ═══ POKA-YOKE: VALIDACIÓN ENUM BULLETPROOF ═══
+    # Validar que old_instance_destination es REQUERIDO cuando action == "removed"
+    if data.action_type.value == "removed":
+        if not data.old_instance_destination:
+            raise HTTPException(status_code=400, detail="Acción 'removed' requiere destino (sharpening/scrapped/rework/quality_hold)")
+        # Validar que el destino es valor válido del enum
+        valid_destinations = {"sharpening", "scrapped", "rework", "quality_hold"}
+        if data.old_instance_destination.value not in valid_destinations:
+            raise HTTPException(status_code=400, detail=f"Destino inválido: {data.old_instance_destination.value}. Válidos: {valid_destinations}")
+
     wo = db.execute_query("""
         SELECT status, die_id, company_id
         FROM maintenance.work_orders WHERE id = ? AND is_active = 1
@@ -580,26 +593,27 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
     try:
         with db.transaction() as tx:
             # 1. Insert the work_order_component record
+            # Nota: created_by referencia dome_iam.users (no box00_adn.staff).
+            # El campo es nullable → se deja NULL para no violar FK cuando staff_id
+            # es un UUID de box00_adn.staff (no existe en dome_iam.users).
+            new_woc_id = str(_uuid_module.uuid4())
             tx.execute("""
-                DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
                 INSERT INTO maintenance.work_order_components
-                    (work_order_id, component_instance_id, component_def_id,
+                    (id, work_order_id, component_instance_id, component_def_id,
                      action_type, quantity, old_instance_id,
-                     old_instance_destination, stock_processed, notes, created_by)
-                OUTPUT INSERTED.id INTO @tmp
+                     old_instance_destination, stock_processed, notes)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        SELECT id FROM @tmp;
             """, [
+                new_woc_id,
                 wo_id_str,
                 str(data.component_instance_id) if data.component_instance_id else None,
                 str(data.component_def_id), action, data.quantity,
                 str(data.old_instance_id) if data.old_instance_id else None,
                 data.old_instance_destination.value if data.old_instance_destination else None,
                 1 if needs_stock else 0,
-                data.notes, staff_id,
+                data.notes,
             ])
-            woc_row = tx.fetchone()
-            woc_id = woc_row[0] if woc_row else None
+            woc_id = new_woc_id
 
             # 2. Handle REPLACED / INSTALLED: new instance goes to installed, stock deducted
             if needs_stock and data.component_instance_id:
@@ -615,14 +629,15 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
                 """, [str(wo["die_id"]), staff_id, staff_id, new_inst_str])
 
                 # Lifecycle log: installed
+                # created_by → dome_iam.users (nullable), performed_by → box00_adn.staff
                 tx.execute("""
                     INSERT INTO maintenance.component_lifecycle_log
                         (component_instance_id, event_type, die_id, work_order_id,
-                         performed_by, event_notes, created_by)
-                    VALUES (?, 'installed', ?, ?, ?, ?, ?)
+                         performed_by, event_notes)
+                    VALUES (?, 'installed', ?, ?, ?, ?)
                 """, [
                     new_inst_str, str(wo["die_id"]), wo_id_str,
-                    staff_id, f"Instalado via OT (accion: {action})", staff_id,
+                    staff_id, f"Instalado via OT (accion: {action})",
                 ])
 
                 # Deduct stock: find location of the instance
@@ -634,16 +649,17 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
                 if loc_row and loc_row[0]:
                     location_id = str(loc_row[0])
                     # Stock movement: issue
+                    # created_by → dome_iam.users (nullable), performed_by → box00_adn.staff
                     tx.execute("""
                         INSERT INTO maintenance.stock_movements
                             (company_id, component_def_id, component_instance_id,
                              movement_type, quantity, from_location_id,
-                             reference_document, performed_by, created_by)
-                        VALUES (?, ?, ?, 'issue', ?, ?, ?, ?, ?)
+                             reference_document, performed_by)
+                        VALUES (?, ?, ?, 'issue', ?, ?, ?, ?)
                     """, [
                         wo["company_id"], str(data.component_def_id), new_inst_str,
                         data.quantity, location_id,
-                        f"WO:{wo_id_str[:8]}", staff_id, staff_id,
+                        f"WO:{wo_id_str[:8]}", staff_id,
                     ])
 
                     # Update stock_levels
@@ -678,17 +694,17 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
                 """, [new_status, staff_id, old_inst_str])
 
                 # Lifecycle log: removed (con destination para trazabilidad completa)
+                # created_by → dome_iam.users (nullable), performed_by → box00_adn.staff
                 tx.execute("""
                     INSERT INTO maintenance.component_lifecycle_log
                         (component_instance_id, event_type, die_id, work_order_id,
-                         destination, performed_by, event_notes, created_by)
-                    VALUES (?, 'removed', ?, ?, ?, ?, ?, ?)
+                         destination, performed_by, event_notes)
+                    VALUES (?, 'removed', ?, ?, ?, ?, ?)
                 """, [
                     old_inst_str, str(wo["die_id"]), wo_id_str,
                     dest.value if dest else None,
                     staff_id,
                     f"Retirado → {dest.value if dest else 'mantenimiento'}",
-                    staff_id,
                 ])
 
             # 4. Handle GROUND: increment regrind_count
@@ -700,26 +716,28 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
                     WHERE id = ? AND is_active = 1
                 """, [staff_id, str(data.component_instance_id)])
 
+                # created_by → dome_iam.users (nullable)
                 tx.execute("""
                     INSERT INTO maintenance.component_lifecycle_log
                         (component_instance_id, event_type, die_id, work_order_id,
-                         performed_by, event_notes, created_by)
-                    VALUES (?, 'ground', ?, ?, ?, 'Afilado registrado en OT', ?)
+                         performed_by, event_notes)
+                    VALUES (?, 'ground', ?, ?, ?, 'Afilado registrado en OT')
                 """, [
                     str(data.component_instance_id), str(wo["die_id"]),
-                    wo_id_str, staff_id, staff_id,
+                    wo_id_str, staff_id,
                 ])
 
             # 5. Handle RECONDITIONED
             if action == "reconditioned" and data.component_instance_id:
+                # created_by → dome_iam.users (nullable)
                 tx.execute("""
                     INSERT INTO maintenance.component_lifecycle_log
                         (component_instance_id, event_type, die_id, work_order_id,
-                         performed_by, event_notes, created_by)
-                    VALUES (?, 'reconditioned', ?, ?, ?, 'Reacondicionado en OT', ?)
+                         performed_by, event_notes)
+                    VALUES (?, 'reconditioned', ?, ?, ?, 'Reacondicionado en OT')
                 """, [
                     str(data.component_instance_id), str(wo["die_id"]),
-                    wo_id_str, staff_id, staff_id,
+                    wo_id_str, staff_id,
                 ])
 
         # Transaction committed successfully
@@ -736,7 +754,6 @@ def add_component_action(wo_id: UUID, data: WOComponentAction, db: Database = De
 
 # ── Endpoints de flujo de estado ────────────────────────────────────────────
 
-@unified_error_handler
 def _get_wo_or_404(db: Database, wo_id: UUID) -> dict:
     """Helper: obtiene OT activa o lanza 404."""
     result = db.execute_query(
@@ -747,7 +764,6 @@ def _get_wo_or_404(db: Database, wo_id: UUID) -> dict:
         raise HTTPException(status_code=404, detail="Orden de trabajo no encontrada")
     return result[0]
 
-@unified_error_handler
 def _validate_transition(current_status: str, target_status: str, context: str = ""):
     """FIX 2.15: Exhaustive state machine validation with context.
 
@@ -767,7 +783,7 @@ def _validate_transition(current_status: str, target_status: str, context: str =
 
 @router.post("/{wo_id}/assign")
 @unified_error_handler
-async def assign_work_order(wo_id: UUID, data: WOAssignRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+async def assign_work_order(request: Request, wo_id: UUID, data: WOAssignRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Asignar OT a un técnico (draft/pending → assigned)."""
     wo = _get_wo_or_404(db, wo_id)
     _validate_transition(wo["status"], "assigned")
@@ -806,7 +822,7 @@ async def assign_work_order(wo_id: UUID, data: WOAssignRequest, db: Database = D
 
 @router.post("/{wo_id}/start")
 @unified_error_handler
-def start_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def start_work_order(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Iniciar OT (assigned → in_progress). Registra started_at."""
     wo = _get_wo_or_404(db, wo_id)
     _validate_transition(wo["status"], "in_progress")
@@ -822,7 +838,7 @@ def start_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: 
 
 @router.post("/{wo_id}/hold")
 @unified_error_handler
-def hold_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def hold_work_order(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Pausar OT (in_progress → on_hold)."""
     wo = _get_wo_or_404(db, wo_id)
     _validate_transition(wo["status"], "on_hold")
@@ -837,7 +853,7 @@ def hold_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: d
 
 @router.post("/{wo_id}/resume")
 @unified_error_handler
-def resume_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
+def resume_work_order(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.write"))):
     """Reanudar OT (on_hold → in_progress)."""
     wo = _get_wo_or_404(db, wo_id)
     _validate_transition(wo["status"], "in_progress")
@@ -852,7 +868,7 @@ def resume_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user:
 
 @router.post("/{wo_id}/cancel")
 @unified_error_handler
-def cancel_work_order(wo_id: UUID, data: WOCancelRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
+def cancel_work_order(request: Request, wo_id: UUID, data: WOCancelRequest, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
     """Cancelar OT con motivo obligatorio. Requiere permiso maintenance.approve."""
     wo = _get_wo_or_404(db, wo_id)
     _validate_transition(wo["status"], "cancelled")
@@ -869,7 +885,7 @@ def cancel_work_order(wo_id: UUID, data: WOCancelRequest, db: Database = Depends
 
 @router.post("/{wo_id}/complete")
 @unified_error_handler
-async def complete_work_order(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
+async def complete_work_order(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(require_permission("maintenance.approve"))):
     """Completar OT: calcula costes, actualiza troquel (golpes, mantenimiento),
     consume reservaciones de stock, y genera movimientos de stock automáticos.
 
@@ -1049,7 +1065,7 @@ async def complete_work_order(wo_id: UUID, db: Database = Depends(get_db), curre
 
 @router.get("/{wo_id}/components")
 @unified_error_handler
-def list_wo_components(wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def list_wo_components(request: Request, wo_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Listar componentes/acciones registradas en la OT."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "wc.")
@@ -1073,7 +1089,7 @@ def list_wo_components(wo_id: UUID, db: Database = Depends(get_db), current_user
 # ─── LOT SHEET ─────────────────────────────────────────────────────
 @router.get("/{wo_id}/lot-sheet/{instance_id}")
 @unified_error_handler
-def get_lot_sheet(wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
+def get_lot_sheet(request: Request, wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Hoja de Lote completa: info instancia + fases/tiempos + dimensional + subcontratación + imágenes + lifecycle."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "ci.")
@@ -1100,7 +1116,7 @@ def get_lot_sheet(wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db)
         AND {rls_sql}
     """, [iid] + rls_params)
     if not instance:
-        raise HTTPException(404, "Instancia no encontrada")
+        return JSONResponse(status_code=404, content={"detail": "Instancia no encontrada"})
 
     # 2. Work order info
     wo_info = db.execute_query(f"""
@@ -1123,7 +1139,7 @@ def get_lot_sheet(wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db)
                ocp.is_subcontracted, ocp.labor_cost_eur,
                ocp.machine_cost_eur, ocp.consumables_cost_eur, ocp.total_cost_eur,
                CONCAT(op.first_name, ' ', op.last_name) AS operator_name,
-               sup.supplier_name AS supplier_name,
+               sup.name AS supplier_name,
                ocp.subcontract_cost, ocp.subcontract_po_number,
                ocp.supplier_delivery_date, ocp.supplier_actual_delivery
         FROM maintenance.of_component_phases ocp
@@ -1158,22 +1174,24 @@ def get_lot_sheet(wo_id: UUID, instance_id: UUID, db: Database = Depends(get_db)
             ORDER BY ptl.started_at
         """, phase_ids + rls_params)
 
-    # 5. Subcontract orders
+    # 5. Subcontract orders (table may not exist in all environments)
     subcontracts = []
     if phase_ids:
-        placeholders = ",".join(["?" for _ in phase_ids])
-        # FIX 3.24: Add rls_params to ensure RLS consistency
-        subcontracts = db.execute_query(f"""
-            SELECT so.of_component_phase_id, so.po_number, so.status,
-                   so.sent_at, so.expected_at, so.received_at,
-                   so.actual_cost_eur,
-                   sup.supplier_name
-            FROM maintenance.subcontract_orders so
-            LEFT JOIN master.suppliers sup ON sup.id = so.supplier_id
-            WHERE so.of_component_phase_id IN ({placeholders})
-            AND {rls_sql}
-            ORDER BY so.sent_at
-        """, phase_ids + rls_params)
+        try:
+            placeholders = ",".join(["?" for _ in phase_ids])
+            subcontracts = db.execute_query(f"""
+                SELECT so.of_component_phase_id, so.po_number, so.status,
+                       so.sent_at, so.expected_at, so.received_at,
+                       so.actual_cost_eur,
+                       sup.name AS supplier_name
+                FROM maintenance.subcontract_orders so
+                LEFT JOIN master.suppliers sup ON sup.id = so.supplier_id
+                WHERE so.of_component_phase_id IN ({placeholders})
+                AND {rls_sql}
+                ORDER BY so.sent_at
+            """, phase_ids + rls_params)
+        except Exception:
+            subcontracts = []
 
     # 6. Dimensional inspections
     inspections = db.execute_query(f"""
@@ -1311,7 +1329,7 @@ class WorkOrderCostSummaryUpdate(BaseModel):
 
 @router.get("/{wo_id}/spare-parts")
 @unified_error_handler
-def list_wo_spare_parts(
+def list_wo_spare_parts(request: Request, 
     wo_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.read")),
@@ -1333,7 +1351,7 @@ def list_wo_spare_parts(
 
 @router.post("/{wo_id}/spare-parts", status_code=201)
 @unified_error_handler
-def create_wo_spare_part(
+def create_wo_spare_part(request: Request, 
     wo_id: UUID,
     data: WorkOrderSparePartCreate,
     db: Database = Depends(get_db),
@@ -1388,7 +1406,7 @@ def create_wo_spare_part(
 
 @router.get("/spare-parts/{id}")
 @unified_error_handler
-def get_wo_spare_part(
+def get_wo_spare_part(request: Request, 
     id: UUID,
     response: Response,
     db: Database = Depends(get_db),
@@ -1407,7 +1425,7 @@ def get_wo_spare_part(
     """
     rows = db.execute_query(sql, [str(id)])
     if not rows:
-        raise HTTPException(status_code=404, detail="Imputación de recambio no encontrada")
+        return JSONResponse(status_code=404, content={"detail": "Imputación de recambio no encontrada"})
     return set_etag_from_row(response, rows[0], lock_column="row_version")
 
 
@@ -1487,7 +1505,7 @@ def delete_wo_spare_part(
 
 @router.get("/{wo_id}/cost-summary")
 @unified_error_handler
-def get_wo_cost_summary(
+def get_wo_cost_summary(request: Request, 
     wo_id: UUID,
     response: Response,
     db: Database = Depends(get_db),
@@ -1505,13 +1523,13 @@ def get_wo_cost_summary(
     """
     rows = db.execute_query(sql, [str(wo_id)])
     if not rows:
-        raise HTTPException(status_code=404, detail="Resumen de costes no encontrado para esta OT")
+        return JSONResponse(status_code=404, content={"detail": "Resumen de costes no encontrado para esta OT"})
     return set_etag_from_row(response, rows[0], lock_column="row_version")
 
 
 @router.post("/{wo_id}/cost-summary", status_code=201)
 @unified_error_handler
-def create_wo_cost_summary(
+def create_wo_cost_summary(request: Request, 
     wo_id: UUID,
     db: Database = Depends(get_db),
     current_user: dict = Depends(require_permission("maintenance.write")),
@@ -1609,3 +1627,43 @@ def update_wo_cost_summary(
          current_user.get("staff_id"), f"Cost summary updated for WO {wo_id}"],
     )
     return {"message": "Resumen de costes actualizado"}
+
+
+@router.get("/{wo_id}/stock-movements", tags=["Work Orders", "Stock"], response_model=List[dict])
+async def get_wo_stock_movements(
+    wo_id: UUID,
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(require_permission("maintenance.read")),
+) -> List[dict]:
+    """Audit trail: all stock movements associated with this work order."""
+    movements = db.execute_query(
+        """
+        SELECT sm.id, sm.component_def_id, sm.movement_type, sm.quantity,
+               sm.created_at, sm.performed_by,
+               dc.name as component_name,
+               woc.old_instance_destination
+        FROM maintenance.stock_movements sm
+        LEFT JOIN engineering.die_components dc ON sm.component_def_id = dc.id
+        LEFT JOIN maintenance.work_order_components woc
+            ON sm.reference_document LIKE CONCAT('WO:%', CAST(woc.id AS VARCHAR(36)))
+        WHERE sm.reference_document LIKE CONCAT('WO:%', CAST(? AS VARCHAR(36)))
+        ORDER BY sm.created_at DESC
+        """,
+        [str(wo_id)],
+    )
+
+    result = []
+    for row in movements:
+        result.append({
+            "id": str(row[0]) if row[0] else None,
+            "component_id": str(row[1]) if row[1] else None,
+            "component_name": row[6] or "Unknown",
+            "movement_type": row[2],
+            "quantity": row[3],
+            "destination": row[8],
+            "created_at": row[4].isoformat() if row[4] else None,
+            "performed_by": str(row[5]) if row[5] else None,
+        })
+
+    return result

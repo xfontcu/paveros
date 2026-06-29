@@ -9,6 +9,7 @@ from datetime import datetime
 
 from app.config import get_db_session
 from app.api.auth import get_current_user
+from app.api.dependencies import require_security_level  # authz server-side (2026-06-24)
 
 logger = logging.getLogger(__name__)
 from app.schemas.gap8_schemas import (
@@ -42,7 +43,8 @@ router = APIRouter(prefix="/gap8", tags=["gap8-rbac"])
     "/users",
     response_model=UserListResponse,
     summary="List users",
-    description="Retrieve paginated list of users in company"
+    description="Retrieve paginated list of users in company",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_users(
     limit: int = Query(100, ge=1, le=500),
@@ -66,7 +68,7 @@ async def get_users(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_users(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             limit=limit,
             offset=offset,
             active_only=active_only
@@ -80,7 +82,8 @@ async def get_users(
     "/users/{user_id}",
     response_model=UserDetailResponse,
     summary="Get user details",
-    description="Retrieve user with roles and permissions"
+    description="Retrieve user with roles and permissions",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_user_detail(
     user_id: str,
@@ -102,7 +105,7 @@ async def get_user_detail(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_user_detail(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=user_id
         )
     except Exception as e:
@@ -118,7 +121,8 @@ async def get_user_detail(
     "/roles",
     response_model=RoleListResponse,
     summary="List roles",
-    description="Retrieve all roles in company with permission counts"
+    description="Retrieve all roles in company with permission counts",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_roles(
     limit: int = Query(100, ge=1, le=500),
@@ -140,7 +144,7 @@ async def get_roles(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_roles(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             limit=limit
         )
     except Exception as e:
@@ -156,7 +160,8 @@ async def get_roles(
     "/permissions",
     response_model=PermissionListResponse,
     summary="List permissions",
-    description="Retrieve all permissions available in company"
+    description="Retrieve all permissions available in company",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_permissions(
     limit: int = Query(100, ge=1, le=500),
@@ -178,7 +183,7 @@ async def get_permissions(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_permissions(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             limit=limit
         )
     except Exception as e:
@@ -199,6 +204,7 @@ async def get_permissions(
 async def assign_user_role(
     user_id: str,
     request: AssignUserRoleRequest,
+    _authz: dict = Depends(require_security_level(5)),  # solo L5+ asigna roles (#3 privilege escalation)
     current_user = Depends(get_current_user),
     db_session = Depends(get_db_session)
 ):
@@ -217,10 +223,10 @@ async def assign_user_role(
     try:
         service = Gap8RbacService(db_session)
         return await service.assign_user_role(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=request.user_id,
             role_id=request.role_id,
-            assigned_by=current_user.user_id,
+            assigned_by=current_user["staff_id"],
             reason=request.reason
         )
     except Exception as e:
@@ -237,6 +243,7 @@ async def revoke_user_role(
     user_id: str,
     role_id: str,
     revocation_reason: str = Query(None),
+    _authz: dict = Depends(require_security_level(5)),  # solo L5+ revoca roles (#3 privilege escalation)
     current_user = Depends(get_current_user),
     db_session = Depends(get_db_session)
 ):
@@ -255,10 +262,10 @@ async def revoke_user_role(
     try:
         service = Gap8RbacService(db_session)
         await service.revoke_user_role(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=user_id,
             role_id=role_id,
-            revoked_by=current_user.user_id,
+            revoked_by=current_user["staff_id"],
             revocation_reason=revocation_reason
         )
         return {"success": True, "message": "Role revoked"}
@@ -271,7 +278,8 @@ async def revoke_user_role(
     "/users/{user_id}/roles",
     response_model=UserRoleListResponse,
     summary="Get user roles",
-    description="Retrieve all roles assigned to a user"
+    description="Retrieve all roles assigned to a user",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_user_roles(
     user_id: str,
@@ -294,7 +302,7 @@ async def get_user_roles(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_user_roles(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=user_id,
             include_inactive=include_inactive
         )
@@ -333,7 +341,7 @@ async def check_permission(
     try:
         service = Gap8RbacService(db_session)
         return await service.check_user_permission(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=request.user_id,
             permission_code=request.permission_code
         )
@@ -346,7 +354,8 @@ async def check_permission(
     "/users/{user_id}/effective-permissions",
     response_model=UserEffectivePermissionsResponse,
     summary="Get user effective permissions",
-    description="Retrieve all permissions user has via assigned roles"
+    description="Retrieve all permissions user has via assigned roles",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_user_effective_permissions(
     user_id: str,
@@ -368,7 +377,7 @@ async def get_user_effective_permissions(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_user_effective_permissions(
-            company_id=current_user.company_id,
+            company_id=current_user["company_id"],
             user_id=user_id
         )
     except Exception as e:
@@ -384,7 +393,8 @@ async def get_user_effective_permissions(
     "/statistics",
     response_model=RbacStatisticsResponse,
     summary="Get RBAC statistics",
-    description="Retrieve system-wide RBAC health metrics"
+    description="Retrieve system-wide RBAC health metrics",
+    dependencies=[Depends(require_security_level(3))]  # GET requiere L3+ (supervision)
 )
 async def get_rbac_statistics(
     current_user = Depends(get_current_user),
@@ -407,7 +417,7 @@ async def get_rbac_statistics(
     try:
         service = Gap8RbacService(db_session)
         return await service.get_rbac_statistics(
-            company_id=current_user.company_id
+            company_id=current_user["company_id"]
         )
     except Exception as e:
         logger.exception("gap8_rbac: unhandled error")

@@ -71,7 +71,7 @@ const AuditDashboard: React.FC = () => {
   const { data: statsData, isLoading: _statsLoading } = useQuery({
     queryKey: ["compliance-stats"],
     queryFn: async () => {
-      const response = await api.get("/api/gap7/compliance-stats");
+      const response = await api.get("/gap7/compliance-stats");
       return response.data as ComplianceStats;
     },
     refetchInterval: 60000,
@@ -80,7 +80,7 @@ const AuditDashboard: React.FC = () => {
   const { data: auditData, isLoading: auditLoading, refetch: refetchAudit } = useQuery({
     queryKey: ["audit-trail", dateRange],
     queryFn: async () => {
-      const response = await api.post("/api/gap7/audit-trail", {
+      const response = await api.post("/gap7/audit-trail", {
         affected_table: null,
         affected_record_id: null,
         start_date: dateRange ? dateRange[0].toDate() : null,
@@ -95,7 +95,7 @@ const AuditDashboard: React.FC = () => {
   const { data: reportsData, isLoading: reportsLoading } = useQuery({
     queryKey: ["compliance-reports"],
     queryFn: async () => {
-      const response = await api.get("/api/gap7/compliance-reports?limit=50");
+      const response = await api.get("/gap7/compliance-reports?limit=50");
       return response.data;
     },
     refetchInterval: 120000,
@@ -104,7 +104,7 @@ const AuditDashboard: React.FC = () => {
   const hashChainMutation = useMutation({
     mutationFn: async () => {
       const range = dateRange || [dayjs().subtract(30, "days"), dayjs()];
-      const response = await api.post("/api/gap7/verify-hash-chain", {
+      const response = await api.post("/gap7/verify-hash-chain", {
         start_date: range[0].toDate(),
         end_date: range[1].toDate(),
       });
@@ -128,7 +128,7 @@ const AuditDashboard: React.FC = () => {
   const generateReportMutation = useMutation({
     mutationFn: async (reportType: string) => {
       const range = dateRange || [dayjs().subtract(30, "days"), dayjs()];
-      const response = await api.post("/api/gap7/compliance-report", {
+      const response = await api.post("/gap7/compliance-report", {
         report_type: reportType,
         date_from: range[0].toDate(),
         date_to: range[1].toDate(),
@@ -146,7 +146,7 @@ const AuditDashboard: React.FC = () => {
 
   const gdprMutation = useMutation({
     mutationFn: async (params: { subject_user_id: string; request_type: string; justification?: string }) => {
-      const response = await api.post("/api/gap7/gdpr-request", {
+      const response = await api.post("/gap7/gdpr-request", {
         subject_user_id: params.subject_user_id,
         request_type: params.request_type,
         justification: params.justification,
@@ -243,7 +243,7 @@ const AuditDashboard: React.FC = () => {
           <Tabs.TabPane tab="Audit Trail" key="1">
             <Card size="small" style={{ marginBottom: "16px" }}>
               <Space>
-                <RangePicker value={dateRange} onChange={(dates) => setDateRange(dates as [Dayjs, Dayjs] | null)} style={{ width: 300 }} />
+                <RangePicker value={dateRange} onChange={(dates: any) => setDateRange(dates as [Dayjs, Dayjs] | null)} style={{ width: 300 }} />
                 <Button type="primary" icon={<SearchOutlined />} loading={auditLoading} onClick={() => refetchAudit()}>Search</Button>
               </Space>
             </Card>
@@ -254,7 +254,7 @@ const AuditDashboard: React.FC = () => {
 
           <Tabs.TabPane tab="Compliance Reports" key="2">
             <Space style={{ marginBottom: "16px" }}>
-              <Select placeholder="Select report type" style={{ width: 180 }} options={[{ label: "Daily", value: "DAILY" }, { label: "Weekly", value: "WEEKLY" }, { label: "Monthly", value: "MONTHLY" }, { label: "Compliance", value: "COMPLIANCE" }]} onChange={(type) => generateReportMutation.mutate(type)} />
+              <Select placeholder="Select report type" style={{ width: 180 }} options={[{ label: "Daily", value: "DAILY" }, { label: "Weekly", value: "WEEKLY" }, { label: "Monthly", value: "MONTHLY" }, { label: "Compliance", value: "COMPLIANCE" }]} onChange={(type: any) => generateReportMutation.mutate(type)} />
               <Button type="primary" loading={generateReportMutation.isPending} disabled={!dateRange}>Generate Report</Button>
             </Space>
             <Spin spinning={reportsLoading}>
@@ -265,7 +265,7 @@ const AuditDashboard: React.FC = () => {
           <Tabs.TabPane tab="Hash Chain Verification" key="3">
             <Alert message="SHA256 Hash Chain Integrity Verification" description="Verify audit records for tampering" type="info" style={{ marginBottom: "16px" }} showIcon />
             <Space style={{ marginBottom: "16px" }}>
-              <RangePicker value={dateRange} onChange={(dates) => setDateRange(dates as [Dayjs, Dayjs] | null)} style={{ width: 300 }} />
+              <RangePicker value={dateRange} onChange={(dates: any) => setDateRange(dates as [Dayjs, Dayjs] | null)} style={{ width: 300 }} />
               <Button type="primary" danger loading={hashChainMutation.isPending} onClick={() => hashChainMutation.mutate()}>Verify Hash Chain</Button>
             </Space>
             {statsData && statsData.hash_chain_violations > 0 && <Alert message="⚠️ Hash Chain Violations Detected" description={`${statsData.hash_chain_violations} record(s) show tampering`} type="error" showIcon style={{ marginBottom: "16px" }} />}

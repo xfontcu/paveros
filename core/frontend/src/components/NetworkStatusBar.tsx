@@ -20,7 +20,7 @@
  * }
  */
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Alert, Button, Space, Spin } from "antd";
 import { ReloadOutlined, WifiOutlined } from "@ant-design/icons";
 import { useReconnection } from "../hooks/useReconnection";
@@ -49,7 +49,7 @@ export function NetworkStatusBar({
     });
 
     const [nextRetryIn, setNextRetryIn] = useState<number>(0);
-    const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout>();
+    const [countdownInterval, setCountdownInterval] = useState<ReturnType<typeof setTimeout>>();
 
     // Si ya conectado, ejecutar callback y no mostrar nada
     useEffect(() => {

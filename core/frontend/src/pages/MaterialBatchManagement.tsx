@@ -34,7 +34,7 @@ const MaterialBatchManagement: React.FC = () => {
   const { data: suppliers = [], isLoading: suppliersLoading } = useQuery({
     queryKey: ['suppliers'],
     queryFn: async () => {
-      const response = await api.get('/api/master/suppliers');
+      const response = await api.get('/master/suppliers');
       return response.data;
     },
   });
@@ -43,7 +43,7 @@ const MaterialBatchManagement: React.FC = () => {
   const { data: batches = [], isLoading: batchesLoading, refetch: refetchBatches } = useQuery({
     queryKey: ['material_batches'],
     queryFn: async () => {
-      const response = await api.get('/api/gap9/batches');
+      const response = await api.get('/gap9/batches');
       return response.data;
     },
   });
@@ -53,7 +53,7 @@ const MaterialBatchManagement: React.FC = () => {
     queryKey: ['batch_detail', selectedBatchId],
     queryFn: async () => {
       if (!selectedBatchId) return null;
-      const response = await api.get(`/api/gap9/batches/${selectedBatchId}/status`);
+      const response = await api.get(`/gap9/batches/${selectedBatchId}/status`);
       return response.data;
     },
     enabled: !!selectedBatchId,
@@ -62,7 +62,7 @@ const MaterialBatchManagement: React.FC = () => {
   // Create batch mutation
   const createBatchMutation = useMutation({
     mutationFn: async (values: any) => {
-      const response = await api.post('/api/gap9/batches', {
+      const response = await api.post('/gap9/batches', {
         supplier_id: values.supplier_id,
         material_type: values.material_type,
         batch_date: values.batch_date?.format('YYYY-MM-DD'),
@@ -84,7 +84,7 @@ const MaterialBatchManagement: React.FC = () => {
   // Upload certificate mutation
   const uploadCertificateMutation = useMutation({
     mutationFn: async (formData: FormData) => {
-      const response = await api.post('/api/gap9/certificates', formData, {
+      const response = await api.post('/gap9/certificates', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       return response.data;
@@ -103,7 +103,7 @@ const MaterialBatchManagement: React.FC = () => {
   // Allocate material mutation
   const allocateMaterialMutation = useMutation({
     mutationFn: async (values: any) => {
-      const response = await api.post('/api/gap9/allocations', {
+      const response = await api.post('/gap9/allocations', {
         batch_id: values.batch_id,
         article_code: values.article_code,
         allocated_quantity_kg: values.allocated_quantity_kg,
@@ -354,7 +354,7 @@ const MaterialBatchManagement: React.FC = () => {
                     <Upload
                       accept=".pdf"
                       fileList={fileList}
-                      onChange={(e) => setFileList(e.fileList)}
+                      onChange={(e: any) => setFileList(e.fileList)}
                       beforeUpload={() => false}
                     >
                       <Button icon={<UploadOutlined />}>Click to Upload PDF</Button>

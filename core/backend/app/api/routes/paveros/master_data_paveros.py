@@ -65,8 +65,16 @@ def list_code_translations(
         params.extend([f"%{search}%", f"%{search}%"])
 
     where = " AND ".join(conds)
+    # Esquema real STAGING (master.code_translations): translation_id, smart_code,
+    # mdct_code, instance_id, created_at. No existen columnas `id`, `component_def_id`
+    # ni `notes` -> alias a los campos del modelo + defaults seguros.
     return db.execute_query(
-        f"""SELECT id, smart_code, mdct_code, component_def_id, notes, created_at
+        f"""SELECT translation_id            AS id,
+                   smart_code,
+                   mdct_code,
+                   instance_id               AS component_def_id,
+                   CAST(NULL AS NVARCHAR(MAX)) AS notes,
+                   created_at
             FROM master.code_translations
             WHERE {where}
             ORDER BY smart_code ASC""",
@@ -99,21 +107,28 @@ def list_notification_routes(
     conds = ["is_active = 1"]
     params: list = []
 
+    # Esquema real STAGING (master.notification_routes): route_id, master_table_name,
+    # responsible_role_code, notification_channels, sla_minutes, escalation_role_code,
+    # is_active, created_at, updated_at. No existen `event_type`/`responsible_role`/
+    # `escalation_minutes`/`channel`/`company_id`. El filtro `event_type` se mapea a
+    # `master_table_name`; `company_id` no tiene columna fuente (default NULL en SELECT).
     if event_type:
-        conds.append("event_type = ?")
+        conds.append("master_table_name = ?")
         params.append(event_type)
-
-    if company_id:
-        conds.append("(company_id = ? OR company_id IS NULL)")
-        params.append(company_id)
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT id, event_type, responsible_role, escalation_minutes,
-                   channel, company_id, is_active, created_at
+        f"""SELECT route_id                  AS id,
+                   master_table_name         AS event_type,
+                   responsible_role_code     AS responsible_role,
+                   sla_minutes               AS escalation_minutes,
+                   notification_channels     AS channel,
+                   CAST(NULL AS INT)         AS company_id,
+                   is_active,
+                   created_at
             FROM master.notification_routes
             WHERE {where}
-            ORDER BY event_type ASC, escalation_minutes ASC""",
+            ORDER BY master_table_name ASC, sla_minutes ASC""",
         params,
     )
 
@@ -145,23 +160,38 @@ def list_master_data_requests(
     conds: list = ["1=1"]
     params: list = []
 
+    # Esquema real STAGING (master.master_data_requests): request_id, master_table_name,
+    # requested_value, requested_context, requested_by, requested_at, status, assigned_to,
+    # resolved_at, resolved_by, resolution_master_record_id, blocked_operation_id,
+    # blocked_operation_resumed_at. No existen `id`/`table_name`/`context_description`/
+    # `triggered_by_operation`/`responsible_notified`/`resolution_notes`/`created_at`.
+    # El filtro `table_name` se mapea a `master_table_name`; el de `status` compara en
+    # minusculas (el enum del modelo es lowercase).
     if status:
-        conds.append("status = ?")
-        params.append(status)
+        conds.append("LOWER(status) = ?")
+        params.append(status.lower())
 
     if table_name:
-        conds.append("table_name = ?")
+        conds.append("master_table_name = ?")
         params.append(table_name)
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT id, table_name, requested_value, context_description,
-                   triggered_by_operation, status, requested_by,
-                   responsible_notified, resolved_by, resolved_at,
-                   resolution_notes, created_at
+        f"""SELECT request_id                  AS id,
+                   master_table_name           AS table_name,
+                   requested_value,
+                   requested_context           AS context_description,
+                   CAST(NULL AS NVARCHAR(MAX)) AS triggered_by_operation,
+                   LOWER(status)               AS status,
+                   requested_by,
+                   CAST(0 AS BIT)              AS responsible_notified,
+                   resolved_by,
+                   resolved_at,
+                   CAST(NULL AS NVARCHAR(MAX)) AS resolution_notes,
+                   requested_at                AS created_at
             FROM master.master_data_requests
             WHERE {where}
-            ORDER BY created_at DESC""",
+            ORDER BY requested_at DESC""",
         params,
     )
 
@@ -200,7 +230,7 @@ def resolve_master_data_request_alias(
             data.resolution,
             data.resolution_notes,
             str(data.created_master_id) if data.created_master_id else None,
-            current_user.get("id"),
+            current_user.get("staff_id"),
         ],
     )
 

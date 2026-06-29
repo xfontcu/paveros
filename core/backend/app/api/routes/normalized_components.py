@@ -77,7 +77,7 @@ async def create_component(
     """Crear componente normalizado (Auditoría: RLS, L2+)"""
     try:
         company_id = current_user.get("company_id")
-        user_id = current_user.get("user_id")
+        user_id = current_user.get("staff_id")
 
         # Validar entrada
         if not paver_code or len(paver_code) > 50:
@@ -158,7 +158,7 @@ async def upload_attachment(
     """Subir adjunto (Auditoría: RLS, L1+, file size limit)"""
     try:
         company_id = current_user.get("company_id")
-        user_id = current_user.get("user_id")
+        user_id = current_user.get("staff_id")
 
         # RLS: Verificar component_id ∈ empresa del usuario ✅ FIX CRÍTICO
         component = db.execute_query(

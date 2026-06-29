@@ -108,6 +108,8 @@ class ThreeButtonStart(BaseModel):
     die_id: Optional[UUID] = None
     manufacturing_order_id: Optional[UUID] = None
     session_type: str = Field(default="production", max_length=30)
+    override_reason: Optional[str] = Field(default=None, max_length=500,
+        description="Motivo de la desviacion L5 si el triple-check C7 falla (IATF 8.7)")
 
     model_config = ConfigDict(from_attributes=True)
 

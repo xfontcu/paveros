@@ -158,7 +158,7 @@ function SubcontractPanel({ spareId, onClose }: { spareId: string; onClose: () =
     setError('')
     spareParts.recallSubcontractHistory(spareId)
       .then((res: SubcontractHistory) => { if (active) setData(res) })
-      .catch((err) => { if (active) setError(getErrorMessage(err)) })
+      .catch((err: unknown) => { if (active) setError(getErrorMessage(err)) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [spareId])
@@ -254,7 +254,7 @@ export default function SpareRecallTraceability() {
     setLotsError('')
     spareParts.recallMaterialLots()
       .then((res: { material_lots?: MaterialLot[] }) => setLots(res?.material_lots ?? []))
-      .catch((err) => setLotsError(getErrorMessage(err)))
+      .catch((err: unknown) => setLotsError(getErrorMessage(err)))
       .finally(() => setLoadingLots(false))
   }, [])
 
@@ -269,7 +269,7 @@ export default function SpareRecallTraceability() {
     setUniverseError('')
     spareParts.recallUniverse(lot.id)
       .then((res: RecallUniverse) => setUniverse(res))
-      .catch((err) => setUniverseError(getErrorMessage(err)))
+      .catch((err: unknown) => setUniverseError(getErrorMessage(err)))
       .finally(() => setLoadingUniverse(false))
   }, [])
 

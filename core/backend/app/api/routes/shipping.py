@@ -117,9 +117,8 @@ async def list_shipments(
 ):
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(user, "")
-    f"""List shipments with filters."""
-    q = "SELECT * FROM logistics.v_shipping_dashboard WHERE 1=1"
-    params: list = []
+    q = f"SELECT * FROM logistics.v_shipping_dashboard WHERE {rls_sql}"
+    params: list = list(rls_params)
     if status:
         q += " AND status = ?"
         params.append(status)
@@ -134,8 +133,6 @@ async def list_shipments(
         params.extend([f"%{search}%", f"%{search}%", f"%{search}%"])
     q += " ORDER BY created_at DESC OFFSET ? ROWS FETCH NEXT ? ROWS ONLY"
     params.extend([offset, limit])
-    q += f" AND {rls_sql}"
-    params.extend(rls_params)
     rows = db.execute_query(q, params)
     return {"items": rows or [], "offset": offset, "limit": limit}
 
@@ -149,19 +146,18 @@ async def get_shipment(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
+    # RLS: company_id filter on the parent shipment lookup
     rls_sql, rls_params = rls_company_filter(user, "")
-    f"""Get shipment with lines."""
     shipment = db.execute_query(
-        "SELECT * FROM logistics.v_shipping_dashboard WHERE id = ?",
-        [str(shipment_id)]
+        f"SELECT * FROM logistics.v_shipping_dashboard WHERE id = ? AND {rls_sql}",
+        [str(shipment_id)] + list(rls_params)
     )
     if not shipment:
         raise HTTPException(404, "Expedicion no encontrada")
     lines = db.execute_query(
-        f"""SELECT id, shipment_id, product_id, die_id, quantity, description, packaging_type,
+        """SELECT id, shipment_id, product_id, die_id, quantity, description, packaging_type,
                weight_kg, dimensions_json, created_at, is_active
-        FROM logistics.shipment_lines WHERE shipment_id = ? ORDER BY description AND {rls_sql}""",
+        FROM logistics.shipment_lines WHERE shipment_id = ? ORDER BY description""",
         [str(shipment_id)]
     )
     return {"shipment": shipment[0], "lines": lines or []}

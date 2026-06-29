@@ -154,7 +154,7 @@ def register_downtime_spare(
         cid, data.machine_id, data.production_order_id,
         data.start_time, data.end_time, data.duration_minutes, data.reason,
         data.spare_part_id, data.component_def_id, data.die_id,
-        data.estimated_cost_eur, current_user.get("id")
+        data.estimated_cost_eur, current_user.get("staff_id")
     ])
     return result[0] if result else {"status": "created"}
 

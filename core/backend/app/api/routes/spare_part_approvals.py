@@ -45,9 +45,9 @@ router = APIRouter()
 
 
 _BASE_SELECT = """
-    SELECT CAST(id AS VARCHAR(36)) AS approval_id,
+    SELECT CAST(approval_id AS VARCHAR(36)) AS approval_id,
            CAST(spare_part_id AS VARCHAR(36)) AS spare_part_id,
-           approval_type, revision, status, current_step,
+           approval_type, revision, status,
            CAST(engineering_lead_id AS VARCHAR(36)) AS engineering_lead_id,
            CONVERT(VARCHAR(33), engineering_signed_at, 126) AS engineering_signed_at,
            CAST(quality_lead_id AS VARCHAR(36)) AS quality_lead_id,
@@ -68,7 +68,7 @@ _BASE_SELECT = """
 
 
 def _fetch_one_or_404(db: Database, approval_id: UUID) -> dict:
-    rows = db.execute_query(_BASE_SELECT + " WHERE id = ?", [str(approval_id)])
+    rows = db.execute_query(_BASE_SELECT + " WHERE approval_id = ?", [str(approval_id)])
     if not rows:
         raise HTTPException(status_code=404, detail="Approval no encontrado")
     return rows[0]
@@ -106,9 +106,9 @@ async def create_approval(
         INSERT INTO engineering.spare_part_approvals
             (spare_part_id, approval_type, revision, previous_approval_id,
              ppap_submission_id, die_id, die_component_id, notes,
-             status, current_step, company_id, created_by)
-        OUTPUT CAST(INSERTED.id AS VARCHAR(36)) AS approval_id
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_ENG', 'PENDING_ENG', ?, ?)
+             status, company_id, created_by)
+        OUTPUT CAST(INSERTED.approval_id AS VARCHAR(36)) AS approval_id
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_ENG', ?, ?)
         """,
         [
             str(payload.spare_part_id),
@@ -153,13 +153,12 @@ def _sign_step(
     """
     # 1) Verificar estado actual = expected_step
     current = db.execute_query(
-        "SELECT TOP 1 status, current_step FROM engineering.spare_part_approvals WHERE id = ?",
+        "SELECT TOP 1 status FROM engineering.spare_part_approvals WHERE approval_id = ?",
         [str(approval_id)],
     )
     if not current:
         raise HTTPException(status_code=404, detail="Approval no encontrado")
     status_val = current[0].get("status")
-    current_step = current[0].get("current_step")
     if status_val == "APPROVED":
         raise HTTPException(
             status_code=409,
@@ -170,13 +169,13 @@ def _sign_step(
             status_code=409,
             detail={"code": "V682_REJECTED", "message": "Approval rechazado, no se puede firmar"},
         )
-    if current_step != expected_step:
+    if status_val != expected_step:
         raise HTTPException(
             status_code=409,
             detail={
                 "code": "V682_OUT_OF_ORDER",
-                "message": f"Firma fuera de orden: estado actual={current_step}, requiere={expected_step}",
-                "current_step": current_step,
+                "message": f"Firma fuera de orden: estado actual={status_val}, requiere={expected_step}",
+                "current_step": status_val,
                 "expected": expected_step,
             },
         )
@@ -189,16 +188,15 @@ def _sign_step(
             UPDATE engineering.spare_part_approvals
             SET {column_id} = ?,
                 {column_signed_at} = SYSUTCDATETIME(),
-                current_step = ?,
                 status = ?,
                 modified_at = SYSUTCDATETIME(),
                 modified_by = ?,
                 notes = COALESCE(?, notes)
-            WHERE id = ?
+            WHERE approval_id = ?
         """
         db.execute_non_query(
             update_sql,
-            [staff_id, next_step, next_step, staff_id, notes, str(approval_id)],
+            [staff_id, next_step, staff_id, notes, str(approval_id)],
         )
     else:
         # Firma final compliance — APPROVED + approval_date + hash-chain (delega a BD)
@@ -208,13 +206,12 @@ def _sign_step(
             UPDATE engineering.spare_part_approvals
             SET {column_id} = ?,
                 {column_signed_at} = SYSUTCDATETIME(),
-                current_step = 'APPROVED',
                 status = 'APPROVED',
                 approval_date = SYSUTCDATETIME(),
                 modified_at = SYSUTCDATETIME(),
                 modified_by = ?,
                 notes = COALESCE(?, notes)
-            WHERE id = ?
+            WHERE approval_id = ?
         """
         db.execute_non_query(
             update_sql,
@@ -339,7 +336,7 @@ async def reject_approval(
 ):
     """Rechazo Director (security_level >= 7). Pone status=REJECTED en cualquier paso."""
     current = db.execute_query(
-        "SELECT TOP 1 status FROM engineering.spare_part_approvals WHERE id = ?",
+        "SELECT TOP 1 status FROM engineering.spare_part_approvals WHERE approval_id = ?",
         [str(approval_id)],
     )
     if not current:
@@ -359,11 +356,10 @@ async def reject_approval(
         """
         UPDATE engineering.spare_part_approvals
         SET status = 'REJECTED',
-            current_step = 'REJECTED',
             rejection_reason = ?,
             modified_at = SYSUTCDATETIME(),
             modified_by = ?
-        WHERE id = ?
+        WHERE approval_id = ?
         """,
         [payload.rejection_reason, staff_id, str(approval_id)],
     )
@@ -397,7 +393,7 @@ async def list_pending_approvals(
                 status_code=422,
                 detail={"code": "V682_INVALID_STEP", "message": f"step debe ser uno de {sorted(allowed_steps)}"},
             )
-        sql += " AND current_step = ?"
+        sql += " AND status = ?"
         params.append(step)
     if spare_part_id:
         sql += " AND spare_part_id = ?"

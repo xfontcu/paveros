@@ -21,7 +21,7 @@ from app.middleware.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/gap9", tags=["gap9_material_batches"])
+router = APIRouter(prefix="/gap9", tags=["gap9_material_batches"])  # 2026-06-24 unificado a /api/v1 (mount con settings.API_PREFIX)
 
 
 @router.post(
@@ -223,7 +223,7 @@ async def get_batches_list(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     supplier_id: Optional[str] = Query(None),
-    status: Optional[str] = Query(None),
+    batch_status: Optional[str] = Query(None),
     rls_context: RLSContext = Depends(verify_token)
 ):
     """
@@ -236,7 +236,7 @@ async def get_batches_list(
       - page: Page number (default 1)
       - limit: Results per page (default 20, max 100)
       - supplier_id: Filter by supplier UUID (optional)
-      - status: Filter by status (optional)
+      - batch_status: Filter by status (optional)
 
     Returns list of batches with pagination metadata.
     """
@@ -247,7 +247,7 @@ async def get_batches_list(
             page=page,
             limit=limit,
             supplier_id=supplier_id,
-            status=status,
+            batch_status=batch_status,
             company_id=rls_context.company_id
         )
 

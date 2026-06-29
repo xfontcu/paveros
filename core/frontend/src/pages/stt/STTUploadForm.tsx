@@ -97,12 +97,12 @@ export default function STTUploadForm({ onUploaded }: STTUploadFormProps) {
     fileList,
     accept: '.wav,.mp3,.m4a,audio/wav,audio/mpeg,audio/mp4,audio/x-wav',
     showUploadList: false,
-    beforeUpload: (file) => {
+    beforeUpload: (file: any) => {
       // Manejamos el upload manualmente para mostrar progreso/result.
       void handleUpload(file)
       return false // No subir via antd internal handler.
     },
-    onChange: (info) => setFileList(info.fileList),
+    onChange: (info: any) => setFileList(info.fileList),
     disabled: uploading,
   }
 

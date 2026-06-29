@@ -349,6 +349,7 @@ async def set_session_context_dept_aware(
             security_level=int(current_user.get("security_level", 1)),
             user_is_demo_data=bool(current_user.get("is_demo_data", False)),
             system_mode=str(current_user.get("system_mode", "IMPLEMENTACION")),
+            session_type=current_user.get("session_type"),  # #1: real(None) vs demo-login
         )
     except Exception as e:
         # No bloquear el request si la BD no esta lista (e.g. tests sin SQL Server)

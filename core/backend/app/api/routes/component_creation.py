@@ -54,7 +54,7 @@ async def create_component_integrated(
     """
     try:
         company_id = current_user.get("company_id")
-        user_id = current_user.get("user_id")
+        user_id = current_user.get("staff_id")
         staff_id = current_user.get("staff_id")
 
         # ─── PASO 1: Validar troquel pertenece a empresa ───────────────────

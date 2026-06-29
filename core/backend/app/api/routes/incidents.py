@@ -58,7 +58,7 @@ _VALID_6M_CATEGORIES = {"man", "machine", "method", "material", "measurement", "
 
 _INCIDENT_UPDATE_FIELDS = {
     "root_cause", "root_cause_category", "corrective_action",
-    "preventive_action", "description", "severity", "notes",
+    "preventive_action", "description", "severity",
 }
 
 # -- Helpers ---------------------------------------------------------------------
@@ -125,10 +125,8 @@ def list_incidents(
     where = " AND ".join(conditions)
     offset = (page - 1) * page_size
 
-    # SCHEMA FIX (Group D): incident_number column mapping for maintenance.of_incidents
-    # The actual table stores incident_number as a distinct column, not derived from id
     sql = f"""
-        SELECT i.id, i.incident_number, i.of_id, i.incident_type, i.severity,
+        SELECT i.id, i.of_id, i.incident_type, i.severity,
                i.status, i.description, i.detected_at, i.resolved_at,
                i.root_cause_category, i.requires_restart_approval, CASE WHEN i.restart_approved_by IS NOT NULL THEN 1 ELSE 0 END AS restart_approved,
                o.of_number,
@@ -328,43 +326,22 @@ def create_incident(
     if not of:
         raise HTTPException(status_code=404, detail="Orden de fabricacion no encontrada")
 
-    # FIX 2.12: Generar numero de incidencia atomicamente usando SEQUENCE
-    # Formato: INC-{YYYY}-{NNNNN} (atomic SEQUENCE-based generation)
-    from datetime import datetime
-    import uuid
-    current_year = datetime.now().year
-
-    try:
-        # Get next value from SEQUENCE (atomic, no race condition)
-        next_seq = db.execute_scalar(
-            "SELECT NEXT VALUE FOR maintenance.seq_incident_numbers"
-        )
-        incident_number = f"INC-{current_year}-{next_seq:05d}"
-    except (TypeError, ValueError) as e:
-        logger.debug("SEQUENCE format error: %s", str(e))
-        uuid_prefix = str(uuid.uuid4())[:5].upper()
-        incident_number = f"INC-{current_year}-{uuid_prefix}"
-    except Exception as e:
-        logger.warning("SEQUENCE unavailable, using UUID fallback: %s", str(e))
-        uuid_prefix = str(uuid.uuid4())[:5].upper()
-        incident_number = f"INC-{current_year}-{uuid_prefix}"
-
     # Incidencias criticas requieren aprobacion de reinicio
     requires_restart = data.severity == "critical"
 
     sql = """
-        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER, incident_number NVARCHAR(50));
+        DECLARE @tmp TABLE (id UNIQUEIDENTIFIER);
         INSERT INTO maintenance.of_incidents
-            (company_id, incident_number, of_id, incident_type, severity,
+            (company_id, of_id, incident_type, severity,
              description, press_line_id, die_id, component_instance_id,
              of_component_phase_id,
              detected_at, detected_by, status, requires_restart_approval, created_by)
-        OUTPUT INSERTED.id, INSERTED.incident_number INTO @tmp
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME(), ?, 'open', ?, ?)
-                SELECT id, incident_number FROM @tmp;
+        OUTPUT INSERTED.id INTO @tmp
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, SYSDATETIME(), ?, 'open', ?, ?)
+                SELECT id FROM @tmp;
     """
     params = [
-        of[0]["company_id"], incident_number, str(data.of_id),
+        of[0]["company_id"], str(data.of_id),
         data.incident_type, data.severity, data.description,
         str(data.press_line_id) if data.press_line_id else None,
         str(data.die_id) if data.die_id else None,
@@ -374,14 +351,14 @@ def create_incident(
     ]
     result = db.execute_query(sql, params)
 
+    new_id = result[0]["id"]
     logger.info(
         "Incidencia %s creada (severidad: %s, tipo: %s) por %s",
-        incident_number, data.severity, data.incident_type, current_user["email"]
+        new_id, data.severity, data.incident_type, current_user["email"]
     )
 
     response = {
-        "id": result[0]["id"],
-        "incident_number": result[0]["incident_number"],
+        "id": new_id,
         "requires_restart_approval": requires_restart,
     }
     if requires_restart:
@@ -493,11 +470,11 @@ def close_incident(
 
     sql = """
         UPDATE maintenance.of_incidents
-        SET status = 'closed', closed_at = SYSDATETIME(), closed_by = ?,
+        SET status = 'closed',
             modified_at = SYSDATETIME(), modified_by = ?
         WHERE id = ? AND is_active = 1
     """
-    db.execute_non_query(sql, [current_user["staff_id"], current_user["staff_id"], str(incident_id)])
+    db.execute_non_query(sql, [current_user["staff_id"], str(incident_id)])
 
     logger.info("Incidencia %s cerrada por supervisor %s", incident_id, current_user["email"])
     return {"message": "Incidencia cerrada", "status": "closed"}

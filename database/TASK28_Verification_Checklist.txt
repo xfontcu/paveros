@@ -1,0 +1,398 @@
+================================================================================
+TASK #28: VERIFICATION CHECKLIST
+RECEIVING_INSPECTION_LOG TABLE - PRODUCTION DEPLOYMENT
+================================================================================
+
+This checklist guides the execution and verification of TASK28 migration.
+Complete each section before proceeding to the next phase.
+
+================================================================================
+PHASE 1: PRE-EXECUTION PREPARATION
+================================================================================
+
+Date Started: _______________
+Team Member: _______________
+
+PRE-FLIGHT CHECKS:
+  □ SQL Server 2019+ version confirmed
+    Verification: SELECT @@version; → Should show 2019 or later
+
+  □ PaverBD database in FULL recovery mode
+    Verification: SELECT recovery_model_desc FROM sys.databases WHERE name='PaverBD'
+    Expected: FULL
+
+  □ Backup certificate installed and valid
+    Verification: SELECT * FROM sys.certificates WHERE name LIKE '%backup%'
+    Expected: Row exists with expiration date > today
+
+  □ rdi schema exists
+    Verification: SELECT SCHEMA_ID('rdi')
+    Expected: Non-NULL value
+
+  □ Master tables exist and have data
+    Verification:
+      SELECT COUNT(*) FROM master.suppliers WHERE is_active = 1;
+      SELECT COUNT(*) FROM master.spare_parts WHERE is_active = 1;
+      SELECT COUNT(*) FROM dome_iam.users WHERE is_active = 1;
+    Expected: Each returns > 0
+
+  □ dbo.audit_ledger exists with required columns
+    Verification:
+      SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_NAME = 'audit_ledger' AND TABLE_SCHEMA = 'dbo'
+    Expected: Columns include: user_id, action, entity_type, entity_id, timestamp,
+              details, old_value, new_value
+
+  □ Current backup taken (CRITICAL)
+    Verification:
+      sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "BACKUP DATABASE PaverBD TO DISK='F:\Backups\TASK28_PreMigration.bak' WITH INIT"
+    Expected: Backup completes with no errors
+    Backup File: F:\Backups\TASK28_PreMigration.bak
+    Backup Date: _______________
+    Backup Size: _______________
+
+PRE-FLIGHT SIGN-OFF:
+  All pre-flight checks passed: □ YES □ NO
+  Comments: ________________________________________________________________
+
+================================================================================
+PHASE 2: MIGRATION EXECUTION
+================================================================================
+
+Date Started: _______________
+Time Started: _______________
+Executed By: _______________
+
+EXECUTION:
+  □ Open PowerShell or CMD as Administrator
+  □ Navigate to: F:\PaverOS\GrupoPaver\database\migrations\
+  □ Execute command:
+    sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -i TASK28_receiving_inspection_log.sql
+
+  □ Capture output to file (recommended):
+    sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -i TASK28_receiving_inspection_log.sql > TASK28_execution.log 2>&1
+
+EXECUTION OUTPUT VERIFICATION:
+  Expected messages (should see all of these):
+
+  □ "✅ Created table: rdi.receiving_inspection_log"
+  □ "✅ Created index: IX_receiving_inspection_date"
+  □ "✅ Created index: IX_receiving_supplier_date"
+  □ "✅ Created index: IX_receiving_lot_number"
+  □ "✅ Created index: IX_receiving_spare_part"
+  □ "✅ Created index: IX_receiving_result"
+  □ "✅ Created RLS filter function: fn_rls_maintenance_receiving"
+  □ "✅ Created RLS policy: rls_policy_receiving_inspection_log"
+  □ "✅ Created audit trigger: TR_receiving_inspection_audit"
+  □ "✅ Inserted 3 sample rows into rdi.receiving_inspection_log"
+  □ "✅ DBCC CHECKDB: No errors detected"
+
+ERROR CHECKING:
+  □ Review script output for any errors or warnings
+  □ No "ERROR:" messages should appear
+  □ "Msg" numbers should NOT appear (SQL errors)
+
+  If errors detected:
+    Error Description: ________________________________________________________________
+    Action Taken: □ CONTINUE □ ROLLBACK
+    Rollback Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -i TASK28_rollback.sql
+
+EXECUTION SIGN-OFF:
+  Execution completed successfully: □ YES □ NO
+  Time Completed: _______________
+  Execution Status: □ PASS □ FAIL
+
+================================================================================
+PHASE 3: POST-EXECUTION VALIDATION (AUTOMATED QUERIES)
+================================================================================
+
+Date Started: _______________
+Executed By: _______________
+
+QUICK VALIDATION:
+  □ Execute validation query script:
+    sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -i TASK28_Sample_Data_Query_Guide.sql > TASK28_validation.log 2>&1
+
+  □ Review validation output against expected results below
+
+QUERY 1: Sample Data Check
+  Expected Result: 3 rows visible (LOT-2026-06-001, LOT-2026-06-002, LOT-2026-06-003)
+  Actual Result Count: __________
+  Status: □ PASS □ FAIL
+
+QUERY 2: Full Details with Joins
+  Expected Result: 3 rows with supplier names and inspector names populated
+  Rows Displayed: __________
+  Status: □ PASS □ FAIL
+
+QUERY 3: Inspection Summary Statistics
+  Expected Result:
+    - PASS: 1 record, 100 received, 100 accepted, 0 rejected (100% acceptance)
+    - CONDITIONAL: 1 record, 50 received, 48 accepted, 2 rejected (96% acceptance)
+    - FAIL: 1 record, 30 received, 0 accepted, 30 rejected (0% acceptance)
+
+  Actual Results:
+    PASS records: __________ expected 1
+    CONDITIONAL records: __________ expected 1
+    FAIL records: __________ expected 1
+  Status: □ PASS □ FAIL
+
+QUERY 4: Audit Trail Verification
+  Expected Result: >= 3 rows in dbo.audit_ledger with entity_type='receiving_inspection_log'
+  Actual Audit Records: __________
+  Status: □ PASS □ FAIL
+
+QUERY 5: Constraint Validation Tests
+  Expected Result: Constraint rejects invalid quantity (accepted + rejected > received)
+  Actual: "✅ Quantity constraint enforced: [error message shown]"
+  Status: □ PASS □ FAIL
+
+QUERY 6: RLS Policy Status
+  Expected Result: rls_policy_receiving_inspection_log is ENABLED
+  Policy Status: □ ENABLED □ DISABLED
+  Status: □ PASS □ FAIL
+
+QUERY 7: Table Structure
+  Expected Result: 19 columns with correct types
+  Actual Column Count: __________
+  Status: □ PASS □ FAIL
+
+QUERY 8: Indexes
+  Expected Result: 5 indexes (IX_receiving_*)
+  Actual Index Count: __________
+  Indexes Found: □ IX_receiving_inspection_date □ IX_receiving_supplier_date
+                 □ IX_receiving_lot_number □ IX_receiving_spare_part
+                 □ IX_receiving_result
+  Status: □ PASS □ FAIL
+
+QUERY 9: Foreign Keys
+  Expected Result: 6 foreign keys configured
+  Actual FK Count: __________
+  Status: □ PASS □ FAIL
+
+QUERY 10: CHECK Constraints
+  Expected Result: 4 CHECK constraints active
+  Actual CK Count: __________
+  Status: □ PASS □ FAIL
+
+VALIDATION SIGN-OFF:
+  All automated tests passed: □ YES □ NO
+  Issues Identified: ________________________________________________________________
+
+================================================================================
+PHASE 4: MANUAL VERIFICATION
+================================================================================
+
+Date Started: _______________
+Executed By: _______________
+
+MANUAL TEST 1: Direct Table Query
+  Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "SELECT COUNT(*) FROM rdi.receiving_inspection_log WHERE is_demo_data=1"
+  Expected Result: 3
+  Actual Result: __________
+  Status: □ PASS □ FAIL
+
+MANUAL TEST 2: Constraint Validation (Quantity)
+  Command:
+    sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "
+    DECLARE @supplier_id UNIQUEIDENTIFIER = (SELECT TOP 1 id FROM master.suppliers WHERE is_active=1);
+    DECLARE @user_id UNIQUEIDENTIFIER = (SELECT TOP 1 id FROM dome_iam.users WHERE is_active=1);
+    INSERT INTO rdi.receiving_inspection_log (spare_part_id, inspection_performed_by, supplier_id, inspection_date, lot_number, quantity_received, quantity_accepted, quantity_rejected, inspection_result, created_by) VALUES (NULL, @user_id, @supplier_id, GETUTCDATE(), 'TEST-INVALID', 100, 60, 50, 'PASS', @user_id);
+    "
+  Expected Result: ERROR (constraint violation)
+  Actual Result: □ ERROR (PASS) □ SUCCESS (FAIL)
+  Status: □ PASS □ FAIL
+
+MANUAL TEST 3: RLS Policy Active
+  Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "SELECT COUNT(*) FROM sys.security_policies WHERE name='rls_policy_receiving_inspection_log' AND state=1"
+  Expected Result: 1
+  Actual Result: __________
+  Status: □ PASS □ FAIL
+
+MANUAL TEST 4: Audit Trigger Working
+  Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "SELECT COUNT(*) FROM dbo.audit_ledger WHERE entity_type='receiving_inspection_log' AND timestamp > DATEADD(HOUR, -1, GETUTCDATE())"
+  Expected Result: >= 3
+  Actual Result: __________
+  Status: □ PASS □ FAIL
+
+MANUAL TEST 5: Database Integrity
+  Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "DBCC CHECKDB (PaverBD, NOINDEX) WITH NO_INFOMSGS"
+  Expected Result: No error messages, "Errors found: 0"
+  Actual Result: □ PASS (No errors) □ FAIL (Errors detected)
+  Status: □ PASS □ FAIL
+
+MANUAL VERIFICATION SIGN-OFF:
+  All manual tests passed: □ YES □ NO
+  Issues Identified: ________________________________________________________________
+
+================================================================================
+PHASE 5: RLS VERIFICATION
+================================================================================
+
+Date Started: _______________
+Executed By: _______________
+
+RLS POLICY COUNT CHECK:
+  Command: SELECT COUNT(*) FROM sys.security_policies WHERE state=1
+  Pre-Migration Count: 576 (documented in memory)
+  Post-Migration Count: __________
+  Expected: 577 (576 + new)
+  Status: □ PASS (577) □ FAIL (not 577)
+
+RLS FUNCTION CHECK:
+  Command: SELECT COUNT(*) FROM sys.objects WHERE name='fn_rls_maintenance_receiving' AND type='IF'
+  Expected Result: 1
+  Actual Result: __________
+  Status: □ PASS □ FAIL
+
+RLS PREDICATE CHECK:
+  Command: SELECT COUNT(*) FROM sys.security_policy_predicates WHERE policy_id IN (SELECT policy_id FROM sys.security_policies WHERE name='rls_policy_receiving_inspection_log')
+  Expected Result: 1
+  Actual Result: __________
+  Status: □ PASS □ FAIL
+
+RLS SECURITY LEVEL TEST:
+  Scenario: User with security_level=1 should only see their company's data
+  Test Method: Set SESSION_CONTEXT and query
+  Expected: Rows filtered by company_id
+  Status: □ PASS □ FAIL □ MANUAL TESTING REQUIRED
+
+RLS ESCALATION TEST:
+  Scenario: User with security_level=6 should see all data
+  Test Method: Set SESSION_CONTEXT and query
+  Expected: All rows visible (no filtering)
+  Status: □ PASS □ FAIL □ MANUAL TESTING REQUIRED
+
+RLS VERIFICATION SIGN-OFF:
+  All RLS checks passed: □ YES □ NO
+  Issues Identified: ________________________________________________________________
+
+================================================================================
+PHASE 6: PERFORMANCE BASELINE
+================================================================================
+
+Date Started: _______________
+Executed By: _______________
+
+BASELINE QUERY 1: Recent inspections (last 30 days)
+  Command: SELECT TOP 10 * FROM rdi.receiving_inspection_log WHERE inspection_date > DATEADD(DAY, -30, GETUTCDATE()) AND is_active=1
+  Execution Time: __________ ms
+  Expected: < 100ms
+  Status: □ PASS □ FAIL
+
+BASELINE QUERY 2: Supplier SLA
+  Command: SELECT supplier_id, COUNT(*) FROM rdi.receiving_inspection_log WHERE is_active=1 GROUP BY supplier_id
+  Execution Time: __________ ms
+  Expected: < 200ms
+  Status: □ PASS □ FAIL
+
+BASELINE QUERY 3: Lot lookup
+  Command: SELECT * FROM rdi.receiving_inspection_log WHERE lot_number LIKE 'LOT-%'
+  Execution Time: __________ ms
+  Expected: < 50ms
+  Status: □ PASS □ FAIL
+
+INDEX FRAGMENTATION CHECK:
+  Command: SELECT object_name(ips.object_id), i.name, avg_fragmentation_in_percent FROM sys.dm_db_index_physical_stats(DB_ID('PaverBD'), OBJECT_ID('rdi.receiving_inspection_log'), NULL, NULL, 'LIMITED') ips JOIN sys.indexes i ON ips.object_id=i.object_id AND ips.index_id=i.index_id WHERE ips.index_id > 0
+
+  Expected Fragmentation:
+    □ All indexes < 10% fragmentation
+
+  Actual Fragmentation:
+    Index 1: __________ %
+    Index 2: __________ %
+    Index 3: __________ %
+    Index 4: __________ %
+    Index 5: __________ %
+
+PERFORMANCE BASELINE SIGN-OFF:
+  Performance acceptable: □ YES □ NO
+  Issues Identified: ________________________________________________________________
+
+================================================================================
+PHASE 7: PRODUCTION READINESS SIGN-OFF
+================================================================================
+
+Date Completed: _______________
+
+FINAL VERIFICATION SUMMARY:
+  Phase 1 (Pre-Execution): □ PASSED □ FAILED
+  Phase 2 (Execution): □ PASSED □ FAILED
+  Phase 3 (Automated Validation): □ PASSED □ FAILED
+  Phase 4 (Manual Verification): □ PASSED □ FAILED
+  Phase 5 (RLS Verification): □ PASSED □ FAILED
+  Phase 6 (Performance Baseline): □ PASSED □ FAILED
+
+OVERALL STATUS:
+  Migration Ready for Production: □ YES □ NO
+
+SIGN-OFF BY:
+  Name: _________________________________
+  Title: _________________________________
+  Date: _________________________________
+  Signature: _____________________________
+
+KNOWN ISSUES (if any):
+  1. ________________________________________________________________
+  2. ________________________________________________________________
+  3. ________________________________________________________________
+
+WORKAROUNDS/MITIGATIONS:
+  1. ________________________________________________________________
+  2. ________________________________________________________________
+
+NEXT STEPS AFTER APPROVAL:
+  □ Remove demo data: DELETE FROM rdi.receiving_inspection_log WHERE is_demo_data=1
+  □ Establish monitoring for audit_ledger growth
+  □ Configure daily DBCC CHECKDB job
+  □ Add to backup procedures
+  □ Document in runbooks
+  □ Schedule monthly RLS policy review
+
+================================================================================
+CLEANUP PROCEDURES (Post-Production)
+================================================================================
+
+If demo data needs to be removed:
+
+  Command: sqlcmd -S DOMINIO\PAVER-TEC-6 -d PaverBD -Q "DELETE FROM rdi.receiving_inspection_log WHERE is_demo_data=1"
+
+  Verification: SELECT COUNT(*) FROM rdi.receiving_inspection_log WHERE is_demo_data=1
+  Expected Result: 0
+
+  Date Cleaned: _______________
+  Cleaned By: _______________
+
+================================================================================
+SUPPORT CONTACTS
+================================================================================
+
+For issues during execution, contact:
+
+  DBA Expert (Claude Code): Available via Claude Code interface
+  Database Administrator: [Contact information]
+  Support Channel: [Specify channel - Teams, Email, etc.]
+
+Known Issues & Solutions:
+  - See TASK28_Implementation_Report.md section "Troubleshooting"
+  - See TASK28_Sample_Data_Query_Guide.sql for validation queries
+
+Rollback Contact:
+  If immediate rollback is needed, contact DBA on call
+  Rollback Time: ~30 seconds
+  Rollback Script: Use TASK28_rollback.sql
+
+================================================================================
+END OF CHECKLIST
+================================================================================
+
+This checklist ensures complete validation of TASK28 migration before marking
+production-ready. All phases must show PASSED status before proceeding.
+
+For questions or issues, refer to:
+  1. TASK28_EXECUTIVE_SUMMARY.txt (overview)
+  2. TASK28_Implementation_Report.md (detailed documentation)
+  3. TASK28_Sample_Data_Query_Guide.sql (validation queries)
+  4. TASK28_receiving_inspection_log.sql (source script)
+
+================================================================================

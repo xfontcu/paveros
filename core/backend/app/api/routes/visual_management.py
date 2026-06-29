@@ -60,14 +60,15 @@ def list_led_devices(
         SELECT
             d.id,
             d.device_code,
-            d.device_name,
+            d.device_type,
             d.machine_id,
+            d.department_id,
             d.company_id,
+            d.location_label,
+            d.ip_address,
             d.mqtt_topic,
-            d.current_color,
-            d.current_pattern,
-            d.last_command_at,
             d.is_active,
+            d.created_at,
             m.name AS machine_name
         FROM visual_management.led_devices d
         LEFT JOIN master.machines m ON m.id = d.machine_id
@@ -92,15 +93,15 @@ def get_led_state(
         SELECT
             d.id,
             d.device_code,
-            d.device_name,
+            d.device_type,
             d.machine_id,
-            d.current_color,
-            d.current_pattern,
-            d.last_command_at,
-            d.last_ack_at,
-            d.last_ack_status,
+            d.department_id,
+            d.company_id,
+            d.location_label,
+            d.ip_address,
             d.is_active,
             d.mqtt_topic,
+            d.created_at,
             m.name AS machine_name
         FROM visual_management.led_devices d
         LEFT JOIN master.machines m ON m.id = d.machine_id

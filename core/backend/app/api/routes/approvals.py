@@ -51,7 +51,7 @@ class CommentRequest(BaseModel):
 @router.get("/pending")
 @rls_required("maintenance.approval_proposals")
 @handle_api_error
-def list_pending(
+async def list_pending(
     proposal_type: Optional[str] = Query(None, description="Filtrar: ot_mantenimiento, ot_mecanizado, orden_compra, ot_correctiva"),
     priority: Optional[int] = Query(None, ge=1, le=5),
     urgency: Optional[str] = Query(None, description="red, yellow, blue, green"),
@@ -109,7 +109,7 @@ def list_pending(
 @router.get("/dashboard")
 @rls_required("maintenance.approval_proposals")
 @handle_api_error
-def dashboard_stats(
+async def dashboard_stats(
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
@@ -164,7 +164,7 @@ def dashboard_stats(
 @router.get("/history")
 @rls_required("maintenance.approval_proposals")
 @handle_api_error
-def list_history(
+async def list_history(
     proposal_type: Optional[str] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
     date_from: Optional[str] = Query(None, description="YYYY-MM-DD"),
@@ -193,15 +193,14 @@ def list_history(
         filters.append("v.created_at < DATEADD(day, 1, CAST(? AS DATETIME2))")
         params.append(date_to)
 
-    where_clause = " AND ".join(filters)
     filters.append(rls_sql)
     where_with_rls = " AND ".join(filters)
     all_params = params + rls_params
 
-    # Count
+    # Count (RLS-filtered)
     count_sql = """
-        SELECT COUNT(*) AS total FROM maintenance.v_approval_dashboard v WHERE """ + where_clause
-    count_row = db.execute_query(count_sql, tuple(params))
+        SELECT COUNT(*) AS total FROM maintenance.v_approval_dashboard v WHERE """ + where_with_rls
+    count_row = db.execute_query(count_sql, tuple(all_params))
     total = count_row[0]["total"] if count_row else 0
 
     # Data
@@ -401,20 +400,30 @@ def add_comment(
 
 @router.get("/{proposal_id}/comments")
 @rls_required("maintenance.approval_proposals")
-@handle_api_error
-def list_comments(
+async def list_comments(
     proposal_id: UUID,
     db: Database = Depends(get_db),
     user: dict = Depends(get_current_user),
 ):
     """Lista comentarios de una propuesta (RLS enforced)."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "ac.")
+    # RLS: approval_comments has no company_id; enforce tenant isolation via parent
+    # approval_proposals (ap) which does have company_id.
+    rls_sql, rls_params = rls_company_filter(user, "ap.")
+
+    # Verify proposal exists and belongs to tenant (RLS enforced)
+    exists = db.execute_scalar(
+        "SELECT 1 FROM maintenance.approval_proposals ap WHERE ap.id = ? AND " + rls_sql,
+        [str(proposal_id)] + rls_params,
+    )
+    if not exists:
+        raise HTTPException(status_code=404, detail="Propuesta no encontrada")
+
     query = """
         SELECT ac.id, ac.comment_text, ac.created_at,
                ac.author_id,
                s.first_name + ' ' + s.last_name AS author_name
         FROM maintenance.approval_comments ac
+        INNER JOIN maintenance.approval_proposals ap ON ac.proposal_id = ap.id
         LEFT JOIN box00_adn.staff s ON ac.author_id = s.id
         WHERE ac.proposal_id = ?
         AND """ + rls_sql + """

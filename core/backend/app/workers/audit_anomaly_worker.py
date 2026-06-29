@@ -43,7 +43,7 @@
    AUDIT_ANOMALY_BATCH_SIZE=10           (anomalías por ciclo)
    AUDIT_ANOMALY_MAX_RETRIES=3           (intentos Ollama por anomalía)
    AUDIT_ANOMALY_MODEL=paverbd-experts:7b
-   OLLAMA_BASE_URL=http://127.0.0.1:11434
+   OLLAMA_BASE_URL=http://127.0.0.1:11435   (canonico; fuente de verdad: NSSM AppEnvironmentExtra / OLLAMA_HOST)
 ═══════════════════════════════════════════════════════════════════════
 """
 
@@ -86,7 +86,7 @@ AUDIT_ANOMALY_INTERVAL_S: int      = _env_int("AUDIT_ANOMALY_INTERVAL_S", 300)
 AUDIT_ANOMALY_BATCH_SIZE: int      = _env_int("AUDIT_ANOMALY_BATCH_SIZE", 10)
 AUDIT_ANOMALY_MAX_RETRIES: int     = _env_int("AUDIT_ANOMALY_MAX_RETRIES", 3)
 AUDIT_ANOMALY_MODEL: str           = os.environ.get("AUDIT_ANOMALY_MODEL", "paverbd-experts:7b")
-OLLAMA_BASE_URL: str               = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+OLLAMA_BASE_URL: str               = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11435").rstrip("/")
 
 # Timeouts HTTP
 _OLLAMA_CONNECT_TIMEOUT: float = 10.0

@@ -10,7 +10,8 @@ import logging.handlers
 import psutil
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, Header
+from fastapi import FastAPI, Request, Header, Depends
+from app.api.dependencies import require_security_level
 from fastapi.exceptions import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -36,6 +37,7 @@ from app.workers.visi_watcher import visi_watcher_loop
 from app.workers.geometry_watcher import geometry_watcher_loop
 from app.workers.reminder_worker import reminder_worker_loop
 from app.workers.health_monitor import health_monitor_loop, get_health_monitor_state
+from app.services.healthcheck_gate import healthcheck_gate_loop, get_gate_status, is_switchover_required  # FASE 1: E3 Switchover gate
 from app.workers.pool_watchdog import pool_watchdog_loop  # ADR-011
 from app.workers.ai_warmup import ai_warmup_once  # ADR-012
 from app.workers.embedding_worker import embedding_worker_loop  # 2026-05-24
@@ -150,6 +152,7 @@ from app.api.routes import (
     ingenieria_chat,       # Sonnet-AA2 2026-06-03 LLM local (paverbd-experts:7b-v3.1)
     rdi,
     him,
+    audit,
     audit_portal,
     preaudit,
     suggestions,
@@ -213,6 +216,8 @@ from app.api.routes import (
     gap9_batches,
     gap6_clustering,
     gap7_compliance,
+    gap1_reporting,
+    gap8_rbac,
     triple_check,
     andon_iot,
     visual_management,
@@ -381,6 +386,16 @@ async def startup_handler():
                 logger.info("Worker [health_monitor] standby — lider en otro proceso.")
         except Exception as e:
             logger.error("Worker [health_monitor] no pudo iniciarse: %s", e)
+
+        # Worker 6.5: Healthcheck Gate (FASE 1 E3 Switchover) — 2026-06-29
+        # Monitorea 4 métricas críticas: CPU, Memory, DB latency, RLS denials
+        # Si 2+ fallan → abre circuit-breaker para switchover automático
+        try:
+            t = asyncio.create_task(healthcheck_gate_loop(db), name="healthcheck_gate")
+            _worker_tasks.append(t)
+            logger.info("Worker [healthcheck_gate] iniciado — FASE 1 E3 circuit-breaker activo")
+        except Exception as e:
+            logger.error("Worker [healthcheck_gate] no pudo iniciarse: %s", e)
 
         # Worker 7: Pool Watchdog (ADR-011, 2026-05-20) — ADR-040 singleton
         # Detecta y libera conexiones zombie del pool (threads de event_worker
@@ -806,11 +821,19 @@ try:
                 _origin = f"http://{_ip}:{_port}"
                 if _origin not in _cors_origins:
                     _cors_origins.append(_origin)
-    # También por hostname
+            # nginx HTTPS (443): el navegador envía Origin sin puerto. Permanente,
+            # sin hardcodear la IP (a prueba de cambios de DHCP .43->.132->.124).
+            _https_ip = f"https://{_ip}"
+            if _https_ip not in _cors_origins:
+                _cors_origins.append(_https_ip)
+    # También por hostname (http con puertos + https de nginx)
     for _port in _all_ports:
         _origin = f"http://{_hostname}:{_port}"
         if _origin not in _cors_origins:
             _cors_origins.append(_origin)
+    _https_host = f"https://{_hostname}"
+    if _https_host not in _cors_origins:
+        _cors_origins.append(_https_host)
     logger.info("CORS origins dinámicos: %s", [o for o in _cors_origins if "192." in o or _hostname in o])
 except Exception as e:
     logger.debug("CORS dynamic IPs detection: %s", e)
@@ -963,6 +986,7 @@ app.include_router(ai_health.router, prefix=f"{settings.API_PREFIX}/ai", tags=["
 app.include_router(ai_dashboard.router, prefix=f"{settings.API_PREFIX}/ai", tags=["IA Dashboard Estado"])
 app.include_router(rdi.router, prefix=f"{settings.API_PREFIX}/rdi", tags=["I+D+i Investigación"])
 app.include_router(him.router, prefix=f"{settings.API_PREFIX}/him", tags=["HIM Intervenciones Matricería"])
+app.include_router(audit.router, prefix=f"{settings.API_PREFIX}/audit", tags=["Auditoría General"])
 app.include_router(audit_portal.router, prefix=f"{settings.API_PREFIX}/audit-portal", tags=["Portal de Auditorias"])
 app.include_router(preaudit.router, prefix=f"{settings.API_PREFIX}/preaudit", tags=["Pre-Auditoria"])
 app.include_router(suggestions.router, prefix=f"{settings.API_PREFIX}/suggestions", tags=["Buzon de Sugerencias"])
@@ -1018,9 +1042,13 @@ app.include_router(cam_integration.router, prefix=f"{settings.API_PREFIX}/cam", 
 app.include_router(isa95_vda.router, prefix=settings.API_PREFIX, tags=["ISA-95 & VDA 6.3 & ISO 55001 & MFA"])
 app.include_router(gmao.router, prefix=settings.API_PREFIX, tags=["GMAO / CMMS"])
 app.include_router(wire_edm.router, prefix=f"{settings.API_PREFIX}/wire-edm", tags=["Wire EDM"])
-app.include_router(gap9_batches.router, tags=["GAP 9 - Material Batch Management"])  # tiene prefix='/api/gap9' built-in
-app.include_router(gap6_clustering.router, prefix="/api", tags=["GAP 6 - Geometric Clustering"])  # frontend espera /api/gap6/...
-app.include_router(gap7_compliance.router, prefix="/api", tags=["GAP 7 - Compliance/GDPR/Audit"])  # frontend espera /api/gap7/...
+# 2026-06-24: TODAS las gaps unificadas a settings.API_PREFIX (/api/v1) + authz server-side por router
+# (require_security_level). Convencion unica alcanzable por el instance 'api' del frontend (baseURL /api/v1).
+app.include_router(gap9_batches.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_security_level(2))], tags=["GAP 9 - Material Batch Management"])  # /api/v1/gap9
+app.include_router(gap6_clustering.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_security_level(2))], tags=["GAP 6 - Geometric Clustering"])  # /api/v1/gap6
+app.include_router(gap7_compliance.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_security_level(3))], tags=["GAP 7 - Compliance/GDPR/Audit"])  # /api/v1/gap7
+app.include_router(gap1_reporting.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_security_level(2))], tags=["GAP 1 - Reporting/BI"])  # /api/v1/gap1
+app.include_router(gap8_rbac.router, prefix=settings.API_PREFIX, dependencies=[Depends(require_security_level(4))], tags=["GAP 8 - User Management/RBAC"])  # /api/v1/gap8 (writes exigen L5 por endpoint)
 app.include_router(triple_check.router, prefix=f"{settings.API_PREFIX}/triple-check", tags=["Triple Check V245/V251"])
 app.include_router(andon_iot.router, prefix=f"{settings.API_PREFIX}/andon", tags=["Andon IoT V246/V241"])
 app.include_router(visual_management.router, prefix=f"{settings.API_PREFIX}/visual", tags=["Visual Management LED V254"])
@@ -1054,6 +1082,7 @@ app.include_router(ui_layouts.router, prefix=f"{settings.API_PREFIX}/ui", tags=[
 app.include_router(ai_voice.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Voice V501 BD habla"])
 app.include_router(ai_zero_typing.router, prefix=f"{settings.API_PREFIX}/ai", tags=["AI Zero-Typing Violations Concilio acción 4"])
 app.include_router(master.router, prefix=settings.API_PREFIX, tags=["Master Data — CSR + Interchangeability"])
+
 
 # ── V681-V684 IATF Recambios endpoints (2026-06-03 cierre 5 gaps → 18/18 OK)
 app.include_router(
@@ -1106,6 +1135,12 @@ async def root():
     }
 
 
+# NOTE: GET /api/v1/audit/trail is served by audit.router (app/api/routes/audit.py),
+# mounted with prefix /api/v1/audit and protected by require_security_level(1).
+# The previous inline fallback here used a non-existent 'is_active' column and is
+# superseded by that router; kept removed to avoid a duplicate/shadowed route.
+
+
 @app.get("/health", tags=["Health"])
 async def health_check():
     """Verificación de estado de la API — BD, tablas críticas, workers, uptime."""
@@ -1145,7 +1180,7 @@ async def health_check():
             error_msg = "critical tables check failed"
             db_ok = False
 
-    # Contar workers activos — lista completa de 27 nombres registrados en startup
+    # Contar workers activos — lista completa de 28 nombres (deben coincidir exactamente con name= en startup_handler)
     try:
         import asyncio
         known_workers = {
@@ -1155,10 +1190,10 @@ async def health_check():
             "predictions_worker", "concilio_worker", "audit_anomaly_worker",
             "speech_worker", "stt_worker", "maintenance_scheduler", "visi_trigger_worker", "claude_session_capture",
             "epi_expiry_notifier", "calibration_scheduler", "bcp_health_monitor",
-            "hash_chain_watchdog", "federated_learning_aggregator",
-            "ioc_propagator", "pcf_carbon_batch", "cosign_rotation_monitor",
+            "hash_chain_watchdog", "federated_learning",
+            "ioc_propagator", "pcf_carbon_batch", "cosign_rotation",
             "drill_scheduler", "mesh_peer_discovery", "telemetry_inverse",
-            "hub_telemetry_aggregator",
+            "hub_telemetry_aggregator", "iatf_compliance_audit",
         }
         for task in asyncio.all_tasks():
             if task.get_name() in known_workers and not task.done():
@@ -1169,11 +1204,15 @@ async def health_check():
     # Calcular uptime
     uptime = _time.time() - _app_start_time
 
+    # Determinar modo de workers (active vs standby)
+    workers_mode = "active" if workers_count > 0 else "standby"
+
     if db_ok:
         return {
             "status": "healthy",
             "db": True,
-            "workers": workers_count,
+            "workers_active": workers_count,
+            "workers_mode": workers_mode,
             "uptime_seconds": round(uptime, 1),
         }
     else:
@@ -1184,7 +1223,8 @@ async def health_check():
                 "status": "unhealthy",
                 "db": False,
                 "error": error_msg or "No se pudo conectar a la base de datos",
-                "workers": workers_count,
+                "workers_active": workers_count,
+                "workers_mode": workers_mode,
                 "uptime_seconds": round(uptime, 1),
             },
         )

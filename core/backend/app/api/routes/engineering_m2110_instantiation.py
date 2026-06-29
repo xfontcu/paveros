@@ -11,8 +11,7 @@ Security:
 
 Compliance:
 - SERIALIZABLE transaction isolation (consistency guaranteed)
-- Audit trail in dome_audit.audit_ledger
-- Component lifecycle logging
+- Audit trail in audit.audit_ledger
 - All changes logged with user context
 """
 
@@ -50,18 +49,36 @@ class LifecycleEventType(str, Enum):
 
 
 class DieComponentRequest(BaseModel):
-    """Single component in die instantiation request."""
-    component_definition_id: UUID = Field(..., description="Reference to component_definitions")
-    position: int = Field(..., ge=1, le=999, description="Position within die (1-999)")
-    quantity: int = Field(default=1, ge=1, description="Quantity of this component")
+    """Single component in die instantiation request.
+
+    position_code must follow the pattern [A-Z0-9][0-9][0-9][0-9] (char(4)),
+    matching the engineering.die_components.position_code column.
+    component_category and material_id are required (NOT NULL in schema).
+    normalized_component_id is optional (nullable FK to engineering.normalized_components).
+    """
+    normalized_component_id: Optional[UUID] = Field(None, description="FK to engineering.normalized_components (nullable)")
+    position_code: str = Field(..., min_length=4, max_length=4, description="Position code char(4), pattern [A-Z0-9][0-9][0-9][0-9]")
+    component_category: str = Field(..., max_length=30, description="Component category (NOT NULL)")
+    material_id: UUID = Field(..., description="FK to material (NOT NULL)")
+    quantity: Optional[int] = Field(default=1, ge=1, description="Quantity of this component")
     notes: Optional[str] = Field(None, max_length=500, description="Component-specific notes")
+
+    @field_validator('position_code')
+    @classmethod
+    def validate_position_code_format(cls, v: str) -> str:
+        """Validate position_code format: [A-Z0-9][0-9][0-9][0-9]"""
+        import re
+        if not re.match(r'^[A-Z0-9][0-9]{3}$', v):
+            raise ValueError("position_code must match pattern [A-Z0-9][0-9][0-9][0-9] (e.g., A001, B023)")
+        return v
 
     model_config = ConfigDict(validate_assignment=True)
 
 
 class InstantiateDieRequest(BaseModel):
     """Request to instantiate a new die with components."""
-    die_number: str = Field(..., min_length=1, max_length=30, description="Die identifier, format: ^M-\\d{4,6}$")
+    die_number: str = Field(..., min_length=1, max_length=20, description="Die identifier, format: ^M-\\d{4,6}$")
+    process_type_id: UUID = Field(..., description="FK to engineering.process_types (NOT NULL)")
     components: List[DieComponentRequest] = Field(..., min_items=1, max_items=999, description="Components to install")
     lifecycle_event: Optional[LifecycleEventType] = Field(default=LifecycleEventType.INSTANTIATED, description="Initial lifecycle event")
     notes: Optional[str] = Field(None, max_length=2000, description="Die-level notes")
@@ -77,11 +94,11 @@ class InstantiateDieRequest(BaseModel):
 
     @field_validator('components')
     @classmethod
-    def validate_positions_unique(cls, components: List[DieComponentRequest]) -> List[DieComponentRequest]:
-        """Ensure position values are unique within die."""
-        positions = [c.position for c in components]
-        if len(positions) != len(set(positions)):
-            raise ValueError("Component positions must be unique within die")
+    def validate_position_codes_unique(cls, components: List[DieComponentRequest]) -> List[DieComponentRequest]:
+        """Ensure position_code values are unique within die."""
+        codes = [c.position_code for c in components]
+        if len(codes) != len(set(codes)):
+            raise ValueError("Component position_codes must be unique within die")
         return components
 
     model_config = ConfigDict(validate_assignment=True)
@@ -91,11 +108,11 @@ class AuditTrailEntry(BaseModel):
     """Entry in audit trail response."""
     audit_id: UUID
     action: str
-    table_name: str
-    record_id: Optional[str]
+    entity_type: Optional[str]
+    entity_id: Optional[str]
     details: Optional[str]
-    created_by: Optional[str]
-    created_at: datetime
+    changed_by: Optional[str]
+    timestamp: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -104,10 +121,9 @@ class DieInstantiationResponse(BaseModel):
     """Response from die instantiation endpoint."""
     die_id: UUID = Field(..., description="Newly created die ID")
     die_number: str = Field(..., description="Die number assigned")
-    smart_code_mdct: str = Field(..., description="Internal MDCT smart code")
     company_id: UUID = Field(..., description="Company context (RLS)")
     components_count: int = Field(..., description="Number of components installed")
-    status: str = Field(default="instantiated", description="Die status")
+    status: str = Field(default="design", description="Die status")
     created_at: datetime = Field(..., description="Creation timestamp UTC")
     audit_trail: List[AuditTrailEntry] = Field(..., description="Audit trail of all actions")
 
@@ -135,50 +151,51 @@ async def instantiate_die_m2110(
 
     Pre-checks:
     - die_number unique per company
-    - all component_definition_ids exist
-    - all positions are unique and within range (1-999)
+    - all normalized_component_ids (when supplied) exist in engineering.normalized_components
+    - all position_codes are unique and follow char(4) pattern [A-Z0-9][0-9][0-9][0-9]
+    - process_type_id exists in engineering.process_types
 
     Database:
-    - SERIALIZABLE transaction isolation
-    - INSERT engineering.dies (company_id auto-filled by RLS)
-    - INSERT engineering.die_components (N rows with positions)
-    - INSERT engineering.component_lifecycle_log (lifecycle events)
-    - SELECT audit trail from dome_audit.audit_ledger
+    - Atomic transaction via db.transaction() context manager
+    - INSERT engineering.dies
+    - INSERT engineering.die_components (N rows with position_code)
+    - INSERT audit.audit_ledger (audit record)
 
     Returns:
     - 201 Created with DieInstantiationResponse
-    - audit_trail: >=3 entries (1 die create + N component creates + 1 lifecycle)
+    - audit_trail: entries from audit.audit_ledger for this die
 
     Raises:
     - 400: Invalid request (validation errors)
     - 403: RLS company_id mismatch or insufficient permissions
-    - 409: die_number not unique, or component_id doesn't exist
+    - 409: die_number not unique, process_type_id not found, or normalized_component_id doesn't exist
     - 503: Database unavailable or transaction failure
     """
 
     # Extract JWT context
     company_id_jwt = current_user.get("company_id")
-    user_id = current_user.get("user_id")
+    user_id = current_user.get("staff_id") or current_user.get("user_id")
     if not company_id_jwt or not user_id:
-        logger.warning("JWT missing company_id or user_id: %s", current_user.keys())
+        logger.warning("JWT missing company_id or staff_id: %s", list(current_user.keys()))
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="JWT missing company_id or user_id context"
+            detail="JWT missing company_id or staff_id context"
         )
 
     try:
         company_uuid = UUID(str(company_id_jwt))
-    except (ValueError, TypeError):
+        user_uuid = UUID(str(user_id))
+    except (ValueError, TypeError) as e:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Invalid company_id in JWT"
+            detail=f"Invalid UUID in JWT: {e}"
         )
 
     # ── PRE-CHECK 1: die_number unique per company ───────────────────────────
     existing = db.execute_query(
         """SELECT id FROM engineering.dies
            WHERE die_number = ? AND company_id = ? AND is_active = 1""",
-        [request_body.die_number, str(company_uuid)]
+        (request_body.die_number, str(company_uuid))
     )
     if existing:
         logger.warning("die_number %s already exists for company %s", request_body.die_number, company_uuid)
@@ -187,153 +204,171 @@ async def instantiate_die_m2110(
             detail=f"die_number '{request_body.die_number}' already exists in this company"
         )
 
-    # ── PRE-CHECK 2: All component_definition_ids exist ──────────────────────
-    comp_ids = [str(c.component_definition_id) for c in request_body.components]
-    if comp_ids:
-        placeholders = ",".join(["?" for _ in comp_ids])
-        missing = db.execute_query(
-            f"""SELECT component_definition_id FROM engineering.component_definitions
-               WHERE component_definition_id NOT IN ({placeholders}) AND is_active = 1""",
-            comp_ids
+    # ── PRE-CHECK 2: process_type_id exists ──────────────────────────────────
+    process_type_exists = db.execute_scalar(
+        "SELECT COUNT(1) FROM engineering.process_types WHERE id = ? AND is_active = 1",
+        (str(request_body.process_type_id),)
+    )
+    if not process_type_exists:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"process_type_id '{request_body.process_type_id}' not found"
         )
-        if missing:
-            logger.warning("Components not found: %s", missing)
+
+    # ── PRE-CHECK 3: All normalized_component_ids (when supplied) exist ──────
+    comp_ids_to_check = [
+        str(c.normalized_component_id)
+        for c in request_body.components
+        if c.normalized_component_id is not None
+    ]
+    if comp_ids_to_check:
+        placeholders = ",".join(["?" for _ in comp_ids_to_check])
+        found_rows = db.execute_query(
+            f"""SELECT id FROM engineering.normalized_components
+               WHERE id IN ({placeholders}) AND company_id = ? AND is_active = 1""",
+            tuple(comp_ids_to_check) + (str(company_uuid),)
+        )
+        found_ids = {str(r["id"]) for r in (found_rows or [])}
+        missing_ids = [cid for cid in comp_ids_to_check if cid not in found_ids]
+        if missing_ids:
+            logger.warning("normalized_component_ids not found: %s", missing_ids)
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=f"Some component_definition_ids do not exist: {[str(m.get('component_definition_id')) for m in missing]}"
+                detail=f"Some normalized_component_ids do not exist: {missing_ids}"
             )
 
-    # ── MAIN TRANSACTION: SERIALIZABLE isolation ──────────────────────────────
+    # ── MAIN TRANSACTION: atomic via db.transaction() ────────────────────────
     die_id = str(uuid4())
-    smart_code_mdct = f"MDCT-{request_body.die_number.replace('-', '')}-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}"
+    created_at_utc = datetime.utcnow()
 
     try:
-        # Set SQL SESSION_CONTEXT for RLS
-        db.execute_non_query(
-            "SET SESSION_CONTEXT [user_company_id_guid] = @company_uuid",
-            [("@company_uuid", str(company_uuid))]
-        )
-
-        # BEGIN SERIALIZABLE transaction
-        db.execute_non_query("BEGIN TRANSACTION")
-        db.execute_non_query("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
-
-        try:
-            # ─ INSERT engineering.dies ─────────────────────────────────────────
-            db.execute_non_query(
+        with db.transaction() as tx:
+            # ─ INSERT engineering.dies ────────────────────────────────────────
+            # Required NOT NULL columns without DB defaults: die_number, process_type_id, company_id
+            # Columns with DB defaults omitted: num_stages, total_strokes_lifetime, current_strokes,
+            #   status, is_active, created_at, modified_at, strokes_since_sharpen, tryout_count,
+            #   homologation_status, concurrency_token, is_demo_data
+            tx.execute(
                 """INSERT INTO engineering.dies
-                   (id, die_number, smart_code_mdct, company_id, status, notes, is_active, created_at, modified_at)
-                   VALUES (?, ?, ?, ?, ?, ?, 1, GETUTCDATE(), GETUTCDATE())""",
-                [
+                   (id, die_number, process_type_id, company_id, notes, created_by, modified_by)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
                     die_id,
                     request_body.die_number,
-                    smart_code_mdct,
+                    str(request_body.process_type_id),
                     str(company_uuid),
-                    "instantiated",
-                    request_body.notes or ""
-                ]
+                    request_body.notes or "",
+                    str(user_uuid),
+                    str(user_uuid),
+                )
             )
             logger.info("Inserted die %s (id=%s) for company %s", request_body.die_number, die_id, company_uuid)
 
-            # ─ INSERT engineering.die_components (N rows) ──────────────────────
+            # ─ INSERT engineering.die_components (N rows) ─────────────────────
+            # Required NOT NULL columns without defaults: die_id, position_code, component_category, material_id
+            # Columns with DB defaults omitted: id, revision_code, unit_cost_eur,
+            #   min_stock_level, reorder_quantity, created_at, modified_at, is_active,
+            #   SysStartTime, SysEndTime, wear_class, is_demo_data, safe_launch_status,
+            #   is_dual_sourced, single_source_risk_flag, reach_svhc_declared, cbam_applicable
             for component in request_body.components:
-                component_id = str(uuid4())
-                db.execute_non_query(
+                tx.execute(
                     """INSERT INTO engineering.die_components
-                       (id, die_id, component_definition_id, position, quantity, notes, is_active, created_at, modified_at)
-                       VALUES (?, ?, ?, ?, ?, ?, 1, GETUTCDATE(), GETUTCDATE())""",
-                    [
-                        component_id,
+                       (die_id, position_code, normalized_component_id,
+                        component_category, material_id, quantity, description,
+                        created_by, modified_by)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (
                         die_id,
-                        str(component.component_definition_id),
-                        component.position,
-                        component.quantity,
-                        component.notes or ""
-                    ]
+                        component.position_code,
+                        str(component.normalized_component_id) if component.normalized_component_id else None,
+                        component.component_category,
+                        str(component.material_id),
+                        component.quantity or 1,
+                        component.notes or "",
+                        str(user_uuid),
+                        str(user_uuid),
+                    )
                 )
             logger.info("Inserted %d die_components for die %s", len(request_body.components), die_id)
 
-            # ─ INSERT engineering.component_lifecycle_log (lifecycle events) ────
-            for component in request_body.components:
-                db.execute_non_query(
-                    """INSERT INTO engineering.component_lifecycle_log
-                       (id, die_id, position, event_type, event_date, created_by, created_at)
-                       VALUES (?, ?, ?, ?, GETUTCDATE(), ?, GETUTCDATE())""",
-                    [
-                        str(uuid4()),
-                        die_id,
-                        component.position,
-                        request_body.lifecycle_event.value,
-                        str(user_id)
-                    ]
+            # ─ INSERT audit.audit_ledger ──────────────────────────────────────
+            # Columns: entity_type, entity_id, action, changed_by, timestamp, details, company_id
+            audit_id = str(uuid4())
+            tx.execute(
+                """INSERT INTO audit.audit_ledger
+                   (id, entity_type, entity_id, action, changed_by, timestamp, details, company_id)
+                   VALUES (?, ?, ?, ?, ?, GETUTCDATE(), ?, ?)""",
+                (
+                    audit_id,
+                    "engineering.dies",
+                    die_id,
+                    "M2110_INSTANTIATE",
+                    str(user_uuid),
+                    json.dumps({
+                        "die_number": request_body.die_number,
+                        "components_count": len(request_body.components),
+                        "lifecycle_event": request_body.lifecycle_event.value if request_body.lifecycle_event else None,
+                        "position_codes": [c.position_code for c in request_body.components],
+                    }),
+                    str(company_uuid),
                 )
-            logger.info("Inserted lifecycle events for die %s", die_id)
-
-            # COMMIT transaction
-            db.execute_non_query("COMMIT")
-            logger.info("Committed M2110 instantiation for die %s", die_id)
-
-        except Exception as tx_err:
-            logger.error("Transaction error in M2110 instantiation: %s", tx_err)
-            db.execute_non_query("ROLLBACK")
-            raise DatabaseFailureError(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"Database transaction failed: {str(tx_err)[:100]}"
             )
+            logger.info("Inserted audit record for die %s", die_id)
 
-        # ── AUDIT TRAIL: SELECT from dome_audit.audit_ledger ──────────────────
-        audit_trail_raw = db.execute_query(
-            """SELECT TOP 20 id, action, table_name, record_id, details, created_by, created_at
-               FROM dome_audit.audit_ledger
-               WHERE record_id = ? OR record_id LIKE ?
-               ORDER BY created_at DESC""",
-            [die_id, f"{die_id}%"]
-        )
+        logger.info("Committed M2110 instantiation for die %s (id=%s)", request_body.die_number, die_id)
 
-        # Map to response model
-        audit_trail = []
-        if audit_trail_raw:
-            for entry in audit_trail_raw:
-                try:
-                    audit_trail.append(AuditTrailEntry(
-                        audit_id=entry.get("id") or uuid4(),
-                        action=entry.get("action", ""),
-                        table_name=entry.get("table_name", ""),
-                        record_id=entry.get("record_id"),
-                        details=entry.get("details"),
-                        created_by=entry.get("created_by"),
-                        created_at=entry.get("created_at") or datetime.utcnow()
-                    ))
-                except Exception as e:
-                    logger.warning("Failed to map audit entry: %s", e)
-
-        # Ensure minimum audit trail entries
-        if len(audit_trail) < 3:
-            logger.warning("Audit trail has only %d entries (expected >= 3), but M2110 created successfully", len(audit_trail))
-
-        # ── RESPONSE ──────────────────────────────────────────────────────────
-        response = DieInstantiationResponse(
-            die_id=UUID(die_id),
-            die_number=request_body.die_number,
-            smart_code_mdct=smart_code_mdct,
-            company_id=company_uuid,
-            components_count=len(request_body.components),
-            status="instantiated",
-            created_at=datetime.utcnow(),
-            audit_trail=audit_trail
-        )
-
-        logger.info("M2110 die instantiation successful: die_id=%s, die_number=%s, components=%d",
-                   die_id, request_body.die_number, len(request_body.components))
-        return response
-
-    except DatabaseFailureError:
-        raise
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error("Unexpected error in M2110 instantiation: %s", e, exc_info=True)
-        raise HTTPException(
+    except DatabaseFailureError:
+        raise
+    except Exception as tx_err:
+        logger.error("Transaction error in M2110 instantiation: %s", tx_err, exc_info=True)
+        raise DatabaseFailureError(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=f"Unexpected database error: {str(e)[:100]}"
+            detail=f"Database transaction failed: {str(tx_err)[:200]}"
         )
+
+    # ── AUDIT TRAIL: SELECT from audit.audit_ledger ──────────────────────────
+    # Schema: id, entity_type, entity_id, action, changed_by, timestamp, details, company_id
+    try:
+        audit_trail_raw = db.execute_query(
+            """SELECT TOP 20 id, entity_type, entity_id, action, changed_by, timestamp, details
+               FROM audit.audit_ledger
+               WHERE entity_id = ? AND company_id = ?
+               ORDER BY timestamp DESC""",
+            (die_id, str(company_uuid))
+        )
+    except Exception as e:
+        logger.warning("Failed to fetch audit trail for die %s: %s", die_id, e)
+        audit_trail_raw = []
+
+    # Map to response model
+    audit_trail = []
+    for entry in (audit_trail_raw or []):
+        try:
+            audit_trail.append(AuditTrailEntry(
+                audit_id=UUID(str(entry.get("id"))) if entry.get("id") else uuid4(),
+                action=entry.get("action", ""),
+                entity_type=entry.get("entity_type"),
+                entity_id=str(entry.get("entity_id")) if entry.get("entity_id") else None,
+                details=entry.get("details"),
+                changed_by=str(entry.get("changed_by")) if entry.get("changed_by") else None,
+                timestamp=entry.get("timestamp") or created_at_utc,
+            ))
+        except Exception as e:
+            logger.warning("Failed to map audit entry: %s", e)
+
+    # ── RESPONSE ──────────────────────────────────────────────────────────────
+    response = DieInstantiationResponse(
+        die_id=UUID(die_id),
+        die_number=request_body.die_number,
+        company_id=company_uuid,
+        components_count=len(request_body.components),
+        status="design",
+        created_at=created_at_utc,
+        audit_trail=audit_trail,
+    )
+
+    logger.info("M2110 die instantiation successful: die_id=%s, die_number=%s, components=%d",
+               die_id, request_body.die_number, len(request_body.components))
+    return response

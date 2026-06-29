@@ -87,7 +87,7 @@ def decide_obsolescence(
         SET decision = ?, decision_reason = ?, decided_by = ?,
             decided_at = SYSUTCDATETIME(), modified_at = SYSUTCDATETIME()
         WHERE id = ?
-    """, [data.decision, data.decision_reason, current_user.get("id"), review_id])
+    """, [data.decision, data.decision_reason, current_user.get("staff_id"), review_id])
     return {"status": "decided", "id": review_id, "decision": data.decision}
 
 # ── 7. Press Semaphore ────────────────────────────────────────────────────────

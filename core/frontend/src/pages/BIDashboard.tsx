@@ -11,8 +11,7 @@ import {
   Legend, ResponsiveContainer, PieLabelRenderProps
 } from 'recharts';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import axiosLib from 'axios';
-const axios = axiosLib.create({ baseURL: '/api', withCredentials: true });
+import { api as axios } from '../api';  // 2026-06-24: instance compartido (baseURL /api/v1 + CSRF/auth/401); antes axios CRUDO '/api' sin CSRF -> POST 403
 import dayjs from 'dayjs';
 
 const API_BASE = '';
@@ -141,7 +140,7 @@ export const BIDashboard: React.FC = () => {
             <span>Rango de fechas:</span>
             <DatePicker.RangePicker
               value={dateRange}
-              onChange={(dates) => {
+              onChange={(dates: any) => {
                 if (dates && dates[0] && dates[1]) {
                   setDateRange([dates[0], dates[1]]);
                 }

@@ -177,7 +177,7 @@ async def create_employee(
             db.execute_non_query(
                 "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
                 "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-                (current_user.get("user_id"), company_id, "CREATE", "empleado", employee_id,
+                (current_user.get("staff_id"), company_id, "CREATE", "empleado", employee_id,
                  f"Created employee {numero_empleado}")
             )
 
@@ -223,6 +223,108 @@ async def create_employee(
 
 
 # ══════════════════════════════════════════════════════════════════════════
+# 7. GET /rrhh/empleados/search/advanced - Advanced search
+# (Must be registered BEFORE /{id} to avoid route shadowing)
+# ══════════════════════════════════════════════════════════════════════════
+
+@router.get("/search/advanced", response_model=dict)
+@catch_api_errors
+def search_employees(
+    nombre: Optional[str] = Query(None),
+    apellido1: Optional[str] = Query(None),
+    dni_partial: Optional[str] = Query(None),  # Últimos 4 dígitos
+    puesto_id: Optional[str] = Query(None),
+    departamento_id: Optional[str] = Query(None),
+    activo: Optional[bool] = Query(None),
+    fecha_desde: Optional[str] = Query(None),
+    fecha_hasta: Optional[str] = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=500),
+    current_user: dict = Depends(require_security_level(3)),
+    db: Database = Depends(get_db)
+):
+    """Búsqueda avanzada por múltiples filtros"""
+    try:
+        company_id = current_user.get("company_id")
+
+        where_parts = ["e.company_id = ?"]
+        params = [company_id]
+
+        if nombre:
+            where_parts.append("e.nombre LIKE ?")
+            params.append(f"%{nombre}%")
+        # apellido1: no column in schema — filter on nombre fallback (no-op if not provided)
+        if puesto_id:
+            # puesto_codigo is the real column; treat puesto_id param as puesto_codigo value
+            where_parts.append("e.puesto_codigo = ?")
+            params.append(puesto_id)
+        if activo is not None:
+            where_parts.append("CASE WHEN e.fecha_baja IS NULL THEN 1 ELSE 0 END = ?")
+            params.append(1 if activo else 0)
+        if fecha_desde:
+            where_parts.append("e.fecha_alta >= ?")
+            params.append(fecha_desde)
+        if fecha_hasta:
+            where_parts.append("e.fecha_alta <= ?")
+            params.append(fecha_hasta)
+
+        where_sql = " AND ".join(where_parts)
+
+        # Count
+        count_query = f"SELECT COUNT(*) as cnt FROM rrhh.empleados e WHERE {where_sql}"
+        total = db.execute_scalar(count_query, params) or 0
+
+        # Get results — alias missing columns as NULL to preserve response shape
+        query = f"""
+        SELECT e.uuid AS id, e.numero_empleado, e.nombre,
+               CAST(NULL AS VARCHAR(100)) AS apellido1,
+               CAST(NULL AS VARCHAR(100)) AS apellido2,
+               e.puesto_codigo AS puesto_id,
+               CAST(NULL AS UNIQUEIDENTIFIER) AS departamento_id,
+               e.tipo_contrato,
+               e.fecha_alta AS fecha_incorporacion,
+               CASE WHEN e.fecha_baja IS NULL THEN 1 ELSE 0 END AS activo,
+               e.created_at
+        FROM rrhh.empleados e
+        WHERE {where_sql}
+        ORDER BY e.nombre
+        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
+        """
+
+        query_params = params + [skip, limit]
+        rows = db.execute_query(query, query_params)
+
+        result = []
+        for row in rows:
+            result.append({
+                "id": str(row["id"]) if row["id"] else None,
+                "numero_empleado": row["numero_empleado"],
+                "nombre": row["nombre"],
+                "apellido1": row["apellido1"],
+                "apellido2": row["apellido2"],
+                "puesto_id": row["puesto_id"],
+                "departamento_id": str(row["departamento_id"]) if row["departamento_id"] else None,
+                "tipo_contrato": row["tipo_contrato"],
+                "fecha_incorporacion": str(row["fecha_incorporacion"]) if row["fecha_incorporacion"] else None,
+                "activo": bool(row["activo"])
+            })
+
+        return {
+            "empleados": result,
+            "total": total,
+            "skip": skip,
+            "limit": limit
+        }
+
+    except (ValueError, TypeError, KeyError, IndexError):
+        logger.debug("Search employees: data error")
+        raise HTTPException(status_code=400, detail="Invalid search parameters")
+    except Exception as e:
+        logger.exception("Search employees: unexpected error")
+        raise HTTPException(status_code=500, detail="Error searching employees")
+
+
+# ══════════════════════════════════════════════════════════════════════════
 # 2. GET /rrhh/empleados/{id} - Read single employee
 # ══════════════════════════════════════════════════════════════════════════
 
@@ -242,16 +344,26 @@ def get_employee(
         security_level = current_user.get("security_level", 0)
 
         # row_version se lee para el ETag pero no se expone en el response model
+        # Columns aliased to match expected names: rrhh.empleados uses uuid (not id),
+        # puesto_codigo (not puesto_id), fecha_alta (not fecha_incorporacion),
+        # no apellido split, no departamento_id, no activo column, no notas column.
         query = """
-        SELECT id, numero_empleado, nombre, apellido1, apellido2,
+        SELECT uuid AS id, numero_empleado, nombre,
+               CAST(NULL AS VARCHAR(100)) AS apellido1,
+               CAST(NULL AS VARCHAR(100)) AS apellido2,
                dni_encrypted,
                email_encrypted,
                salario_encrypted,
-               puesto_id, departamento_id, tipo_contrato,
-               fecha_incorporacion, activo, notas, created_at, updated_at,
+               puesto_codigo AS puesto_id,
+               CAST(NULL AS UNIQUEIDENTIFIER) AS departamento_id,
+               tipo_contrato,
+               fecha_alta AS fecha_incorporacion,
+               CASE WHEN fecha_baja IS NULL THEN 1 ELSE 0 END AS activo,
+               CAST(NULL AS NVARCHAR(500)) AS notas,
+               created_at, updated_at,
                row_version
         FROM rrhh.empleados
-        WHERE id = ? AND company_id = ?
+        WHERE uuid = ? AND company_id = ?
         """
 
         result = db.execute_query(query, (id, company_id))
@@ -371,7 +483,8 @@ def list_employees(
         params = [company_id]
 
         if activo is not None:
-            where_parts.append("e.activo = ?")
+            # rrhh.empleados has no 'activo' column; derive from fecha_baja
+            where_parts.append("CASE WHEN e.fecha_baja IS NULL THEN 1 ELSE 0 END = ?")
             params.append(1 if activo else 0)
 
         where_sql = " AND ".join(where_parts)
@@ -380,33 +493,38 @@ def list_employees(
         count_query = f"SELECT COUNT(*) as cnt FROM rrhh.empleados e WHERE {where_sql}"
         total = db.execute_scalar(count_query, params) or 0
 
-        # Obtener página
+        # Obtener página — alias missing columns as NULL to preserve response shape
         query = f"""
-        SELECT id, numero_empleado, nombre, apellido1, apellido2,
-               puesto_id, departamento_id, tipo_contrato,
-               fecha_incorporacion, activo, created_at, updated_at
+        SELECT e.uuid AS id, e.numero_empleado, e.nombre,
+               CAST(NULL AS VARCHAR(100)) AS apellido1,
+               CAST(NULL AS VARCHAR(100)) AS apellido2,
+               e.puesto_codigo AS puesto_id,
+               CAST(NULL AS UNIQUEIDENTIFIER) AS departamento_id,
+               e.tipo_contrato,
+               e.fecha_alta AS fecha_incorporacion,
+               CASE WHEN e.fecha_baja IS NULL THEN 1 ELSE 0 END AS activo,
+               e.created_at, e.updated_at
         FROM rrhh.empleados e
         WHERE {where_sql}
-        ORDER BY created_at DESC
+        ORDER BY e.created_at DESC
         OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
         """
 
         query_params = params + [skip, limit]
         rows = db.execute_query(query, query_params)
 
-        # Enmascarar emails
         result = []
         for row in rows:
             result.append({
-                "id": row["id"],
+                "id": str(row["id"]) if row["id"] else None,
                 "numero_empleado": row["numero_empleado"],
                 "nombre": row["nombre"],
                 "apellido1": row["apellido1"],
                 "apellido2": row["apellido2"],
                 "puesto_id": row["puesto_id"],
-                "departamento_id": row["departamento_id"],
+                "departamento_id": str(row["departamento_id"]) if row["departamento_id"] else None,
                 "tipo_contrato": row["tipo_contrato"],
-                "fecha_incorporacion": row["fecha_incorporacion"],
+                "fecha_incorporacion": str(row["fecha_incorporacion"]) if row["fecha_incorporacion"] else None,
                 "activo": bool(row["activo"]),
                 "created_at": row["created_at"].isoformat() if row["created_at"] else ""
             })
@@ -510,7 +628,7 @@ async def update_employee(
             db.execute_non_query(
                 "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
                 "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-                (current_user.get("user_id"), company_id, "UPDATE", "empleado", id, "Updated employee fields")
+                (current_user.get("staff_id"), company_id, "UPDATE", "empleado", id, "Updated employee fields")
             )
             return "updated"
 
@@ -600,7 +718,7 @@ def update_employee_pii(
         db.execute_non_query(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "UPDATE_PII", "empleado", id,
+            (current_user.get("staff_id"), company_id, "UPDATE_PII", "empleado", id,
              "Updated sensitive employee data (PII)")
         )
 
@@ -654,7 +772,7 @@ async def delete_employee(
             db.execute_non_query(
                 "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
                 "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-                (current_user.get("user_id"), company_id, "DELETE", "empleado", id, "Soft-deleted employee")
+                (current_user.get("staff_id"), company_id, "DELETE", "empleado", id, "Soft-deleted employee")
             )
             return "deleted"
 
@@ -677,105 +795,6 @@ async def delete_employee(
     except Exception as e:
         logger.exception("Delete employee: unexpected error")
         raise HTTPException(status_code=500, detail="Error deleting employee")
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# 7. GET /rrhh/empleados/search - Advanced search
-# ══════════════════════════════════════════════════════════════════════════
-
-@router.get("/search/advanced", response_model=dict)
-@catch_api_errors
-def search_employees(
-    nombre: Optional[str] = Query(None),
-    apellido1: Optional[str] = Query(None),
-    dni_partial: Optional[str] = Query(None),  # Últimos 4 dígitos
-    puesto_id: Optional[str] = Query(None),
-    departamento_id: Optional[str] = Query(None),
-    activo: Optional[bool] = Query(None),
-    fecha_desde: Optional[str] = Query(None),
-    fecha_hasta: Optional[str] = Query(None),
-    skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=500),
-    current_user: dict = Depends(require_security_level(3)),
-    db: Database = Depends(get_db)
-):
-    """Búsqueda avanzada por múltiples filtros"""
-    try:
-        company_id = current_user.get("company_id")
-
-        where_parts = ["e.company_id = ?"]
-        params = [company_id]
-
-        if nombre:
-            where_parts.append("e.nombre LIKE ?")
-            params.append(f"%{nombre}%")
-        if apellido1:
-            where_parts.append("e.apellido1 LIKE ?")
-            params.append(f"%{apellido1}%")
-        if puesto_id:
-            where_parts.append("e.puesto_id = ?")
-            params.append(puesto_id)
-        if departamento_id:
-            where_parts.append("e.departamento_id = ?")
-            params.append(departamento_id)
-        if activo is not None:
-            where_parts.append("e.activo = ?")
-            params.append(1 if activo else 0)
-        if fecha_desde:
-            where_parts.append("e.fecha_incorporacion >= ?")
-            params.append(fecha_desde)
-        if fecha_hasta:
-            where_parts.append("e.fecha_incorporacion <= ?")
-            params.append(fecha_hasta)
-
-        where_sql = " AND ".join(where_parts)
-
-        # Count
-        count_query = f"SELECT COUNT(*) as cnt FROM rrhh.empleados e WHERE {where_sql}"
-        total = db.execute_scalar(count_query, params) or 0
-
-        # Get results
-        query = f"""
-        SELECT id, numero_empleado, nombre, apellido1, apellido2,
-               puesto_id, departamento_id, tipo_contrato,
-               fecha_incorporacion, activo, created_at
-        FROM rrhh.empleados e
-        WHERE {where_sql}
-        ORDER BY nombre, apellido1
-        OFFSET ? ROWS FETCH NEXT ? ROWS ONLY
-        """
-
-        query_params = params + [skip, limit]
-        rows = db.execute_query(query, query_params)
-
-        result = []
-        for row in rows:
-            result.append({
-                "id": row["id"],
-                "numero_empleado": row["numero_empleado"],
-                "nombre": row["nombre"],
-                "apellido1": row["apellido1"],
-                "apellido2": row["apellido2"],
-                "puesto_id": row["puesto_id"],
-                "departamento_id": row["departamento_id"],
-                "tipo_contrato": row["tipo_contrato"],
-                "fecha_incorporacion": row["fecha_incorporacion"],
-                "activo": bool(row["activo"])
-            })
-
-        return {
-            "empleados": result,
-            "total": total,
-            "skip": skip,
-            "limit": limit
-        }
-
-    except (ValueError, TypeError, KeyError, IndexError):
-        logger.debug("Search employees: data error")
-        raise HTTPException(status_code=400, detail="Invalid search parameters")
-    except Exception as e:
-        logger.exception("Search employees: unexpected error")
-        raise HTTPException(status_code=500, detail="Error searching employees")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -832,7 +851,7 @@ def bulk_update_employee(
         db.execute_non_query(
             "INSERT INTO security.audit_trail (user_id, company_id, action, resource, resource_id, details, timestamp) "
             "VALUES (?, ?, ?, ?, ?, ?, GETDATE())",
-            (current_user.get("user_id"), company_id, "BULK_UPDATE", "empleado", id,
+            (current_user.get("staff_id"), company_id, "BULK_UPDATE", "empleado", id,
              f"Bulk updated {len(updates)} fields")
         )
 

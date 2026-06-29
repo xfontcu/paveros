@@ -34,6 +34,7 @@ const DashboardRouter = lazy(() => import('./pages/DashboardRouter'))
 const RrhhOperatorProfile = lazy(() => import('./pages/RrhhOperatorProfile'))
 const StaffProfile = lazy(() => import('./pages/StaffProfile'))
 const DieList = lazy(() => import('./pages/DieList'))
+const DieCreate = lazy(() => import('./pages/DieCreate'))
 const DieDetail = lazy(() => import('./pages/DieDetail'))
 const DieComponentsManager = lazy(() => import('./pages/DieComponentsManager'))
 const DieTimeline = lazy(() => import('./pages/DieTimeline'))
@@ -157,6 +158,9 @@ const RiskAssessmentRegister = lazy(() => import('./pages/RiskAssessmentRegister
 const StatementOfApplicability = lazy(() => import('./pages/StatementOfApplicability'))
 const InformationAssetInventory = lazy(() => import('./pages/InformationAssetInventory'))
 const InformationClassification = lazy(() => import('./pages/InformationClassification'))
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
+const ComplianceAuditVisual = lazy(() => import('./pages/ComplianceAuditVisual'))
+const DataRetentionDashboard = lazy(() => import('./pages/DataRetentionDashboard'))
 // Ola 3A — Gobierno multi-sistema (V758)
 const PoliticasGestion = lazy(() => import('./pages/PoliticasGestion'))
 const ContextoOrganizacion = lazy(() => import('./pages/ContextoOrganizacion'))
@@ -533,6 +537,7 @@ function AppContent() {
         <Route path="/pre-auditoria" element={<RequireAuth minLevel={5}><PreAudit /></RequireAuth>} />
         <Route path="/biometric-verify" element={<RequireAuth minLevel={1}><BiometricVerify /></RequireAuth>} />
         <Route path="/dies" element={<RequireAuth minLevel={2}><DieList /></RequireAuth>} />
+        <Route path="/dies/new" element={<RequireAuth minLevel={2}><DieCreate /></RequireAuth>} />
         <Route path="/dies/:id" element={<RequireAuth minLevel={2}><DieDetail /></RequireAuth>} />
         <Route path="/dies/:id/components-manager" element={<RequireAuth minLevel={2}><DieComponentsManager /></RequireAuth>} />
         <Route path="/dies/:dieId/timeline" element={<RequireAuth minLevel={2}><DieTimeline /></RequireAuth>} />
@@ -661,6 +666,12 @@ function AppContent() {
         <Route path="/activos/ciclo-vida" element={<RequireAuth minLevel={2}><AssetLifecycle /></RequireAuth>} />
         <Route path="/ingenieria/cambios-eco" element={<RequireAuth minLevel={2}><EcoList /></RequireAuth>} />
         <Route path="/rgpd/derechos" element={<RequireAuth minLevel={5}><DataRights /></RequireAuth>} />
+
+        {/* GDPR Privacy & Compliance Pages (IATF 8.2.3 + GDPR Art. 13/14) */}
+        <Route path="/privacy-policy" element={<RequireAuth minLevel={1}><PrivacyPolicy /></RequireAuth>} />
+        <Route path="/compliance/audit-trail" element={<RequireAuth minLevel={3}><ComplianceAuditVisual /></RequireAuth>} />
+        <Route path="/compliance/data-retention" element={<RequireAuth minLevel={4}><DataRetentionDashboard /></RequireAuth>} />
+
         {/* Ola 2 - bloqueantes certificacion */}
         <Route path="/calidad/revision-direccion" element={<RequireAuth minLevel={2}><ManagementReviewPage /></RequireAuth>} />
         <Route path="/calidad/objetivos" element={<RequireAuth minLevel={2}><QualityObjectivesPage /></RequireAuth>} />
@@ -951,7 +962,7 @@ function AppContent() {
         <Route path="/enjambre" element={<RequireAuth minLevel={5}><EnjambreDashboard /></RequireAuth>} />
         <Route path="/enjambre/:empresa/:cajaSlug" element={<RequireAuth minLevel={5}><EnjambreCajaDetail /></RequireAuth>} />
         <Route path="/system/metrics" element={<RequireAuth minLevel={5}><SystemMetrics /></RequireAuth>} />
-        <Route path="/director" element={<RequireAuth minLevel={7}><DirectorDashboard /></RequireAuth>} />
+        <Route path="/director" element={<RequireAuth minLevel={6}><DirectorDashboard /></RequireAuth>} />
         <Route path="/ai/hitl" element={<RequireAuth minLevel={3}><AIHITLPanelWrapper /></RequireAuth>} />
         <Route path="/ai-dashboard" element={<RequireAuth minLevel={3}><IADashboard /></RequireAuth>} />
         <Route path="/rrhh/iluo" element={<RequireAuth minLevel={3}><ILUODashboard /></RequireAuth>} />

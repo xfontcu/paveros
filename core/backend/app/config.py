@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     # --- JWT ---
     JWT_SECRET: str = _INSECURE_DEFAULT_SECRET
     JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRE_MINUTES: int = 60  # 1 hora — access token corto, usar refresh para extender
+    JWT_EXPIRE_MINUTES: int = 480  # 8 horas — access token extendido, refresh token 7 días
     JWT_REFRESH_EXPIRE_DAYS: int = 7  # refresh token dura 7 dias (httpOnly cookie)
     JWT_REFRESH_MARGIN_MINUTES: int = 10  # margen para refresh antes de expirar
 

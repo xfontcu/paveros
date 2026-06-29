@@ -67,7 +67,7 @@ def create_interchangeable(data: InterchangeableCreateRequest, db: Database = De
         OUTPUT inserted.id INTO @tmp
         VALUES (?,?,?,?,?,SYSUTCDATETIME())
                 SELECT id FROM @tmp;
-    """, [data.component_a_id, data.component_b_id, data.compatibility_type, data.notes, current_user.get("id")])
+    """, [data.component_a_id, data.component_b_id, data.compatibility_type, data.notes, current_user.get("staff_id")])
     return result[0] if result else {"status": "created"}
 
 
@@ -83,7 +83,7 @@ def approve_interchangeable(
     """Aprueba una relación de intercambiabilidad entre componentes."""
     if current_user.get("security_level", 0) < 3:
         raise HTTPException(status_code=403, detail="Requiere nivel de seguridad 3 o superior")
-    verifier = data.verified_by or current_user.get("id")
+    verifier = data.verified_by or current_user.get("staff_id")
     rows = db.execute_query(
         "SELECT id FROM engineering.component_interchangeable WHERE id = ? AND is_active = 1",
         [interch_id]

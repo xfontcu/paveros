@@ -401,6 +401,7 @@ const navGroups: NavGroup[] = [
         items: [
           { to: '/reports', icon: FileText, labelKey: 'nav.reports', minLevel: 2 },
           { to: '/reports/dashboard', icon: BarChart3, labelKey: 'nav.reportsDashboard', minLevel: 2 },
+          { to: '/reporting/bi-dashboard', icon: BarChart3, labelKey: 'nav.biDashboard', minLevel: 2 },
           { to: '/management-dashboard', icon: Monitor, labelKey: 'nav.managementDashboard', minLevel: 4 },
           { to: '/executive-dashboard', icon: BarChart3, labelKey: 'nav.executiveDashboard', minLevel: 4 },
         ],
@@ -473,6 +474,7 @@ const navGroups: NavGroup[] = [
           { to: '/admin/system', icon: Shield, labelKey: 'nav.systemAdmin', minLevel: 6 },
           { to: '/bd-maintenance', icon: Database, labelKey: 'nav.bdMaintenance', minLevel: 5 },
           { to: '/users', icon: Users, labelKey: 'nav.users', minLevel: 4 },
+          { to: '/admin/user-management', icon: ShieldCheck, labelKey: 'nav.userRoleManagement', minLevel: 4 },
         ],
       },
     ],
@@ -839,7 +841,58 @@ export default function MainLayout() {
               </div>
             </div>
           )}
-          <div className="flex">
+          {/* GDPR self-service links */}
+          <div className="flex flex-col border-t border-white/5 pt-1">
+            <NavLink
+              to="/privacy-policy"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) => clsx(
+                'flex items-center gap-2 px-3 py-1.5 text-[10px] transition-colors',
+                isActive ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-500 hover:bg-white/5 hover:text-gray-300',
+              )}
+              title="Politica de Privacidad"
+            >
+              <Shield size={12} />
+              {!sidebarCollapsed && <span>Mi Privacidad</span>}
+            </NavLink>
+            <NavLink
+              to="/profile/gdpr"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) => clsx(
+                'flex items-center gap-2 px-3 py-1.5 text-[10px] transition-colors',
+                isActive ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-500 hover:bg-white/5 hover:text-gray-300',
+              )}
+              title="Consentimiento GDPR"
+            >
+              <ShieldCheck size={12} />
+              {!sidebarCollapsed && <span>Consentimiento GDPR</span>}
+            </NavLink>
+            <NavLink
+              to="/my-sessions"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) => clsx(
+                'flex items-center gap-2 px-3 py-1.5 text-[10px] transition-colors',
+                isActive ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-500 hover:bg-white/5 hover:text-gray-300',
+              )}
+              title="Mis Sesiones"
+            >
+              <Monitor size={12} />
+              {!sidebarCollapsed && <span>Mis Sesiones</span>}
+            </NavLink>
+            <NavLink
+              to="/my/biometric-credentials"
+              onClick={() => setSidebarOpen(false)}
+              className={({ isActive }) => clsx(
+                'flex items-center gap-2 px-3 py-1.5 text-[10px] transition-colors',
+                isActive ? 'text-paver-gold' : 'text-gray-600 dark:text-gray-500 hover:bg-white/5 hover:text-gray-300',
+              )}
+              title="Credenciales Biometricas"
+            >
+              <Fingerprint size={12} />
+              {!sidebarCollapsed && <span>Biometria</span>}
+            </NavLink>
+          </div>
+          <div className="flex border-t border-white/5">
             <NavLink
               to="/change-password"
               onClick={() => setSidebarOpen(false)}

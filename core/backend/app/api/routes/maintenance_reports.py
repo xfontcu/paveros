@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Optional
 import logging
 
-from app.database import get_db
+from app.database import Database, get_db
 from app.api.dependencies import get_current_user
 from app.middleware.rate_limit import limiter
 from app.middleware.auth import verify_token  # stub creado para desbloquear imports
@@ -95,16 +95,12 @@ class ActiveIncident(BaseModel):
 
 @router.get("/reports/status", response_model=MaintenanceStatus, dependencies=[Depends(verify_token)])
 @rate_limiter.limit()
-async def get_maintenance_status(token: str = Depends(verify_token)):
+async def get_maintenance_status(db: Database = Depends(get_db), token: str = Depends(verify_token)):
     """
     Obtiene el estado actual de mantenimiento desde v_maintenance_status
     """
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        # Ejecutar query desde la vista
-        query = """
+        rows = db.execute_query("""
         SELECT TOP 1
             [Última Actualización],
             [Inicio Semana],
@@ -129,14 +125,9 @@ async def get_maintenance_status(token: str = Depends(verify_token)):
             [Observaciones],
             [Recomendaciones]
         FROM maintenance.v_maintenance_status
-        """
+        """)
 
-        cursor.execute(query)
-        row = cursor.fetchone()
-        cursor.close()
-        conn.close()
-
-        if not row:
+        if not rows:
             # Retornar estado vacío por defecto
             return MaintenanceStatus(
                 lastUpdate=datetime.now().isoformat(),
@@ -163,29 +154,30 @@ async def get_maintenance_status(token: str = Depends(verify_token)):
                 recommendations=None,
             )
 
+        row = rows[0]
         return MaintenanceStatus(
-            lastUpdate=row[0].isoformat() if row[0] else datetime.now().isoformat(),
-            weekStart=row[1].isoformat() if row[1] else "",
-            weekEnd=row[2].isoformat() if row[2] else "",
-            overallStatus=row[3] or "PENDING",
-            totalTasks=row[4] or 0,
-            successTasks=row[5] or 0,
-            failedTasks=row[6] or 0,
-            warningTasks=row[7] or 0,
-            indexStatus=row[8] or "PENDING",
-            statsStatus=row[9] or "PENDING",
-            dbccStatus=row[10] or "PENDING",
-            logStatus=row[11] or "PENDING",
-            tempdbStatus=row[12] or "PENDING",
-            tempdUse=float(row[13]) if row[13] else None,
-            logUse=float(row[14]) if row[14] else None,
-            criticalIncident=bool(row[15]) if row[15] is not None else False,
-            hasErrors=bool(row[16]) if row[16] is not None else False,
-            hasWarnings=bool(row[17]) if row[17] is not None else False,
-            totalDuration=float(row[18]) if row[18] else 0.0,
-            avgDuration=float(row[19]) if row[19] else 0.0,
-            observations=row[20],
-            recommendations=row[21],
+            lastUpdate=row['Última Actualización'].isoformat() if row['Última Actualización'] else datetime.now().isoformat(),
+            weekStart=row['Inicio Semana'].isoformat() if row['Inicio Semana'] else "",
+            weekEnd=row['Fin Semana'].isoformat() if row['Fin Semana'] else "",
+            overallStatus=row['Estado General'] or "PENDING",
+            totalTasks=row['Total Tareas'] or 0,
+            successTasks=row['Exitosas'] or 0,
+            failedTasks=row['Fallidas'] or 0,
+            warningTasks=row['Advertencias'] or 0,
+            indexStatus=row['Mantenimiento Índices'] or "PENDING",
+            statsStatus=row['Actualización Estadísticas'] or "PENDING",
+            dbccStatus=row['Integridad BD'] or "PENDING",
+            logStatus=row['Limpieza Logs'] or "PENDING",
+            tempdbStatus=row['TempDB'] or "PENDING",
+            tempdUse=float(row['TempDB % Usado']) if row['TempDB % Usado'] else None,
+            logUse=float(row['Log % Usado']) if row['Log % Usado'] else None,
+            criticalIncident=bool(row['Incidencia Crítica']) if row['Incidencia Crítica'] is not None else False,
+            hasErrors=bool(row['Tiene Errores']) if row['Tiene Errores'] is not None else False,
+            hasWarnings=bool(row['Tiene Advertencias']) if row['Tiene Advertencias'] is not None else False,
+            totalDuration=float(row['Duración Total (seg)']) if row['Duración Total (seg)'] else 0.0,
+            avgDuration=float(row['Duración Promedio (seg)']) if row['Duración Promedio (seg)'] else 0.0,
+            observations=row['Observaciones'],
+            recommendations=row['Recomendaciones'],
         )
 
     except Exception as e:
@@ -194,16 +186,13 @@ async def get_maintenance_status(token: str = Depends(verify_token)):
 
 @router.get("/reports/weekly", response_model=list[WeeklyReport], dependencies=[Depends(verify_token)])
 @rate_limiter.limit()
-async def get_weekly_reports(token: str = Depends(verify_token)):
+async def get_weekly_reports(db: Database = Depends(get_db), token: str = Depends(verify_token)):
     """
     Obtiene el histórico semanal desde v_maintenance_weekly_reports
     Últimos 7 días
     """
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        query = """
+        rows = db.execute_query("""
         SELECT
             [Fecha Informe],
             [Semana Inicio],
@@ -219,28 +208,23 @@ async def get_weekly_reports(token: str = Depends(verify_token)):
             [Observaciones]
         FROM maintenance.v_maintenance_weekly_reports
         ORDER BY [Fecha Informe] DESC
-        """
-
-        cursor.execute(query)
-        rows = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        """)
 
         reports = []
         for row in rows:
             reports.append(WeeklyReport(
-                date=row[0].isoformat() if row[0] else datetime.now().isoformat(),
-                weekStart=row[1].isoformat() if row[1] else "",
-                weekEnd=row[2].isoformat() if row[2] else "",
-                status=row[3] or "PENDING",
-                totalTasks=row[4] or 0,
-                successTasks=row[5] or 0,
-                failedTasks=row[6] or 0,
-                warningTasks=row[7] or 0,
-                successPct=str(row[8]) if row[8] else "0%",
-                duration=float(row[9]) if row[9] else 0.0,
-                hasCritical=bool(row[10]) if row[10] is not None else False,
-                observations=row[11],
+                date=row['Fecha Informe'].isoformat() if row['Fecha Informe'] else datetime.now().isoformat(),
+                weekStart=row['Semana Inicio'].isoformat() if row['Semana Inicio'] else "",
+                weekEnd=row['Semana Fin'].isoformat() if row['Semana Fin'] else "",
+                status=row['Estado'] or "PENDING",
+                totalTasks=row['Total Tareas'] or 0,
+                successTasks=row['✅ Exitosas'] or 0,
+                failedTasks=row['❌ Fallidas'] or 0,
+                warningTasks=row['⚠️ Advertencias'] or 0,
+                successPct=str(row['% Éxito']) if row['% Éxito'] else "0%",
+                duration=float(row['Duración (seg)']) if row['Duración (seg)'] else 0.0,
+                hasCritical=bool(row['Crítica']) if row['Crítica'] is not None else False,
+                observations=row['Observaciones'],
             ))
 
         return reports
@@ -251,15 +235,12 @@ async def get_weekly_reports(token: str = Depends(verify_token)):
 
 @router.get("/reports/incidents", response_model=list[ActiveIncident], dependencies=[Depends(verify_token)])
 @rate_limiter.limit()
-async def get_active_incidents(token: str = Depends(verify_token)):
+async def get_active_incidents(db: Database = Depends(get_db), token: str = Depends(verify_token)):
     """
     Obtiene incidencias críticas abiertas desde v_maintenance_incidents_active
     """
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        query = """
+        rows = db.execute_query("""
         SELECT
             [ID],
             [Fecha],
@@ -272,25 +253,20 @@ async def get_active_incidents(token: str = Depends(verify_token)):
             [Días Abierta]
         FROM maintenance.v_maintenance_incidents_active
         ORDER BY [Fecha] DESC
-        """
-
-        cursor.execute(query)
-        rows = cursor.fetchall()
-        cursor.close()
-        conn.close()
+        """)
 
         incidents = []
         for row in rows:
             incidents.append(ActiveIncident(
-                id=row[0],
-                date=row[1].isoformat() if row[1] else datetime.now().isoformat(),
-                type=row[2] or "",
-                severity=row[3] or "LOW",
-                taskName=row[4] or "",
-                error=row[5] or "",
-                status=row[6] or "OPEN",
-                actionTaken=row[7],
-                daysOpen=row[8] or 0,
+                id=row['ID'],
+                date=row['Fecha'].isoformat() if row['Fecha'] else datetime.now().isoformat(),
+                type=row['Tipo Incidencia'] or "",
+                severity=row['Severidad'] or "LOW",
+                taskName=row['Tarea'] or "",
+                error=row['Error'] or "",
+                status=row['Estado'] or "OPEN",
+                actionTaken=row['Acción Tomada'],
+                daysOpen=row['Días Abierta'] or 0,
             ))
 
         return incidents
@@ -305,26 +281,19 @@ async def get_active_incidents(token: str = Depends(verify_token)):
 
 @router.get("/reports/health", dependencies=[Depends(verify_token)])
 @rate_limiter.limit()
-async def health_check(token: str = Depends(verify_token)):
+async def health_check(db: Database = Depends(get_db), token: str = Depends(verify_token)):
     """
     Verifica que la infraestructura de reportes está disponible
     """
     try:
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        # Verificar que las vistas existen
-        cursor.execute("""
-            SELECT COUNT(*)
+        rows = db.execute_query("""
+            SELECT COUNT(*) AS views_count
             FROM INFORMATION_SCHEMA.VIEWS
             WHERE TABLE_SCHEMA = 'maintenance'
             AND TABLE_NAME IN ('v_maintenance_status', 'v_maintenance_weekly_reports', 'v_maintenance_incidents_active')
         """)
 
-        _row = cursor.fetchone()
-        views_count = int(_row[0]) if _row and _row[0] is not None else 0
-        cursor.close()
-        conn.close()
+        views_count = int(rows[0]['views_count']) if rows and rows[0]['views_count'] is not None else 0
 
         return {
             "status": "ok" if views_count == 3 else "warning",

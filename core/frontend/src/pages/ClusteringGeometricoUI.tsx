@@ -140,7 +140,7 @@ const useCreateCluster = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (req: CreateClusterRequest) => {
-      const response = await api.post('/api/gap6/clusters', req);
+      const response = await api.post('/gap6/clusters', req);
       return response.data as CreateClusterResponse;
     },
     onSuccess: () => {
@@ -157,7 +157,7 @@ const useAssignPart = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (req: AssignPartRequest) => {
-      const response = await api.post('/api/gap6/assignments', req);
+      const response = await api.post('/gap6/assignments', req);
       return response.data as AssignPartResponse;
     },
     onSuccess: () => {
@@ -174,7 +174,7 @@ const useRegisterPart3D = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (req: RegisterPart3DRequest) => {
-      const response = await api.post('/api/gap6/parts', req);
+      const response = await api.post('/gap6/parts', req);
       return response.data as RegisterPart3DResponse;
     },
     onSuccess: () => {
@@ -190,7 +190,7 @@ const useRegisterPart3D = () => {
 const useFindSimilar = () => {
   return useMutation({
     mutationFn: async (req: FindSimilarRequest) => {
-      const response = await api.post('/api/gap6/search-similar', req);
+      const response = await api.post('/gap6/search-similar', req);
       return response.data as FindSimilarPartsResponse;
     },
     onError: () => {
@@ -203,7 +203,7 @@ const useClusterStats = (clusterId: string) => {
   return useQuery({
     queryKey: ['gap6', 'cluster-stats', clusterId],
     queryFn: async () => {
-      const response = await api.get(`/api/gap6/clusters/${clusterId}/stats`);
+      const response = await api.get(`/gap6/clusters/${clusterId}/stats`);
       return response.data as ClusterStats;
     },
     enabled: !!clusterId,

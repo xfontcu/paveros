@@ -173,7 +173,7 @@ async def create_ppap(data: PpapCreate, user: dict = Depends(get_current_user)):
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'borrador', ?);
            SELECT id FROM @tmp;""",
         [
-            current_user["company_id"],
+            user["company_id"],
             ppap_code,
             data.product_id,
             data.product_name,

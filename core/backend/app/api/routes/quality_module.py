@@ -906,9 +906,9 @@ async def list_homologation_checklists(
     current_user: dict = Depends(get_current_user),
 ):
     """Lista checklists de homologación con resumen de progreso."""
-    rls = rls_company_filter(current_user, "hc")
-    conditions = [rls] if rls else []
-    params = []
+    rls_sql, rls_params = rls_company_filter(current_user, "hc")
+    conditions = [rls_sql]
+    params = list(rls_params)
 
     if die_id:
         conditions.append("hc.die_id = ?")
@@ -917,7 +917,8 @@ async def list_homologation_checklists(
         conditions.append("hc.status = ?")
         params.append(status)
 
-    where = "WHERE " + " AND ".join(conditions) if conditions else ""
+    conditions.append("hc.is_active = 1")
+    where = "WHERE " + " AND ".join(conditions)
 
     sql = f"""
         SELECT hc.id, hc.die_id, hc.product_id, hc.company_id,
@@ -934,7 +935,7 @@ async def list_homologation_checklists(
         LEFT JOIN engineering.dies d ON d.id = hc.die_id
         LEFT JOIN box00_adn.staff creator ON creator.id = hc.created_by
         LEFT JOIN box00_adn.staff approver ON approver.id = hc.approved_by
-        {where} AND hc.is_active = 1
+        {where}
         GROUP BY hc.id, hc.die_id, hc.product_id, hc.company_id,
                  hc.checklist_type, hc.status, hc.overall_result,
                  hc.created_at, hc.approved_at, hc.notes,

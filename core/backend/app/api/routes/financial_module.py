@@ -135,7 +135,7 @@ async def create_invoice(
     """
     params = [
         number,
-        current_user["company_id"],
+        user["company_id"],
         str(body.customer_id),
         str(body.order_id) if body.order_id else None,
         str(body.delivery_note_id) if body.delivery_note_id else None,

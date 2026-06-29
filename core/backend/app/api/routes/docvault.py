@@ -830,6 +830,7 @@ def search_documents(
 @catch_api_errors
 def list_report_templates(
     category: Optional[str] = Query(None),
+    db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Lista las plantillas de informes disponibles."""
@@ -849,6 +850,7 @@ def list_report_templates(
 @catch_api_errors
 def get_report_template(
     template_id: str,
+    db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Obtiene detalle de una plantilla de informe."""
@@ -872,6 +874,7 @@ class ReportGenerateRequest(BaseModel):
 def generate_report_endpoint(
     template_id: str = Query(...),
     parameters: ReportGenerateRequest = ReportGenerateRequest(),
+    db: Database = Depends(get_db),
     current_user: dict = Depends(require_security_level(2)),
 ):
     """Genera un informe a partir de una plantilla."""
@@ -889,22 +892,23 @@ def generate_report_endpoint(
 def list_generated_reports(
     template_id: Optional[str] = Query(None),
     limit: int = Query(20, ge=1, le=100),
+    db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    """Lista los informes generados."""
     # RLS: company_id filter
     rls_sql, rls_params = rls_company_filter(current_user, "gr.")
-    f"""Lista los informes generados."""
     sql = f"""
         SELECT gr.id, gr.report_title, gr.output_format, gr.file_size_bytes,
                gr.generation_status, gr.generation_time_ms, gr.generated_at,
                rt.template_code, rt.template_name, rt.category
         FROM docvault.generated_reports gr
         JOIN docvault.report_templates rt ON rt.id = gr.template_id
-    WHERE {rls_sql}
+        WHERE {rls_sql}
     """
-    params = []
+    params = list(rls_params)
     if template_id:
-        sql += " WHERE gr.template_id = ?"
+        sql += " AND gr.template_id = ?"
         params.append(template_id)
     sql += " ORDER BY gr.generated_at DESC OFFSET 0 ROWS FETCH NEXT ? ROWS ONLY"
     params.append(limit)
@@ -914,13 +918,16 @@ def list_generated_reports(
 @catch_api_errors
 def download_report(
     report_id: str,
+    db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Descarga un informe generado."""
     from fastapi.responses import FileResponse
+    # RLS: el informe debe pertenecer a la empresa del usuario (cierra IDOR; Biblia 4)
+    rls_sql, rls_params = rls_company_filter(current_user, "")
     rows = db.execute_query(
-        "SELECT file_path, report_title, output_format FROM docvault.generated_reports WHERE id = ?",
-        [report_id],
+        f"SELECT file_path, report_title, output_format FROM docvault.generated_reports WHERE id = ? AND {rls_sql}",
+        [report_id, *rls_params],
     )
     if not rows:
         raise HTTPException(status_code=404, detail="Informe no encontrado")

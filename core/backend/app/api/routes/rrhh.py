@@ -294,7 +294,7 @@ def get_staff_phase_history(
     rows = db.execute_query("""
         SELECT TOP (?)
             ptl.id,
-            ocp.manufacturing_order_id,
+            ofc.of_id AS manufacturing_order_id,
             mo.of_number,
             ocp.phase_type_id,
             mpt.name AS phase_name,
@@ -306,8 +306,10 @@ def get_staff_phase_history(
         FROM maintenance.phase_time_logs ptl
         LEFT JOIN maintenance.of_component_phases ocp
             ON ocp.id = ptl.of_component_phase_id
+        LEFT JOIN maintenance.of_components ofc
+            ON ofc.id = ocp.of_component_id
         LEFT JOIN maintenance.manufacturing_orders mo
-            ON mo.id = ocp.manufacturing_order_id
+            ON mo.id = ofc.of_id
         LEFT JOIN master.manufacturing_phase_types mpt
             ON mpt.id = ocp.phase_type_id
         WHERE ptl.operator_id = ?
@@ -419,7 +421,7 @@ def update_salary_group(
         params.append(data["group_name"])
 
     if "description" in data and data["description"] is not None:
-        update_fields.append("description = ?")
+        update_fields.append("category_description = ?")
         params.append(data["description"])
 
     if "is_active" in data and data["is_active"] is not None:
@@ -427,7 +429,7 @@ def update_salary_group(
         params.append(1 if data["is_active"] else 0)
 
     if "effective_to" in data and data["effective_to"] is not None:
-        update_fields.append("effective_to = ?")
+        update_fields.append("expiry_date = ?")
         params.append(data["effective_to"])
 
     if not update_fields:
@@ -523,20 +525,21 @@ def calculate_staff_salary(
     user: dict = Depends(_require_l5),
 ):
     """Calcular salario total de un empleado incluyendo antigüedad."""
-
-    # Llamar SP que calcula salario completo
-    params = [staff_id]
-    if reference_date:
-        params.append(reference_date)
-    else:
-        params.append(None)
-
+    # sp_calculate_staff_salary no existe en STAGING — usar v_staff_salary_breakdown
     rows = db.execute_query(
-        "EXEC rrhh.sp_calculate_staff_salary ?, ?", params
+        """SELECT v.staff_id, v.staff_name AS nombre_completo, v.employee_number AS employee_code,
+                  v.group_code, v.group_name,
+                  v.base_salary_annual_eur, v.extra_payments_eur, v.transport_plus_eur,
+                  v.seniority_plus_per_year_eur, v.voluntary_improvement_eur,
+                  v.total_annual_package_eur,
+                  v.convenio_reference, v.effective_date, v.expiry_date
+           FROM rrhh.v_staff_salary_breakdown v
+           WHERE v.staff_id = ?""",
+        [staff_id]
     )
 
     if not rows:
-        raise HTTPException(404, "Empleado no encontrado")
+        raise HTTPException(404, "Empleado no encontrado o sin grupo salarial asignado")
 
     return rows[0]
 
@@ -579,8 +582,8 @@ def get_staff_qualifications(
     """Obtener certificaciones ILUO de un operario."""
     # SECURITY: RLS check
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -591,7 +594,7 @@ def get_staff_qualifications(
         raise HTTPException(404, "Staff no encontrado o acceso denegado")
 
     qualifications = db.execute_query(
-        """SELECT id, staff_id, phase_type_id, level, certified_at, expires_at, notes
+        """SELECT id, staff_id, phase_type_id, level, certified_at, expiry_date AS expires_at, notes
            FROM rrhh.iluo_qualifications
            WHERE staff_id = ? AND is_active = 1
            ORDER BY phase_type_id""",
@@ -617,8 +620,8 @@ def create_qualification(
 
     # SECURITY: RLS check
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -640,9 +643,9 @@ def create_qualification(
         USING (SELECT ? AS staff_id, ? AS phase_type_id) AS src
         ON tgt.staff_id = src.staff_id AND tgt.phase_type_id = src.phase_type_id
         WHEN MATCHED THEN
-            UPDATE SET level = ?, certified_by = ?, expires_at = ?, notes = ?, updated_at = SYSUTCDATETIME()
+            UPDATE SET level = ?, certified_by = ?, expiry_date = ?, notes = ?, modified_at = SYSUTCDATETIME()
         WHEN NOT MATCHED THEN
-            INSERT (staff_id, phase_type_id, level, certified_by, expires_at, notes)
+            INSERT (staff_id, phase_type_id, level, certified_by, expiry_date, notes)
             VALUES (?, ?, ?, ?, ?, ?);
         """,
         [str(staff_id), phase_type_id, level, str(user["staff_id"]), expires_at, notes,
@@ -664,14 +667,19 @@ def get_staff_chr(
     user: dict = Depends(get_current_user),
 ):
     """Obtener CHR dinámico (base + SS + amortización + bonus)."""
+    # v_staff_chr no existe en STAGING — usar v_chr_dinamico
     builder = WhereBuilder()
-    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("staff_id = :id", id=str(staff_id))
     builder.add_required("company_id = :co", co=user['company_id'])
 
     chr_row = SafeQuery(
-        """SELECT id, full_name, company_id, base_salary_eur, ss_empresa_eur,
-                   amortization_formacion_eur, bonus_pgo_eur, chr_base_eur_hour, chr_dynamic_eur_hour
-            FROM rrhh.v_staff_chr
+        """SELECT staff_id, staff_name AS full_name, company_id,
+                  salario_bruto_total AS base_salary_eur,
+                  ss_empresa_eur,
+                  formacion_eur AS amortization_formacion_eur,
+                  chr_convenio_eur_h AS chr_base_eur_hour,
+                  chr_real_eur_h AS chr_dynamic_eur_hour
+            FROM rrhh.v_chr_dinamico
             WHERE {builder}""",
         builder=builder
     ).fetch()
@@ -694,8 +702,8 @@ def get_onboarding_status(
 ):
     """Obtener estado onboarding."""
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -734,8 +742,8 @@ def mark_onboarding_complete(
         raise HTTPException(400, "task_type inválido")
 
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -767,8 +775,8 @@ def get_staff_badges(
 ):
     """Obtener badges ganados."""
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -778,9 +786,14 @@ def get_staff_badges(
     if not staff_row:
         raise HTTPException(404, "Staff no encontrado")
 
+    # rrhh.badges no existe en STAGING — usar rrhh.staff_badges JOIN rrhh.reputation_badges
     badges = db.execute_query(
-        """SELECT id, badge_type, earned_at, description FROM rrhh.badges
-           WHERE staff_id = ? AND is_active = 1 ORDER BY earned_at DESC""",
+        """SELECT sb.id, rb.badge_code AS badge_type, sb.awarded_at AS earned_at,
+                  rb.description
+           FROM rrhh.staff_badges sb
+           JOIN rrhh.reputation_badges rb ON rb.id = sb.badge_id
+           WHERE sb.staff_id = ? AND sb.is_active = 1
+           ORDER BY sb.awarded_at DESC""",
         [str(staff_id)]
     )
     return {"staff_id": str(staff_id), "badges": badges or []}
@@ -802,8 +815,8 @@ def get_fatigue_index(
     from datetime import datetime, timedelta
 
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -815,11 +828,11 @@ def get_fatigue_index(
 
     start_date = datetime.utcnow() - timedelta(days=window_days)
 
-    # Horas trabajadas
+    # Horas trabajadas — phase_time_logs usa operator_id (no staff_id) y started_at/ended_at
     hours_row = db.execute_query(
-        """SELECT COALESCE(SUM(DATEDIFF(HOUR, checkin_at, checkout_at)), 0) AS total_hours
+        """SELECT COALESCE(SUM(DATEDIFF(HOUR, started_at, ended_at)), 0) AS total_hours
            FROM maintenance.phase_time_logs
-           WHERE staff_id = ? AND checkin_at >= ? AND checkout_at IS NOT NULL""",
+           WHERE operator_id = ? AND started_at >= ? AND ended_at IS NOT NULL""",
         [str(staff_id), start_date]
     )
     working_hours = hours_row[0]["total_hours"] if hours_row else 0
@@ -827,16 +840,17 @@ def get_fatigue_index(
     # Pausas
     breaks_row = db.execute_query(
         """SELECT COUNT(*) AS break_count FROM maintenance.phase_time_logs
-           WHERE staff_id = ? AND checkin_at >= ? AND checkout_reason IN ('fatigue', 'break')""",
+           WHERE operator_id = ? AND started_at >= ? AND checkout_reason IN ('fatigue', 'break')""",
         [str(staff_id), start_date]
     )
     break_count = breaks_row[0]["break_count"] if breaks_row else 0
 
-    # Flags
+    # Flags — quality_flags usa of_component_phase_id (no phase_time_log_id)
     flags_row = db.execute_query(
         """SELECT COUNT(*) AS flag_count FROM maintenance.quality_flags qf
-           JOIN maintenance.phase_time_logs ptl ON ptl.id = qf.phase_time_log_id
-           WHERE ptl.staff_id = ? AND qf.flag_type = 'worker_fatigue_warning' AND qf.created_at >= ?""",
+           JOIN maintenance.of_component_phases ocp ON ocp.id = qf.of_component_phase_id
+           JOIN maintenance.phase_time_logs ptl ON ptl.of_component_phase_id = ocp.id
+           WHERE ptl.operator_id = ? AND qf.flag_type = 'worker_fatigue_warning' AND qf.created_at >= ?""",
         [str(staff_id), start_date]
     )
     fatigue_flags = flags_row[0]["flag_count"] if flags_row else 0
@@ -884,8 +898,8 @@ def get_staff_assignments(
 ):
     """Obtener asignaciones cross-company."""
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -895,10 +909,11 @@ def get_staff_assignments(
     if not staff_row:
         raise HTTPException(404, "Staff no encontrado")
 
+    # rrhh.staff_assignments fue consolidado en box00_adn.staff_assignments (Migración 040)
     assignments = db.execute_query(
         """SELECT id, staff_id, home_company_id, working_company_id, assignment_type,
                   start_date, end_date, is_active
-           FROM rrhh.staff_assignments
+           FROM box00_adn.staff_assignments
            WHERE staff_id = ? AND is_active = 1
            ORDER BY start_date DESC""",
         [str(staff_id)]
@@ -921,8 +936,8 @@ def create_staff_assignment(
         raise HTTPException(400, "assignment_type inválido")
 
     builder = WhereBuilder()
-    builder.add_required("s.id = :id", id=str(staff_id))
-    builder.add_required("s.company_id = :co", co=user['company_id'])
+    builder.add_required("id = :id", id=str(staff_id))
+    builder.add_required("company_id = :co", co=user['company_id'])
 
     staff_row = SafeQuery(
         "SELECT id FROM box00_adn.staff WHERE {builder}",
@@ -938,9 +953,10 @@ def create_staff_assignment(
     if not home or not work:
         raise HTTPException(400, "company_id no existe")
 
+    # rrhh.staff_assignments consolidado en box00_adn.staff_assignments (Migración 040)
     db.execute_non_query(
-        """INSERT INTO rrhh.staff_assignments
-           (staff_id, home_company_id, working_company_id, assignment_type, start_date, approval_by)
+        """INSERT INTO box00_adn.staff_assignments
+           (staff_id, home_company_id, working_company_id, assignment_type, start_date, approved_by)
            VALUES (?, ?, ?, ?, SYSUTCDATETIME(), ?)""",
         [str(staff_id), home_company_id, working_company_id, assignment_type, str(user["staff_id"])]
     )

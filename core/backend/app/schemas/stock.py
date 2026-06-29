@@ -57,7 +57,12 @@ class MovementTypeSpareEnum(str, Enum):
 
 
 class SparePartStatusEnum(str, Enum):
-    """Lifecycle status of spare part inventory."""
+    """Lifecycle status of spare part inventory — Single source of truth.
+
+    AUTHORITATIVE ENUM (2026-06-27): Consolidates DB CHECKs + trigger validation.
+    Maps: Pydantic ←→ SQL Server CHECK constraints (CK_spare_part_inventory_status + CK_spi_status_valid).
+    Trigger TR_spm_validate_status_transition enforces transitions; this enum defines the universe.
+    """
     PENDING_QUALITY = "pendiente_calidad"
     AVAILABLE = "disponible"
     MOUNTED = "montado"
@@ -66,6 +71,7 @@ class SparePartStatusEnum(str, Enum):
     SUBCONTRACT = "en_subcontratacion"
     QUARANTINE = "cuarentena"
     SCRAP = "chatarra"
+    IN_METROLOGY = "en_metrologia"  # Added 2026-06-27: was missing from Pydantic but in CH
 
 
 class CostTypeEnum(str, Enum):
@@ -80,10 +86,12 @@ class CostTypeEnum(str, Enum):
 
 
 class CriticialityEnum(str, Enum):
-    """Stock rule criticality level."""
+    """Stock rule criticality level. Alineado con CK_spare_min_stock_criticality de la BD
+    (maintenance.spare_part_minimum_stock.criticality): normal / alta / critica.
+    (Antes 'high'/'critical' → INSERT 547 si no era el default 'normal'.)"""
     NORMAL = "normal"
-    HIGH = "high"
-    CRITICAL = "critical"
+    ALTA = "alta"
+    CRITICA = "critica"
 
 
 class CompatibilityTypeEnum(str, Enum):
@@ -94,26 +102,38 @@ class CompatibilityTypeEnum(str, Enum):
 
 
 class CertificateTypeEnum(str, Enum):
-    """Quality certificate types (CoC, CoA, etc)."""
-    COC = "CoC"  # Certificate of Conformance
-    COA = "CoA"  # Certificate of Analysis
-    TEST_REPORT = "test_report"
+    """Quality certificate types. Alineado con ck_cert_type de la BD (minúsculas) y con el
+    frontend CertificatesList ('coc'/'coa'). (Antes 'CoC'/'CoA' → 422 al frontend / 547 en BD.)"""
+    COC = "coc"  # Certificate of Conformance
+    COA = "coa"  # Certificate of Analysis
     MATERIAL_CERT = "material_cert"
+    HEAT_TREATMENT = "heat_treatment"
+    COATING = "coating"
+    DIMENSIONAL = "dimensional"
+    TEST_REPORT = "test_report"
+    OTHER = "other"
 
 
 class ObsolescenceDecisionEnum(str, Enum):
-    """Obsolescence review decision."""
+    """Obsolescence review decision. Alineado con CK_obsol_decision de la BD.
+    (Antes keep/write_off/donate/return_supplier → 547 para todo salvo 'keep'.)"""
     KEEP = "keep"
-    WRITE_OFF = "write_off"
-    DONATE = "donate"
-    RETURN_SUPPLIER = "return_supplier"
+    PENDING = "pending"
+    SCRAP = "scrap"
+    SELL = "sell"
+    TRANSFER = "transfer"
+    PROVISION_50 = "provision_50"
+    PROVISION_100 = "provision_100"
 
 
 class SharpeningResultEnum(str, Enum):
-    """Sharpening operation result."""
-    PASS = "pass"
-    FAIL = "fail"
-    PARTIAL = "partial"
+    """Sharpening operation result. Valores alineados con el CHECK ck_sh_result de la BD
+    (maintenance.sharpening_records.result): ok / worn / end_of_life / repair_needed.
+    (Antes 'pass'/'fail'/'partial' → ningún valor era válido en BD → INSERT 547.)"""
+    OK = "ok"
+    WORN = "worn"
+    END_OF_LIFE = "end_of_life"
+    REPAIR_NEEDED = "repair_needed"
 
 
 class StockLevelResponse(BaseModel):
@@ -250,6 +270,13 @@ class SparePartMoveRequest(BaseModel):
     die_id: Optional[str] = None
     reason: Optional[str] = None
     authorized_by: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class SparePartDeactivateRequest(BaseModel):
+    """Soft delete (is_active=0) spare part with audit trail."""
+    reason: Optional[str] = Field(None, max_length=500, description="Reason for deactivation (immutable audit)")
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -416,7 +443,7 @@ class RegisterSharpeningRequest(BaseModel):
     """Register sharpening event with quality metrics."""
     material_removed_mm: float = Field(..., ge=0)
     surface_roughness_ra: Optional[float] = Field(None, ge=0)
-    result: SharpeningResultEnum = SharpeningResultEnum.PASS
+    result: SharpeningResultEnum = SharpeningResultEnum.OK
     notes: Optional[str] = Field(None, max_length=1000)
 
     model_config = ConfigDict(from_attributes=True)
@@ -425,8 +452,10 @@ class RegisterSharpeningRequest(BaseModel):
 # ── Fill Rate & Obsolescence Management ──────────────────────────────────────
 
 class FillRateCalculationRequest(BaseModel):
-    """Calculate fill rate metric for given date."""
-    calc_date: Optional[str] = None  # ISO date; NULL = today
+    """Calculate fill rate metric for given period (monthly aggregation)."""
+    year: Optional[int] = Field(None, ge=2020)  # Year; NULL = current year
+    month: Optional[int] = Field(None, ge=1, le=12)  # Month 1-12; NULL = current month
+    die_id: Optional[str] = None  # Optional die filter (UUID)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -484,6 +513,31 @@ class AutoConsumeWorkOrderRequest(BaseModel):
 
 # ── Reorder Draft Management ────────────────────────────────────────────────
 
+class ReorderPriorityEnum(str, Enum):
+    """Reorder draft priority level."""
+    CRITICAL = "critical"
+    NORMAL = "normal"
+    LOW = "low"
+
+
+class ReorderDraftCreateRequest(BaseModel):
+    """Create a reorder draft with priority and SLA target delivery."""
+    spare_id: Optional[UUID] = None
+    suggested_qty: int = Field(..., ge=1, description="Cantidad sugerida (>= 1)")
+    priority: ReorderPriorityEnum = Field(default=ReorderPriorityEnum.NORMAL, description="Prioridad: critical/normal/low")
+    target_delivery_date: Optional[datetime] = Field(None, description="Fecha objetivo de entrega (SLA >= hoy)")
+
+    @field_validator("target_delivery_date")
+    @classmethod
+    def validate_target_delivery(cls, v):
+        """Ensure target_delivery_date is in the future."""
+        if v is not None and v < datetime.now():
+            raise ValueError("target_delivery_date debe ser >= a la fecha actual")
+        return v
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ReorderDraftStatusUpdateRequest(BaseModel):
     """Update reorder draft status (draft→sent→confirmed→received)."""
     status: Literal["draft", "sent", "confirmed", "received", "cancelled"]
@@ -495,6 +549,22 @@ class ReorderDraftStatusUpdateRequest(BaseModel):
         valid = {"draft", "sent", "confirmed", "received", "cancelled"}
         if v not in valid:
             raise ValueError(f"Status must be one of {valid}")
+        return v
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ReorderDraftUpdateRequest(BaseModel):
+    """Update priority and target delivery of a reorder draft."""
+    priority: Optional[ReorderPriorityEnum] = None
+    target_delivery_date: Optional[datetime] = None
+
+    @field_validator("target_delivery_date")
+    @classmethod
+    def validate_target_delivery(cls, v):
+        """Ensure target_delivery_date is in the future."""
+        if v is not None and v < datetime.now():
+            raise ValueError("target_delivery_date debe ser >= a la fecha actual")
         return v
 
     model_config = ConfigDict(from_attributes=True)

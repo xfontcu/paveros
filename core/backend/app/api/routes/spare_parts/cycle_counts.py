@@ -105,7 +105,7 @@ def update_cycle_count(count_id: str, data: CycleCountUpdateRequest, db: Databas
     if data.status == "completado":
         sets.append("completed_date = SYSUTCDATETIME()")
         sets.append("counted_by = ?")
-        params.append(current_user.get("id"))
+        params.append(current_user.get("staff_id"))
     params.append(count_id)
     db.execute_non_query(f"""
         UPDATE maintenance.inventory_cycle_counts SET {', '.join(sets)} WHERE id = ?

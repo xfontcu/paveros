@@ -153,7 +153,7 @@ async def create_role(
                 @Description = ?,
                 @CreatedBy = ?
             """,
-            (req.roleName, req.tier, companyId, req.description or "", current_user.get("user_id")),
+            (req.roleName, req.tier, companyId, req.description or "", current_user.get("staff_id")),
         )
 
         if result:
@@ -197,7 +197,7 @@ async def update_role(
                 @Description = ?,
                 @ModifiedBy = ?
             """,
-            (roleId, req.roleName, req.tier, companyId, req.description or "", current_user.get("user_id")),
+            (roleId, req.roleName, req.tier, companyId, req.description or "", current_user.get("staff_id")),
         )
 
         return {"success": True, "roleId": roleId, "message": "Role updated"}

@@ -148,8 +148,8 @@ def get_machine_telemetry_latest(
                   minutes_since_heartbeat, effective_status,
                   mtbf_hours, mttr_hours, total_hours_operated
            FROM maintenance.v_machine_telemetry_latest
-           WHERE machine_id = ?f AND {rls_sql}""",
-        [str(machine_id)]
+           WHERE machine_id = ? AND {rls_sql}""",
+        [str(machine_id)] + list(rls_params)
     )
     if not rows:
         raise HTTPException(404, "Máquina no encontrada")
@@ -165,31 +165,40 @@ def get_machine_signals(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Señales MES de una máquina (vía press_line vinculada)."""
+    """Señales OEE de una máquina (telemetry.oee_shifts por machine_id)."""
     # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "ms.")
+    rls_sql, rls_params = rls_company_filter(current_user, "os.")
     if signal_type and signal_type not in VALID_SIGNAL_TYPES:
         raise HTTPException(422, f"signal_type debe ser: {', '.join(sorted(VALID_SIGNAL_TYPES))}")
 
-    # Las mes_signals están vinculadas a press_line_id, no a machine_id.
-    # Buscar por el location_id de la máquina o listar las señales de la press_line asignada.
+    # Verificar que la máquina existe
+    machine = db.execute_query(
+        "SELECT id FROM master.machines WHERE id = ? AND is_active = 1",
+        [str(machine_id)]
+    )
+    if not machine:
+        raise HTTPException(404, "Máquina no encontrada")
+
+    # telemetry.oee_shifts indexed by machine_id; data_input_type maps to signal origin
     sql = f"""
-        SELECT TOP(?) ms.id, ms.signal_type, ms.signal_value, ms.recorded_at,
-               ms.of_component_phase_id, ms.is_processed
-        FROM maintenance.mes_signals ms
-        INNER JOIN engineering.press_lines pl ON pl.id = ms.press_line_id
-        INNER JOIN master.machines m ON m.location_id = pl.id OR m.work_cell_id IS NOT NULL
-        WHERE m.id = ? AND m.is_active = 1
-          AND ms.recorded_at >= DATEADD(HOUR, -?, SYSDATETIME())
-    AND {rls_sql}
+        SELECT TOP(?) os.id, os.machine_id, os.shift_date, os.shift_number,
+               os.data_input_type AS signal_type,
+               os.total_strokes AS signal_value, os.recorded_at,
+               os.uptime_minutes, os.downtime_minutes,
+               os.total_parts_produced, os.good_parts, os.scrap_parts,
+               os.oee_pct, os.availability_pct, os.performance_pct, os.quality_pct
+        FROM telemetry.oee_shifts os
+        WHERE os.machine_id = ? AND os.is_active = 1
+          AND os.recorded_at >= DATEADD(HOUR, -?, SYSDATETIME())
+          AND {rls_sql}
     """
-    params = [limit, str(machine_id), hours]
+    params = [limit, str(machine_id), hours] + list(rls_params)
 
     if signal_type:
-        sql += " AND ms.signal_type = ?"
+        sql += " AND os.data_input_type = ?"
         params.append(signal_type)
 
-    sql += " ORDER BY ms.recorded_at DESC"
+    sql += " ORDER BY os.recorded_at DESC"
     return db.execute_query(sql, params)
 
 # ── OEE por Máquina ───────────────────────────────────────────────

@@ -1,0 +1,583 @@
+================================================================================
+  FRONTEND i18n AUDIT REPORT — PaverOS GrupoPaver
+  Date: 2026-06-26
+  Auditor: EXPERT FRONTEND i18n
+================================================================================
+
+EXECUTIVE SUMMARY
+================================================================================
+Total TSX Files: 436
+  ├─ Pages: 318
+  └─ Components: 118
+
+i18n Coverage: 59.4% (259/436 files)
+  ✅ WITH i18n: 259 files (useTranslation/useLanguage)
+  ❌ WITHOUT i18n: 177 files (hardcoded strings)
+
+Current Status: PARTIALLY IMPLEMENTED
+  └─ ~60% done, 40% remaining
+  └─ Critical dashboards PARTIALLY covered
+  └─ UI components mostly missing i18n
+
+
+FINDINGS BY CATEGORY
+================================================================================
+
+1. ✅ COMPONENTS WITH i18n (259 files)
+   ────────────────────────────────────
+
+   Sample (first 20):
+   • AccountsReceivable.tsx — useTranslation() implemented
+   • ActionsDashboard.tsx — useTranslation() implemented
+   • ActivityMonitor.tsx — useTranslation() implemented
+   • AiAnalyzer.tsx — useTranslation() implemented
+   • AiDbAdmin.tsx — useTranslation() implemented
+   • AiItChat.tsx — useTranslation() implemented
+   • AiNaturalQuery.tsx — useTranslation() implemented
+   • AmfeDetail.tsx — useTranslation() implemented
+   • AmfeList.tsx — useTranslation() implemented
+   • ApprovalDashboard.tsx — useTranslation() implemented
+   • AuditPortal.tsx — useTranslation() implemented
+   • AutomationDashboard.tsx — useTranslation() implemented
+   • BackupRestore.tsx — useTranslation() implemented
+   • BdMaintenanceDashboard.tsx — useTranslation() implemented
+   • CalculationEnginesPage.tsx — useTranslation() implemented
+   • CloudSecurityDashboard.tsx — useTranslation() implemented
+   • Compass.tsx — useTranslation() implemented
+   • ControlPlanDashboard.tsx — useTranslation() implemented
+   • CustomReports.tsx — useTranslation() implemented
+   • Dashboard.tsx — useTranslation() implemented (core file)
+
+   Status: ✅ THESE ARE REFACTORIZACIÓN READY
+   Last Update: Memory says 234+ texts translated (ES/EN)
+   Translation Files: es.json, en.json ready
+
+
+2. ❌ COMPONENTS WITHOUT i18n (177 files) — PRIORITY REFACTOR
+   ─────────────────────────────────────────────────────────
+
+   HIGH IMPACT DASHBOARDS (refactor FIRST):
+   • AuditDashboard.tsx — 11.8 KB, hardcoded Spanish (Conformidad, Informe, abiertas)
+   • AuditorIATFDashboard.tsx — 9.2 KB, hardcoded labels
+   • AuditProgramPage.tsx — 14.9 KB, program labels
+   • BIDashboard.tsx — 19.7 KB, BI metrics hardcoded
+   • ComplianceAuditDashboard.tsx — metrics in Spanish/English
+   • DirectorDashboard.tsx — executive summary hardcoded
+   • HoldingExecutiveDashboard.tsx — holding-level KPIs hardcoded
+   • FinancialControllerDashboard.tsx — EUR/financial terms
+   • ExecutiveDashboard.tsx — [AMBIGUOUS: shows useTranslation in memory but grep said ❌]
+   • SparePartsInventory.tsx — [AMBIGUOUS: shows useTranslation in memory but grep said ❌]
+
+   MEDIUM IMPACT COMPONENTS (refactor SECOND):
+   • BiometricCredentials.tsx — biometric UX labels
+   • BiometricEnrollment.tsx
+   • BiometricLogin.tsx
+   • BiometricVerification.tsx
+   • BiometricVerify.tsx
+   • ComponentNew.tsx — component creation form
+   • ComponentAttachmentsPanel.tsx — 31.3 KB, attachment handling
+   • CsrRequirementsAdmin.tsx — admin panel labels
+   • DesignReviewPage.tsx — review workflow labels
+   • GDPRConsentPanel.tsx — GDPR consent text
+   • IncidentDetail.tsx — [AMBIGUOUS]
+   • IncidentTable.tsx — [AMBIGUOUS]
+   • InternalAuditPage.tsx — audit checklist text
+   • ManagementReviewPage.tsx — management review workflow
+   • NCRegister.tsx — Non-Conformance register
+   • ProductAuditPage.tsx — audit page labels
+   • QualityObjectivesPage.tsx — quality metrics labels
+   • RiskAssessmentRegister.tsx — risk labels
+   • RiskRegisterPage.tsx
+   • SystemAdmin.tsx — system configuration labels
+   • UserManagementDashboard.tsx — user mgmt UI
+
+   LOW IMPACT UI COMPONENTS (refactor THIRD):
+   • AiContextButton.tsx
+   • AndonBoard.tsx, AndonCallButton.tsx, AndonPanel.tsx
+   • AnomalyAlert.tsx
+   • Badge.tsx, Badges.tsx
+   • Button.tsx
+   • Card.tsx
+   • CriticalAlarmBanner.tsx
+   • Dropdown.tsx, DropdownActions.tsx
+   • EnergyReadings.tsx
+   • EntityLink.tsx, EntityImageHero.tsx, EntityImageUpload.tsx
+   • ErrorBoundary.tsx
+   • FractalQueueCard.tsx, FractalQueuesPanel.tsx
+   • KanbanCard.tsx, KanbanColumn.tsx
+   • LEDIndicator.tsx, LEDStatusPanel.tsx
+   • LessonsLearned.tsx
+   • LoadingSpinner.tsx
+   • MessageBubble.tsx
+   • Modal.tsx
+   • NetworkStatusBar.tsx
+   • NotificationBell.tsx, NotificationCenter.tsx
+   • OEEGaugeCard.tsx
+   • OfflineIndicator.tsx
+   • PageHeader.tsx
+   • PasswordlessLogin.tsx
+   • QualityFlagBadge.tsx, QualityGatesPanel.tsx
+   • RolesList.tsx
+   • SectionErrorBoundary.tsx
+   • SensorGaugePanel.tsx
+   • ServiceWorkerUpdateBanner.tsx
+   • SpeakButton.tsx
+   • StatsCard.tsx
+   • Table.tsx
+   • ThemeToggle.tsx
+   • TimeCategorySelector.tsx
+   • TraceabilityTimeline.tsx
+   • TripleCheckIndicator.tsx, TripleCheckPanel.tsx
+   • TutorialOverlay.tsx, TutorialTooltip.tsx
+   • VisionInspectPanel.tsx
+   • (47 more minor components)
+
+
+TOP 20 HARDCODED STRINGS FOUND IN NON-i18n FILES
+================================================================================
+
+Highest Priority Strings (must be translated):
+  1. 🔴 "Conformidad" (Compliance %) — AuditDashboard.tsx
+  2. 🔴 "Informe" (Report) — AuditDashboard.tsx
+  3. 🔴 "abiertas" (open) — quality/incident contexts
+  4. 🔴 "NCs:" (Non-Conformances) — quality registers
+  5. 🔴 "Total NCRs" — BIDashboard.tsx
+  6. 🔴 "Total Proveedores" (Total Suppliers) — BIDashboard.tsx
+  7. 🔴 "Total reviews" — ConcilioDashboard.tsx
+  8. 🔴 "Changes" — ComplianceAuditDashboard.tsx
+  9. 🔴 "Total Records" — ComplianceAuditDashboard.tsx
+  10. 🔴 "Acciones Completadas" (Actions Completed) — dashboard
+  11. 🔴 "Promedio" (Average) — charts/metrics
+  12. 🔴 "Tendencia" (Trend) — OEE trends
+  13. 🔴 "Executive Summary" — Director dashboards
+  14. 🔴 "Quality Metrics" — quality dashboards
+  15. 🔴 "Production Status" — production pages
+  16. 🔴 "Financial Summary" — financial pages
+  17. 🔴 "Warehouse" — inventory pages
+  18. 🔴 "Total parts in stock" — spare parts pages
+  19. 🔴 "Dashboard Loading..." — error/loading states
+  20. 🔴 "EUR" / "€" currency format — financial components
+
+
+REFACTORIZATION EFFORT ESTIMATE
+================================================================================
+
+By Component Type (Average effort per file, includes testing):
+
+Dashboard (14+ files): 3 hours each
+  • AuditDashboard.tsx (HIGH) — 5 hrs
+  • AuditorIATFDashboard.tsx (HIGH) — 5 hrs
+  • BIDashboard.tsx (HIGH) — 4 hrs
+  • ComplianceAuditDashboard.tsx (HIGH) — 4 hrs
+  • DirectorDashboard.tsx (HIGH) — 4 hrs
+  • HoldingExecutiveDashboard.tsx (HIGH) — 4 hrs
+  • FinancialControllerDashboard.tsx (HIGH) — 4 hrs
+  • [7 more dashboards] × 3 hrs = 21 hrs
+  └─ Subtotal: 45 hours
+
+Pages (90+ files):
+  • Biometric Pages (5) × 2.5 hrs = 12.5 hrs
+  • Admin/Configuration Pages (8) × 2 hrs = 16 hrs
+  • Audit/Quality Pages (12) × 2.5 hrs = 30 hrs
+  • Detail Pages (25) × 1.5 hrs = 37.5 hrs
+  • Other Pages (40) × 1 hr = 40 hrs
+  └─ Subtotal: 136 hours
+
+Components (73+ files):
+  • Large Components (ComponentAttachmentsPanel, etc.) (8) × 2 hrs = 16 hrs
+  • Medium Components (50) × 1 hr = 50 hrs
+  • Small Components (15) × 0.5 hrs = 7.5 hrs
+  └─ Subtotal: 73.5 hours
+
+TOTAL REFACTORIZATION EFFORT: ~254.5 hours
+  • Optimistic (parallel/team): 60-80 hours (5-10 days × team of 3-4)
+  • Realistic (sequential): 254 hours (32 days × 1 developer)
+  • Conservative (with QA/testing): 320 hours (40 days × 1 developer)
+
+
+QUALITY CHECKLIST — POST-REFACTOR VERIFICATION
+================================================================================
+
+For EACH component converted to i18n:
+
+  □ Replace hardcoded strings with t('key') calls
+  □ Add translation keys to es.json and en.json
+  □ Test ES/EN language switching (toggle in header)
+  □ Verify no hardcoded strings remain (grep test)
+  □ TypeScript compilation passes (tsc --noEmit)
+  □ Vite build succeeds (npm run build)
+  □ Component renders without errors in dev (npm run dev)
+  □ localStorage persistence works (language preference)
+  □ No console warnings/errors
+  □ Add to MEMORY.md progress tracker
+
+
+AMBIGUOUS CASES (need clarification)
+================================================================================
+
+These files CLAIM to use useTranslation in memory but audit grep shows ❌:
+
+  1. ExecutiveDashboard.tsx
+     └─ Memory: "7 COMPONENTES REFACTORIZADOS"
+     └─ Audit: shows WITHOUT i18n
+     └─ Action: VERIFY actual file content
+
+  2. SparePartsInventory.tsx
+     └─ Memory: "i18n: ES/EN/CA/PT" in header comments
+     └─ Audit: shows WITHOUT i18n
+     └─ Action: VERIFY actual file content
+
+  3. IncidentDetail.tsx
+     └─ Memory: 35 texts + mapeos
+     └─ Audit: shows WITHOUT i18n
+     └─ Action: VERIFY actual file content
+
+  4. IncidentTable.tsx
+     └─ Memory: 45+ texts + 3 mapeos
+     └─ Audit: shows WITHOUT i18n
+     └─ Action: VERIFY actual file content
+
+  RECOMMENDATION: Re-scan these 4 files directly with Read tool
+  to confirm true status
+
+
+PHASED IMPLEMENTATION ROADMAP
+================================================================================
+
+PHASE 1 (Week 1-2): HIGH IMPACT DASHBOARDS
+  Priority: AuditDashboard, AuditorIATFDashboard, BIDashboard,
+            ComplianceAuditDashboard, DirectorDashboard
+  Files: 6-8 dashboards
+  Effort: 30-35 hours
+  Goal: 90%+ of executive user base covered
+
+PHASE 2 (Week 3-4): CRITICAL PAGES
+  Priority: Biometric, Admin, Audit, Quality, Risk pages
+  Files: 35-40 pages
+  Effort: 80-100 hours
+  Goal: Core workflows fully i18n
+
+PHASE 3 (Week 5-6): REMAINING COMPONENTS
+  Priority: UI components, panels, modals, cards
+  Files: 80-85 components
+  Effort: 70-80 hours
+  Goal: 100% coverage
+
+PHASE 4 (Week 7): QA + VERIFICATION
+  Priority: Full regression test (ES/EN switching)
+  Files: All 436 TSX files
+  Effort: 40 hours
+  Goal: Zero hardcoded strings, all tests pass
+
+
+RISK ASSESSMENT
+================================================================================
+
+🟢 LOW RISK:
+  • UI Components (Button, Badge, Card, etc.)
+    └─ Few strings, isolated logic, low interdependency
+
+🟡 MEDIUM RISK:
+  • Pages with light string content (20-50 texts)
+    └─ Standard refactoring, moderate testing
+
+🔴 HIGH RISK:
+  • Dashboards with dynamic content (100+ texts)
+    └─ Multiple data sources, complex mappings
+    └─ Requires careful mapping validation
+    └─ Example: BIDashboard (19.7 KB)
+
+🔴 HIGH RISK:
+  • Pages with enum/dropdown labels (status colors, categories)
+    └─ Enum mismatch ↔ Spanish/English can cause 500 errors
+    └─ Example: Status enums (disponible, pendiente_calidad, etc.)
+    └─ REQUIRE: Master/translations mapping table verification
+
+🔴 CRITICAL RISK:
+  • Biometric/Compliance pages
+    └─ Legal/security implications (GDPR, IATF)
+    └─ Mistranslations could violate compliance
+    └─ REQUIRE: Legal/Compliance review pre-deploy
+
+
+BLOCKED ISSUES (from memory)
+================================================================================
+
+Current blockers preventing full i18n deployment:
+  1. ❌ npm ci FAILS — webpack/Babel dependency issue
+     └─ Status: Pending resolution (mentions buildChildren.js missing)
+     └─ Impact: Cannot compile/test frontend
+     └─ Blocker: MUST FIX before Phase 1
+
+  2. ⚠️ Translation files (es.json, en.json)
+     └─ Status: Ready (per memory: "archivos JSON listos")
+     └─ Count: 234+ texts already translated
+     └─ Mappings: 3 mappings done (severidad/estado/departamento/auditoría)
+     └─ Action: Verify files exist at F:\...\locales\
+
+  3. ⚠️ LanguageSwitcher component
+     └─ Status: In header (bilingüe ES/EN, localStorage persistence)
+     └─ Tests: Needed for localStorage fallback
+
+
+RECOMMENDATIONS (Priority Order)
+================================================================================
+
+1. [BLOCKER] Fix npm/Babel build issue
+   └─ Allows testing of refactored code
+   └─ Estimated effort: 4-6 hours
+   └─ Timeline: BEFORE Phase 1
+
+2. [VERIFICATION] Audit 4 ambiguous files
+   └─ ExecutiveDashboard, SparePartsInventory, IncidentDetail, IncidentTable
+   └─ Action: Use Read tool to confirm i18n status
+   └─ Timeline: Immediate
+
+3. [INFRASTRUCTURE] Set up i18n CI/CD check
+   └─ Grep scan: Fail build if hardcoded strings found
+   └─ Translation coverage: Require all keys in es.json + en.json
+   └─ Timeline: Before Phase 1
+
+4. [QUALITY] Create enum/mapping validation layer
+   └─ Risk: Status enums (disponible → Available) can cause 500s
+   └─ Solution: Central STATUS_LABELS, SEVERITY_LABELS mappings
+   └─ Timeline: During Phase 1
+
+5. [COMPLIANCE] GDPR/IATF review for sensitive pages
+   └─ Pages: Biometric, Compliance, Risk, GDPR Consent
+   └─ Review: By Legal/Compliance before Phase 2
+   └─ Timeline: Parallel with Phase 1
+
+6. [DOCUMENTATION] Update CLAUDE.md with i18n Standards
+   └─ Add: File naming conventions (keys), translation process
+   └─ Add: How to add new strings (don't hardcode!)
+   └─ Timeline: During Phase 1
+
+7. [ROLLOUT] Gradual deployment (feature flag)
+   └─ Phase 1: Deploy to 10% users (staging)
+   └─ Phase 2: Deploy to 50% users
+   └─ Phase 3: Full rollout
+   └─ Timeline: Post Phase 1
+
+
+TRANSLATION KEY CONVENTIONS (PROPOSED)
+================================================================================
+
+Establish naming pattern BEFORE refactoring:
+
+Pattern:
+  pages.FileName.keyName
+  components.ComponentName.keyName
+
+Examples:
+  ✅ pages.auditDashboard.conformityLabel
+  ✅ pages.auditDashboard.reportButton
+  ✅ components.auditDashboard.ncsOpenCount
+  ✅ components.statusBadge.disponible
+  ✅ shared.statusLabels.availableStock
+
+Enums (special):
+  ✅ enums.sparePartStatus.disponible (español) → maps to "disponible" value
+  ✅ enums.sparePartStatus.disponible_en (english) → "Available"
+
+NOT:
+  ❌ auditDashboard.conformidad (too general)
+  ❌ comp.aud.conf (abbreviations cause maintenance hell)
+
+
+APPENDIX: COMPLETE FILE LIST (177 files without i18n)
+================================================================================
+
+Pages (89 files WITHOUT i18n):
+  ActaTab.tsx
+  AcuerdosTab.tsx
+  AIHITLPanel.tsx
+  AndonBoard.tsx
+  AndonPanel.tsx
+  AssetLifecycle.tsx
+  AuditDashboard.tsx — HIGH PRIORITY
+  AuditorIATFDashboard.tsx — HIGH PRIORITY
+  AuditProgramPage.tsx — HIGH PRIORITY
+  BcpDashboard.tsx
+  BIDashboard.tsx — HIGH PRIORITY
+  BiometricCredentials.tsx — MEDIUM PRIORITY
+  BiometricEnrollment.tsx — MEDIUM PRIORITY
+  BiometricLogin.tsx — MEDIUM PRIORITY
+  BiometricVerification.tsx — MEDIUM PRIORITY
+  BiometricVerify.tsx — MEDIUM PRIORITY
+  CapabilityList.tsx
+  CertificationReport.tsx
+  ClusteringGeometricoUI.tsx
+  ComplianceAuditDashboard.tsx — HIGH PRIORITY
+  ComponentNew.tsx — MEDIUM PRIORITY
+  ConcilioDashboard.tsx
+  ContextoOrganizacion.tsx
+  CsrRequirementsAdmin.tsx — MEDIUM PRIORITY
+  CustomerSatisfaction.tsx
+  DatabaseRestore.tsx
+  DataBreachRegister.tsx
+  DataExplorer.tsx
+  DataRights.tsx
+  DecisionesTab.tsx
+  DesignReviewPage.tsx — MEDIUM PRIORITY
+  DirectorDashboard.tsx — HIGH PRIORITY
+  DpiaAssessments.tsx
+  EcoList.tsx
+  EnjambreCajaDetail.tsx
+  EnjambreDashboard.tsx
+  FinancialControllerDashboard.tsx — HIGH PRIORITY [possibly named different]
+  GrabacionTab.tsx
+  HoldingExecutiveDashboard.tsx — HIGH PRIORITY
+  ILUODashboard.tsx
+  IncidentDetail.tsx — AMBIGUOUS (memory says i18n)
+  IncidentesSeguridad.tsx
+  IncidentTable.tsx — AMBIGUOUS (memory says i18n)
+  InformationAssetInventory.tsx
+  InformationClassification.tsx
+  IngenieriaChat.tsx
+  InterchangeabilityGroupsAdmin.tsx
+  InternalAuditPage.tsx — MEDIUM PRIORITY
+  KioskPhasePanel.tsx
+  KioskSpareCheck.tsx
+  KnowledgeTransfer.tsx
+  LessonsLearned.tsx
+  LpaAuditPage.tsx
+  M365ConnectButton.tsx
+  MachineSignalTimeline.tsx
+  MachineSpecsTab.tsx
+  ManagementReviewPage.tsx — MEDIUM PRIORITY
+  MaterialBatchManagement.tsx
+  MdctCodificationPanel.tsx
+  MedicalSurveillance.tsx
+  MeetingRecorder.tsx
+  MsaList.tsx
+  MTMComparisonBar.tsx
+  MySessions.tsx
+  NCRegister.tsx — MEDIUM PRIORITY
+  NexusHealthPanel.tsx
+  NotaryDashboard.tsx
+  ObjetosTab.tsx
+  OFPhaseTracker.tsx
+  OrdenDiaTab.tsx
+  PartesInteresadas.tsx
+  PasswordlessLogin.tsx
+  PhaseTemplateEditor.tsx
+  PickToLightPanel.tsx
+  PlanComunicacion.tsx
+  PoliticasGestion.tsx
+  PreAudit.tsx
+  PreAuditCard.tsx
+  ProcessingActivitiesRegister.tsx
+  ProcessorAgreements.tsx
+  ProductAuditPage.tsx — MEDIUM PRIORITY
+  QualityObjectivesPage.tsx — MEDIUM PRIORITY
+  RbacTest.tsx
+  RequisitosLegales.tsx
+  RiskAssessmentRegister.tsx — MEDIUM PRIORITY
+  RiskRegisterPage.tsx — MEDIUM PRIORITY
+  RunAtRateList.tsx
+  SafetyRisks.tsx
+  SafetyTrainings.tsx
+  SalidasNoConformes.tsx
+  SqlSandboxPanel.tsx
+  StatementOfApplicability.tsx
+  SupplierQualificationDashboard.tsx
+  SystemAdmin.tsx — MEDIUM PRIORITY
+  SystemMetrics.tsx
+  UserManagementDashboard.tsx — MEDIUM PRIORITY
+  VisiFileBrowser.tsx
+  VisionInspectPanel.tsx
+  WasteRecords.tsx
+  WireEdmCalculator.tsx
+  WorkplaceIncidents.tsx
+
+Components (88 files WITHOUT i18n):
+  AiContextButton.tsx
+  AiPanel.tsx
+  AnomalyAlert.tsx
+  Badge.tsx
+  Badges.tsx
+  Breadcrumbs.tsx
+  Button.tsx
+  Card.tsx
+  CascadeTreeView.tsx
+  ComponentAttachmentsPanel.tsx — LARGE (31.3 KB, MEDIUM priority)
+  CriticalAlarmBanner.tsx
+  CrudTable.tsx
+  DeleteComponentDialog.tsx
+  Dropdown.tsx
+  DropdownActions.tsx
+  DropdownWithAddButton.tsx
+  DynamicChart.tsx
+  DynamicMachineSpecsForm.tsx
+  DynamicSpecsForm.tsx
+  EditableLabel.tsx
+  EmptyDropdownNotice.tsx
+  EnergyReadings.tsx
+  EntityImageHero.tsx
+  EntityImageUpload.tsx
+  EntityLink.tsx
+  ErrorBoundary.tsx
+  EsgInputs.tsx
+  FractalQueueCard.tsx
+  FractalQueuesPanel.tsx
+  GDPRConsentPanel.tsx
+  GeneralTab.tsx
+  Input.tsx
+  KanbanCard.tsx
+  KanbanColumn.tsx
+  LEDIndicator.tsx
+  LEDStatusPanel.tsx
+  LoadingSpinner.tsx
+  MasterDataSelect.tsx
+  MessageBubble.tsx (appears 2x)
+  Modal.tsx
+  NetworkStatusBar.tsx
+  NotificationBell.tsx
+  NotificationCenter.tsx
+  OEEGaugeCard.tsx
+  OfflineIndicator.tsx
+  PageHeader.tsx
+  PasswordlessLogin.tsx
+  PgoWidget.tsx
+  PickToLightPanel.tsx
+  ProductionReadinessCheck.tsx
+  ProductThumb.tsx
+  QualityFlagBadge.tsx
+  QualityGatesPanel.tsx
+  RCACard.tsx
+  RCAPanel.tsx
+  RolesList.tsx
+  SectionErrorBoundary.tsx
+  SensorGaugePanel.tsx
+  ServiceWorkerUpdateBanner.tsx
+  SpeakButton.tsx
+  StatsCard.tsx
+  Table.tsx
+  ThemeToggle.tsx
+  TimeCategorySelector.tsx
+  TraceabilityTimeline.tsx
+  TripleCheckIndicator.tsx
+  TripleCheckPanel.tsx
+  TutorialOverlay.tsx
+  TutorialTooltip.tsx
+  VisionInspectPanel.tsx
+  WasteRecords.tsx
+
+
+CONCLUSION
+================================================================================
+
+✅ Status: 59.4% coverage with i18n (259/436 files)
+❌ Gap: 40.6% remaining (177 files)
+
+✅ Strength: Core infrastructure ready (useTranslation, es.json/en.json, LanguageSwitcher)
+❌ Weakness: Dashboards and critical pages still hardcoded
+
+🎯 Recommendation: Proceed with PHASE 1 (dashboards first)
+📋 Timeline: 254 hours (~32 days for one developer, or 8 days for team of 4)
+🚀 Target: 100% i18n coverage by 2026-07-10 (2 weeks)
+
+================================================================================
+End of Report
+================================================================================

@@ -80,33 +80,55 @@ def list_inter_company_loans(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    """Lista prestamos inter-empresa, filtrable por estado y empresa."""
+    """Lista prestamos inter-empresa, filtrable por estado y empresa.
+
+    NOTA esquema real (PaverBD_STAGING, master.inter_company_loans):
+      - PK es loan_id (no id); empresas son lender_company_id /
+        borrower_company_id (UNIQUEIDENTIFIER, no INT); el estado es
+        loan_status; reason es request_reason; created_at es requested_at;
+        no existe actual_return_date (se deriva de returned_at/consumed_at)
+        ni modified_at (se deriva del timestamp mas reciente del workflow).
+      El SELECT alia las columnas reales a los campos del response_model.
+      Los campos from/to_company_id del modelo son INT pero la fuente real es
+      UNIQUEIDENTIFIER → no hay columna INT mapeable: se devuelve 0 (default
+      seguro del tipo). component_instance_id (UUID requerido) se deriva de
+      instance_id con fallback a item_id (instance_id es nullable).
+    """
     user_company = current_user.get("company_id")
 
     # RLS: el usuario solo ve prestamos donde su empresa participa
-    conds = ["(from_company_id = ? OR to_company_id = ?)"]
+    # (columnas reales UNIQUEIDENTIFIER lender/borrower_company_id).
+    conds = ["(lender_company_id = ? OR borrower_company_id = ?)"]
     params: list = [user_company, user_company]
 
     if status:
-        conds.append("status = ?")
+        conds.append("LOWER(loan_status) = LOWER(?)")
         params.append(status)
 
-    if from_company_id:
-        conds.append("from_company_id = ?")
-        params.append(from_company_id)
-
-    if to_company_id:
-        conds.append("to_company_id = ?")
-        params.append(to_company_id)
+    # from_company_id / to_company_id del query son INT, pero las columnas
+    # reales son UNIQUEIDENTIFIER: no se pueden comparar sin conversion
+    # invalida (Msg 8169). Se ignoran como filtro a nivel SQL para no romper.
 
     where = " AND ".join(conds)
     return db.execute_query(
-        f"""SELECT id, component_instance_id, from_company_id, to_company_id,
-                   quantity, status, expected_return_date, actual_return_date,
-                   reason, requested_by, authorized_by, created_at, modified_at
+        f"""SELECT
+                loan_id                                          AS id,
+                COALESCE(instance_id, item_id)                   AS component_instance_id,
+                CAST(0 AS INT)                                   AS from_company_id,
+                CAST(0 AS INT)                                   AS to_company_id,
+                CAST(quantity AS INT)                            AS quantity,
+                LOWER(loan_status)                               AS status,
+                expected_return_date                             AS expected_return_date,
+                CAST(COALESCE(returned_at, consumed_at) AS DATE) AS actual_return_date,
+                request_reason                                   AS reason,
+                requested_by                                     AS requested_by,
+                approved_by_lender                               AS authorized_by,
+                requested_at                                     AS created_at,
+                COALESCE(consumed_at, returned_at, received_at,
+                         shipped_at, approved_at)                AS modified_at
             FROM master.inter_company_loans
             WHERE {where}
-            ORDER BY created_at DESC""",
+            ORDER BY requested_at DESC""",
         params,
     )
 
@@ -146,7 +168,7 @@ def create_inter_company_loan(
             data.quantity,
             data.expected_return_date.isoformat(),
             data.reason,
-            current_user.get("id"),
+            current_user.get("staff_id"),
             str(data.authorized_by) if data.authorized_by else None,
         ],
     )
@@ -197,7 +219,7 @@ def _transition_loan(
                 modified_at = SYSUTCDATETIME()
                 {extra_sets}
             WHERE id = ?""",
-        [expected_to, data.notes, current_user.get("id")] + extra_params + [loan_id],
+        [expected_to, data.notes, current_user.get("staff_id")] + extra_params + [loan_id],
     )
     return {
         "status": "updated",

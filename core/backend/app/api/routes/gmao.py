@@ -86,10 +86,19 @@ def list_schedules(
     where_sql = " AND ".join(where) if where else "1=1"
     params = [limit] + params
     return db.execute_query("""
-        SELECT TOP(?) ms.*,
+        SELECT TOP(?)
+               ms.id, ms.schedule_code, ms.description, ms.maintenance_section,
+               ms.target_type, ms.target_machine_id, ms.target_die_id, ms.target_instrument_id,
+               ms.frequency_type, ms.frequency_value, ms.warning_threshold_pct,
+               ms.estimated_minutes, ms.priority, ms.task_type, ms.assigned_to_default,
+               ms.requires_parts, ms.parts_list, ms.is_active,
+               ms.created_at, ms.last_executed_at, ms.next_due_at,
+               ms.accumulated_strokes_since_last, ms.company_id,
+               ms.created_by, ms.modified_at, ms.modified_by, ms.is_demo_data,
+               CONVERT(NVARCHAR(18), CONVERT(BINARY(8), ms.row_version), 1) AS row_version,
                m.name AS machine_name,
                d.die_number,
-               s.full_name AS assigned_to_name,
+               (s.first_name + ' ' + s.last_name) AS assigned_to_name,
                CASE
                    WHEN ms.frequency_type = 'days' AND ms.next_due_at < GETDATE() THEN 'overdue'
                    WHEN ms.frequency_type = 'days' AND ms.next_due_at < DATEADD(DAY,
@@ -285,7 +294,7 @@ def get_die_timeline(
     Combines: work orders, component actions, production runs, incidents.
     """
     die = db.execute_query(
-        "SELECT die_number, status, total_strokes FROM engineering.dies WHERE id = ?",
+        "SELECT die_number, status, total_strokes_lifetime FROM engineering.dies WHERE id = ?",
         [str(die_id)])
     if not die:
         raise HTTPException(404, "Troquel no encontrado")
@@ -293,12 +302,12 @@ def get_die_timeline(
     # Work Orders
     work_orders = db.execute_query("""
         SELECT TOP(?) 'work_order' AS event_type,
-               wo.id AS event_id, wo.wo_code AS event_code,
+               wo.id AS event_id, wo.wo_number AS event_code,
                wo.description, wo.status,
                wo.started_at AS event_date,
                wo.completed_at,
-               wo.actual_cost_total AS cost_eur,
-               s.full_name AS assigned_to,
+               wo.total_cost AS cost_eur,
+               (s.first_name + ' ' + s.last_name) AS assigned_to,
                wo.priority
         FROM maintenance.work_orders wo
         LEFT JOIN box00_adn.staff s ON s.id = wo.assigned_to
@@ -316,7 +325,7 @@ def get_die_timeline(
                woc.created_at AS event_date,
                NULL AS completed_at,
                NULL AS cost_eur,
-               s.full_name AS assigned_to,
+               (s.first_name + ' ' + s.last_name) AS assigned_to,
                dc.component_category AS priority
         FROM maintenance.work_order_components woc
         JOIN maintenance.work_orders wo ON wo.id = woc.work_order_id
@@ -333,16 +342,15 @@ def get_die_timeline(
                'INC-' + CAST(i.id AS VARCHAR) AS event_code,
                i.description,
                i.severity AS status,
-               i.reported_at AS event_date,
+               i.detected_at AS event_date,
                i.resolved_at AS completed_at,
                i.cost_impact AS cost_eur,
-               s.full_name AS assigned_to,
+               (s.first_name + ' ' + s.last_name) AS assigned_to,
                i.severity AS priority
         FROM maintenance.of_incidents i
-        JOIN maintenance.work_orders wo ON wo.id = i.work_order_id
-        LEFT JOIN box00_adn.staff s ON s.id = i.reported_by
-        WHERE wo.die_id = ?
-        ORDER BY i.reported_at DESC
+        LEFT JOIN box00_adn.staff s ON s.id = i.detected_by
+        WHERE i.die_id = ?
+        ORDER BY i.detected_at DESC
     """, [limit, str(die_id)])
 
     # Combine and sort
@@ -360,7 +368,7 @@ def get_die_timeline(
         "die_id": str(die_id),
         "die_number": die[0]["die_number"],
         "die_status": die[0]["status"],
-        "total_strokes": die[0].get("total_strokes", 0),
+        "total_strokes": die[0].get("total_strokes_lifetime", 0),
         "summary": {
             "total_events": len(all_events),
             "total_work_orders": total_ots,
@@ -531,14 +539,14 @@ def list_warehouse_instances(
         params.append(die_id)
     params = [limit] + params
     return db.execute_query("""
-        SELECT TOP(?) ci.id, ci.barcode_id, ci.lot_code,
+        SELECT TOP(?) ci.id, ci.barcode_id, ci.manufacturing_batch AS lot_code,
                ci.status, ci.regrind_count,
                dc.position_code, dc.component_category,
                dc.max_regrind_cycles,
                dc.nominal_length_mm, ci.current_length_mm,
                d.die_number, d.id AS die_id,
                m.name AS material_name,
-               ci.location,
+               ci.location_id AS location,
                ci.created_at AS manufactured_at,
                CASE WHEN dc.max_regrind_cycles > 0
                     THEN CAST(ci.regrind_count AS FLOAT) / dc.max_regrind_cycles * 100
@@ -548,5 +556,5 @@ def list_warehouse_instances(
         JOIN engineering.dies d ON d.id = dc.die_id
         LEFT JOIN master.materials m ON m.id = dc.material_id
         WHERE """ + ' AND '.join(where) + """
-        ORDER BY d.die_number, dc.position_code, ci.lot_code
+        ORDER BY d.die_number, dc.position_code, ci.manufacturing_batch
     """, params)

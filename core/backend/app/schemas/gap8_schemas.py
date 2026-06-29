@@ -30,6 +30,15 @@ class ResourceTypeEnum(str, Enum):
     COSTING = "costing"
     GMAO = "gmao"
     RAG = "rag"
+    # valores reales adicionales en dome_iam.permissions (2026-06-23)
+    AUDIT = "audit"
+    DOME = "dome"
+    LOGISTICS = "logistics"
+    MAINTENANCE = "maintenance"
+    MASTERS = "masters"
+    PROCUREMENT = "procurement"
+    RRHH = "rrhh"
+    STOCK = "stock"
 
 
 class ActionTypeEnum(str, Enum):
@@ -38,6 +47,7 @@ class ActionTypeEnum(str, Enum):
     APPROVE = "approve"
     DELETE = "delete"
     EXECUTE = "execute"
+    ADMIN = "admin"  # valor real adicional en dome_iam.permissions
 
 
 # ============================================================================

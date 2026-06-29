@@ -178,7 +178,7 @@ export default function STTRecentList({ onSelectAudio, refreshKey = 0 }: STTRece
             placeholder={t('stt.list.filter_status')}
             style={{ width: 180 }}
             value={statusFilter}
-            onChange={(v) => setStatusFilter(v)}
+            onChange={(v: any) => setStatusFilter(v)}
             data-testid="stt-status-filter"
             options={[
               { value: undefined, label: t('stt.list.filter_all') },

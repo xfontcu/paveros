@@ -99,51 +99,53 @@ async def list_suppliers(
     tier_level: int = Query(None),
     is_approved: bool = Query(None),
     is_active: bool = Query(True),
-    company_id: int = Query(20),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
-    where = f"WHERE company_id = ? AND is_active = ?"
-    params = [company_id, 1 if is_active else 0]
+    # master.suppliers has no company_id — shared master data, no RLS filter
+    where_parts = []
+    params = []
+    if is_active is not None:
+        where_parts.append("is_active = ?")
+        params.append(1 if is_active else 0)
     if tier_level is not None:
-        where += " AND tier_level = ?"
+        where_parts.append("tier_level = ?")
         params.append(tier_level)
     if is_approved is not None:
-        where += " AND is_approved = ?"
+        where_parts.append("is_approved = ?")
         params.append(1 if is_approved else 0)
+    where = ("WHERE " + " AND ".join(where_parts)) if where_parts else ""
     rows = db.execute_query(
         f"""SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
                lead_time_days, payment_terms_days, contact_name, contact_email, contact_phone,
                quality_score, delivery_score, price_score, overall_score, homologation_status,
                kraljic_category, tier_level, is_approved, risk_level, is_active,
-               created_at, modified_at, company_id
-        FROM master.suppliers {where} ORDER BY name AND {rls_sql}""", params
+               created_at, modified_at
+        FROM master.suppliers {where} ORDER BY name""",
+        params,
     )
     return rows or []
 
 @router.get("/supply/suppliers/scorecard")
 @catch_api_errors
 async def supplier_scorecard(user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
+    # supply.v_supplier_scorecard has no company_id — shared master data, no RLS filter
+    # Correct sort column is latest_score (overall_score does not exist in this view)
     rows = db.execute_query(
-        f"SELECT * FROM supply.v_supplier_scorecard WHERE {rls_sql} ORDER BY overall_score DESC", rls_params
+        "SELECT * FROM supply.v_supplier_scorecard ORDER BY latest_score DESC"
     )
     return rows or []
 
 @router.get("/supply/suppliers/{supplier_id}")
 @catch_api_errors
 async def get_supplier(supplier_id: str, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
+    # master.suppliers is shared master data (no company_id) — no RLS filter
     rows = db.execute_query(
-        f"""SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
+        """SELECT id, code, name, tax_id, country_code, is_homologated, supplier_type,
                lead_time_days, payment_terms_days, contact_name, contact_email, contact_phone,
                quality_score, delivery_score, price_score, overall_score, homologation_status,
                kraljic_category, tier_level, is_approved, risk_level, is_active,
-               created_at, modified_at, company_id
-        FROM master.suppliers WHERE id = ? AND {rls_sql}""", [supplier_id]
+               created_at, modified_at
+        FROM master.suppliers WHERE id = ?""", [supplier_id]
     )
     if not rows:
         raise HTTPException(status_code=404, detail="Supplier not found")
@@ -190,13 +192,12 @@ async def update_supplier(supplier_id: str, body: SupplierUpdate, user: dict = D
 @router.get("/supply/materials")
 @catch_api_errors
 async def list_materials(
-    supplier_id: int = Query(None),
+    supplier_id: str = Query(None),
     criticality: str = Query(None),
     material_category: str = Query(None),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
+    # supply.supplier_materials has no company_id — shared master data, no RLS filter
     where_parts = []
     params = []
     if supplier_id is not None:
@@ -208,13 +209,13 @@ async def list_materials(
     if material_category is not None:
         where_parts.append("material_category = ?")
         params.append(material_category)
-    where = (f"WHERE " + " AND ".join(where_parts)) if where_parts else ""
+    where = ("WHERE " + " AND ".join(where_parts)) if where_parts else ""
     rows = db.execute_query(
         f"""SELECT sm_id, supplier_id, material_name, material_code, material_category,
                unit_price, currency, moq, lead_time_days, alternative_supplier_id,
                alternative_priority, criticality, last_price_date, price_trend,
                is_active, created_at, master_supplier_id, master_alt_supplier_id, modified_at
-        FROM supply.supplier_materials {where} ORDER BY material_name AND {rls_sql}""",
+        FROM supply.supplier_materials {where} ORDER BY material_name""",
         params,
     )
     return rows or []
@@ -259,23 +260,23 @@ async def list_risks(
     severity: str = Query(None),
     user: dict = Depends(get_current_user),
 ):
-    # RLS: company_id filter
+    # RLS: company_id filter (supply_risk_events has company_id)
     rls_sql, rls_params = rls_company_filter(user, "")
-    where_parts = []
-    params = []
+    where_parts = [rls_sql]
+    params = list(rls_params)
     if status is not None:
         where_parts.append("status = ?")
         params.append(status)
     if severity is not None:
         where_parts.append("severity = ?")
         params.append(severity)
-    where = (f"WHERE " + " AND ".join(where_parts)) if where_parts else ""
+    where = "WHERE " + " AND ".join(where_parts)
     rows = db.execute_query(
         f"""SELECT event_id, event_code, event_type, severity, supplier_id, affected_materials,
                description, impact_assessment, mitigation_actions, estimated_recovery,
                actual_recovery, financial_impact_eur, status, reported_by,
                created_at, updated_at, master_supplier_id, modified_at, company_id
-        FROM supply.supply_risk_events {where} ORDER BY created_at DESC AND {rls_sql}""",
+        FROM supply.supply_risk_events {where} ORDER BY created_at DESC""",
         params,
     )
     return rows or []
@@ -314,14 +315,15 @@ async def update_risk(event_id: int, body: RiskEventUpdate, user: dict = Depends
 @router.get("/supply/performance/{supplier_id}")
 @catch_api_errors
 async def list_performance(supplier_id: int, user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(user, "")
+    # supply.supplier_performance has no company_id — shared master data, no RLS filter
     rows = db.execute_query(
-        f"""SELECT perf_id, supplier_id, period_year, period_month, on_time_delivery_pct,
+        """SELECT perf_id, supplier_id, period_year, period_month, on_time_delivery_pct,
                quality_ppm, quality_reject_pct, responsiveness_score, flexibility_score,
                documentation_score, overall_score, total_orders, total_value_eur, notes,
                evaluated_by, evaluated_at, created_at, master_supplier_id
-        FROM supply.supplier_performance WHERE supplier_id = ? ORDER BY period_year DESC, period_month DESC AND {rls_sql}""",
+        FROM supply.supplier_performance
+        WHERE supplier_id = ?
+        ORDER BY period_year DESC, period_month DESC""",
         [supplier_id],
     )
     return rows or []
@@ -345,14 +347,16 @@ async def create_performance(body: PerformanceCreate, user: dict = Depends(requi
 @router.get("/supply/criticality")
 @catch_api_errors
 async def list_criticality(user: dict = Depends(get_current_user)):
-    # RLS: company_id filter
+    # RLS: company_id filter (material_criticality has company_id)
     rls_sql, rls_params = rls_company_filter(user, "")
     rows = db.execute_query(
         f"""SELECT mc_id, material_name, material_category, supply_risk_score, business_impact_score,
                quadrant, num_suppliers, safety_stock_days, annual_spend_eur, substitution_possible,
                strategy, last_reviewed, reviewed_by, created_at, company_id
-           WHERE {rls_sql}
-        FROM supply.material_criticality ORDER BY supply_risk_score DESC, material_name"""
+        FROM supply.material_criticality
+        WHERE {rls_sql}
+        ORDER BY supply_risk_score DESC, material_name""",
+        rls_params,
     )
     return rows or []
 

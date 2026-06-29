@@ -1334,7 +1334,7 @@ async def list_cam_programs_by_die(
     rows = db.execute_query("""
         SELECT p.id, p.program_number, p.die_id, p.version_id, p.machine_type,
                p.status, p.cutting_strategy, p.estimated_cycle_minutes,
-               p.notes, p.visi_project_ref AS source_file_path,
+               p.visi_project_ref AS source_file_path,
                p.created_at, p.modified_at,
                d.die_number,
                CASE WHEN p.program_number LIKE 'CAM-WORKNC%' THEN 'worknc'

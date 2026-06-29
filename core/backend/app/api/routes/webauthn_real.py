@@ -584,9 +584,18 @@ async def webauthn_list_credentials(
     current_user: dict = Depends(get_current_user),
 ):
     """Lista credenciales WebAuthn activas de un operario."""
+    # Validate staff exists before querying credentials
+    staff_check = db.execute_query(
+        "SELECT id FROM box00_adn.staff WHERE id = ? AND is_active = 1",
+        [str(staff_id)],
+    )
+    if not staff_check:
+        raise HTTPException(status_code=404, detail="Operario no encontrado")
+
     rows = db.execute_query(
         """
-        SELECT credential_id, device_name, registered_at, last_used_at, sign_count
+        SELECT credential_id, registered_at, last_used_at, sign_count,
+               attestation_format, user_verified
         FROM security.biometric_signatures
         WHERE staff_id = ? AND is_active = 1
         ORDER BY registered_at DESC
@@ -597,11 +606,16 @@ async def webauthn_list_credentials(
         "staff_id": str(staff_id),
         "credentials": [
             {
-                "credential_id": r["credential_id"],
-                "device_name": r["device_name"],
+                "credential_id": (
+                    _b64url_encode(r["credential_id"])
+                    if isinstance(r["credential_id"], (bytes, bytearray))
+                    else r["credential_id"]
+                ),
                 "registered_at": r["registered_at"].isoformat() if r["registered_at"] else None,
                 "last_used_at": r["last_used_at"].isoformat() if r["last_used_at"] else None,
                 "sign_count": r["sign_count"],
+                "attestation_format": r["attestation_format"],
+                "user_verified": bool(r["user_verified"]) if r["user_verified"] is not None else False,
             }
             for r in rows
         ],

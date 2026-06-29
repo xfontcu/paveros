@@ -8,6 +8,7 @@ import { GoToMaster } from '../components/ui/DropdownActions'
 import CascadeTreeView from '../components/CascadeTreeView'
 import ComponentImageGallery from '../components/ComponentImageGallery'
 import StripStudyPanel from '../components/StripStudyPanel'
+import DieAttachmentsPanel from '../components/DieAttachmentsPanel'
 import EntityLink from '../components/ui/EntityLink'
 import SectionErrorBoundary from '../components/ui/SectionErrorBoundary'
 import Table, { type Column } from '../components/ui/Table'
@@ -19,11 +20,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { DropdownWithAddButton } from '../components/ui/DropdownWithAddButton'
 import { EmptyDropdownNotice } from '../components/ui/EmptyDropdownNotice'
 import { EntityImageUpload, useEntityImageUploader } from '../components/ui/EntityImageUpload'
-import { PageHeader } from '../components/ui/PageHeader'
 import { mastersApi, QUERY_KEYS } from '../api'
 import { imagesApi } from '../services/api'
 
-type Tab = 'general' | 'components' | 'bom' | 'orders' | 'history' | 'cascada' | 'strip_study'
+type Tab = 'general' | 'components' | 'bom' | 'orders' | 'history' | 'cascada' | 'strip_study' | 'attachments'
 type Row = Record<string, unknown>
 type Instance = {
   id: string
@@ -721,6 +721,7 @@ export default function DieDetail() {
     { key: 'components', label: `${t('dieDetail.tabComponents')} (${compItems.length})`, icon: Package },
     { key: 'bom', label: t('dieDetail.bom'), icon: Cog },
     { key: 'orders', label: `${t('dieDetail.tabOrders')} (${woItems.length})`, icon: ClipboardList },
+    { key: 'attachments', label: t('dieDetail.tabAttachments'), icon: Image },
     { key: 'history', label: t('dieDetail.tabHistory'), icon: History },
     { key: 'cascada', label: t('dieDetail.tabCascade'), icon: GitBranch },
     { key: 'strip_study', label: t('dieDetail.stripStudy'), icon: Layers },
@@ -735,28 +736,113 @@ export default function DieDetail() {
   ]
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        backTo="/dies"
-        entityType="troquel"
-        entityId={String(d.id)}
-        imageAlt={`Foto troquel ${d.die_number}`}
-        imageSize="md"
-        title={String(d.die_number)}
-        badges={<Badge value={String(d.status)} type="die-status" />}
-        subtitle={
-          <>
-            {String(d.process_type_name || '')} - <EntityLink type="machine" id={d.press_line_id as string} label={String(d.press_line_name || t('dieDetail.noPress'))} showIcon={false} />
-          </>
-        }
-        actions={
-          <>
-            <Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>
-            <Button icon={<Plus size={16} />} size="sm" onClick={() => navigate(`/work-orders?new=true&die_id=${id}`)}>{t('dieDetail.createWO')}</Button>
-          </>
-        }
-      />
+    <div className="space-y-6">
+      {/* HEADER CON IMAGEN TROQUEL */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+          {/* Columna 1: Imagen Troquel */}
+          <div className="flex flex-col items-center">
+            <h3 className="text-sm font-semibold text-gray-600 mb-3">{t('dieDetail.dieImage')}</h3>
+            <div className="w-full aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200 flex items-center justify-center">
+              <ProductThumb
+                src={String(d.image_url || '')}
+                alt={`${d.die_number}`}
+              />
+            </div>
+            <p className="text-lg font-bold text-gray-800 mt-3">{String(d.die_number || '')}</p>
+            <Badge value={String(d.status || 'active')} type="die-status" />
+          </div>
 
+          {/* Columna 2-3: Piezas que estampa */}
+          <div className="md:col-span-2">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-gray-600">{t('dieDetail.stampedPartsLabel', { count: dieProducts.length })}</h3>
+              {!!d.press_line_id && (
+                <span className="text-xs font-medium px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                  {t('dieDetail.pressLabel')}: {String(d.press_line_name || '-')}
+                </span>
+              )}
+            </div>
+
+            {dieProducts.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                <Image size={32} className="mx-auto mb-2 opacity-40" />
+                <p className="text-sm">{t('dieDetail.noLinkedProducts')}</p>
+                <Button variant="secondary" size="sm" className="mt-3" onClick={() => navigate(`/products/new?die_id=${id}`)}>
+                  <Plus size={14} /> {t('dieDetail.createProductButton')}
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-96 overflow-y-auto">
+                {dieProducts.map((prod) => (
+                  <Link
+                    key={String(prod.product_id)}
+                    to={`/products/${prod.product_id}`}
+                    className="group flex gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all"
+                  >
+                    {/* Imagen pieza */}
+                    <div className="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 flex items-center justify-center">
+                      <ProductThumb
+                        src={String(prod.image_url || prod.drawing_url || '')}
+                        alt={String(prod.part_number || '')}
+                      />
+                    </div>
+                    {/* Info pieza */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-sm text-blue-700">{String(prod.part_number || prod.internal_code || '-')}</span>
+                        {!!prod.is_primary && <span title={t('dieDetail.mainPart')}><Star size={12} className="text-amber-500" /></span>}
+                      </div>
+                      <p className="text-sm text-gray-700 font-medium truncate">{String(prod.product_name || '')}</p>
+                      {!!prod.customer_name && (
+                        <p className="text-xs text-gray-600 truncate">{String(prod.customer_name)}</p>
+                      )}
+                      {!!prod.customer_part_number && (
+                        <p className="text-xs text-gray-600 font-mono">{t('dieDetail.customerReference')}: <span className="font-bold">{String(prod.customer_part_number)}</span></p>
+                      )}
+                      {!!(prod.cavities || prod.parts_per_stroke) && (
+                        <div className="flex gap-2 mt-1 text-xs text-gray-600">
+                          {!!prod.cavities && <span>• {String(prod.cavities)} {t('dieDetail.cavities')}</span>}
+                          {!!prod.parts_per_stroke && <span>• {String(prod.parts_per_stroke)} {t('dieDetail.piecesPerStroke')}</span>}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Info troquel: proceso, dimensiones, etc */}
+        <div className="border-t border-gray-100 px-6 py-4 bg-gray-50">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+            <div>
+              <span className="text-gray-600">{t('dieDetail.processType')}</span>
+              <p className="font-semibold text-gray-800">{String(d.process_type_name || '-')}</p>
+            </div>
+            <div>
+              <span className="text-gray-600">{t('dieDetail.stages')}</span>
+              <p className="font-semibold text-gray-800">{String(d.num_stages || '-')}</p>
+            </div>
+            <div>
+              <span className="text-gray-600">{t('dieDetail.shutHeight')}</span>
+              <p className="font-semibold text-gray-800">{d.shut_height_mm ? `${d.shut_height_mm} mm` : '-'}</p>
+            </div>
+            <div>
+              <span className="text-gray-600">{t('dieDetail.stripWidth')}</span>
+              <p className="font-semibold text-gray-800">{d.strip_width_mm ? `${d.strip_width_mm} mm` : '-'}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Acciones */}
+        <div className="border-t border-gray-100 px-6 py-3 bg-white flex gap-2 justify-end">
+          <Button variant="secondary" icon={<Edit size={16} />} size="sm" onClick={() => setShowEditModal(true)}>{t('common.edit')}</Button>
+          <Button icon={<Plus size={16} />} size="sm" onClick={() => navigate(`/work-orders?new=true&die_id=${id}`)}>{t('dieDetail.createWO')}</Button>
+          <Button variant="secondary" icon={<ArrowLeft size={16} />} size="sm" onClick={() => navigate('/dies')}>{t('common.back')}</Button>
+        </div>
+      </div>
 
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-lg overflow-x-auto">
@@ -1087,6 +1173,12 @@ export default function DieDetail() {
             onRowClick={(w) => navigate(`/work-orders/${w.id}`)}
             emptyMessage={t('dieDetail.noWorkOrders')} />
         </div>
+        </SectionErrorBoundary>
+      )}
+
+      {tab === 'attachments' && (
+        <SectionErrorBoundary fallbackTitle={t('dieDetail.errorLoadingAttachments')}>
+          <DieAttachmentsPanel dieId={id as string} />
         </SectionErrorBoundary>
       )}
 

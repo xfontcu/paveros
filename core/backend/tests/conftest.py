@@ -241,6 +241,300 @@ def client_l5():
     app.dependency_overrides.pop(get_current_user, None)
 
 
+# ── FASE 1B: Fixtures para tests bulletproof POST /work-orders/{wo_id}/components ──
+
+import uuid as _uuid_module
+from wo_test_helpers import (
+    raw_conn as _raw_conn,
+    COMPANY_UUID as _COMPANY_UUID,
+    STAFF_UUID as _STAFF_UUID,
+    DIE_UUID as _DIE_UUID,
+    LOCATION_UUID as _LOCATION_UUID,
+    IAM_USER_UUID as _IAM_USER_UUID,
+    MATERIAL_UUID as _MATERIAL_UUID,
+)
+
+
+def _fake_user_l5_with_uuid_company():
+    """Usuario L5 con company_id UUID real de STAGING (para endpoints que insertan en BD)."""
+    return {
+        "email": "fake@paver.com",
+        "staff_id": _STAFF_UUID,
+        "company_id": _COMPANY_UUID,
+        "full_name": "Fake Admin L5",
+        "employee_code": "ADMIN01",
+        "role_code": "ROL24",
+        "role_name": "Administrador Sistema",
+        "security_level": 5,
+        "permissions": [
+            "gmao.read", "gmao.write", "gmao.delete", "gmao.admin",
+            "stock.read", "stock.write", "stock.delete",
+            "masters.read", "masters.write",
+            "maintenance.read", "maintenance.write", "maintenance.delete",
+            "dome.read", "dome.admin", "dome.simulate",
+        ],
+        "department_id": None,
+        "department_code": None,
+        "department_name": None,
+        "box_id": None,
+        "box_code": None,
+        "cupula_scope_id": None,
+        "cupula_scope": None,
+    }
+
+
+@pytest.fixture
+def client_l5_real():
+    """TestClient L5 con company_id UUID real (para fixtures que tocan BD real)."""
+    user = _fake_user_l5_with_uuid_company()
+    app.dependency_overrides[get_current_user] = lambda: user
+    c = TestClient(app)
+    yield c
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+def work_order_in_progress(client_l5_real):
+    """Crea OT en estado in_progress directamente en BD. Teardown: DELETE OT."""
+    wo_id = str(_uuid_module.uuid4())
+    conn = _raw_conn()
+    try:
+        cur = conn.cursor()
+        # INSERT work_order directamente (estado in_progress).
+        # DISABLE trg_require_engineer_signature_on_work_order para no necesitar
+        # die_drawing + engineering_review de test (universo de test aislado).
+        # approved_drawing=1 + approved_drawing_date para satisfacer trg_block_work_order.
+        # approved_by → FK dome_iam.users (no box00_adn.staff).
+        cur.execute(
+            "DISABLE TRIGGER maintenance.trg_require_engineer_signature_on_work_order "
+            "ON maintenance.work_orders"
+        )
+        try:
+            cur.execute("""
+                INSERT INTO maintenance.work_orders
+                    (id, company_id, wo_number, die_id, maintenance_type, status,
+                     priority, description, created_by, is_active,
+                     approved_drawing, approved_drawing_date, approved_by)
+                VALUES (?, ?, ?, ?, 'preventive', 'in_progress', 3,
+                        'TEST WO bulletproof', ?, 1,
+                        1, SYSDATETIME(), ?)
+            """, [wo_id, _COMPANY_UUID, f"OT-TEST-{wo_id[:8]}", _DIE_UUID, _STAFF_UUID,
+                  _IAM_USER_UUID])
+        finally:
+            cur.execute(
+                "ENABLE TRIGGER maintenance.trg_require_engineer_signature_on_work_order "
+                "ON maintenance.work_orders"
+            )
+        conn.commit()
+        cur.close()
+    except Exception:
+        conn.rollback()
+        conn.close()
+        raise
+    conn.close()
+
+    yield wo_id
+
+    # Teardown quirúrgico por PK.
+    # APPEND ONLY (component_lifecycle_log, stock_movements): inmutables → no limpiar.
+    # work_order_components: UPDATE is_active=0.
+    # work_orders: UPDATE is_active=0 (podría tener trigger; DELETE si falla).
+    conn2 = _raw_conn()
+    try:
+        cur2 = conn2.cursor()
+        # Tablas APPEND ONLY (audit trail inmutable): no hay forma de limpiarlas.
+        # work_order_components: soft-delete
+        cur2.execute(
+            "UPDATE maintenance.work_order_components SET is_active = 0 WHERE work_order_id = ?",
+            [wo_id]
+        )
+        # work_orders: soft-delete
+        cur2.execute(
+            "UPDATE maintenance.work_orders SET is_active = 0 WHERE id = ?",
+            [wo_id]
+        )
+        conn2.commit()
+        cur2.close()
+    except Exception:
+        conn2.rollback()
+    finally:
+        conn2.close()
+
+
+@pytest.fixture
+def die_with_component():
+    """Retorna die_id y die_component_id existentes en STAGING.
+
+    Usa M-2395 (11FDCD66) que tiene die_components reales.
+    No crea ni borra nada — solo provee IDs válidos (FK-safe).
+    """
+    conn = _raw_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT TOP 1 CAST(dc.id AS NVARCHAR(36)) as dc_id
+            FROM engineering.die_components dc
+            WHERE dc.die_id = ? AND dc.is_active = 1
+        """, [_DIE_UUID])
+        row = cur.fetchone()
+        cur.close()
+    finally:
+        conn.close()
+
+    if not row:
+        pytest.skip("No die_components encontrados para M-2395 en STAGING")
+
+    return {
+        "die_id": _DIE_UUID,
+        "component_def_id": row[0],
+    }
+
+
+@pytest.fixture
+def stock_with_instances():
+    """Crea 1 die_component (NEW) en stock + 1 instance OLD (installed) + stock_level.
+
+    Universo aislado por run_id (UUID). Teardown: DELETE en FK-inverso.
+    Yields dict con:
+        - wo_id: None (el fixture work_order_in_progress lo gestiona por separado)
+        - die_id
+        - component_def_id (die_component uuid)
+        - old_instance_id  (status='installed', simula pieza montada)
+        - new_instance_id  (status='in_stock',  simula repuesto en almacén)
+        - location_id
+        - stock_level_id
+        - initial_qty  (siempre 1 para T4 concurrent)
+    """
+    run_id = str(_uuid_module.uuid4())
+    # IDs del universo de test
+    dc_id       = str(_uuid_module.uuid4())  # die_component (component_def_id)
+    old_inst_id = str(_uuid_module.uuid4())  # instancia instalada (OLD)
+    new_inst_id = str(_uuid_module.uuid4())  # instancia en stock (NEW)
+    sl_id       = str(_uuid_module.uuid4())  # stock_level
+
+    conn = _raw_conn()
+    try:
+        cur = conn.cursor()
+
+        # 1. die_component: necesario para FK en component_instances y stock_levels.
+        #    position_code: CHAR(4) LIKE '[A-Z0-9][0-9][0-9][0-9]' → único por run.
+        #    revision_code: LIKE '[0-9][0-9]' → '01'.
+        #    material_id: NOT NULL, FK master.materials.
+        #    Unique position_code per run → evitar uq_die_components colisiones entre runs.
+        _pos_num = abs(hash(dc_id)) % 1000
+        _pos_code = f"T{_pos_num:03d}"  # e.g. 'T042' — CHAR(4), pattern [A-Z][0-9][0-9][0-9]
+        cur.execute("""
+            INSERT INTO engineering.die_components
+                (id, die_id, position_code, revision_code, component_category,
+                 material_id, is_active, company_id, created_by, modified_by)
+            VALUES (?, ?, ?, '01', 'punch', ?, 1, ?, ?, ?)
+        """, [dc_id, _DIE_UUID, _pos_code, _MATERIAL_UUID, _COMPANY_UUID, _STAFF_UUID, _STAFF_UUID])
+
+        # 2 & 3. OLD + NEW instances.
+        #    TR_component_instances_paveros_audit inserta 'INSERT_PAVEROS' (14 chars)
+        #    en nexus.change_log.action_type (varchar 10) → truncation.
+        #    Deshabilitar durante el INSERT de test.
+        cur.execute(
+            "DISABLE TRIGGER engineering.TR_component_instances_paveros_audit"
+            " ON engineering.component_instances"
+        )
+        try:
+            # OLD instance: estado 'installed' en el die.
+            #    Columnas NOT NULL sin default: barcode_id, manufacturing_batch,
+            #    regrind_count, total_strokes, quality_status.
+            cur.execute("""
+                INSERT INTO engineering.component_instances
+                    (id, component_def_id, barcode_id, manufacturing_batch,
+                     status, current_die_id, regrind_count, total_strokes,
+                     quality_status, company_id, is_active, created_by, modified_by)
+                VALUES (?, ?, ?, 'BATCH01', 'installed', ?, 0, 0, 'quality_hold', ?, 1, ?, ?)
+            """, [old_inst_id, dc_id, f"OLD{old_inst_id[:8].upper()}", _DIE_UUID,
+                  _COMPANY_UUID, _STAFF_UUID, _STAFF_UUID])
+
+            # NEW instance: estado 'in_stock' con location
+            cur.execute("""
+                INSERT INTO engineering.component_instances
+                    (id, component_def_id, barcode_id, manufacturing_batch,
+                     status, location_id, regrind_count, total_strokes,
+                     quality_status, company_id, is_active, created_by, modified_by)
+                VALUES (?, ?, ?, 'BATCH01', 'in_stock', ?, 0, 0, 'quality_hold', ?, 1, ?, ?)
+            """, [new_inst_id, dc_id, f"NEW{new_inst_id[:8].upper()}", _LOCATION_UUID,
+                  _COMPANY_UUID, _STAFF_UUID, _STAFF_UUID])
+        finally:
+            cur.execute(
+                "ENABLE TRIGGER engineering.TR_component_instances_paveros_audit"
+                " ON engineering.component_instances"
+            )
+
+        # 4. stock_level qty=1 (exacto para T4 concurrent).
+        #    available_quantity es columna CALCULADA → no incluir en INSERT.
+        #    FK_stock_levels_created_by → dome_iam.users → usar _IAM_USER_UUID.
+        cur.execute("""
+            INSERT INTO maintenance.stock_levels
+                (id, component_def_id, location_id, current_quantity,
+                 reserved_quantity,
+                 company_id, is_active, created_by, modified_by)
+            VALUES (?, ?, ?, 1, 0, ?, 1, ?, ?)
+        """, [sl_id, dc_id, _LOCATION_UUID, _COMPANY_UUID, _IAM_USER_UUID, _IAM_USER_UUID])
+
+        conn.commit()
+        cur.close()
+    except Exception:
+        conn.rollback()
+        conn.close()
+        raise
+    conn.close()
+
+    data = {
+        "run_id": run_id,
+        "die_id": _DIE_UUID,
+        "component_def_id": dc_id,
+        "old_instance_id": old_inst_id,
+        "new_instance_id": new_inst_id,
+        "location_id": _LOCATION_UUID,
+        "stock_level_id": sl_id,
+        "initial_qty": 1,
+    }
+    yield data
+
+    # Teardown: soft-delete en orden FK-inverso.
+    # APPEND ONLY (component_lifecycle_log, stock_movements): triggers bloquean TODO
+    #   (DELETE + UPDATE). Solo se pueden dejar huérfanos — el audit trail es inmutable.
+    # component_instances: TR_instances_no_delete prohíbe DELETE físico → UPDATE is_active=0.
+    # work_order_components, stock_levels, die_components: UPDATE is_active=0.
+    conn3 = _raw_conn()
+    try:
+        cur3 = conn3.cursor()
+        for inst_id in (old_inst_id, new_inst_id):
+            # Tablas APPEND ONLY (component_lifecycle_log, stock_movements):
+            # No hay forma de limpiarlas — se dejan como audit trail inmutable.
+            # work_order_components: UPDATE is_active=0
+            cur3.execute(
+                "UPDATE maintenance.work_order_components SET is_active = 0"
+                " WHERE component_instance_id = ? OR old_instance_id = ?",
+                [inst_id, inst_id]
+            )
+            # component_instances: soft-delete (trigger TR_instances_no_delete bloquea DELETE)
+            cur3.execute(
+                "UPDATE engineering.component_instances SET is_active = 0 WHERE id = ?",
+                [inst_id]
+            )
+        cur3.execute(
+            "UPDATE maintenance.stock_levels SET is_active = 0 WHERE id = ?",
+            [sl_id]
+        )
+        cur3.execute(
+            "UPDATE engineering.die_components SET is_active = 0 WHERE id = ?",
+            [dc_id]
+        )
+        conn3.commit()
+        cur3.close()
+    except Exception:
+        conn3.rollback()
+    finally:
+        conn3.close()
+
+
 # ── FASE 6 Mejorada: Property-Based, Mutation, Dual Testing, Chaos, Load ──────
 
 

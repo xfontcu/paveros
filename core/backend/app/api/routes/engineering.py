@@ -134,13 +134,14 @@ async def list_calibration_instruments(
 ):
     """Lista instrumentos de calibración con estado."""
     rows = db.execute_query(
-        """SELECT id, instrument_code, instrument_name, instrument_type,
-                  manufacturer, serial_number, location, calibration_interval_days,
-                  last_calibration_date, next_calibration_date, calibration_status,
-                  certificate_number, is_active
+        """SELECT id, instrument_code, description AS instrument_name, instrument_type,
+                  manufacturer, model, serial_number, department_id,
+                  calibration_interval_days, last_calibration_date,
+                  next_calibration_due AS next_calibration_date,
+                  calibration_status, accuracy_class, measurement_range, resolution, is_active
            FROM maintenance.calibration_instruments
            WHERE is_active = 1
-           ORDER BY next_calibration_date"""
+           ORDER BY next_calibration_due"""
     )
     return {"instruments": rows, "count": len(rows)}
 
@@ -153,7 +154,7 @@ async def list_calibration_due(
     """Lista instrumentos con calibración vencida o próxima."""
     rows = db.execute_query(
         """SELECT * FROM maintenance.v_calibration_due
-           ORDER BY days_until_due"""
+           ORDER BY days_remaining"""
     )
     return {"instruments": rows, "count": len(rows)}
 
@@ -168,19 +169,18 @@ async def list_shift_handovers(
 ):
     """Lista notas de relevo de turno."""
     rls_sql, rls_params = rls_company_filter(current_user, "shn.")
-    base = """SELECT shn.id, shn.machine_id, m.name AS machine_name,
-                     shn.shift_from, shn.shift_to,
-                     shn.outgoing_operator_id, s.first_name + ' ' + s.last_name AS operator_name,
-                     shn.pending_issues, shn.notes, shn.handover_time
+    base = """SELECT shn.id, shn.department_id, shn.shift_date, shn.shift_code,
+                     shn.outgoing_supervisor, shn.incoming_supervisor,
+                     shn.pending_work AS pending_issues, shn.general_notes AS notes,
+                     shn.machine_issues, shn.quality_issues, shn.safety_notes,
+                     shn.created_at AS handover_time
               FROM production.shift_handover_notes shn
-              LEFT JOIN master.machines m ON m.id = shn.machine_id
-              LEFT JOIN box00_adn.staff s ON s.id = shn.outgoing_operator_id
               WHERE """ + rls_sql
     params = list(rls_params)
     if machine_id:
-        base += " AND shn.machine_id = ?"
+        base += " AND shn.department_id = ?"
         params.append(machine_id)
-    base += " ORDER BY shn.handover_time DESC"
+    base += " ORDER BY shn.created_at DESC"
     rows = db.execute_query(base, tuple(params) if params else None)
     return {"handovers": rows, "count": len(rows)}
 
@@ -238,8 +238,9 @@ async def list_demand_forecasts(
     """Lista previsiones de demanda."""
     rls_sql, rls_params = rls_company_filter(current_user, "df.")
     base = """SELECT df.id, df.product_id, p.name AS product_name,
-                     df.forecast_month, df.forecast_qty, df.actual_qty,
-                     df.confidence_pct, df.source, df.deviation_pct
+                     df.forecast_period_start AS forecast_month, df.forecast_period_end,
+                     df.quantity_forecast AS forecast_qty, df.quantity_confirmed AS actual_qty,
+                     df.confidence_pct, df.source, df.forecast_version
               FROM production.demand_forecasts df
               LEFT JOIN engineering.products p ON p.id = df.product_id
               WHERE df.is_active = 1 AND """ + rls_sql
@@ -247,7 +248,7 @@ async def list_demand_forecasts(
     if product_id:
         base += " AND df.product_id = ?"
         params.append(product_id)
-    base += " ORDER BY df.forecast_month DESC"
+    base += " ORDER BY df.forecast_period_start DESC"
     rows = db.execute_query(base, tuple(params) if params else None)
     return {"forecasts": rows, "count": len(rows)}
 
@@ -302,8 +303,11 @@ async def list_material_scans(
     current_user: dict = Depends(require_security_level(2)),
 ):
     """Lista validaciones de escaneo de material."""
-    base = """SELECT id, manufacturing_order_id, scanned_barcode, expected_barcode,
-                     is_match, scanned_by, scanned_at
+    base = """SELECT id, manufacturing_order_id,
+                     scanned_material_lot AS scanned_barcode,
+                     expected_material_code AS expected_barcode,
+                     match_result AS is_match,
+                     scanned_by, scanned_at
               FROM production.material_scan_validations
               WHERE 1=1"""
     params = []
@@ -371,8 +375,9 @@ async def list_containers(
     current_user: dict = Depends(require_security_level(1)),
 ):
     """Lista contenedores con tracking."""
-    base = """SELECT id, container_code, container_type, product_id,
-                     max_capacity, current_qty, location, status, is_mono_reference
+    base = """SELECT id, container_code, container_type,
+                     current_product_id AS product_id,
+                     current_lot, location_id AS location, status, is_active
               FROM logistics.container_tracking
               WHERE is_active = 1"""
     params = []
@@ -393,11 +398,13 @@ async def list_wo_escalation_rules(
 ):
     """Lista reglas de escalado de órdenes de trabajo."""
     rows = db.execute_query(
-        """SELECT id, rule_name, condition_type, threshold_hours,
-                  escalation_level, notify_role, auto_reassign, is_active
+        """SELECT id, rule_name, trigger_condition AS condition_type,
+                  threshold_value AS threshold_hours, escalation_level,
+                  notify_role_code AS notify_role, auto_reassign,
+                  event_type, is_active
            FROM maintenance.wo_escalation_rules
            WHERE is_active = 1
-           ORDER BY threshold_hours"""
+           ORDER BY threshold_value"""
     )
     return {"rules": rows, "count": len(rows)}
 
@@ -439,7 +446,7 @@ def visi_import(
         if not company_id:
             raise HTTPException(status_code=403, detail="No company_id en token del usuario")
 
-        user_id = current_user.get("user_id") or current_user.get("staff_id")
+        user_id = current_user.get("staff_id")
         if not user_id:
             raise HTTPException(status_code=403, detail="No user_id en token del usuario")
         logger.info(f"VISI import via JWT user: {user_id}")

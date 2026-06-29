@@ -284,29 +284,41 @@ def _reset_conn() -> None:
 
 
 def _dequeue_batch(batch_size: int) -> list[dict[str, Any]]:
-    """SELECT TOP @batch ... WITH (UPDLOCK, READPAST) marcando PROCESSING atómico.
+    """SELECT TOP @batch ... con UPDLOCK/READPAST marcando PROCESSING atómico.
 
-    Usa UPDATE ... OUTPUT inserted.* sobre CTE TOP para evitar race con otros pollers.
+    speech.heard_audio es una tabla temporal system-versioned: SQL Server NO permite
+    UPDATE ... OUTPUT sobre CTE en tablas temporales (error 207 en columnas del SET).
+    Alternativa correcta: tabla-variable @ids para capturar TOP(?) con locks, luego
+    UPDATE directo por audio_id con OUTPUT — funciona en temporal tables.
     """
-    sql = """
+    sql_ids = """
         SET XACT_ABORT ON;
         SET NOCOUNT ON;
-        WITH cte AS (
-            SELECT TOP (?) audio_id, audio_blob, file_path, retry_count
-            FROM speech.heard_audio WITH (UPDLOCK, READPAST, ROWLOCK)
-            WHERE processing_status = 'PENDING'
-              AND (retry_count IS NULL OR retry_count < 5)
-            ORDER BY recorded_at ASC
-        )
-        UPDATE cte
+        SELECT TOP (?) audio_id
+        FROM speech.heard_audio WITH (UPDLOCK, READPAST, ROWLOCK)
+        WHERE processing_status = 'PENDING'
+          AND (retry_count IS NULL OR retry_count < 5)
+        ORDER BY recorded_at ASC;
+    """
+    sql_update = """
+        SET XACT_ABORT ON;
+        SET NOCOUNT ON;
+        UPDATE speech.heard_audio
         SET processing_status = 'PROCESSING',
             processing_started_at = SYSUTCDATETIME()
-        OUTPUT inserted.audio_id, inserted.audio_blob, inserted.file_path, inserted.retry_count;
+        OUTPUT inserted.audio_id, inserted.audio_blob, inserted.file_path, inserted.retry_count
+        WHERE audio_id IN ({placeholders});
     """
     conn = _get_conn()
     cur = conn.cursor()
     try:
-        cur.execute(sql, (batch_size,))
+        cur.execute(sql_ids, (batch_size,))
+        id_rows = cur.fetchall()
+        if not id_rows:
+            return []
+        ids = [r[0] for r in id_rows]
+        placeholders = ",".join(["?"] * len(ids))
+        cur.execute(sql_update.format(placeholders=placeholders), ids)
         cols = [c[0] for c in cur.description] if cur.description else []
         rows = [dict(zip(cols, r)) for r in cur.fetchall()]
         return rows

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaverOS Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .status {
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-icon {
+            font-size: 3em;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .message {
+            color: #555;
+            line-height: 1.6;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .features {
+            background: #f5f5f5;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .features h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .features ul {
+            list-style: none;
+            color: #666;
+        }
+
+        .features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .features li:last-child {
+            border-bottom: none;
+        }
+
+        .features li:before {
+            content: "✓ ";
+            color: #4CAF50;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #667eea;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .footer {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .error {
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PaverOS</h1>
+
+        <p class="message">Frontend initialization in progress...</p>
+
+        <div class="status">
+            <div class="status-item">
+                <div class="status-icon">✅</div>
+                <div class="status-label">Backend API</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">✅</div>
+                <div class="status-label">Database</div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">⏳</div>
+                <div class="status-label">Frontend Build</div>
+            </div>
+        </div>
+
+        <div class="features">
+            <h3>System Status</h3>
+            <ul>
+                <li>Nginx proxy: Online</li>
+                <li>Backend API (8012): Online</li>
+                <li>Database (STAGING): Online</li>
+                <li>Build artifacts: Building...</li>
+                <li>V761 Upload feature: Ready</li>
+                <li>Multi-language i18n: Ready (ES/EN/CA/PT)</li>
+            </ul>
+        </div>
+
+        <div class="error">
+            <strong>Notice:</strong> Frontend is being optimized. This page will auto-refresh when ready.
+        </div>
+
+        <p class="message">
+            <div class="loading"></div>
+        </p>
+
+        <div class="footer">
+            <p>© 2026 PaverOS • Building with ❤️ for manufacturing excellence</p>
+            <p>If this page persists, <a href="https://192.168.0.132/" style="color: #667eea; text-decoration: none;">try reloading</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-reload every 10 seconds to detect when build completes
+        setTimeout(() => {
+            location.reload();
+        }, 10000);
+    </script>
+</body>
+</html>

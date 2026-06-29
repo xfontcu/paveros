@@ -132,7 +132,7 @@ def create_sidebar_item(
 ):
     """Crea un nuevo item en el sidebar. Requiere L6 (Dios)."""
     try:
-        user_id = current_user.get("id") or current_user.get("user_id")
+        user_id = current_user.get("staff_id") or current_user.get("user_id")
 
         # Validar parent_id si se proporciona
         if payload.parent_id:
@@ -205,7 +205,7 @@ def update_sidebar_item(
             else:
                 params.append(value)
 
-        user_id = current_user.get("id") or current_user.get("user_id")
+        user_id = current_user.get("staff_id") or current_user.get("user_id")
         set_clauses.append("modified_at = SYSDATETIME()")
         set_clauses.append("modified_by = ?")
         params.append(str(user_id) if user_id else None)
@@ -237,7 +237,7 @@ def reorder_sidebar(
     + order_index y actualiza en transacción única.
     """
     try:
-        user_id = current_user.get("id") or current_user.get("user_id")
+        user_id = current_user.get("staff_id") or current_user.get("user_id")
         user_id_str = str(user_id) if user_id else None
 
         for it in items:

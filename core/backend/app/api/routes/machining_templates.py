@@ -478,7 +478,7 @@ def apply_to_work_order(
 
     # Create work_order_operations
     created = 0
-    user_id = current_user.get("id") or current_user.get("user_id")
+    user_id = current_user.get("staff_id") or current_user.get("user_id")
     for ph in phases:
         db.execute_non_query("""
             INSERT INTO maintenance.work_order_operations
