@@ -1,0 +1,212 @@
+================================================================================
+PHASE 2 — COMPLETE API CONTRACT DESIGN FOR DIES ENDPOINTS
+================================================================================
+
+Fecha: 2026-07-02
+Arquitecto: OPUS
+Status: COMPLETE - READY FOR PHASE 3 (SONNET IMPLEMENTATION)
+
+================================================================================
+DELIVERABLES (5 Archivos Principales)
+================================================================================
+
+1. PHASE_2_DESIGN_SUMMARY.md (14 KB) — ÍNDICE EJECUTIVO
+   - Resumen de entregables
+   - Tabla resumen de 6 endpoints
+   - Estado máquina de estados
+   - RLS matrix
+   - Checklist FASE 2
+   - Próximas fases (FASE 3-5)
+   - Comando para Sonnet
+
+   LEER PRIMERO - proporciona vista general
+
+2. PHASE_2_API_CONTRACT_DIES_ENDPOINTS.md (36 KB) — ESPECIFICACIÓN OPENAPI
+   - BUG CRÍTICO: die_number_generator (RLS fail-open)
+   - 6 ENDPOINTS especificados (OpenAPI-style):
+     * GET /dies/stats — KPIs
+     * GET /dies/{id}/wear-status — Desgaste
+     * GET /dies/{id}/cost-summary — Costo
+     * POST /dies/{id}/clone — Clonación
+     * POST /dies/{id}/status-transition — State machine (11/9)
+     * PUT /dies/{id}/maintenance-plan — Schedule
+   - Request/response schemas JSON
+   - HTTP status codes (200, 403, 404, 422, 429, 500)
+   - Rate limiting (user vs admin)
+   - RLS matrix (fail-closed)
+   - State machine diagram
+   - Decoradores requeridos
+   - Error handling
+   - Plan de pruebas (unit + integration)
+
+   ESPECIFICACIÓN TÉCNICA - usar para implementación
+
+3. PHASE_2_PYDANTIC_SCHEMAS_DIES.py (23 KB) — PSEUDOCODE SCHEMAS
+   - Enumeraciones (DieStatusEnum, MaintenanceTypeEnum, AlertLevelEnum)
+   - VALID_DIE_TRANSITIONS (matriz estado machine)
+   - Endpoint 1: DieStatsResponse
+   - Endpoint 2: DieWearStatusResponse
+   - Endpoint 3: DieCostBreakdown + DieCostSummaryResponse
+   - Endpoint 4: DieCloneRequest + DieClonedComponent + DieCloneResponse
+   - Endpoint 5: DieStatusTransitionRequest + DieStatusTransitionResponse
+   - Endpoint 6: DieMaintenancePlanRequest + Response
+   - Helpers: validate_rls_company_id(), validate_state_transition()
+   - Field validators (@field_validator)
+
+   COPY-PASTE A app/schemas/dies.py (FASE 3)
+
+4. PHASE_2_BUG_ANALYSIS_DIE_NUMBER_GENERATOR.md (12 KB) — BUG CRÍTICO
+   - Problema: NO filtra company_id → colisiones entre empresas
+   - Impacto crítico:
+     * RLS fail-open
+     * Data leak
+     * Business logic roto
+     * Auditoría imposible
+   - Solución requerida:
+     * Firma: generate_die_number(db, company_id: UUID, prefix)
+     * SQL: WHERE company_id = ? AND die_number LIKE ...
+   - Plan de implementación (5+10+10 min)
+   - Validación post-fix (SSMS)
+   - Criterio de aceptación
+
+   BLOQUEANTE - Fix REQUERIDO antes de Endpoint 4 (clone)
+
+5. PHASE_2_DECORATORS_REQUIRED.md (23 KB) — MIDDLEWARE SPECIFICATION
+   - @catch_api_errors (existente)
+     * Mapeo 7 custom exceptions → HTTP status
+   - @require_permission (existente)
+     * gmao.read, gmao.write, con bypass L6
+   - @require_security_level (existente)
+     * L1 (lectura) a L6 (DEITY)
+   - @rate_limit (NUEVO - pseudocode completo)
+     * Dinámico: user=1-5 req/min, admin=10-20
+     * En-memory cache (upgrade a Redis FASE 4)
+     * Response: 429 Too Many Requests + Retry-After
+   - @log_action (NUEVO - pseudocode completo)
+     * Logs a: /logs/backend-service.log + dome_audit.audit_log (BD)
+     * Campos: timestamp, staff_id, email, action, entity_id, ip, duration_ms
+     * Registra incluso errores
+   - Stack correcto de decoradores (orden importa)
+   - Tabla decoradores por endpoint
+   - Tests para cada decorador
+
+   IMPLEMENTAR @rate_limit y @log_action (FASE 3)
+
+================================================================================
+ARCHIVOS DE REFERENCIA (EXPLORADOS EN FASE 2)
+================================================================================
+
+Ubicación Actual (origen del bug):
+  /F/PaverOS/GrupoPaver/core/backend/app/services/die_number_generator.py
+  /F/PaverOS/GrupoPaver/core/backend/app/api/routes/dies.py
+  /F/PaverOS/GrupoPaver/core/backend/app/schemas/dies.py
+
+Decoradores Existentes:
+  /F/PaverOS/GrupoPaver/core/backend/app/api/error_handler_fixed.py
+  /F/PaverOS/GrupoPaver/core/backend/app/api/dependencies.py
+
+Donde Agregar (FASE 3):
+  /F/PaverOS/GrupoPaver/core/backend/app/middleware/rate_limit.py (CREAR)
+  /F/PaverOS/GrupoPaver/core/backend/app/middleware/audit_log.py (CREAR)
+  /F/PaverOS/GrupoPaver/core/backend/app/api/routes/dies_phase2.py (CREAR)
+  /F/PaverOS/GrupoPaver/core/backend/tests/test_dies_phase2.py (CREAR)
+
+================================================================================
+CÓMO USAR ESTOS DOCUMENTOS
+================================================================================
+
+PARA ARQUITECTOS/REVISORES:
+  1. Leer PHASE_2_DESIGN_SUMMARY.md (10 min)
+  2. Revisar PHASE_2_API_CONTRACT_DIES_ENDPOINTS.md (30 min)
+  3. Validar máquina de estados y RLS matrix
+  4. Aprobar para FASE 3
+
+PARA IMPLEMENTADORES (SONNET):
+  1. Leer PHASE_2_DESIGN_SUMMARY.md (5 min)
+  2. Leer PHASE_2_API_CONTRACT_DIES_ENDPOINTS.md completamente (45 min)
+  3. Copy-paste PHASE_2_PYDANTIC_SCHEMAS_DIES.py a app/schemas/dies.py
+  4. Usar PHASE_2_DECORATORS_REQUIRED.md para @rate_limit y @log_action
+  5. FIX: Actualizar die_number_generator según PHASE_2_BUG_ANALYSIS_DIE_NUMBER_GENERATOR.md
+  6. Implementar 6 endpoints según OpenAPI spec
+  7. Tests: 100% pass (unit + integration)
+
+PARA VALIDADORES (HAIKU):
+  1. Leer PHASE_2_DESIGN_SUMMARY.md checklist
+  2. Ejecutar plan de pruebas (PHASE_2_API_CONTRACT_DIES_ENDPOINTS.md § 8)
+  3. SSMS validation: die_number_generator (PHASE_2_BUG_ANALYSIS_DIE_NUMBER_GENERATOR.md § Validación)
+  4. RLS tests: usuario A NOT ve Company B
+  5. Rate limit test: 429 cuando excede
+  6. Auditoría test: dome_audit.audit_log registra
+
+================================================================================
+CHECKLIST FASE 2
+================================================================================
+
+[✅] 6 Endpoints especificados (OpenAPI-style)
+[✅] Bug crítico identificado y analizado
+[✅] State machine definida (11 válidas, 9 prohibidas)
+[✅] Pydantic schemas 100% pseudocode
+[✅] Field validators especificados
+[✅] Decoradores especificados (@catch_api_errors, @require_permission, @require_security_level, @rate_limit, @log_action)
+[✅] RLS fail-closed matrix
+[✅] Error handling (HTTP codes + custom exceptions)
+[✅] Test plan (unit + integration)
+[✅] Rate limiting dinámico (user vs admin)
+[✅] Auditoría automática especificada
+
+================================================================================
+PRÓXIMAS FASES
+================================================================================
+
+FASE 3: Implementación (SONNET — 3-5 días)
+  - app/api/routes/dies_phase2.py (6 endpoints)
+  - app/middleware/rate_limit.py (@rate_limit)
+  - app/middleware/audit_log.py (@log_action)
+  - FIX: die_number_generator.py (+ todas las calls)
+  - tests/test_dies_phase2.py (unit + integration)
+  - PHASE_3_IMPLEMENTATION_REPORT.md
+
+FASE 4: Validación (HAIKU — 1-2 días)
+  - Code review (OPUS vs Sonnet)
+  - Unit tests 100% pass
+  - SSMS validation
+  - RLS tests
+  - Rate limit tests
+  - PHASE_4_VALIDATION_REPORT.md
+
+FASE 5: Deployment
+  - Merge a main
+  - Deploy STAGING
+  - Smoke test
+  - Deploy PRODUCCIÓN
+
+================================================================================
+ESTADÍSTICAS FASE 2
+================================================================================
+
+Documentos: 5
+Endpoints diseñados: 6
+Schemas Pydantic: 13
+Field validators: 6+
+Decoradores nuevos: 2
+Transiciones válidas: 11
+Transiciones prohibidas: 9
+Test cases especificados: 15+
+Bugs críticos: 1
+RLS validaciones: 6
+Rate limit tiers: 2 (user/admin)
+Total lines pseudocode/spec: ~2,500
+
+Tiempo estimado implementación (FASE 3): 3-5 días
+Tiempo estimado validación (FASE 4): 1-2 días
+
+================================================================================
+STATUS
+================================================================================
+
+FASE 2: COMPLETE
+Aprobado para: FASE 3 (SONNET IMPLEMENTATION)
+Validado por: OPUS
+Fecha: 2026-07-02
+
+================================================================================

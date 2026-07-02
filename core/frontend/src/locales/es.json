@@ -913,7 +913,7 @@
     "actions": "Actions",
     "active": "Activo",
     "add": "Agregar",
-    "all": "All",
+    "all": "Todos",
     "allCompanies": "All (Paver Group)",
     "allDepartments": "All departments",
     "allStatuses": "All statuses",
@@ -989,6 +989,48 @@
     "copiedToClipboard": "Copiado al portapapeles",
     "copyHash": "Copiar hash",
     "featureComingSoon": "Función próximamente"
+  },
+  "componentSelector": {
+    "label": "Componente del Troquel",
+    "placeholder": "Seleccionar componente...",
+    "requiresDie": "Selecciona un troquel primero",
+    "empty": "Sin componentes",
+    "noComponentsForDie": "Este troquel no tiene componentes registrados",
+    "count": "{{count}} componente(s) disponible(s)",
+    "positionPrefix": "Posición",
+    "wearClass": "Clase Desgaste",
+    "error": {
+      "generic": "Error al cargar componentes",
+      "notFound": "Troquel no encontrado",
+      "unauthorized": "Sin permiso para ver los componentes de este troquel"
+    }
+  },
+  "cascade": {
+    "title": "Cascada Piramidal",
+    "group": "Grupo (Nivel Raíz)",
+    "company": "Empresa (Nivel 2)",
+    "department": "Departamento (Nivel 3)",
+    "nexusBox": "Nexus Box (RLS)",
+    "selectCompany": "Seleccionar empresa...",
+    "allDepartments": "Todos los departamentos...",
+    "cupula": "Cúpula",
+    "noCupulaAssigned": "Sin cúpula asignada",
+    "box": "Caja",
+    "rlsAutomatic": "Alcance RLS automático",
+    "rlsInfo": "Tu vista está filtrada por RLS según tu departamento y cúpula. Datos visibles: Solo de tu empresa ({company}) y departamento {department}"
+  },
+  "departments": {
+    "engineering": "Ingeniería",
+    "quality": "Calidad",
+    "production": "Producción",
+    "maintenance": "Mantenimiento",
+    "administration": "Administración"
+  },
+  "companies": {
+    "grupoPaver": "Grupo Pàver",
+    "paver": "Pàver",
+    "relem": "Relem",
+    "fontime": "Fontime"
   },
   "compliance": {
     "title": "Regulatory Compliance",
@@ -5119,6 +5161,7 @@
     "simulations": "Simulation",
     "spareParts": "Spare Parts",
     "sparePartsEng": "Die Spare Parts",
+    "createSparePart": "Crear Recambio",
     "spcDashboard": "SPC Dashboard",
     "staffManagement": "Staff Management",
     "stock": "Stock",
@@ -7443,7 +7486,142 @@
     "noLotsFound": "No hay lotes disponibles",
     "editLot": "Editar lote",
     "lotUpdated": "Lote actualizado correctamente",
-    "lotUpdateFailed": "Error al actualizar el lote"
+    "lotUpdateFailed": "Error al actualizar el lote",
+    "form": {
+      "title": {
+        "create": "Crear Recambio para Componente",
+        "edit": "Editar Recambio"
+      },
+      "company": "Empresa",
+      "department": "Departamento",
+      "sectionType": "Tipo y Origen",
+      "sectionMaterial": "Material y Especificaciones",
+      "sectionStrokes": "Ciclos y Vida Util",
+      "sectionCosts": "Costes",
+      "sectionWarehouse": "Almacen",
+      "validation": {
+        "codeRequired": "El codigo es requerido",
+        "nameRequired": "El nombre es requerido",
+        "manufacturerRequired": "El fabricante es requerido",
+        "partTypeRequired": "El tipo de pieza es requerido",
+        "unitsPerDieMin": "Unidades por troquel debe ser al menos 1",
+        "hardnessHrcRange": "La dureza HRC debe estar entre 0 y 100",
+        "weightPositive": "El peso debe ser mayor que 0",
+        "maxStrokesPositive": "Los golpes maximos deben ser mayores que 0",
+        "costPositive": "El coste debe ser mayor o igual a 0"
+      },
+      "fields": {
+        "code": "Codigo",
+        "name": "Nombre",
+        "manufacturer": "Fabricante",
+        "category": "Categoria",
+        "unitCost": "Coste Unitario (EUR)",
+        "leadTime": "Plazo de Entrega (dias)",
+        "supplier": "Proveedor",
+        "minimumStock": "Minimo de Stock (unidades)",
+        "maximumStock": "Stock Maximo (unidades)",
+        "active": "Activo",
+        "partType": "Tipo de Pieza",
+        "materialSpec": "Especificacion de Material",
+        "hardnessSpec": "Especificacion de Dureza",
+        "hardnessHrc": "Dureza HRC",
+        "coating": "Recubrimiento",
+        "weightKg": "Peso (kg)",
+        "unitsPerDie": "Unidades por Troquel",
+        "maxStrokes": "Golpes Maximos",
+        "maxStrokesBeforeSharpening": "Golpes antes de Afilado",
+        "maxSharpenings": "Afilados Maximos",
+        "locationId": "Ubicacion Inicial (Almacen)",
+        "fabricationCostEur": "Coste de Fabricacion (EUR)",
+        "purchaseCostEur": "Coste de Compra (EUR)",
+        "replacementValueEur": "Valor de Reposicion (EUR)"
+      },
+      "partType": {
+        "fabricado": "Fabricado",
+        "comprado": "Comprado"
+      },
+      "placeholder": {
+        "code": "Ej: SP-001, RE-2024-001",
+        "name": "Descripcion completa del recambio",
+        "supplier": "ID proveedor",
+        "materialSpec": "Ej: Acero SKD11",
+        "hardnessSpec": "Ej: 62-65 HRC",
+        "hardnessHrc": "Ej: 63.5",
+        "coating": "Ej: PVD TiN",
+        "weightKg": "Ej: 1.25",
+        "unitsPerDie": "1",
+        "maxStrokes": "Ej: 50000",
+        "maxStrokesBeforeSharpening": "Ej: 10000",
+        "maxSharpenings": "Ej: 5",
+        "fabricationCostEur": "Ej: 150.00",
+        "purchaseCostEur": "Ej: 200.00",
+        "replacementValueEur": "Ej: 250.00"
+      },
+      "help": {
+        "minimumStock": "Alerta cuando stock caiga por debajo",
+        "active": "Desactiva para ocultar este recambio del inventario",
+        "partType": "Indica si la pieza se fabrica internamente o se compra a un proveedor",
+        "unitsPerDie": "Numero de unidades de esta pieza que utiliza cada troquel",
+        "maxStrokes": "Numero maximo de ciclos antes de reemplazar la pieza",
+        "maxStrokesBeforeSharpening": "Ciclos antes de que la pieza necesite afilado",
+        "maxSharpenings": "Numero maximo de veces que se puede afilar antes de desechar",
+        "locationId": "Ubicacion inicial en almacen donde se guardara la pieza",
+        "fabricationCostEur": "Coste directo de fabricacion de la pieza",
+        "purchaseCostEur": "Precio de compra al proveedor",
+        "replacementValueEur": "Valor total de reposicion incluyendo logistica"
+      },
+      "error": {
+        "generic": "Error al guardar recambio",
+        "loadLocations": "Error al cargar ubicaciones de almacen",
+        "networkError": "Error de red. Verifica la conexion e intenta de nuevo",
+        "serverError": "Error del servidor. Contacta al administrador"
+      },
+      "success": {
+        "created": "Recambio creado correctamente",
+        "updated": "Recambio actualizado correctamente"
+      },
+      "noLocations": "Sin ubicacion asignada",
+      "selectLocation": "Seleccionar ubicacion..."
+    },
+    "categories": {
+      "cuttingTools": "Herramientas de Corte",
+      "pressComponents": "Componentes de Prensa",
+      "consumables": "Consumibles",
+      "electricalParts": "Repuestos Eléctricos",
+      "other": "Otros"
+    }
+  },
+  "sparePartsNew": {
+    "title": "Crear Recambio",
+    "subtitle": "Wizard guiado para registrar un nuevo recambio",
+    "breadcrumb": "Crear",
+    "wizard": {
+      "progressLabel": "Progreso del wizard",
+      "stepOf": "Paso {{current}} de {{total}}",
+      "next": "Siguiente",
+      "prev": "Anterior"
+    },
+    "steps": {
+      "selectDie": "Seleccionar Troquel",
+      "selectDieHelp": "Selecciona el troquel al que pertenece el recambio. Solo se muestran troqueles activos de tu empresa.",
+      "selectComponent": "Seleccionar Componente",
+      "selectComponentHelp": "Selecciona el componente del troquel para el que se creará el recambio.",
+      "fillForm": "Datos del Recambio"
+    },
+    "context": {
+      "die": "Troquel",
+      "position": "Posición"
+    },
+    "error": {
+      "selectDie": "Debes seleccionar un troquel para continuar.",
+      "selectComponent": "Debes seleccionar un componente para continuar."
+    },
+    "success": {
+      "title": "Recambio creado correctamente",
+      "body": "El recambio ha sido registrado en el sistema.",
+      "viewDetail": "Ver detalle",
+      "createAnother": "Crear otro"
+    }
   },
   "sparePartsDashboard": {
     "class": "Class",

@@ -5,10 +5,10 @@ Define los modelos de entrada/salida para las operaciones CRUD de troqueles.
 
 from datetime import datetime, date
 from enum import Enum
-from typing import Any, Optional
+from typing import Any, Optional, List, Dict
 from uuid import UUID
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 from app.schemas.common import AuditMixin
 from app.schemas.base_schemas import CompanyMixin
@@ -24,6 +24,34 @@ class DieStatusEnum(str, Enum):
     MAINTENANCE = "maintenance"
     RETIRED = "retired"
     SCRAPPED = "scrapped"
+
+
+class MaintenanceTypeEnum(str, Enum):
+    """Tipos de mantenimiento preventivo (FASE 2)."""
+    SHARPEN = "sharpen"
+    INSPECTION = "inspection"
+    REPAIR = "repair"
+    REWORK = "rework"
+    COMPREHENSIVE = "comprehensive"
+
+
+class AlertLevelEnum(str, Enum):
+    """Niveles de alerta de desgaste (FASE 2)."""
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+# Máquina de estados para transiciones válidas (FASE 2)
+VALID_DIE_TRANSITIONS: Dict[str, set] = {
+    "design": {"manufacturing", "abandoned"},
+    "manufacturing": {"design", "active", "failed"},
+    "active": {"maintenance", "retired", "scrapped"},
+    "maintenance": {"active", "retired", "scrapped"},
+    "retired": {"scrapped"},
+    "scrapped": set(),  # Terminal state
+}
 
 
 # --- Esquemas Base ---
@@ -166,3 +194,236 @@ class DieAttachmentResponse(BaseModel):
     is_active: bool = True
 
     model_config = {"from_attributes": True}
+
+
+# ============================================================================
+# FASE 2 — NUEVOS SCHEMAS (Stats, Wear, Cost, Clone, Transition, Maintenance)
+# ============================================================================
+
+# --- ENDPOINT 1: GET /api/v1/dies/stats ---
+
+class DieStatsResponse(BaseModel):
+    """Agregados de troqueles (KPIs) - RLS fail-closed."""
+    company_id: UUID
+    active_count: int = Field(ge=0, description="Troqueles activos")
+    maintenance_count: int = Field(ge=0, description="En mantenimiento")
+    retired_count: int = Field(ge=0, description="Retirados")
+    scrapped_count: int = Field(ge=0, description="Chatarra")
+    total_cost_usd: float = Field(ge=0, description="Costo total USD")
+    avg_lifespan_days: float = Field(ge=0, description="Vida media días")
+    total_strokes_lifetime: int = Field(ge=0, description="Total golpes históricos")
+    avg_strokes_per_die: float = Field(ge=0, description="Promedio golpes/troquel")
+    last_updated: datetime = Field(description="Timestamp cálculo")
+    period: Dict[str, str] = Field(description="Rango fechas {from, to}")
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat()})
+
+
+# --- ENDPOINT 2: GET /api/v1/dies/{id}/wear-status ---
+
+class DieWearStatusResponse(BaseModel):
+    """Estado de desgaste del troquel + ETA mantenimiento."""
+    die_id: UUID
+    die_number: str
+    wear_percent: float = Field(ge=0, le=100, description="Desgaste (%)")
+    cops_remaining: int = Field(ge=0, description="Vidas útiles restantes")
+    days_remaining: int = Field(ge=0, description="Días hasta mantenimiento")
+    next_maintenance_date: datetime
+    strokes_since_last_maintenance: int = Field(ge=0)
+    total_strokes_limit: int = Field(ge=1)
+    status: str
+    alert_level: AlertLevelEnum
+    recommendations: List[str] = Field(default_factory=list)
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat()})
+
+
+# --- ENDPOINT 3: GET /api/v1/dies/{id}/cost-summary ---
+
+class DieCostBreakdown(BaseModel):
+    """Desglose descriptivo de costo."""
+    material: str = Field(description="Material y cantidad")
+    manufacturing: str = Field(description="Proceso de fabricación")
+    maintenance: str = Field(description="Historial de mantenimiento")
+
+
+class DieCostSummaryResponse(BaseModel):
+    """Resumen de costo del troquel."""
+    die_id: UUID
+    die_number: str
+    material_cost_usd: float = Field(ge=0)
+    manufacturing_cost_usd: float = Field(ge=0)
+    maintenance_cost_usd: float = Field(ge=0)
+    total_cost_usd: float = Field(ge=0)
+    cost_per_stroke_usd: float = Field(ge=0)
+    cost_per_cop_usd: float = Field(ge=0)
+    breakdown: DieCostBreakdown
+
+
+# --- ENDPOINT 4: POST /api/v1/dies/{id}/clone ---
+
+class DieCloneRequest(BaseModel):
+    """Request para clonar troquel."""
+    new_smart_code: str = Field(
+        ...,
+        pattern=r'^[MC]-\d{4,5}$',
+        description="Formato M-NNNN o M-NNNNN"
+    )
+    clone_components: bool = Field(default=True)
+    notes_suffix: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("new_smart_code")
+    @classmethod
+    def validate_smart_code_format(cls, v: str) -> str:
+        """Valida formato [MC]-NNNN."""
+        if not v or len(v) < 6:
+            raise ValueError("smart_code too short")
+        if v[0] not in ["M", "C"]:
+            raise ValueError("smart_code must start with M or C")
+        if v[1] != "-":
+            raise ValueError("smart_code format must be [MC]-NNNN")
+        return v
+
+
+class DieClonedComponent(BaseModel):
+    """Componente clonado."""
+    component_def_id: UUID
+    component_name: str
+    quantity_required: int = Field(ge=1)
+
+
+class DieCloneResponse(BaseModel):
+    """Response: troquel clonado."""
+    new_die_id: UUID
+    new_smart_code: str
+    source_die_id: UUID
+    source_smart_code: str
+    cloned_components_count: int = Field(ge=0)
+    cloned_components: List[DieClonedComponent] = Field(default_factory=list)
+
+
+# --- ENDPOINT 5: POST /api/v1/dies/{id}/status-transition ---
+
+class DieStatusTransitionRequest(BaseModel):
+    """Request: cambiar estado del troquel (máquina de estados)."""
+    new_status: str = Field(
+        ...,
+        pattern=r'^(design|manufacturing|active|maintenance|retired|scrapped)$'
+    )
+    justification: str = Field(min_length=10, max_length=1000)
+
+    @field_validator("new_status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        """Valida que sea un status válido."""
+        valid_statuses = {"design", "manufacturing", "active", "maintenance", "retired", "scrapped"}
+        if v not in valid_statuses:
+            raise ValueError(f"Invalid status: {v}")
+        return v
+
+    @field_validator("justification")
+    @classmethod
+    def validate_justification(cls, v: str) -> str:
+        """Valida que no contenga patrones SQL injection."""
+        forbidden = ["'", '"', ";", "--", "/*", "*/", "xp_", "sp_"]
+        v_lower = v.lower()
+        for pattern in forbidden:
+            if pattern in v_lower:
+                raise ValueError(f"Invalid character in justification: {pattern}")
+        return v
+
+
+class DieStatusTransitionResponse(BaseModel):
+    """Response: transición realizada."""
+    die_id: UUID
+    die_number: str
+    previous_status: str
+    new_status: str
+    transition_timestamp: datetime
+    justification: str
+    transitioned_by: str
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat()})
+
+
+# --- ENDPOINT 6: PUT /api/v1/dies/{id}/maintenance-plan ---
+
+class DieMaintenancePlanRequest(BaseModel):
+    """Request: actualizar plan de mantenimiento preventivo."""
+    next_maintenance_date: datetime = Field(description="ISO 8601 UTC")
+    maintenance_interval_days: int = Field(ge=1, le=365)
+    maintenance_type: MaintenanceTypeEnum
+
+    @field_validator("next_maintenance_date")
+    @classmethod
+    def validate_future_date(cls, v: datetime) -> datetime:
+        """Valida que la fecha sea futura."""
+        from datetime import timezone
+        now_utc = datetime.now(timezone.utc)
+        if v <= now_utc:
+            raise ValueError("next_maintenance_date must be in the future")
+        return v
+
+
+class DieMaintenancePlanPrevious(BaseModel):
+    """Plan anterior."""
+    next_maintenance_date: Optional[datetime] = None
+    maintenance_interval_days: Optional[int] = None
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat() if v else None})
+
+
+class DieMaintenancePlanUpdated(BaseModel):
+    """Plan nuevo."""
+    next_maintenance_date: datetime
+    maintenance_interval_days: int
+    maintenance_type: MaintenanceTypeEnum
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat()})
+
+
+class DieMaintenancePlanResponse(BaseModel):
+    """Response: plan actualizado."""
+    die_id: UUID
+    die_number: str
+    previous_maintenance_plan: DieMaintenancePlanPrevious
+    updated_plan: DieMaintenancePlanUpdated
+    updated_at: datetime
+    updated_by: str
+
+    model_config = ConfigDict(json_encoders={datetime: lambda v: v.isoformat()})
+
+
+# ============================================================================
+# VALIDACIONES COMPARTIDAS (HELPERS)
+# ============================================================================
+
+def validate_rls_company_id(company_id: UUID, current_user: dict) -> None:
+    """Helper para validar RLS company_id."""
+    from app.exceptions import RLSViolation
+
+    user_company_id = current_user.get("company_id")
+    user_security_level = current_user.get("security_level", 0)
+
+    # L6 (DEITY) bypassa RLS
+    if user_security_level >= 6:
+        return
+
+    if str(company_id) != str(user_company_id):
+        raise RLSViolation(
+            resource_id=str(company_id),
+            user_company_id=str(user_company_id)
+        )
+
+
+def validate_state_transition(current_status: str, new_status: str) -> None:
+    """Helper para validar transiciones de estado."""
+    from app.exceptions import WorkflowStateError
+
+    if new_status not in VALID_DIE_TRANSITIONS.get(current_status, set()):
+        valid_transitions = list(VALID_DIE_TRANSITIONS.get(current_status, set()))
+        raise WorkflowStateError(
+            current_state=current_status,
+            requested_state=new_status,
+            valid_transitions=valid_transitions
+        )

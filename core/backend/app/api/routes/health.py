@@ -20,7 +20,7 @@ from app.api.dependencies import get_current_user, rls_company_filter, require_s
 from app.api.error_handler import handle_api_error
 from app.security.rls_decorator import rls_required, SQLValidator
 from app.services.resilience import health_checker
-from app.services.healthcheck_gate import get_gate_status, is_switchover_required  # FASE 1 E3
+from app.services.healthcheck_gate import get_gate_status, is_switchover_required, inject_test_metrics, reset_gate_state, MetricCheck, MetricStatus  # FASE 1 E3
 from app.config import settings
 from app.api.error_handler_fixed import catch_api_errors
 
@@ -649,3 +649,123 @@ async def health_metrics(
     except Exception as e:
         logger.exception("Metrics collection: unexpected error")
         raise HTTPException(status_code=500, detail="Metrics error")
+
+
+# -------------------------------------------------------------------
+# POST /health/gate/test-inject — A4 Test: Inyección de métricas al gate
+# SOLO DISPONIBLE EN STAGING/TEST (requiere security_level 5)
+# -------------------------------------------------------------------
+@router.post("/health/gate/test-inject", tags=["System Health", "E3 Switchover", "Testing"])
+@catch_api_errors
+async def healthcheck_gate_test_inject(
+    payload: dict,
+    current_user: dict = Depends(require_security_level(5)),  # Solo Director (nivel 5)
+):
+    """
+    Inyecta métricas sintéticas en el Health-Gate para testing controlado (A4).
+
+    Permite simular fallos sin necesidad de carga real. Solo Security Level 5.
+
+    Body JSON:
+    {
+        "scenario": "stress" | "recovery" | "reset",
+        "cpu_value": 80.0,       # Optional: valor CPU a inyectar
+        "mem_value": 88.0,       # Optional: valor mem a inyectar
+        "db_latency_ms": 350.0,  # Optional: valor latencia DB
+        "rls_denial_pct": 6.0    # Optional: valor denial RLS %
+    }
+
+    Escenarios predefinidos:
+    - "stress": cpu=80% mem=88% db=350ms rls=6% -> 4 metricas fallan -> gate OPEN
+    - "recovery": cpu=40% mem=50% db=100ms rls=0% -> 0 metricas fallan -> gate CLOSED
+    - "reset": resetea el gate a estado inicial (CLOSED, sin metricas)
+    """
+    from datetime import datetime as _dt
+
+    scenario = payload.get("scenario", "stress")
+
+    if scenario == "reset":
+        reset_gate_state()
+        return {
+            "action": "reset",
+            "result": "Gate resetado a CLOSED",
+            "gate_status": get_gate_status().__dict__,
+        }
+
+    # Valores por defecto segun escenario
+    if scenario == "stress":
+        cpu_val = payload.get("cpu_value", 80.0)
+        mem_val = payload.get("mem_value", 88.0)
+        db_val = payload.get("db_latency_ms", 350.0)
+        rls_val = payload.get("rls_denial_pct", 6.0)
+    elif scenario == "recovery":
+        cpu_val = payload.get("cpu_value", 40.0)
+        mem_val = payload.get("mem_value", 50.0)
+        db_val = payload.get("db_latency_ms", 80.0)
+        rls_val = payload.get("rls_denial_pct", 0.0)
+    else:
+        # Custom: usar valores del payload directamente
+        cpu_val = payload.get("cpu_value", 40.0)
+        mem_val = payload.get("mem_value", 50.0)
+        db_val = payload.get("db_latency_ms", 100.0)
+        rls_val = payload.get("rls_denial_pct", 0.0)
+
+    from app.services.healthcheck_gate import CPU_THRESHOLD, MEM_THRESHOLD, DB_LATENCY_P95_MS, RLS_DENIAL_PCT_THRESHOLD
+
+    now = _dt.now()
+    metrics = [
+        MetricCheck(
+            name="cpu_percent",
+            status=MetricStatus.FAILED if cpu_val >= CPU_THRESHOLD else MetricStatus.HEALTHY,
+            value=cpu_val,
+            threshold=CPU_THRESHOLD,
+            detail=f"[TEST] CPU {cpu_val:.1f}%",
+            timestamp=now,
+        ),
+        MetricCheck(
+            name="memory_percent",
+            status=MetricStatus.FAILED if mem_val >= MEM_THRESHOLD else MetricStatus.HEALTHY,
+            value=mem_val,
+            threshold=MEM_THRESHOLD,
+            detail=f"[TEST] Memory {mem_val:.1f}%",
+            timestamp=now,
+        ),
+        MetricCheck(
+            name="db_latency_p95_ms",
+            status=MetricStatus.DEGRADED if db_val >= DB_LATENCY_P95_MS else MetricStatus.HEALTHY,
+            value=db_val,
+            threshold=DB_LATENCY_P95_MS,
+            detail=f"[TEST] DB P95 {db_val:.1f}ms",
+            timestamp=now,
+        ),
+        MetricCheck(
+            name="rls_denial_rate_pct",
+            status=MetricStatus.FAILED if rls_val >= RLS_DENIAL_PCT_THRESHOLD else MetricStatus.HEALTHY,
+            value=rls_val,
+            threshold=RLS_DENIAL_PCT_THRESHOLD,
+            detail=f"[TEST] RLS denials {rls_val:.2f}%",
+            timestamp=now,
+        ),
+    ]
+
+    inject_test_metrics(metrics)
+    gate = get_gate_status()
+
+    logger.warning(
+        "A4 TEST INJECT: scenario=%s | state=%s | failed=%d | user=%s",
+        scenario, gate.state.value, gate.failed_metrics, current_user.get("sub", "?"),
+    )
+
+    return {
+        "action": "inject",
+        "scenario": scenario,
+        "injected_metrics": {
+            "cpu_value": cpu_val,
+            "mem_value": mem_val,
+            "db_latency_ms": db_val,
+            "rls_denial_pct": rls_val,
+        },
+        "gate_state_after": gate.state.value,
+        "failed_metrics": gate.failed_metrics,
+        "switchover_required": is_switchover_required(),
+    }

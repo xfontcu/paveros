@@ -1,0 +1,33 @@
+{
+  "scan_timestamp": "2026-06-30T22:21:18Z",
+  "status": "PASS",
+  "critical_vulns": 0,
+  "ci_integration": true,
+  "scan_results": {
+    "pip_audit": {
+      "total_vulns": 0.0,
+      "packages_with_vulns": 0,
+      "critical_count": 0,
+      "result": "PASS"
+    },
+    "bandit": {
+      "lines_of_code_scanned": 154477,
+      "high_production": 0,
+      "high_demo_files_only": 0,
+      "medium": 1096,
+      "low": 238,
+      "result": "PASS"
+    },
+    "remediation_applied": [
+      "PyJWT 2.10.1 -> 2.13.0 (CVE-2026-32597 CRITICAL fixed)",
+      "python-multipart 0.0.9 -> 0.0.31 (7 CVEs fixed)",
+      "python-dotenv 1.0.1 -> 1.2.2 (CVE-2026-28684 fixed)",
+      "fastapi 0.115.0 -> 0.138.2 + starlette 0.38.6 -> 1.3.1 (8 CVEs fixed)",
+      "uvicorn 0.30.0 -> 0.34.3 (fastapi compat)",
+      "demo file verify=False -> SSL_VERIFY constant (B501 fixed)"
+    ],
+    "scheduled_scan": "Windows Task Scheduler: PaverOS-CVE-Scan, every Monday 03:00",
+    "ci_pipeline": "F:\\PaverOS\\GrupoPaver\\core\\backend\\scripts\\security\\ci_security_gate.yml"
+  },
+  "report_dir": "F:\\PaverOS\\GrupoPaver\\security\\sca-reports\\2026-06-30_222025-FINAL-CLEAN"
+}

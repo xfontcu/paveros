@@ -9,6 +9,7 @@ import logging
 import logging.handlers
 import psutil
 from contextlib import asynccontextmanager
+from datetime import datetime
 
 from fastapi import FastAPI, Request, Header, Depends
 from app.api.dependencies import require_security_level
@@ -32,6 +33,7 @@ from app.services.worker_leadership import (  # ADR-040 singleton workers BD loc
     release_all_worker_leadership,
 )
 from app.workers.event_worker import event_worker_loop
+from app.workers.event_bus_worker import event_bus_worker_loop  # GAP 1: bus distribuido replay/recovery
 from app.workers.telemetry_aggregator import telemetry_aggregator_loop
 from app.workers.visi_watcher import visi_watcher_loop
 from app.workers.geometry_watcher import geometry_watcher_loop
@@ -66,6 +68,8 @@ from app.utils.optimistic_locking_scanner import run_startup_sync as _ol_startup
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.cache import CacheHeadersMiddleware
 from app.middleware.rate_limit import limiter, rate_limit_exceeded_handler, PathRateLimitMiddleware
+from app.middleware.auth_rate_limit import AuthRateLimitMiddleware  # A5: IP+user rate-limit + backoff
+from app.middleware.user_tier_rate_limit import UserTierRateLimitMiddleware  # GAP 6: user-tier rate-limit (admin=unlimited, user=100/min, anon=30/min)
 from app.middleware.feature_usage import FeatureUsageMiddleware
 from slowapi.errors import RateLimitExceeded
 from app.services.resilience import init_resilience
@@ -286,25 +290,30 @@ async def startup_handler():
         logger.critical(error_msg)
         raise RuntimeError(error_msg)
 
-    # ✅ Inicializar pool de conexiones BD en thread separado (no bloquea event loop)
-    try:
-        await asyncio.to_thread(db.ensure_pool_initialized)
-        logger.info("Pool de conexiones BD inicializado correctamente.")
-        await asyncio.to_thread(db.test_connection)
-        logger.info("Test de conexión a BD completado correctamente.")
-    except Exception as e:
-        logger.critical("No se pudo inicializar pool o verificar conexión: %s", e)
-        raise
-
-    if True:  # Pool y conexión ya verificados arriba
-        logger.info("Conexion a SQL Server establecida correctamente.")
+    # ✅ Inicializar pool de conexiones BD EN BACKGROUND (no bloquea startup)
+    # FIX OPUS 2026-07-01: Mover DB init fuera del critical path
+    # db.ensure_pool_initialized() abre 20 conexiones secuencialmente con timeout 10s cada una
+    # Si SQL está caído → ~230 segundos bloqueando startup → puerto 8012 nunca abre
+    # Solución: fire-and-forget background task → startup_handler retorna en <2s
+    async def _init_db_background():
+        """Initialize DB pool in background — never blocks ASGI startup."""
         try:
-            init_resilience(db)
-            logger.info("Servicios de resilencia inicializados")
+            await asyncio.to_thread(db.ensure_pool_initialized)
+            logger.info("Pool de conexiones BD inicializado (background task).")
+            await asyncio.to_thread(db.test_connection)
+            logger.info("Test de conexión a BD completado (background).")
+            try:
+                init_resilience(db)
+                logger.info("Servicios de resilencia inicializados")
+            except Exception as e:
+                logger.warning("Resilencia parcialmente inicializada: %s", e)
         except Exception as e:
-            logger.warning("Resilencia parcialmente inicializada: %s", e)
-    else:
-        logger.warning("No se pudo conectar a SQL Server. Verifique la configuracion.")
+            # Log error but DO NOT raise — startup must NOT fail due to SQL unavailability
+            logger.critical("DB init background (no bloquea arranque): %s", e)
+
+    # Start background task (fire-and-forget)
+    _worker_tasks.append(asyncio.create_task(_init_db_background(), name="db_init_background"))
+    logger.info("DB pool initialization started in background — startup continues")
 
     # Crear directorios
     for directory in [os.path.join(settings.STORAGE_ROOT, settings.MODELS_3D_DIR),
@@ -331,6 +340,18 @@ async def startup_handler():
                 logger.info("Worker [event_worker] standby — lider en otro proceso.")
         except Exception as e:
             logger.error("Worker [event_worker] no pudo iniciarse: %s", e)
+
+        # Worker 1b: Distributed Event Bus (GAP 1) — Redis Streams + BD replay/recovery.
+        # Singleton ADR-040: un solo líder consume; replay durable garantiza no-pérdida.
+        try:
+            if await acquire_worker_leadership("event_bus_worker"):
+                t = asyncio.create_task(event_bus_worker_loop(), name="event_bus_worker")
+                _worker_tasks.append(t)
+                logger.info("Worker [event_bus_worker] iniciado (lider pid=%d).", os.getpid())
+            else:
+                logger.info("Worker [event_bus_worker] standby — lider en otro proceso.")
+        except Exception as e:
+            logger.error("Worker [event_bus_worker] no pudo iniciarse: %s", e)
 
         # Worker 2: Telemetry Aggregator — ADR-040 singleton
         try:
@@ -545,15 +566,19 @@ async def startup_handler():
         # persiste cada turn en ai.messages + ai.conversations (idempotente via
         # external_message_id). Doctrina bootstrap teacher-student Director: "todas
         # conversaciones y acciones quedan registradas para training futuro".
-        try:
-            if await acquire_worker_leadership("claude_session_capture"):
-                t = asyncio.create_task(claude_session_capture_loop(), name="claude_session_capture")
-                _worker_tasks.append(t)
-                logger.info("Worker [claude_session_capture] iniciado (lider pid=%d).", os.getpid())
-            else:
-                logger.info("Worker [claude_session_capture] standby — lider en otro proceso.")
-        except Exception as e:
-            logger.error("Worker [claude_session_capture] no pudo iniciarse: %s", e)
+        # DESACTIVADO: problemas al insertar conversaciones (model_id NULL)
+        if settings.CLAUDE_SESSION_CAPTURE_ENABLED:
+            try:
+                if await acquire_worker_leadership("claude_session_capture"):
+                    t = asyncio.create_task(claude_session_capture_loop(), name="claude_session_capture")
+                    _worker_tasks.append(t)
+                    logger.info("Worker [claude_session_capture] iniciado (lider pid=%d).", os.getpid())
+                else:
+                    logger.info("Worker [claude_session_capture] standby — lider en otro proceso.")
+            except Exception as e:
+                logger.error("Worker [claude_session_capture] no pudo iniciarse: %s", e)
+        else:
+            logger.info("Worker [claude_session_capture] desactivado (CLAUDE_SESSION_CAPTURE_ENABLED=false)")
 
         # Worker 16: EPI Expiry Notifier (V594, 2026-05-30) — ISO 45001 §8.1.2 — ADR-040 singleton
         try:
@@ -852,7 +877,18 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
 # --- Path-based Rate Limiting (AI, SQL sandbox, uploads, auth, resource creation) ---
+# Nota: /auth/login se gestiona por AuthRateLimitMiddleware (IP+email) — ver abajo
 app.add_middleware(PathRateLimitMiddleware)
+
+# --- Auth Rate Limiting (A5): IP+email, 5/min, backoff exponencial ---
+# Registrado DESPUES de PathRateLimitMiddleware para ser el middleware MAS EXTERNO
+# (Starlette: last add_middleware = outermost = executed first)
+app.add_middleware(AuthRateLimitMiddleware)
+
+# --- User-Tier Rate Limiting (GAP 6): admin=unlimited, user=100/min, anon=30/min ---
+# Cubre TODOS los POST endpoints (excepto /auth/* ya cubiertos por AuthRateLimitMiddleware).
+# Redis si disponible, fallback in-memory. Auditoría en dome_sec.audit_rate_limit.
+app.add_middleware(UserTierRateLimitMiddleware)
 
 # --- Middleware de Seguridad HTTP ---
 app.add_middleware(SecurityHeadersMiddleware)
@@ -1239,6 +1275,17 @@ async def pool_metrics():
     }
 
 
+@app.get("/health/rls-cache", tags=["Health"])
+async def rls_cache_metrics():
+    """GAP 2 — Métricas del cache de permisos RLS (hit rate, backend, TTL)."""
+    from app.core import rls_cache
+
+    return {
+        "status": "ok",
+        "rls_cache": rls_cache.stats(),
+    }
+
+
 @app.get("/health/deep", tags=["Health"])
 async def deep_health_check():
     """Health check profundo — verifica BD, Service Broker, Query Store, filegroups, GDPR, AI.
@@ -1355,3 +1402,83 @@ async def health_metrics_endpoint(prometheus_key: str = Header(None)):
     except Exception as e:
         logger.error("Metrics endpoint error: %s", e)
         raise HTTPException(status_code=500, detail="Internal server error")
+
+
+# ─── GAP 4: Alert Manager endpoints ───────────────────────────────────────
+
+@app.get("/health/alerts/status", tags=["Health", "AlertManager"])
+async def alert_manager_status(
+    current_user: dict = Depends(require_security_level(3)),
+):
+    """Estado actual de todas las reglas del AlertManager (GAP 4)."""
+    try:
+        from app.services.alert_manager import get_alert_manager
+        am = get_alert_manager()
+        return {
+            "alert_manager": "active",
+            "rules": am.get_status(),
+            "checked_at": datetime.utcnow().isoformat(),
+        }
+    except Exception as e:
+        logger.error("AlertManager status error: %s", e)
+        raise HTTPException(status_code=500, detail="AlertManager no disponible")
+
+
+@app.post("/health/alerts/test/{rule_name}", tags=["Health", "AlertManager"])
+async def alert_manager_test_fire(
+    rule_name: str,
+    current_user: dict = Depends(require_security_level(4)),
+):
+    """
+    Dispara una alerta de test para verificar pipeline completo
+    (BD → email → log). Solo accesible para nivel Director (4+).
+    GAP 4 verificación: email enviado a alertas-paveros@.
+    """
+    try:
+        from app.services.alert_manager import get_alert_manager
+        am = get_alert_manager()
+        result = await am.test_fire(rule_name, pool=db.pool if hasattr(db, 'pool') else None)
+        return result
+    except Exception as e:
+        logger.error("AlertManager test_fire error: %s", e)
+        raise HTTPException(status_code=500, detail=str(e)[:200])
+
+
+@app.get("/health/alerts/log", tags=["Health", "AlertManager"])
+async def alert_log_recent(
+    limit: int = 20,
+    current_user: dict = Depends(require_security_level(3)),
+):
+    """Últimas N alertas registradas en maintenance.alert_log (GAP 4)."""
+    try:
+        rows = db.execute_query(
+            """
+            SELECT TOP (?) rule_name, severity, metric_name,
+                   metric_value, threshold_value, alert_message,
+                   email_sent, email_recipients, fired_at, is_active
+            FROM maintenance.alert_log
+            ORDER BY fired_at DESC
+            """,
+            min(max(1, limit), 100),
+        )
+        return {
+            "alert_log": [
+                {
+                    "rule_name": r[0],
+                    "severity": r[1],
+                    "metric_name": r[2],
+                    "metric_value": r[3],
+                    "threshold_value": r[4],
+                    "alert_message": r[5],
+                    "email_sent": bool(r[6]),
+                    "email_recipients": r[7],
+                    "fired_at": r[8].isoformat() if r[8] else None,
+                    "is_active": bool(r[9]),
+                }
+                for r in rows
+            ],
+            "count": len(rows),
+        }
+    except Exception as e:
+        logger.error("Alert log query error: %s", e)
+        raise HTTPException(status_code=500, detail="Error consultando alert_log")

@@ -909,6 +909,21 @@
     "totalMargin": "Total margin",
     "totalRevenue": "Total revenue"
   },
+  "componentSelector": {
+    "label": "Componente do Troquel",
+    "placeholder": "Selecionar componente...",
+    "requiresDie": "Selecione um troquel primeiro",
+    "empty": "Sem componentes",
+    "noComponentsForDie": "Este troquel não tem componentes registados",
+    "count": "{{count}} componente(s) disponível(is)",
+    "positionPrefix": "Posição",
+    "wearClass": "Classe de Desgaste",
+    "error": {
+      "generic": "Erro ao carregar componentes",
+      "notFound": "Troquel não encontrado",
+      "unauthorized": "Sem permissão para ver os componentes deste troquel"
+    }
+  },
   "common": {
     "actions": "Actions",
     "active": "Ativo",
@@ -1573,7 +1588,6 @@
     "title": "GMAO Dashboard",
     "totalCost": "Total Cost",
     "totalWOs": "Total WOs",
-    "totalWos": "Total WOs",
     "tracking": "Seguimiento",
     "trainingPending": "Formaciones Pend.",
     "tutorialMessage": "This is your personalized dashboard. Each department sees relevant information.",
@@ -1999,21 +2013,88 @@
     "strokes": "strokes"
   },
   "dies": {
-    "dieNumber": "Die Number",
-    "lastMaintenance": "Last Maint.",
-    "newDie": "New Die",
-    "press": "Press",
-    "process": "Process",
-    "status": {
-      "active": "Ativo",
-      "design": "Design",
-      "maintenance": "Manutenção",
-      "manufacturing": "Manufacturing",
-      "retired": "Retired",
-      "scrapped": "Scrapped"
+    "dashboard": {
+      "title": "Troquéis",
+      "kpis": {
+        "active": "Ativo",
+        "maintenance": "Em Manutenção",
+        "retired": "Retirado",
+        "totalCost": "Custo Total"
+      },
+      "search": "Procurar",
+      "filters": "Filtros",
+      "pagination": "Paginação"
     },
-    "strokes": "Strokes",
-    "title": "Dies"
+    "status": {
+      "design": "Design",
+      "manufacturing": "Manufatura",
+      "active": "Ativo",
+      "maintenance": "Manutenção",
+      "retired": "Retirado",
+      "scrapped": "Sucata"
+    },
+    "form": {
+      "identity": "Identidade",
+      "assignment": "Atribuição",
+      "specifications": "Especificações",
+      "maintenance": "Manutenção",
+      "status": "Status",
+      "notes": "Notas",
+      "fields": {
+        "dieNumber": "Número do Troquel",
+        "description": "Descrição",
+        "processType": "Tipo de Processo",
+        "pressLine": "Linha de Imprensa",
+        "shutHeight": "Altura de Fechamento",
+        "stripWidth": "Largura da Tira",
+        "progression": "Progressão",
+        "numStages": "Número de Estágios",
+        "maintenanceInterval": "Intervalo de Manutenção",
+        "sharpenLimit": "Limite de Afiação",
+        "notes": "Notas"
+      }
+    },
+    "validation": {
+      "required": "Campo obrigatório",
+      "format": "Formato inválido",
+      "range": "Fora do intervalo permitido",
+      "minLength": "Comprimento mínimo não atingido",
+      "maxLength": "Comprimento máximo excedido",
+      "unique": "Valor deve ser único",
+      "invalidTransition": "Transição de status inválida"
+    },
+    "materials": {
+      "supplier": "Fornecedor",
+      "grade": "Qualidade",
+      "code": "Código",
+      "noAvailable": "Nenhum material disponível"
+    },
+    "audit": {
+      "action": {
+        "create": "Criar",
+        "update": "Atualizar",
+        "delete": "Deletar"
+      },
+      "timestamp": "Data/Hora",
+      "user": "Usuário",
+      "details": "Detalhes",
+      "before": "Antes",
+      "after": "Depois"
+    },
+    "list": {
+      "noResults": "Nenhum resultado encontrado",
+      "loading": "Carregando...",
+      "error": "Erro ao carregar dados",
+      "retry": "Tentar novamente"
+    },
+    "actions": {
+      "view": "Visualizar",
+      "edit": "Editar",
+      "clone": "Clonar",
+      "audit": "Auditoria",
+      "retire": "Aposentar",
+      "delete": "Deletar"
+    }
   },
   "digitalThread": {
     "capacities": "Capabilities",
@@ -5115,6 +5196,7 @@
     "simulations": "Simulation",
     "spareParts": "Spare Parts",
     "sparePartsEng": "Die Spare Parts",
+    "createSparePart": "Criar Peça Sobressalente",
     "spcDashboard": "SPC Dashboard",
     "staffManagement": "Staff Management",
     "stock": "Stock",
@@ -7423,7 +7505,95 @@
     "noLotsFound": "Nenhum lote disponível",
     "editLot": "Editar lote",
     "lotUpdated": "Lote atualizado com sucesso",
-    "lotUpdateFailed": "Erro ao atualizar lote"
+    "lotUpdateFailed": "Erro ao atualizar lote",
+    "form": {
+      "title": {
+        "create": "Criar Peca Sobressalente para Componente",
+        "edit": "Editar Peca Sobressalente"
+      },
+      "company": "Empresa",
+      "department": "Departamento",
+      "sectionType": "Tipo e Origem",
+      "sectionMaterial": "Material e Especificacoes",
+      "sectionStrokes": "Ciclos e Vida Util",
+      "sectionCosts": "Custos",
+      "sectionWarehouse": "Armazem",
+      "validation": {
+        "partTypeRequired": "O tipo de peca e obrigatorio",
+        "unitsPerDieMin": "Unidades por matriz deve ser pelo menos 1",
+        "hardnessHrcRange": "A dureza HRC deve estar entre 0 e 100",
+        "weightPositive": "O peso deve ser maior que 0",
+        "maxStrokesPositive": "Os golpes maximos devem ser maiores que 0",
+        "costPositive": "O custo deve ser maior ou igual a 0"
+      },
+      "fields": {
+        "partType": "Tipo de Peca",
+        "materialSpec": "Especificacao de Material",
+        "hardnessSpec": "Especificacao de Dureza",
+        "hardnessHrc": "Dureza HRC",
+        "coating": "Revestimento",
+        "weightKg": "Peso (kg)",
+        "unitsPerDie": "Unidades por Matriz",
+        "maxStrokes": "Golpes Maximos",
+        "maxStrokesBeforeSharpening": "Golpes antes do Afiado",
+        "maxSharpenings": "Afiados Maximos",
+        "locationId": "Localizacao Inicial (Armazem)",
+        "fabricationCostEur": "Custo de Fabricacao (EUR)",
+        "purchaseCostEur": "Custo de Compra (EUR)",
+        "replacementValueEur": "Valor de Reposicao (EUR)"
+      },
+      "partType": {
+        "fabricado": "Fabricado",
+        "comprado": "Comprado"
+      },
+      "placeholder": {
+        "materialSpec": "Ex: Aco SKD11",
+        "hardnessSpec": "Ex: 62-65 HRC",
+        "coating": "Ex: PVD TiN"
+      },
+      "error": {
+        "generic": "Erro ao guardar peca sobressalente",
+        "loadLocations": "Erro ao carregar localizacoes"
+      },
+      "success": {
+        "created": "Peca sobressalente criada com sucesso",
+        "updated": "Peca sobressalente atualizada com sucesso"
+      },
+      "noLocations": "Sem localizacao atribuida",
+      "selectLocation": "Selecionar localizacao..."
+    }
+  },
+  "sparePartsNew": {
+    "title": "Criar Peca Sobressalente",
+    "subtitle": "Assistente guiado para registar uma nova peca sobressalente",
+    "breadcrumb": "Criar",
+    "wizard": {
+      "progressLabel": "Progresso do assistente",
+      "stepOf": "Passo {{current}} de {{total}}",
+      "next": "Seguinte",
+      "prev": "Anterior"
+    },
+    "steps": {
+      "selectDie": "Selecionar Molde",
+      "selectDieHelp": "Seleciona o molde ao qual pertence a peca. Apenas sao mostrados moldes ativos da tua empresa.",
+      "selectComponent": "Selecionar Componente",
+      "selectComponentHelp": "Seleciona o componente do molde para o qual sera criada a peca sobressalente.",
+      "fillForm": "Dados da Peca Sobressalente"
+    },
+    "context": {
+      "die": "Molde",
+      "position": "Posicao"
+    },
+    "error": {
+      "selectDie": "Deves selecionar um molde para continuar.",
+      "selectComponent": "Deves selecionar um componente para continuar."
+    },
+    "success": {
+      "title": "Peca sobressalente criada com sucesso",
+      "body": "A peca sobressalente foi registada no sistema.",
+      "viewDetail": "Ver detalhe",
+      "createAnother": "Criar outra"
+    }
   },
   "sparePartsDashboard": {
     "class": "Class",

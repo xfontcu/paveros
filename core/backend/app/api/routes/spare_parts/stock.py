@@ -37,7 +37,7 @@ router = APIRouter()
 def list_spare_parts(die_id: Optional[str] = None, category: Optional[str] = None, status: Optional[str] = None, location_id: Optional[str] = None, below_minimum: bool = False, search: Optional[str] = None, wear_class: Optional[str] = None, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """List all spare parts with V6.4 coding, wear_class and readable names."""
     # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "ss.")
+    rls_sql, rls_params = rls_company_filter(current_user, "spi.")
     conds = ["spi.is_active = 1"]
     params: list = []
     conds.append(rls_sql); params.extend(rls_params)
@@ -172,7 +172,7 @@ def create_spare_part(data: SparePartCreateRequest, db: Database = Depends(get_d
             (company_id, spare_id, movement_type, to_location_id, from_status, to_status,
              quantity, die_id, reason, performed_by) VALUES (?,?,?,?,NULL,?,1,?,?,?)""",
             [cid, str(result[0]["id"]), mt, data.location_id, initial_status, data.die_id,
-             f"Alta nuevo recambio - {data.part_type}", current_user.get("staff_id")])
+             f"Alta nuevo recambio - {data.part_type.value}", current_user.get("staff_id")])
     return result[0] if result else {"status": "created", "spare_code": spare_code}
 
 
@@ -255,8 +255,8 @@ def get_recent_movements(days: int = Query(default=7, ge=1, le=90), movement_typ
 @catch_api_errors
 def get_stock_status(die_id: Optional[str] = None, category: Optional[str] = None, only_problems: bool = False, db: Database = Depends(get_db), current_user: dict = Depends(get_current_user)):
     """Current stock status per component."""
-    # RLS: company_id filter
-    rls_sql, rls_params = rls_company_filter(current_user, "")
+    # NOTE: v_spare_part_stock_status has no company_id column (aggregate view)
+    # RLS is enforced server-side via the underlying spare_part_inventory table
     conds: list = ["1=1"]
     params: list = []
     if die_id: conds.append("die_id = ?"); params.append(die_id)
@@ -264,7 +264,6 @@ def get_stock_status(die_id: Optional[str] = None, category: Optional[str] = Non
     if only_problems: conds.append("stock_vs_min IN ('BAJO','CRITICO')")
     w = " AND ".join(conds)
     return db.execute_query(f"""SELECT * FROM maintenance.v_spare_part_stock_status WHERE {w}
-    AND {rls_sql}
         ORDER BY CASE stock_vs_min WHEN 'CRITICO' THEN 0 WHEN 'BAJO' THEN 1 ELSE 2 END,
         die_number, component_name""", params)
 

@@ -987,6 +987,48 @@
     "copyHash": "Copy hash",
     "featureComingSoon": "Feature coming soon"
   },
+  "componentSelector": {
+    "label": "Die Component",
+    "placeholder": "Select component...",
+    "requiresDie": "Select a die first",
+    "empty": "No components",
+    "noComponentsForDie": "This die has no registered components",
+    "count": "{{count}} component(s) available",
+    "positionPrefix": "Position",
+    "wearClass": "Wear Class",
+    "error": {
+      "generic": "Error loading components",
+      "notFound": "Die not found",
+      "unauthorized": "No permission to view components for this die"
+    }
+  },
+  "cascade": {
+    "title": "Pyramid Cascade",
+    "group": "Group (Root Level)",
+    "company": "Company (Level 2)",
+    "department": "Department (Level 3)",
+    "nexusBox": "Nexus Box (RLS)",
+    "selectCompany": "Select company...",
+    "allDepartments": "All departments...",
+    "cupula": "Cupula",
+    "noCupulaAssigned": "No cupula assigned",
+    "box": "Box",
+    "rlsAutomatic": "Automatic RLS scope",
+    "rlsInfo": "Your view is filtered by RLS according to your department and cupula. Visible data: Only from your company ({company}) and department {department}"
+  },
+  "departments": {
+    "engineering": "Engineering",
+    "quality": "Quality",
+    "production": "Production",
+    "maintenance": "Maintenance",
+    "administration": "Administration"
+  },
+  "companies": {
+    "grupoPaver": "Grupo Pàver",
+    "paver": "Pàver",
+    "relem": "Relem",
+    "fontime": "Fontime"
+  },
   "compliance": {
     "title": "Regulatory Compliance",
     "dataRetention": "Data Retention Dashboard",
@@ -5115,6 +5157,7 @@
     "simulations": "Simulation",
     "spareParts": "Spare Parts",
     "sparePartsEng": "Die Spare Parts",
+    "createSparePart": "Create Spare Part",
     "spcDashboard": "SPC Dashboard",
     "staffManagement": "Staff Management",
     "stock": "Stock",
@@ -7439,7 +7482,142 @@
     "noLotsFound": "No lots available",
     "editLot": "Edit lot",
     "lotUpdated": "Lot updated successfully",
-    "lotUpdateFailed": "Error updating lot"
+    "lotUpdateFailed": "Error updating lot",
+    "form": {
+      "title": {
+        "create": "Create Spare Part for Component",
+        "edit": "Edit Spare Part"
+      },
+      "company": "Company",
+      "department": "Department",
+      "sectionType": "Type and Source",
+      "sectionMaterial": "Material and Specifications",
+      "sectionStrokes": "Strokes and Service Life",
+      "sectionCosts": "Costs",
+      "sectionWarehouse": "Warehouse",
+      "validation": {
+        "codeRequired": "Code is required",
+        "nameRequired": "Name is required",
+        "manufacturerRequired": "Manufacturer is required",
+        "partTypeRequired": "Part type is required",
+        "unitsPerDieMin": "Units per die must be at least 1",
+        "hardnessHrcRange": "HRC hardness must be between 0 and 100",
+        "weightPositive": "Weight must be greater than 0",
+        "maxStrokesPositive": "Max strokes must be greater than 0",
+        "costPositive": "Cost must be greater than or equal to 0"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "manufacturer": "Manufacturer",
+        "category": "Category",
+        "unitCost": "Unit Cost (EUR)",
+        "leadTime": "Lead Time (days)",
+        "supplier": "Supplier",
+        "minimumStock": "Minimum Stock (units)",
+        "maximumStock": "Maximum Stock (units)",
+        "active": "Active",
+        "partType": "Part Type",
+        "materialSpec": "Material Specification",
+        "hardnessSpec": "Hardness Specification",
+        "hardnessHrc": "Hardness HRC",
+        "coating": "Coating",
+        "weightKg": "Weight (kg)",
+        "unitsPerDie": "Units per Die",
+        "maxStrokes": "Maximum Strokes",
+        "maxStrokesBeforeSharpening": "Strokes before Sharpening",
+        "maxSharpenings": "Maximum Sharpenings",
+        "locationId": "Initial Location (Warehouse)",
+        "fabricationCostEur": "Fabrication Cost (EUR)",
+        "purchaseCostEur": "Purchase Cost (EUR)",
+        "replacementValueEur": "Replacement Value (EUR)"
+      },
+      "partType": {
+        "fabricado": "Manufactured",
+        "comprado": "Purchased"
+      },
+      "placeholder": {
+        "code": "E.g.: SP-001, RE-2024-001",
+        "name": "Complete spare part description",
+        "supplier": "Supplier ID",
+        "materialSpec": "E.g.: SKD11 Steel",
+        "hardnessSpec": "E.g.: 62-65 HRC",
+        "hardnessHrc": "E.g.: 63.5",
+        "coating": "E.g.: PVD TiN",
+        "weightKg": "E.g.: 1.25",
+        "unitsPerDie": "1",
+        "maxStrokes": "E.g.: 50000",
+        "maxStrokesBeforeSharpening": "E.g.: 10000",
+        "maxSharpenings": "E.g.: 5",
+        "fabricationCostEur": "E.g.: 150.00",
+        "purchaseCostEur": "E.g.: 200.00",
+        "replacementValueEur": "E.g.: 250.00"
+      },
+      "help": {
+        "minimumStock": "Alert when stock falls below",
+        "active": "Deactivate to hide this spare part from inventory",
+        "partType": "Indicates whether the part is manufactured internally or purchased from a supplier",
+        "unitsPerDie": "Number of units of this part used per die",
+        "maxStrokes": "Maximum number of cycles before replacing the part",
+        "maxStrokesBeforeSharpening": "Cycles before the part needs sharpening",
+        "maxSharpenings": "Maximum number of times the part can be sharpened before scrapping",
+        "locationId": "Initial warehouse location where the part will be stored",
+        "fabricationCostEur": "Direct manufacturing cost of the part",
+        "purchaseCostEur": "Purchase price from the supplier",
+        "replacementValueEur": "Total replacement value including logistics"
+      },
+      "error": {
+        "generic": "Error saving spare part",
+        "loadLocations": "Error loading warehouse locations",
+        "networkError": "Network error. Check connection and try again",
+        "serverError": "Server error. Contact administrator"
+      },
+      "success": {
+        "created": "Spare part created successfully",
+        "updated": "Spare part updated successfully"
+      },
+      "noLocations": "No location assigned",
+      "selectLocation": "Select location..."
+    },
+    "categories": {
+      "cuttingTools": "Cutting Tools",
+      "pressComponents": "Press Components",
+      "consumables": "Consumables",
+      "electricalParts": "Electrical Parts",
+      "other": "Other"
+    }
+  },
+  "sparePartsNew": {
+    "title": "Create Spare Part",
+    "subtitle": "Guided wizard to register a new spare part",
+    "breadcrumb": "Create",
+    "wizard": {
+      "progressLabel": "Wizard progress",
+      "stepOf": "Step {{current}} of {{total}}",
+      "next": "Next",
+      "prev": "Previous"
+    },
+    "steps": {
+      "selectDie": "Select Die",
+      "selectDieHelp": "Select the die this spare part belongs to. Only active dies from your company are shown.",
+      "selectComponent": "Select Component",
+      "selectComponentHelp": "Select the die component for which the spare part will be created.",
+      "fillForm": "Spare Part Details"
+    },
+    "context": {
+      "die": "Die",
+      "position": "Position"
+    },
+    "error": {
+      "selectDie": "You must select a die to continue.",
+      "selectComponent": "You must select a component to continue."
+    },
+    "success": {
+      "title": "Spare part created successfully",
+      "body": "The spare part has been registered in the system.",
+      "viewDetail": "View detail",
+      "createAnother": "Create another"
+    }
   },
   "sparePartsDashboard": {
     "class": "Class",

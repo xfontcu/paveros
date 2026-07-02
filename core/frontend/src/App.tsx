@@ -335,6 +335,7 @@ const InternalInvoices = lazy(() => import('./pages/InternalInvoices'))
 const InterCompanyDashboard = lazy(() => import('./pages/InterCompanyDashboard'))
 
 // Spare Parts Management (M112 + M144)
+const SparePartsNew = lazy(() => import('./pages/SparePartsNew'))
 const SparePartsDashboard = lazy(() => import('./pages/SparePartsDashboard'))
 const SparePartDetail = lazy(() => import('./pages/SparePartDetail'))
 const SpareStockAlerts = lazy(() => import('./pages/SpareStockAlerts'))
@@ -565,6 +566,7 @@ function AppContent() {
         <Route path="/cam-import" element={<RequireAuth minLevel={3}><CamProgramImport /></RequireAuth>} />
         <Route path="/stock" element={<RequireAuth minLevel={1}><StockOverview /></RequireAuth>} />
         <Route path="/spare-parts" element={<RequireAuth minLevel={2}><SparePartsDashboard /></RequireAuth>} />
+        <Route path="/spare-parts/new" element={<RequireAuth minLevel={2}><SparePartsNew /></RequireAuth>} />
         <Route path="/spare-parts/alerts" element={<RequireAuth minLevel={2}><SpareStockAlerts /></RequireAuth>} />
         <Route path="/spare-parts/:id" element={<RequireAuth minLevel={2}><SparePartDetail /></RequireAuth>} />
         <Route path="/spare-parts/reorder" element={<RequireAuth minLevel={2}><ReorderDrafts /></RequireAuth>} />

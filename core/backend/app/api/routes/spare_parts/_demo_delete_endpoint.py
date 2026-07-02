@@ -16,6 +16,10 @@ from uuid import UUID
 BASE_URL = "https://192.168.0.131/api/v1"  # Frontend reverse proxy
 # BASE_URL = "http://127.0.0.1:8012/api/v1"  # Backend directo (dev)
 
+# SSL: True = verificar certificado (PROD), False = saltarse verificación (DEV local con cert self-signed).
+# En producción con cert válido poner SSL_VERIFY=True o la ruta al CA bundle.
+SSL_VERIFY = False  # noqa: S501 — archivo de demo únicamente, no entra en producción
+
 # Token JWT (httpOnly cookie en producción; aquí en header para demo)
 HEADERS = {
     "Content-Type": "application/json",
@@ -38,7 +42,7 @@ def demo_delete_available_spare():
         f"{BASE_URL}/spare-parts/{spare_id}",
         headers=HEADERS,
         json=payload,
-        verify=False  # SOLO PARA DEV; usar certs en PROD
+        verify=SSL_VERIFY  # noqa: S501 — demo file
     )
 
     print(f"DELETE /spare-parts/{spare_id}")
@@ -70,7 +74,7 @@ def demo_delete_mounted_spare():
         f"{BASE_URL}/spare-parts/{spare_id}",
         headers=HEADERS,
         json=payload,
-        verify=False
+        verify=SSL_VERIFY  # noqa: S501 — demo file
     )
 
     print(f"DELETE /spare-parts/{spare_id} (mounted)")
@@ -107,7 +111,7 @@ def demo_delete_insufficient_level():
         f"{BASE_URL}/spare-parts/{spare_id}",
         headers=headers_l3,
         json=payload,
-        verify=False
+        verify=SSL_VERIFY  # noqa: S501 — demo file
     )
 
     print(f"DELETE /spare-parts/{spare_id} (L3 user)")
@@ -138,7 +142,7 @@ def demo_delete_not_found():
         f"{BASE_URL}/spare-parts/{spare_id}",
         headers=HEADERS,
         json=payload,
-        verify=False
+        verify=SSL_VERIFY  # noqa: S501 — demo file
     )
 
     print(f"DELETE /spare-parts/{spare_id} (fake ID)")

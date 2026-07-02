@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Date>2026-07-02T00:00:00</Date>
+    <Author>SONNET DBA Architect</Author>
+    <Description>
+      Distributed SQL Sync System - Master to Departmental (Push) Synchronization
+      Executes every 15 minutes to push schema, procs, and triggers from GRUPO_CENTRAL to departmental caches
+      Handles offline detection and generates alerts for connectivity issues
+    </Description>
+    <URI>\PaverOS\SYNC_MASTER_TO_DEPARTMENTAL</URI>
+    <Version>1.0.0</Version>
+  </RegistrationInfo>
+
+  <Triggers>
+    <!-- Trigger every 15 minutes starting at system startup -->
+    <TimeTrigger>
+      <Repetition>
+        <Interval>PT15M</Interval>
+        <Duration>P0D</Duration>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>2026-07-02T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+
+    <!-- Also trigger when system boots -->
+    <BootTrigger>
+      <Delay>PT5M</Delay>
+      <Enabled>true</Enabled>
+    </BootTrigger>
+  </Triggers>
+
+  <Principals>
+    <Principal id="Author">
+      <UserId>S-1-5-18</UserId>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>true</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <Duration>PT10M</Duration>
+      <WaitTimeout>PT1H</WaitTimeout>
+      <StopOnIdleEnd>true</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+    <RestartOnFailure>
+      <Interval>PT5M</Interval>
+      <Count>3</Count>
+    </RestartOnFailure>
+  </Settings>
+
+  <Actions Context="Author">
+    <Exec>
+      <Command>powershell.exe</Command>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "F:\PaverOS\GrupoPaver\GRUPO_CENTRAL\SYNC_DAEMON\sync_master_to_departmental.ps1" -SyncIntervalMinutes 15</Arguments>
+      <WorkingDirectory>F:\PaverOS\GrupoPaver\GRUPO_CENTRAL\SYNC_DAEMON</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

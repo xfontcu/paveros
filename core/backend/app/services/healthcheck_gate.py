@@ -17,7 +17,9 @@ Registra todo en compliance.healthcheck_gate_log + logs.
 """
 
 import asyncio
+import json
 import logging
+import os
 import time
 import psutil
 from datetime import datetime, timedelta
@@ -26,6 +28,14 @@ from dataclasses import dataclass
 from enum import Enum
 
 logger = logging.getLogger("app.services.healthcheck_gate")
+
+# ─── Test override (multiworker-safe via archivo compartido) ──────────────────
+# Cuando existe este archivo JSON, get_gate_status() retorna el estado inyectado.
+# Todos los workers del mismo proceso leen el mismo archivo.
+_TEST_OVERRIDE_FILE = os.path.join(
+    os.path.dirname(__file__), "..", "..", "test_gate_override.json"
+)
+_TEST_OVERRIDE_FILE = os.path.normpath(_TEST_OVERRIDE_FILE)
 
 # ─── Umbrales (ADR Expert consensus 2026-06-29, ajustado post-test) ─────────────────
 BASELINE_CPU_PCT = 45.2  # From baseline snapshot
@@ -85,8 +95,120 @@ _gate_state = {
 }
 
 
+def inject_test_metrics(metrics: List[MetricCheck]) -> None:
+    """
+    Inyecta métricas de test en el gate via archivo compartido (multiworker-safe).
+    Escribe un JSON que todos los workers leen en get_gate_status().
+    SOLO para testing controlado en STAGING.
+    """
+    failed_count = sum(1 for m in metrics if m.status == MetricStatus.FAILED)
+
+    if failed_count >= CIRCUIT_BREAKER_THRESHOLD:
+        state_val = GateState.OPEN.value
+        _gate_state["switchover_signals"] += 1
+        logger.critical(
+            "TEST_INJECT: HEALTHCHECK GATE OPENED — %d metrics failed: %s",
+            failed_count,
+            [m.name for m in metrics if m.status == MetricStatus.FAILED],
+        )
+    elif failed_count == 0:
+        state_val = GateState.CLOSED.value
+        logger.info("TEST_INJECT: Gate CLOSED — all metrics healthy")
+    else:
+        state_val = GateState.HALF_OPEN.value
+        logger.warning("TEST_INJECT: Gate HALF_OPEN (%d failures)", failed_count)
+
+    # Actualizar estado local
+    _gate_state["state"] = GateState(state_val)
+    _gate_state["failed_metrics"] = failed_count
+    _gate_state["recent_metrics"] = metrics
+    _gate_state["last_check"] = datetime.now()
+    _gate_state["checks_total"] += 1
+
+    # Escribir override compartido para todos los workers
+    try:
+        override_data = {
+            "active": True,
+            "state": state_val,
+            "failed_metrics": failed_count,
+            "switchover_required": state_val == GateState.OPEN.value,
+            "checks_total": _gate_state["checks_total"],
+            "switchover_signals": _gate_state["switchover_signals"],
+            "last_check": datetime.now().isoformat(),
+            "metrics": [
+                {
+                    "name": m.name,
+                    "status": m.status.value,
+                    "value": m.value,
+                    "threshold": m.threshold,
+                    "detail": m.detail,
+                    "timestamp": m.timestamp.isoformat(),
+                }
+                for m in metrics
+            ],
+        }
+        with open(_TEST_OVERRIDE_FILE, "w", encoding="utf-8") as f:
+            json.dump(override_data, f, indent=2)
+        logger.info("TEST_INJECT: Override file written: %s", _TEST_OVERRIDE_FILE)
+    except Exception as e:
+        logger.warning("TEST_INJECT: Could not write override file: %s", e)
+
+
+def reset_gate_state() -> None:
+    """Resetea el gate a estado CLOSED. Solo para testing."""
+    _gate_state["state"] = GateState.CLOSED
+    _gate_state["failed_metrics"] = 0
+    _gate_state["recent_metrics"] = []
+    _gate_state["last_check"] = None
+    _gate_state["latency_samples"] = []
+    # Eliminar override file
+    try:
+        if os.path.exists(_TEST_OVERRIDE_FILE):
+            os.remove(_TEST_OVERRIDE_FILE)
+            logger.info("TEST_INJECT: Override file removed (gate RESET)")
+    except Exception as e:
+        logger.warning("TEST_INJECT: Could not remove override file: %s", e)
+    logger.info("TEST_INJECT: Gate state RESET to CLOSED")
+
+
 def get_gate_status() -> GateStatus:
-    """Retorna estado actual del gate."""
+    """Retorna estado actual del gate.
+    Si existe un archivo de override de test, lo usa (multiworker-safe).
+    """
+    # Leer override de test si existe (permite inject desde cualquier worker)
+    try:
+        if os.path.exists(_TEST_OVERRIDE_FILE):
+            with open(_TEST_OVERRIDE_FILE, "r", encoding="utf-8") as f:
+                ov = json.load(f)
+            if ov.get("active"):
+                # Reconstruir métricas desde el JSON
+                override_metrics = []
+                for m_data in ov.get("metrics", []):
+                    try:
+                        override_metrics.append(MetricCheck(
+                            name=m_data["name"],
+                            status=MetricStatus(m_data["status"]),
+                            value=float(m_data["value"]),
+                            threshold=float(m_data["threshold"]),
+                            detail=m_data.get("detail", ""),
+                            timestamp=datetime.fromisoformat(m_data["timestamp"]),
+                        ))
+                    except Exception:
+                        pass
+                last_check_str = ov.get("last_check")
+                last_check = datetime.fromisoformat(last_check_str) if last_check_str else datetime.now()
+                return GateStatus(
+                    state=GateState(ov.get("state", "closed")),
+                    failed_metrics=ov.get("failed_metrics", 0),
+                    total_metrics=4,
+                    last_check=last_check,
+                    checks_total=ov.get("checks_total", 0),
+                    switchover_signals=ov.get("switchover_signals", 0),
+                    metrics=override_metrics,
+                )
+    except Exception as e:
+        logger.debug("get_gate_status: override file read error: %s", e)
+
     return GateStatus(
         state=_gate_state["state"],
         failed_metrics=_gate_state["failed_metrics"],
@@ -99,7 +221,17 @@ def get_gate_status() -> GateStatus:
 
 
 def is_switchover_required() -> bool:
-    """¿Se debe ejecutar switchover automático?"""
+    """¿Se debe ejecutar switchover automático?
+    Lee del override file si existe (multiworker-safe).
+    """
+    try:
+        if os.path.exists(_TEST_OVERRIDE_FILE):
+            with open(_TEST_OVERRIDE_FILE, "r", encoding="utf-8") as f:
+                ov = json.load(f)
+            if ov.get("active"):
+                return ov.get("switchover_required", False)
+    except Exception:
+        pass
     return _gate_state["state"] == GateState.OPEN
 
 

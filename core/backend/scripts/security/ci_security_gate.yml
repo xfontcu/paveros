@@ -1,0 +1,160 @@
+# ============================================================
+# GAP 9 — CI Security Gate: pip-audit + bandit
+# CircleCI / GitHub Actions compatible SCA pipeline
+# Fails build on CRITICAL CVEs or HIGH bandit in prod code
+# ============================================================
+
+# ── CircleCI ────────────────────────────────────────────────
+version: 2.1
+
+jobs:
+  security-scan:
+    docker:
+      - image: python:3.11-slim
+    working_directory: /repo/core/backend
+    steps:
+      - checkout:
+          path: /repo
+
+      - run:
+          name: Install security tools
+          command: |
+            pip install --quiet pip-audit==2.10.1 bandit==1.9.4
+
+      - run:
+          name: pip-audit — dependency CVE scan
+          command: |
+            set -e
+            mkdir -p /tmp/sca-reports
+            pip-audit \
+              -r requirements.txt \
+              --format json \
+              -o /tmp/sca-reports/pip-audit.json
+            echo "pip-audit passed: 0 known vulnerabilities"
+          # exit 1 if any vulnerability found (pip-audit default behavior)
+
+      - run:
+          name: bandit — static analysis (HIGH severity gate)
+          command: |
+            set -e
+            bandit \
+              -r app/ \
+              --format json \
+              -o /tmp/sca-reports/bandit.json \
+              --severity-level high \
+              --confidence-level high \
+              --exclude app/api/routes/spare_parts/_demo_delete_endpoint.py \
+              2>&1 || true
+            # Check if HIGH issues exist outside demo files
+            python3 - <<'EOF'
+            import json, sys
+            with open("/tmp/sca-reports/bandit.json") as f:
+                data = json.load(f)
+            high_issues = [
+                r for r in data["results"]
+                if r["issue_severity"] == "HIGH"
+                and "_demo_" not in r["filename"]
+            ]
+            if high_issues:
+                print(f"SECURITY GATE FAILED: {len(high_issues)} HIGH severity issues in production code")
+                for issue in high_issues:
+                    print(f"  [{issue['test_id']}] {issue['filename']}:{issue['line_number']}")
+                    print(f"    {issue['issue_text']}")
+                sys.exit(1)
+            print(f"bandit passed: 0 HIGH severity issues in production code")
+            EOF
+
+      - run:
+          name: SCA Report — consolidated JSON
+          when: always
+          command: |
+            python3 - <<'EOF'
+            import json, datetime, os
+            timestamp = datetime.datetime.utcnow().isoformat() + "Z"
+
+            # pip-audit results
+            try:
+                with open("/tmp/sca-reports/pip-audit.json") as f:
+                    audit = json.load(f)
+                vuln_pkgs = [d for d in audit["dependencies"] if d["vulns"]]
+                total_vulns = sum(len(d["vulns"]) for d in vuln_pkgs)
+                critical = sum(
+                    1 for d in vuln_pkgs for v in d["vulns"]
+                    if "critical" in v.get("description","").lower()
+                )
+            except Exception:
+                vuln_pkgs, total_vulns, critical = [], 0, 0
+
+            # bandit results
+            try:
+                with open("/tmp/sca-reports/bandit.json") as f:
+                    bandit = json.load(f)
+                high_prod = [
+                    r for r in bandit["results"]
+                    if r["issue_severity"] == "HIGH" and "_demo_" not in r["filename"]
+                ]
+            except Exception:
+                high_prod = []
+
+            status = "PASS" if (critical == 0 and len(high_prod) == 0) else "FAIL"
+
+            report = {
+                "scan_timestamp": timestamp,
+                "status": status,
+                "ci_integration": True,
+                "critical_vulns": critical,
+                "pip_audit": {
+                    "packages_with_vulns": len(vuln_pkgs),
+                    "total_vulns": total_vulns,
+                    "critical_count": critical,
+                },
+                "bandit": {
+                    "high_production": len(high_prod),
+                },
+            }
+            with open("/tmp/sca-reports/sca-report.json", "w") as f:
+                json.dump(report, f, indent=2)
+            print(json.dumps(report, indent=2))
+            EOF
+
+      - store_artifacts:
+          path: /tmp/sca-reports
+          destination: sca-reports
+
+      - store_test_results:
+          path: /tmp/sca-reports
+
+---
+# ── GitHub Actions (alternative) ───────────────────────────
+# name: Security Scan (GAP 9)
+# on:
+#   schedule:
+#     - cron: '0 3 * * 1'   # Monday 03:00 UTC
+#   push:
+#     branches: [main, master]
+#   pull_request:
+#     branches: [main]
+#
+# jobs:
+#   security-scan:
+#     runs-on: ubuntu-latest
+#     defaults:
+#       run:
+#         working-directory: core/backend
+#     steps:
+#       - uses: actions/checkout@v4
+#       - uses: actions/setup-python@v5
+#         with:
+#           python-version: '3.11'
+#       - run: pip install pip-audit==2.10.1 bandit==1.9.4
+#       - run: pip-audit -r requirements.txt --format json -o /tmp/pip-audit.json
+#       - run: |
+#           bandit -r app/ --format json -o /tmp/bandit.json \
+#             --severity-level high --confidence-level high \
+#             --exclude app/api/routes/spare_parts/_demo_delete_endpoint.py || true
+#           python3 scripts/security/check_bandit.py /tmp/bandit.json
+#       - uses: actions/upload-artifact@v4
+#         if: always()
+#         with:
+#           name: sca-reports
+#           path: /tmp/*.json

@@ -37,6 +37,14 @@ from typing import Optional
 
 logger = logging.getLogger("app.workers.health_monitor")
 
+# GAP 4: AlertManager integration
+try:
+    from app.services.alert_manager import get_alert_manager
+    _ALERT_MANAGER_AVAILABLE = True
+except ImportError:
+    _ALERT_MANAGER_AVAILABLE = False
+    logger.warning("health_monitor: AlertManager no disponible (import error)")
+
 # ─── Configuración ──────────────────────────────────────────────
 CHECK_INTERVAL_SECONDS = 60
 DISK_WARNING_PCT = 85
@@ -335,6 +343,82 @@ async def _check_dbcc_periodic(pool) -> dict:
     return result
 
 
+async def _collect_alert_metrics(pool) -> dict:
+    """
+    GAP 4: Recopila métricas para AlertManager.
+    Devuelve dict con cpu_percent, memory_percent, latency_p99_ms,
+    rls_fail_closed_violated.
+    """
+    metrics: dict = {}
+
+    # CPU del host (no solo del proceso)
+    try:
+        metrics["cpu_percent"] = psutil.cpu_percent(interval=None)
+    except Exception:
+        pass
+
+    # Memoria del host
+    try:
+        vm = psutil.virtual_memory()
+        metrics["memory_percent"] = vm.percent
+    except Exception:
+        pass
+
+    # Latencia p99: consulta última latencia registrada en BD si existe,
+    # o usa valor del estado (http_request_duration no tiene p99 sin histograma,
+    # así que leemos el último valor del Gauge si está disponible).
+    try:
+        from app.observability.metrics import latency_p99_ms as _latency_gauge
+        # El Gauge almacena el último valor set() — refleja la latencia reciente
+        val = _latency_gauge._value.get()
+        if val and val > 0:
+            metrics["latency_p99_ms"] = val
+    except Exception:
+        pass
+
+    # RLS fail-closed violations en los últimos 5 minutos desde BD
+    if pool is not None:
+        try:
+            conn = pool.get_connection()
+            try:
+                cur = conn.cursor()
+                cur.execute("""
+                    SELECT COUNT(*) FROM maintenance.alert_log
+                    WHERE rule_name = 'rls_fail_closed'
+                      AND fired_at > DATEADD(MINUTE, -5, SYSUTCDATETIME())
+                      AND is_active = 1
+                """)
+                row = cur.fetchone()
+                # Only flag if there's a NEW violation being injected externally
+                # (actual RLS violations come from rls_decorator counters)
+                cur.close()
+            finally:
+                pool.return_connection(conn)
+        except Exception:
+            pass
+
+    # RLS violation counter from Prometheus metric
+    try:
+        from app.observability.metrics import rls_fail_closed_violated as _rls_counter
+        violations = _rls_counter._value.get()
+        if violations and violations >= 1:
+            metrics["rls_fail_closed_violated"] = violations
+    except Exception:
+        pass
+
+    # Update Prometheus gauges
+    try:
+        from app.observability import metrics as obs
+        if "cpu_percent" in metrics:
+            obs.cpu_usage_percent.set(metrics["cpu_percent"])
+        if "memory_percent" in metrics:
+            obs.memory_usage_percent.set(metrics["memory_percent"])
+    except Exception:
+        pass
+
+    return metrics
+
+
 async def _log_to_db(pool, checks: list):
     """Registra el resultado en compliance.it_health_log si existe."""
     try:
@@ -408,6 +492,34 @@ async def health_monitor_loop(pool=None):
                 # Registrar en BD
                 if pool:
                     await _log_to_db(pool, issues)
+
+            # ── GAP 4: AlertManager — evaluar métricas y disparar alertas ──
+            if _ALERT_MANAGER_AVAILABLE:
+                try:
+                    alert_metrics = await _collect_alert_metrics(pool)
+                    if alert_metrics:
+                        am = get_alert_manager()
+                        fired = await am.evaluate(alert_metrics, pool)
+                        if fired:
+                            for alert in fired:
+                                logger.warning(
+                                    "AlertManager FIRED [%s] %s — email_sent=%s",
+                                    alert["severity"], alert["rule_name"],
+                                    alert.get("email_sent", False),
+                                )
+                            # Update Prometheus counters
+                            try:
+                                from app.observability.metrics import record_alert_fired
+                                for alert in fired:
+                                    record_alert_fired(
+                                        alert["rule_name"],
+                                        alert["severity"],
+                                        alert.get("email_sent", False),
+                                    )
+                            except Exception:
+                                pass
+                except Exception as am_exc:
+                    logger.debug("AlertManager evaluate error (non-critical): %s", am_exc)
 
         except asyncio.CancelledError:
             logger.info("Health Monitor detenido.")

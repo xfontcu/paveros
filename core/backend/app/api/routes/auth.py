@@ -252,6 +252,38 @@ def _check_brute_force(db: Database, email: str, ip: str) -> bool:
         return True
 
 
+# ============================================================================
+# A5: Rate-limiting per-user (IP+username) — Complementa limiter global (5/min IP)
+# ============================================================================
+_login_attempts_per_user = {}  # En producción usar Redis
+
+def _rate_limit_per_user(ip: str, username: str, max_attempts: int = 5, window_seconds: int = 60) -> None:
+    """Rate-limit 5 intentos/minuto por IP+usuario. Lanza 429 si excede."""
+    key = f"{ip}:{username}"
+    now = datetime.now(timezone.utc)
+
+    if key not in _login_attempts_per_user:
+        _login_attempts_per_user[key] = []
+
+    # Limpiar intentos antiguos (fuera de la ventana)
+    _login_attempts_per_user[key] = [
+        attempt for attempt in _login_attempts_per_user[key]
+        if (now - attempt).total_seconds() < window_seconds
+    ]
+
+    # Verificar límite
+    if len(_login_attempts_per_user[key]) >= max_attempts:
+        logger.warning("RATE_LIMIT_PER_USER - bloqueado: ip=%s, user=%s, attempts=%d",
+                       ip, username, len(_login_attempts_per_user[key]))
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Too many login attempts from {ip}. Try again in {window_seconds} seconds."
+        )
+
+    # Registrar intento
+    _login_attempts_per_user[key].append(now)
+
+
 @router.post("/login", response_model=TokenResponse)
 @limiter.limit("5/minute")
 @unified_error_handler
@@ -261,12 +293,46 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
 
     client_ip = _get_client_ip(request)
 
-    # Verificar brute force (10+ fallos en 15 min desde mismo email o IP)
+    # A5: Rate-limit per-user (IP+username) ANTES de brute-force check
+    _rate_limit_per_user(client_ip, credentials.username)
+
+    # Verificar brute force (5+ fallos en 15 min desde mismo email o IP)
+    # A5: Respuesta 429 con JSON estructurado + Retry-After + backoff exponencial
     if _check_brute_force(db, credentials.email, client_ip):
         logger.warning("Brute force detectado: email=%s ip=%s", credentials.email, client_ip)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Demasiados intentos fallidos. Espera 15 minutos.",
+        # Calcular fail_count para backoff exponencial
+        try:
+            fail_count = db.execute_scalar(
+                """SELECT COUNT(*) FROM dome_iam.login_attempts
+                   WHERE (email = ? OR ip_address = ?)
+                     AND success = 0
+                     AND attempted_at > DATEADD(MINUTE, -15, SYSDATETIME())""",
+                [credentials.email, client_ip],
+            ) or 5
+        except Exception:
+            fail_count = 5
+        # Backoff exponencial: min(15 * 2^(fail_count-5), 900) segundos
+        extra = max(0, fail_count - 5)
+        backoff_secs = min(15 * (2 ** extra), 900)
+        retry_after = max(backoff_secs, 60)
+
+        from fastapi.responses import JSONResponse as _JSONResponse
+        return _JSONResponse(
+            status_code=429,
+            content={
+                "detail": f"Demasiados intentos fallidos. Espera {retry_after} segundos.",
+                "error": "auth_brute_force",
+                "retry_after_seconds": retry_after,
+                "fail_count": fail_count,
+                "backoff_applied_seconds": backoff_secs,
+                "reason": "brute_force_detected",
+            },
+            headers={
+                "Retry-After": str(retry_after),
+                "X-RateLimit-Limit": "5",
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Window": "900",
+            },
         )
 
     # Buscar staff por email — usando execute_query_no_rls porque aún no hay JWT (sin SESSION_CONTEXT)
@@ -1581,3 +1647,48 @@ def get_csrf_token(request: Request, response: Response):
         )
 
     return {"token": csrf_token}
+
+
+# -------------------------------------------------------------------
+# GET /auth/rate-limit/status — A5 Test: Estado backoff por IP+email
+# Solo para diagnostico en STAGING. Requiere security_level 5.
+# -------------------------------------------------------------------
+@router.get("/rate-limit/status")
+@unified_error_handler
+def auth_rate_limit_status(
+    request: Request,
+    ip: str = None,
+    email: str = None,
+    current_user: dict = Depends(require_security_level(5)),
+):
+    """
+    Retorna estado actual del rate-limiter de auth para una IP+email.
+    Util para testing A5: ver contadores, fail_count, backoff activo.
+
+    Query params:
+    - ip: IP a consultar (default: IP del cliente)
+    - email: Email a consultar (default: sub del JWT)
+
+    Requiere security_level 5 (Director).
+    """
+    from app.middleware.auth_rate_limit import get_backoff_state, MAX_REQUESTS, WINDOW_SECONDS, BACKOFF_BASE_SECONDS
+
+    query_ip = ip or (request.client.host if request and request.client else "unknown")
+    query_email = email or current_user.get("sub", "")
+
+    state = get_backoff_state(query_ip, query_email)
+
+    return {
+        "query": {"ip": query_ip, "email": query_email},
+        "config": {
+            "max_requests": MAX_REQUESTS,
+            "window_seconds": WINDOW_SECONDS,
+            "backoff_base_seconds": BACKOFF_BASE_SECONDS,
+        },
+        "state": state,
+        "backoff_table": [
+            {"fail_count": i, "backoff_seconds": min(BACKOFF_BASE_SECONDS * (2 ** (i - 5)), 120)}
+            if i >= 5 else {"fail_count": i, "backoff_seconds": 0}
+            for i in range(10)
+        ],
+    }

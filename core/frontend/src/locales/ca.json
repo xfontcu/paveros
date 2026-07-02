@@ -913,7 +913,7 @@
     "actions": "Actions",
     "active": "Actiu",
     "add": "Afegir",
-    "all": "All",
+    "all": "Tots",
     "allCompanies": "All (Paver Group)",
     "allDepartments": "All departments",
     "allStatuses": "All statuses",
@@ -986,6 +986,48 @@
     "copiedToClipboard": "Copiat al porta-retalls",
     "copyHash": "Copiar hash",
     "featureComingSoon": "Funció pròximament"
+  },
+  "componentSelector": {
+    "label": "Component del Troquel",
+    "placeholder": "Seleccionar component...",
+    "requiresDie": "Selecciona un troquel primer",
+    "empty": "Sense components",
+    "noComponentsForDie": "Aquest troquel no té components registrats",
+    "count": "{{count}} component(s) disponible(s)",
+    "positionPrefix": "Posició",
+    "wearClass": "Classe Desgast",
+    "error": {
+      "generic": "Error en carregar components",
+      "notFound": "Troquel no trobat",
+      "unauthorized": "Sense permís per veure els components d'aquest troquel"
+    }
+  },
+  "cascade": {
+    "title": "Cascada Piramidal",
+    "group": "Grup (Nivell Arrel)",
+    "company": "Empresa (Nivell 2)",
+    "department": "Departament (Nivell 3)",
+    "nexusBox": "Nexus Box (RLS)",
+    "selectCompany": "Seleccionar empresa...",
+    "allDepartments": "Tots els departaments...",
+    "cupula": "Cúpula",
+    "noCupulaAssigned": "Cap cúpula assignada",
+    "box": "Caixa",
+    "rlsAutomatic": "Abast RLS automàtic",
+    "rlsInfo": "La teva vista està filtrada per RLS segons el teu departament i cúpula. Dades visibles: Només de la teva empresa ({company}) i departament {department}"
+  },
+  "departments": {
+    "engineering": "Enginyeria",
+    "quality": "Qualitat",
+    "production": "Producció",
+    "maintenance": "Manteniment",
+    "administration": "Administració"
+  },
+  "companies": {
+    "grupoPaver": "Grupo Pàver",
+    "paver": "Pàver",
+    "relem": "Relem",
+    "fontime": "Fontime"
   },
   "compliance": {
     "title": "Regulatory Compliance",
@@ -1573,7 +1615,6 @@
     "title": "GMAO Dashboard",
     "totalCost": "Total Cost",
     "totalWOs": "Total WOs",
-    "totalWos": "Total WOs",
     "tracking": "Seguimiento",
     "trainingPending": "Formaciones Pend.",
     "tutorialMessage": "This is your personalized dashboard. Each department sees relevant information.",
@@ -1999,21 +2040,88 @@
     "strokes": "strokes"
   },
   "dies": {
-    "dieNumber": "Die Number",
-    "lastMaintenance": "Last Maint.",
-    "newDie": "New Die",
-    "press": "Press",
-    "process": "Process",
-    "status": {
-      "active": "Actiu",
-      "design": "Design",
-      "maintenance": "Manteniment",
-      "manufacturing": "Manufacturing",
-      "retired": "Retired",
-      "scrapped": "Scrapped"
+    "dashboard": {
+      "title": "Matrius",
+      "kpis": {
+        "active": "Actiu",
+        "maintenance": "En Manteniment",
+        "retired": "Retirat",
+        "totalCost": "Cost Total"
+      },
+      "search": "Cercar",
+      "filters": "Filtres",
+      "pagination": "Paginació"
     },
-    "strokes": "Strokes",
-    "title": "Dies"
+    "status": {
+      "design": "Disseny",
+      "manufacturing": "Fabricació",
+      "active": "Actiu",
+      "maintenance": "Manteniment",
+      "retired": "Retirat",
+      "scrapped": "Rebuig"
+    },
+    "form": {
+      "identity": "Identitat",
+      "assignment": "Assignació",
+      "specifications": "Especificacions",
+      "maintenance": "Manteniment",
+      "status": "Estat",
+      "notes": "Notes",
+      "fields": {
+        "dieNumber": "Número de Matriu",
+        "description": "Descripció",
+        "processType": "Tipus de Procés",
+        "pressLine": "Línia de Premsa",
+        "shutHeight": "Altura de Tancament",
+        "stripWidth": "Amplada de Banda",
+        "progression": "Progressió",
+        "numStages": "Nombre d'Etapes",
+        "maintenanceInterval": "Interval de Manteniment",
+        "sharpenLimit": "Límit d'Afinat",
+        "notes": "Notes"
+      }
+    },
+    "validation": {
+      "required": "Camp requerit",
+      "format": "Format invàlid",
+      "range": "Fora de l'interval permès",
+      "minLength": "Longitud mínima no assolida",
+      "maxLength": "Longitud màxima superada",
+      "unique": "El valor ha de ser únic",
+      "invalidTransition": "Transició d'estat invàlida"
+    },
+    "materials": {
+      "supplier": "Proveïdor",
+      "grade": "Grau",
+      "code": "Codi",
+      "noAvailable": "Cap material disponible"
+    },
+    "audit": {
+      "action": {
+        "create": "Crear",
+        "update": "Actualitzar",
+        "delete": "Eliminar"
+      },
+      "timestamp": "Data/Hora",
+      "user": "Usuari",
+      "details": "Detalls",
+      "before": "Abans",
+      "after": "Després"
+    },
+    "list": {
+      "noResults": "Cap resultat trobat",
+      "loading": "Carregant...",
+      "error": "Error en carregar dades",
+      "retry": "Tornar a intentar"
+    },
+    "actions": {
+      "view": "Visualitzar",
+      "edit": "Editar",
+      "clone": "Clonar",
+      "audit": "Auditoria",
+      "retire": "Retirar",
+      "delete": "Eliminar"
+    }
   },
   "digitalThread": {
     "capacities": "Capabilities",
@@ -5115,6 +5223,7 @@
     "simulations": "Simulation",
     "spareParts": "Spare Parts",
     "sparePartsEng": "Die Spare Parts",
+    "createSparePart": "Crear Recanvi",
     "spcDashboard": "SPC Dashboard",
     "staffManagement": "Staff Management",
     "stock": "Stock",
@@ -7423,7 +7532,95 @@
     "noLotsFound": "No hi ha lots disponibles",
     "editLot": "Editar lot",
     "lotUpdated": "Lot actualitzat correctament",
-    "lotUpdateFailed": "Error al actualitzar el lot"
+    "lotUpdateFailed": "Error al actualitzar el lot",
+    "form": {
+      "title": {
+        "create": "Crear Recanvi per a Component",
+        "edit": "Editar Recanvi"
+      },
+      "company": "Empresa",
+      "department": "Departament",
+      "sectionType": "Tipus i Origen",
+      "sectionMaterial": "Material i Especificacions",
+      "sectionStrokes": "Cicles i Vida Util",
+      "sectionCosts": "Costos",
+      "sectionWarehouse": "Magatzem",
+      "validation": {
+        "partTypeRequired": "El tipus de peca es obligatori",
+        "unitsPerDieMin": "Les unitats per troquel han de ser almenys 1",
+        "hardnessHrcRange": "La duresa HRC ha de estar entre 0 i 100",
+        "weightPositive": "El pes ha de ser major que 0",
+        "maxStrokesPositive": "Els cops maxims han de ser majors que 0",
+        "costPositive": "El cost ha de ser major o igual a 0"
+      },
+      "fields": {
+        "partType": "Tipus de Peca",
+        "materialSpec": "Especificacio de Material",
+        "hardnessSpec": "Especificacio de Duresa",
+        "hardnessHrc": "Duresa HRC",
+        "coating": "Recobriment",
+        "weightKg": "Pes (kg)",
+        "unitsPerDie": "Unitats per Troquel",
+        "maxStrokes": "Cops Maxims",
+        "maxStrokesBeforeSharpening": "Cops abans Afilat",
+        "maxSharpenings": "Afilats Maxims",
+        "locationId": "Ubicacio Inicial (Magatzem)",
+        "fabricationCostEur": "Cost de Fabricacio (EUR)",
+        "purchaseCostEur": "Cost de Compra (EUR)",
+        "replacementValueEur": "Valor de Reposicio (EUR)"
+      },
+      "partType": {
+        "fabricado": "Fabricat",
+        "comprado": "Comprat"
+      },
+      "placeholder": {
+        "materialSpec": "Ex: Acer SKD11",
+        "hardnessSpec": "Ex: 62-65 HRC",
+        "coating": "Ex: PVD TiN"
+      },
+      "error": {
+        "generic": "Error en desar el recanvi",
+        "loadLocations": "Error en carregar ubicacions"
+      },
+      "success": {
+        "created": "Recanvi creat correctament",
+        "updated": "Recanvi actualitzat correctament"
+      },
+      "noLocations": "Sense ubicacio assignada",
+      "selectLocation": "Seleccionar ubicacio..."
+    }
+  },
+  "sparePartsNew": {
+    "title": "Crear Recanvi",
+    "subtitle": "Assistent guiat per registrar un nou recanvi",
+    "breadcrumb": "Crear",
+    "wizard": {
+      "progressLabel": "Progrés de l'assistent",
+      "stepOf": "Pas {{current}} de {{total}}",
+      "next": "Següent",
+      "prev": "Anterior"
+    },
+    "steps": {
+      "selectDie": "Seleccionar Troquel",
+      "selectDieHelp": "Selecciona el troquel al qual pertany el recanvi. Només es mostren troquels actius de la teva empresa.",
+      "selectComponent": "Seleccionar Component",
+      "selectComponentHelp": "Selecciona el component del troquel per al qual es crearà el recanvi.",
+      "fillForm": "Dades del Recanvi"
+    },
+    "context": {
+      "die": "Troquel",
+      "position": "Posició"
+    },
+    "error": {
+      "selectDie": "Has de seleccionar un troquel per continuar.",
+      "selectComponent": "Has de seleccionar un component per continuar."
+    },
+    "success": {
+      "title": "Recanvi creat correctament",
+      "body": "El recanvi ha estat registrat al sistema.",
+      "viewDetail": "Veure detall",
+      "createAnother": "Crear un altre"
+    }
   },
   "sparePartsDashboard": {
     "class": "Class",
@@ -9737,7 +9934,51 @@
     "backups": "Backups: create and restore database backups; operation reserved for level L5.",
     "systemAdmin": "System administration (L6): manage the database, global configuration and backups.",
     "bdMaintenance": "Database maintenance: schedule tasks, review history and alerts, and check the AI-generated summary.",
-    "users": "User management: create accounts and assign roles to control who accesses each part of the system."
+    "users": "User management: create accounts and assign roles to control who accesses each part of the system.",
+    "form": {
+      "title": {
+        "create": "Crear Peça Recambi",
+        "edit": "Editar Peça Recambi"
+      },
+      "company": "Empresa",
+      "department": "Departament",
+      "validation": {
+        "codeRequired": "El codi és requerit",
+        "nameRequired": "El nom és requerit",
+        "manufacturerRequired": "El fabricant és requerit"
+      },
+      "fields": {
+        "code": "Codi",
+        "name": "Nom",
+        "manufacturer": "Fabricant",
+        "category": "Categoria",
+        "unitCost": "Cost Unitari (€)",
+        "leadTime": "Temps de Lliurament (dies)",
+        "supplier": "Proveïdor",
+        "minimumStock": "Stock Mínim (unitats)",
+        "maximumStock": "Stock Màxim (unitats)",
+        "active": "Actiu"
+      },
+      "placeholder": {
+        "code": "P.ex.: SP-001, RE-2024-001",
+        "name": "Descripció completa de la peça recambi",
+        "supplier": "ID del proveïdor"
+      },
+      "help": {
+        "minimumStock": "Alerta quan el stock cau per sota",
+        "active": "Desactiva per amagar aquesta peça recambi de l'inventari"
+      },
+      "error": {
+        "generic": "Error en guardar peça recambi"
+      }
+    },
+    "categories": {
+      "cuttingTools": "Eines de Tall",
+      "pressComponents": "Components de Premsa",
+      "consumables": "Consumibles",
+      "electricalParts": "Peces Elèctriques",
+      "other": "Altres"
+    }
   },
   "certificateUpload": {
     "title": "Pujar Certificat",

@@ -171,6 +171,8 @@ class Settings(BaseSettings):
 
     # --- Workers background ---
     WORKERS_ENABLED: bool = True  # False = deshabilitar todos los workers (útil en debug/test). Env: WORKERS_ENABLED=false
+    STT_WORKER_ENABLED: bool = False  # Speech-to-text worker (tabla speech.heard_audio debe existir)
+    CLAUDE_SESSION_CAPTURE_ENABLED: bool = False  # Claude session capture worker (problemas con ai.conversations model_id NULL)
 
     # --- Redis (rate limiting distribuido + cache compartido) ---
     REDIS_URL: str = ""  # ej: redis://localhost:6379/0. Vacío => fallback in-memory

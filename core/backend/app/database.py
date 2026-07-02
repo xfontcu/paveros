@@ -198,13 +198,13 @@ pyodbc.pooling = False
 # Umbral de query lenta (segundos) — reducido de 2.0 a 1.0
 _SLOW_QUERY_THRESHOLD = 1.0
 
-# Configuración del pool (FIX #3: valores aumentados para evitar exhaustion)
+# Configuración del pool (Optimizado para performance: min 40, max 100, recycle 1h)
 # Se cargan de settings para permitir configuración flexible
-_POOL_MIN_SIZE = settings.DB_POOL_MIN_SIZE if hasattr(settings, 'DB_POOL_MIN_SIZE') else 20
-_POOL_MAX_SIZE = settings.DB_POOL_MAX_SIZE if hasattr(settings, 'DB_POOL_MAX_SIZE') else 80
-_POOL_OVERFLOW = settings.DB_POOL_OVERFLOW if hasattr(settings, 'DB_POOL_OVERFLOW') else 30
+_POOL_MIN_SIZE = settings.DB_POOL_MIN_SIZE if hasattr(settings, 'DB_POOL_MIN_SIZE') else 40
+_POOL_MAX_SIZE = settings.DB_POOL_MAX_SIZE if hasattr(settings, 'DB_POOL_MAX_SIZE') else 100
+_POOL_OVERFLOW = settings.DB_POOL_OVERFLOW if hasattr(settings, 'DB_POOL_OVERFLOW') else 50
 _POOL_RECYCLE = 3600     # Reciclar conexiones cada 1 hora (segundos)
-_POOL_CHECKOUT_TIMEOUT = 30  # Timeout para obtener conexión del pool (reducido a 30s para más responsividad)
+_POOL_CHECKOUT_TIMEOUT = 5  # Timeout para obtener conexión del pool (reducido a 5s para fail-fast)
 
 
 class ConnectionPool:
@@ -281,13 +281,11 @@ class ConnectionPool:
         return conn
 
     def _is_connection_healthy(self, conn: pyodbc.Connection) -> bool:
-        """Verificar que la conexión sigue viva."""
+        """Verificar que la conexión sigue viva (lightweight check)."""
         try:
-            cur = conn.cursor()
-            cur.execute("SELECT 1")
-            cur.fetchone()
-            cur.close()
-            return True
+            # Lightweight: verificar solo que la conexión no está cerrada
+            # No ejecutamos SELECT 1 en cada checkout (costo alto)
+            return not conn.closed
         except Exception as e:
             return False
 
@@ -353,16 +351,18 @@ class ConnectionPool:
                 # Pool lleno, esperar a que alguien devuelva
                 pass
 
-        # Intentar con timeout
+        # Intentar con timeout (wait for available connection from other threads)
         try:
             conn = self._pool.get(timeout=_POOL_CHECKOUT_TIMEOUT)
-            if self._is_connection_healthy(conn) and not self._should_recycle(conn):
-                with self._lock:
-                    self._checkouts += 1
-                self._register_checkout(conn)
-                return conn
-            else:
+            # Recycle check: si es muy vieja, descartar y esperar otra
+            if self._should_recycle(conn):
                 self._dispose_connection(conn)
+                # Continue loop para reintentar
+                return self.checkout()
+            with self._lock:
+                self._checkouts += 1
+            self._register_checkout(conn)
+            return conn
         except Empty:
             pass
 
@@ -543,10 +543,15 @@ class Database:
         conn = self.get_connection()
         try:
             # FIX #1: Enable QUOTED_IDENTIFIER for SQL Server compatibility
+            # GAP-3 (pool lifecycle): el cursor de setup se cierra en su propio
+            # finally para que una excepcion en SET/sp_set_session_context no deje
+            # el cursor abierto sobre la conexion antes de devolverla al pool.
             cur = conn.cursor()
-            cur.execute("SET QUOTED_IDENTIFIER ON")
-            cur.execute("SET ANSI_NULLS ON")
-            cur.close()
+            try:
+                cur.execute("SET QUOTED_IDENTIFIER ON")
+                cur.execute("SET ANSI_NULLS ON")
+            finally:
+                cur.close()
 
             _apply_session_context(conn)
             yield conn
@@ -558,6 +563,9 @@ class Database:
                 pass
             raise
         finally:
+            # GAP-3 (pool lifecycle): return_connection SIEMPRE se ejecuta, incluso
+            # si _apply_session_context, el yield del caller o el commit lanzan.
+            # Garantiza que ninguna conexion del pool se filtre (no growth).
             self.return_connection(conn)
 
     @contextmanager
@@ -580,21 +588,24 @@ class Database:
         conn = self.get_connection()
         try:
             cur = conn.cursor()
-            cur.execute("SET QUOTED_IDENTIFIER ON")
-            cur.execute("SET ANSI_NULLS ON")
-            # Bypass RLS para login (no hay JWT aun, no se puede _apply_session_context).
-            # V703 fail-open strict fix: NO setear contexto != bypass.
-            # Las conexiones del pool pueden traer security_level previo de otro user,
-            # que sigue filtrando staff cuando login intenta cargarlo (chicken-egg).
-            # Fix raiz: setear security_level=7 explicito + see_demo_data=true para
-            # acceder tabla staff durante autenticacion. Resto del request usara JWT.
-            cur.execute(
-                "EXEC sp_set_session_context @key=N'security_level', @value=7, @read_only=0"
-            )
-            cur.execute(
-                "EXEC sp_set_session_context @key=N'see_demo_data', @value=N'true', @read_only=0"
-            )
+            # GAP-3 (pool lifecycle): el cursor se crea y se cierra siempre dentro
+            # del mismo try/finally para que un fallo en SET/sp_set_session_context
+            # no deje el cursor abierto sobre la conexion al devolverla al pool.
             try:
+                cur.execute("SET QUOTED_IDENTIFIER ON")
+                cur.execute("SET ANSI_NULLS ON")
+                # Bypass RLS para login (no hay JWT aun, no se puede _apply_session_context).
+                # V703 fail-open strict fix: NO setear contexto != bypass.
+                # Las conexiones del pool pueden traer security_level previo de otro user,
+                # que sigue filtrando staff cuando login intenta cargarlo (chicken-egg).
+                # Fix raiz: setear security_level=7 explicito + see_demo_data=true para
+                # acceder tabla staff durante autenticacion. Resto del request usara JWT.
+                cur.execute(
+                    "EXEC sp_set_session_context @key=N'security_level', @value=7, @read_only=0"
+                )
+                cur.execute(
+                    "EXEC sp_set_session_context @key=N'see_demo_data', @value=N'true', @read_only=0"
+                )
                 if params:
                     cur.execute(sql, params)
                 else:
@@ -788,7 +799,13 @@ class Database:
                 pass
             raise
         finally:
-            cur.close()
+            # GAP-3 (pool lifecycle): cerrar el cursor no debe impedir el checkin.
+            # Si cur.close() lanza (cursor ya muerto), igualmente devolvemos la
+            # conexion al pool para no filtrar el slot.
+            try:
+                cur.close()
+            except Exception:
+                pass
             self.return_connection(conn)
 
     def test_connection(self) -> bool:

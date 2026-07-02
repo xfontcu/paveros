@@ -1,0 +1,247 @@
+# =============================================================================
+# PaverOS - Nginx Reverse Proxy Configuration (HTTPS/TLS Production)
+# Version: 2.0 - Reescrito por Experto Redes Caja-30 (2026-06-01)
+#
+# Cambios respecto v1 (bugs corregidos):
+#   - Upstream backend: 8002 -> 8012 (puerto real FastAPI)
+#   - Listen 443: anadido http2 y default_server
+#   - server_name: _ (any) + todos los hosts LAN; eliminado IP hardcoded 192.168.0.42
+#   - Cert path: apunta a infrastructure/nginx/certs/ (security/certs/ denegado)
+#   - Frontend: estatico dist/ con SPA fallback (NO proxy Vite dev)
+#   - worker_connections: 1024 -> 4096
+#   - Logs: rutas absolutas en F:/PaverOS/GrupoPaver/logs/nginx/
+#   - Headers: HSTS preload, CSP anadido, X-Frame DENY, Permissions-Policy ampliada
+#   - WebSocket /ws: redirigido a backend (IoT/MQTT bridge futuro)
+#   - Eliminados bloques Vite HMR (@vite/, /__vite_ping) - solo prod
+#   - Bloqueo .svn anadido
+# =============================================================================
+
+worker_processes  auto;
+
+# Archivo PID en directorio prefix (F:/PaverOS/GrupoPaver/core/infrastructure/nginx/)
+# nginx -p F:/PaverOS/GrupoPaver/core/infrastructure/nginx/ -c F:/PaverOS/GrupoPaver/core/infrastructure/nginx/nginx.conf
+
+events {
+    worker_connections  4096;
+    use                 select;  # Windows: select es el unico event model soportado
+    multi_accept        on;
+}
+
+http {
+    include       F:/PaverOS/GrupoPaver/core/infrastructure/nginx/bin/conf/mime.types;
+    default_type  application/octet-stream;
+
+    sendfile        on;
+    tcp_nopush      on;
+    tcp_nodelay     on;
+    keepalive_timeout  65;
+    server_tokens   off;  # No exponer version nginx en headers
+
+    client_max_body_size 500M;  # Uploads grandes: documentos IATF, modelos 3D STEP/VISI
+
+    # -------------------------------------------------------------------------
+    # Logs absolutos (nginx -p prefix no afecta a rutas que empiezan por letra:)
+    # -------------------------------------------------------------------------
+    access_log  F:/PaverOS/GrupoPaver/logs/nginx/access.log;
+    error_log   F:/PaverOS/GrupoPaver/logs/nginx/error.log warn;
+
+    # -------------------------------------------------------------------------
+    # Gzip compression
+    # -------------------------------------------------------------------------
+    gzip              on;
+    gzip_vary         on;
+    gzip_proxied      any;
+    gzip_comp_level   6;
+    gzip_min_length   256;
+    gzip_types
+        text/plain
+        text/css
+        text/javascript
+        application/json
+        application/javascript
+        application/x-javascript
+        application/xml
+        application/xml+rss
+        image/svg+xml
+        font/woff
+        font/woff2
+        application/font-woff
+        application/font-woff2;
+
+    # -------------------------------------------------------------------------
+    # Rate limiting zones
+    # api:   30 req/s por IP, burst 50 (peticiones API normales)
+    # login: 5 req/min por IP, burst 3 (autenticacion - fuerza bruta)
+    # -------------------------------------------------------------------------
+    limit_req_zone $binary_remote_addr zone=api:10m   rate=30r/s;
+    limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+
+    # -------------------------------------------------------------------------
+    # Upstream: backend FastAPI (puerto 8012 - verificado 2026-06-01)
+    # -------------------------------------------------------------------------
+    upstream backend {
+        server    127.0.0.1:8012;
+        keepalive 32;
+    }
+
+    # =========================================================================
+    # HTTP -> HTTPS redirect (port 80)
+    # =========================================================================
+    server {
+        listen       80 default_server;
+        server_name  _;
+
+        return 301 https://$host$request_uri;
+    }
+
+    # =========================================================================
+    # HTTPS server principal (port 443)
+    # =========================================================================
+    server {
+        listen       443 ssl default_server;
+        http2        on;
+        server_name  _ localhost PAVER-TEC-6 paver-tec-6.local 192.168.0.37;
+
+        # ---- TLS Configuration -----------------------------------------------
+        ssl_certificate      F:/PaverOS/GrupoPaver/core/infrastructure/nginx/certs/paveros.crt;
+        ssl_certificate_key  F:/PaverOS/GrupoPaver/core/infrastructure/nginx/certs/paveros.key;
+
+        ssl_protocols         TLSv1.2 TLSv1.3;
+        ssl_ciphers           ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256;
+        ssl_prefer_server_ciphers off;  # TLS 1.3 gestiona sus propios ciphers
+        ssl_session_cache     shared:SSL:10m;
+        ssl_session_timeout   1d;
+        ssl_session_tickets   off;
+
+        # OCSP Stapling (autofirmado: off)
+        ssl_stapling          off;
+
+        # ---- Security Headers ------------------------------------------------
+        # HSTS: 2 anos, includeSubDomains, preload
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+
+        # X-Frame: DENY (proteccion clickjacking total - PaverOS no se embebe en iframes)
+        add_header X-Frame-Options "DENY" always;
+
+        add_header X-Content-Type-Options "nosniff" always;
+
+        # Referrer: no enviar URL completa a terceros
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+        # Permissions Policy: denegar APIs peligrosas no usadas en ERP industrial
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()" always;
+
+        # CSP: restrictiva pero compatible con React SPA
+        #   - default-src 'self': solo recursos propios
+        #   - script-src 'self': scripts solo del mismo origen
+        #   - style-src 'self' 'unsafe-inline': React inline styles + CSS-in-JS
+        #   - img-src 'self' data: blob:: imagenes propias + data URIs (thumbnails VISI/fotos componentes) + blobs
+        #   - font-src 'self': fuentes locales
+        #   - connect-src 'self' wss://: fetch/XHR propio + WebSocket TLS
+        #   - worker-src blob:: service workers (React)
+        #   - frame-ancestors 'none': no embedible
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss:; worker-src blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self';" always;
+
+        # ---- Block sensitive paths -------------------------------------------
+        location ~ /\.(env|git|svn|htaccess|htpasswd) {
+            deny all;
+            return 404;
+        }
+
+        # ---- Auth endpoints: rate limit estricto ----------------------------
+        location = /api/v1/auth/login {
+            limit_req zone=login burst=3 nodelay;
+            limit_req_status 429;
+
+            proxy_pass         http://backend;
+            proxy_set_header   Host               $host;
+            proxy_set_header   X-Real-IP          $remote_addr;
+            proxy_set_header   X-Forwarded-For    $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto  $scheme;
+            proxy_set_header   X-Forwarded-Host   $host;
+
+            proxy_connect_timeout  10s;
+            proxy_send_timeout     30s;
+            proxy_read_timeout     30s;
+        }
+
+        # ---- API Backend proxy (/api/v1/*) -----------------------------------
+        location /api/v1/ {
+            limit_req zone=api burst=50 nodelay;
+            limit_req_status 429;
+
+            proxy_pass         http://backend;
+            proxy_http_version 1.1;
+            proxy_set_header   Host               $host;
+            proxy_set_header   X-Real-IP          $remote_addr;
+            proxy_set_header   X-Forwarded-For    $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto  $scheme;
+            proxy_set_header   X-Forwarded-Host   $host;
+            proxy_set_header   Connection         "";  # keepalive hacia upstream
+
+            proxy_connect_timeout  10s;
+            proxy_send_timeout     60s;
+            proxy_read_timeout     120s;  # endpoints pesados (reports, exports SAGE)
+
+            # Deshabilitar buffering para streaming / Server-Sent Events
+            proxy_buffering off;
+        }
+
+        # ---- WebSocket /ws (IoT/MQTT bridge - futuro) -----------------------
+        location /ws {
+            proxy_pass         http://backend;
+            proxy_http_version 1.1;
+            proxy_set_header   Upgrade     $http_upgrade;
+            proxy_set_header   Connection  "upgrade";
+            proxy_set_header   Host        $host;
+            proxy_set_header   X-Real-IP   $remote_addr;
+            proxy_read_timeout 86400;  # 24h - conexiones WebSocket largas IoT
+        }
+
+        # ---- Backend health, docs y OpenAPI (acceso directo) ----------------
+        location ~ ^/(health|docs|redoc|openapi\.json) {
+            proxy_pass         http://backend;
+            proxy_set_header   Host              $host;
+            proxy_set_header   X-Real-IP         $remote_addr;
+            proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto $scheme;
+        }
+
+        # ---- Frontend SPA estatico (React dist/) ----------------------------
+        # El Experto Programacion genera F:/PaverOS/GrupoPaver/core/frontend/dist/ con npm run build
+        # SPA fallback: cualquier ruta no encontrada -> index.html (React Router)
+        location / {
+            root       F:/PaverOS/GrupoPaver/core/frontend/dist;
+            index      index.html;
+            try_files  $uri $uri/ /index.html;
+
+            # Cache fuerte SOLO para assets con hash de Vite (/assets/...): inmutables.
+            # (Antes el regex .js capturaba tambien /sw.js y lo congelaba 1 ano,
+            #  impidiendo que el service worker se auto-curara en otros dispositivos.)
+            location ^~ /assets/ {
+                expires    1y;
+                add_header Cache-Control "public, max-age=31536000, immutable" always;
+            }
+
+            # NUNCA cachear el service worker: el SW kamikaze (ADR-002) debe revalidarse
+            # siempre para auto-desregistrarse y limpiar cache vieja en cualquier device.
+            location = /sw.js {
+                expires    off;
+                add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+                add_header Service-Worker-Allowed "/" always;
+            }
+
+            # manifest.json: revalidar (no immutable; no lleva hash)
+            location = /manifest.json {
+                expires    off;
+                add_header Cache-Control "no-cache, must-revalidate" always;
+            }
+
+            # No cachear el HTML (siempre fresco => referencia siempre los chunks nuevos)
+            location = /index.html {
+                expires    off;
+                add_header Cache-Control "no-store, no-cache, must-revalidate" always;
+            }
+        }
+    }
+}

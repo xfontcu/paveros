@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaverOS Distributed Sync Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2em;
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-healthy {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .status-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .status-critical {
+            background-color: #f44336;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .timestamp {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dept-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .dept-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .dept-header {
+            padding: 20px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dept-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .dept-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .status-online {
+            background-color: #4caf50;
+            color: white;
+        }
+
+        .status-offline {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .status-syncing {
+            background-color: #2196f3;
+            color: white;
+        }
+
+        .dept-content {
+            padding: 20px;
+        }
+
+        .dept-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .dept-info-label {
+            color: #999;
+            font-weight: 500;
+        }
+
+        .dept-info-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #eee;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s;
+        }
+
+        .alerts-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        .alerts-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .alert-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2196f3;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+        }
+
+        .alert-item.critical {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+        }
+
+        .alert-item.warning {
+            border-left-color: #ff9800;
+            background-color: #fff3e0;
+        }
+
+        .alert-item.success {
+            border-left-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .alert-message {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .alert-time {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .no-alerts {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+            background-color: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .sync-history {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .sync-history h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .refresh-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .refresh-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-button:active {
+            transform: scale(0.95);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .auto-refresh-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: none;
+            color: white;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div>
+                <h1>🔄 PaverOS Distributed Sync</h1>
+                <div class="timestamp">Last updated: <span id="lastUpdate">-</span></div>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <button class="refresh-button" onclick="refreshDashboard()">Refresh Now</button>
+                <div class="auto-refresh">
+                    <input type="checkbox" id="autoRefresh" checked onchange="toggleAutoRefresh()">
+                    <label for="autoRefresh" style="margin: 0;">Auto-refresh (30s)</label>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Departments</h3>
+                <div class="value" id="totalDepts">7</div>
+                <div class="label">Connected systems</div>
+            </div>
+            <div class="stat-card">
+                <h3>Online Departments</h3>
+                <div class="value" id="onlineDepts" style="color: #4caf50;">7</div>
+                <div class="label">Currently syncing</div>
+            </div>
+            <div class="stat-card">
+                <h3>Offline Departments</h3>
+                <div class="value" id="offlineDepts" style="color: #f44336;">0</div>
+                <div class="label">Awaiting reconnection</div>
+            </div>
+            <div class="stat-card">
+                <h3>Overall Health</h3>
+                <div class="value" id="healthScore" style="color: #4caf50;">100%</div>
+                <div class="label">System status</div>
+            </div>
+        </div>
+
+        <!-- Departments Grid -->
+        <h2 style="color: white; margin-bottom: 20px; font-size: 1.5em;">Department Status</h2>
+        <div class="departments-grid" id="departmentsGrid">
+            <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Alerts Panel -->
+        <div class="alerts-panel">
+            <h2>System Alerts</h2>
+            <div id="alertsContainer">
+                <!-- Populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Sync History -->
+        <div class="sync-history">
+            <h2>Recent Sync Activity</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Department</th>
+                        <th>Event</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="syncHistoryTable">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>PaverOS Distributed SQL Sync System | SONNET DBA Architecture | Version 1.0.0</p>
+            <p>Data refreshes every 30 seconds | All times in UTC</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            refreshInterval: 30000,
+            mockMode: true  // Set to false when connecting to real SQL Server
+        };
+
+        // Mock data for demonstration
+        const MOCK_DEPARTMENTS = [
+            { name: 'INGENIERIA', status: 'ONLINE', lastSync: 2, pending: 0, health: 100 },
+            { name: 'CALIDAD', status: 'ONLINE', lastSync: 3, pending: 0, health: 100 },
+            { name: 'MANUFACTURA', status: 'ONLINE', lastSync: 5, pending: 2, health: 95 },
+            { name: 'ALMACEN', status: 'ONLINE', lastSync: 1, pending: 0, health: 100 },
+            { name: 'DEPT_FUTURO_1', status: 'OFFLINE', lastSync: 45, pending: 1, health: 50 },
+            { name: 'DEPT_FUTURO_2', status: 'OFFLINE', lastSync: 120, pending: 0, health: 25 },
+            { name: 'DEPT_FUTURO_3', status: 'ONLINE', lastSync: 8, pending: 0, health: 100 }
+        ];
+
+        const MOCK_ALERTS = [
+            { level: 'warning', title: 'MANUFACTURA Pending Changes', message: '2 pending SQL changes detected - awaiting review', time: new Date(Date.now() - 600000) },
+            { level: 'success', title: 'Sync Cycle Complete', message: 'All online departments synchronized successfully', time: new Date(Date.now() - 1800000) }
+        ];
+
+        const MOCK_HISTORY = [
+            { timestamp: new Date(Date.now() - 300000), dept: 'INGENIERIA', event: 'SYNC_SUCCESS', status: '✓', details: 'Schema, Procs, Triggers synced' },
+            { timestamp: new Date(Date.now() - 450000), dept: 'CALIDAD', event: 'SYNC_SUCCESS', status: '✓', details: 'All files up-to-date' },
+            { timestamp: new Date(Date.now() - 600000), dept: 'MANUFACTURA', event: 'PENDING_DETECTED', status: '⚠', details: '2 pending changes in queue' }
+        ];
+
+        // Initialize dashboard
+        function initDashboard() {
+            renderDepartments();
+            renderAlerts();
+            renderHistory();
+            updateTimestamp();
+        }
+
+        // Render departments grid
+        function renderDepartments() {
+            const grid = document.getElementById('departmentsGrid');
+            grid.innerHTML = MOCK_DEPARTMENTS.map(dept => `
+                <div class="dept-card">
+                    <div class="dept-header">
+                        <span class="dept-name">${dept.name}</span>
+                        <span class="dept-status status-${dept.status === 'ONLINE' ? 'online' : 'offline'}">
+                            ${dept.status}
+                        </span>
+                    </div>
+                    <div class="dept-content">
+                        <div class="dept-info">
+                            <span class="dept-info-label">Last Sync:</span>
+                            <span class="dept-info-value">${dept.lastSync} min ago</span>
+                        </div>
+                        <div class="dept-info">
+                            <span class="dept-info-label">Pending Changes:</span>
+                            <span class="dept-info-value">${dept.pending}</span>
+                        </div>
+                        <div class="dept-info">
+                            <span class="dept-info-label">Health Score:</span>
+                            <span class="dept-info-value">${dept.health}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${dept.health}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update statistics
+            const online = MOCK_DEPARTMENTS.filter(d => d.status === 'ONLINE').length;
+            const offline = MOCK_DEPARTMENTS.filter(d => d.status === 'OFFLINE').length;
+            const avgHealth = Math.round(MOCK_DEPARTMENTS.reduce((a, b) => a + b.health, 0) / MOCK_DEPARTMENTS.length);
+
+            document.getElementById('totalDepts').textContent = MOCK_DEPARTMENTS.length;
+            document.getElementById('onlineDepts').textContent = online;
+            document.getElementById('offlineDepts').textContent = offline;
+            document.getElementById('healthScore').textContent = avgHealth + '%';
+
+            if (offline > 0) {
+                document.getElementById('healthScore').style.color = '#ff9800';
+            }
+        }
+
+        // Render alerts
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            if (MOCK_ALERTS.length === 0) {
+                container.innerHTML = '<div class="no-alerts">No active alerts - System operating normally ✓</div>';
+                return;
+            }
+
+            container.innerHTML = MOCK_ALERTS.map(alert => `
+                <div class="alert-item ${alert.level}">
+                    <div class="alert-title">${alert.title}</div>
+                    <div class="alert-message">${alert.message}</div>
+                    <div class="alert-time">${formatTime(alert.time)}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render sync history
+        function renderHistory() {
+            const tbody = document.getElementById('syncHistoryTable');
+            tbody.innerHTML = MOCK_HISTORY.map(entry => `
+                <tr>
+                    <td>${formatTime(entry.timestamp)}</td>
+                    <td><strong>${entry.dept}</strong></td>
+                    <td>${entry.event}</td>
+                    <td>${entry.status}</td>
+                    <td>${entry.details}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            document.getElementById('lastUpdate').textContent = formatTime(new Date());
+        }
+
+        // Format time for display
+        function formatTime(date) {
+            return date.toLocaleString('es-ES', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: 'UTC'
+            });
+        }
+
+        // Refresh dashboard
+        function refreshDashboard() {
+            initDashboard();
+        }
+
+        // Auto-refresh toggle
+        let autoRefreshTimer = null;
+        function toggleAutoRefresh() {
+            const checkbox = document.getElementById('autoRefresh');
+            if (checkbox.checked) {
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+        }
+
+        function startAutoRefresh() {
+            autoRefreshTimer = setInterval(() => {
+                refreshDashboard();
+            }, CONFIG.refreshInterval);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initDashboard();
+            startAutoRefresh();
+        });
+    </script>
+</body>
+</html>

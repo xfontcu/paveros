@@ -1,0 +1,83 @@
+# =============================================================================
+# /etc/logrotate.d/paver-backend
+# PaverOS — Log Rotation Policy (GAP-10 Advanced)
+#
+# Linux equivalent config (for reference / future Linux migration)
+# On Windows: implemented by gap10-logrotate-advanced.ps1 (daily 02:30 Task Scheduler)
+#
+# Archive Policy:
+#   Tier 1 (hot):  F:\PaverOS\GrupoPaver\logs\archive\  — 30 days, gzip compressed
+#   Tier 2 (cold): F:\Backups\LogArchive\               — 90 days, gzip compressed
+#   Tier 3 (S3):   s3://paveros-logs-archive/           — optional, rclone postrotate
+#
+# Monitoring: gap10-status.json scraped by watchdog / Prometheus node_exporter textfile
+# =============================================================================
+
+/var/log/paveros/backend-service.out.log
+/var/log/paveros/backend-service.err.log
+/var/log/paveros/nginx-service.out.log
+/var/log/paveros/nginx-service.err.log
+/var/log/paveros/watchdog*.log
+/var/log/paveros/backend.log
+{
+    # Rotation trigger: daily OR when size exceeds 500MB (whichever first)
+    daily
+    size 500M
+
+    # Compression: gzip with date extension in filename
+    compress
+    compresscmd gzip
+    compressoptions -9
+    compressext .gz
+    dateext
+    dateformat -%Y%m%d
+
+    # Retention: keep last 30 rotated files in hot archive
+    rotate 30
+
+    # Safety
+    missingok
+    notifempty
+    copytruncate
+
+    # Delayed compression: compress previous rotation (not current)
+    delaycompress
+
+    # Archive directory for rotated files
+    olddir /var/log/paveros/archive
+
+    # Post-rotate: push to cold storage and write monitoring status
+    postrotate
+        # Cold archive: copy to backup volume (files >7d old)
+        find /var/log/paveros/archive -name "*.gz" -mtime +7 \
+            -exec cp {} /mnt/backups/LogArchive/ \;
+
+        # Optional S3 offload via rclone (requires rclone configured):
+        # rclone copy /var/log/paveros/archive/ s3:paveros-logs-archive/ \
+        #   --include "*.gz" --min-age 7d --transfers 4 --log-file /var/log/paveros/rclone-sync.log
+
+        # Purge cold archive files older than 90 days
+        find /mnt/backups/LogArchive -name "*.gz" -mtime +90 -delete
+
+        # Write monitoring status JSON for Prometheus textfile collector
+        python3 /opt/paveros/scripts/write_logrotate_status.py \
+            --archive /var/log/paveros/archive \
+            --cold /mnt/backups/LogArchive \
+            --output /var/run/paveros/gap10-status.json
+
+        # Alert if disk usage >= 85%
+        DISK_PCT=$(df /var/log/paveros | awk 'NR==2 {gsub(/%/,"",$5); print $5}')
+        if [ "$DISK_PCT" -ge 85 ]; then
+            echo "PaverOS disk ${DISK_PCT}% >= 85% — log rotation alert" | \
+                mail -s "[PAVEROS] Disk Warning ${DISK_PCT}%" alertas-paveros@paver.es
+        fi
+    endscript
+
+    # Pre-rotate: signal backend to reopen log files (graceful)
+    sharedscripts
+    prerotate
+        # NSSM/supervisord: signal workers to reopen file handles
+        # kill -USR1 $(cat /run/paveros/backend.pid) 2>/dev/null || true
+        true
+    endscript
+}

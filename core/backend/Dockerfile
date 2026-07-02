@@ -2,7 +2,7 @@
 # Multi-stage build for optimization
 # Target size: <500 MB
 
-FROM python:3.11-slim-bullseye AS base
+FROM python:3.12-slim AS base
 
 WORKDIR /app
 
@@ -22,7 +22,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --user -r requirements.txt
 
 # ─── Final Stage ───
-FROM python:3.11-slim-bullseye
+FROM python:3.12-slim
 
 WORKDIR /app
 
