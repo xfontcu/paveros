@@ -318,7 +318,19 @@ class ConnectionPool:
             self._checkout_times.pop(id(conn), None)
 
     def checkout(self) -> pyodbc.Connection:
-        """Obtener una conexión del pool (o crear una nueva si hay espacio)."""
+        """Obtener una conexión del pool (o crear una nueva si hay espacio).
+
+        MITOCHONDRIAL FIX (2026-07-02): Eliminado delay innecesario de 5s en pool vacío.
+        Lógica anterior:
+          1. Pool vacío → break
+          2. Check _size (pero NO crear) → pass
+          3. Esperar 5s en queue.get(timeout=5)
+
+        Nueva lógica (fail-fast):
+          1. Pool vacío → crear INMEDIATAMENTE si hay espacio
+          2. Si pool + size llenos → ENTONCES esperar con timeout
+          3. Si timeout → crear si hay overflow disponible
+        """
         # Intentar obtener del pool existente
         while True:
             try:
@@ -342,46 +354,43 @@ class ConnectionPool:
             self._register_checkout(conn)
             return conn
 
-        # Pool vacío — crear nueva conexión si hay espacio
+        # Pool vacío — intentar crear nueva conexión INMEDIATAMENTE si hay espacio
         with self._lock:
             if self._size < _POOL_MAX_SIZE + _POOL_OVERFLOW:
-                if self._size >= _POOL_MAX_SIZE:
-                    self._overflow += 1
-            else:
-                # Pool lleno, esperar a que alguien devuelva
-                pass
+                conn = self._create_connection()
+                self._checkouts += 1
+                self._register_checkout(conn)
+                return conn
+            # Si llegamos aquí: pool lleno + size maxed out, esperar a que alguien devuelva
 
-        # Intentar con timeout (wait for available connection from other threads)
+        # Pool lleno — esperar con timeout a que otra conexión se devuelva
         try:
             conn = self._pool.get(timeout=_POOL_CHECKOUT_TIMEOUT)
-            # Recycle check: si es muy vieja, descartar y esperar otra
+            # Recycle check: si es muy vieja, descartar y reintentar
             if self._should_recycle(conn):
                 self._dispose_connection(conn)
-                # Continue loop para reintentar
+                # Recursion fallback: reintenta checkout nuevamente
                 return self.checkout()
             with self._lock:
                 self._checkouts += 1
             self._register_checkout(conn)
             return conn
         except Empty:
-            pass
+            # Timeout esperando — pool sigue lleno
+            # Última chance: crear si tenemos overflow disponible
+            with self._lock:
+                if self._size < _POOL_MAX_SIZE + _POOL_OVERFLOW:
+                    conn = self._create_connection()
+                    self._checkouts += 1
+                    self._register_checkout(conn)
+                    return conn
 
-        # Crear nueva si estamos bajo el límite
-        with self._lock:
-            if self._size < _POOL_MAX_SIZE + _POOL_OVERFLOW:
-                conn = self._create_connection()
-                self._checkouts += 1
-            else:
-                conn = None
-        if conn is not None:
-            self._register_checkout(conn)
-            return conn
-
-        raise RuntimeError(
-            f"ConnectionPool agotado: {self._size} conexiones activas "
-            f"(max={_POOL_MAX_SIZE}+{_POOL_OVERFLOW}). "
-            f"Posible leak — revisar que todas las conexiones se devuelven al pool."
-        )
+            # Definitivamente lleno: error fail-fast
+            raise RuntimeError(
+                f"ConnectionPool agotado: {self._size} conexiones activas "
+                f"(max={_POOL_MAX_SIZE}+{_POOL_OVERFLOW}). "
+                f"Posible leak — revisar que todas las conexiones se devuelven al pool."
+            )
 
     def checkin(self, conn: pyodbc.Connection) -> None:
         """Devolver una conexión al pool."""

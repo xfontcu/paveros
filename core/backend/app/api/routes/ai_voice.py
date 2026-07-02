@@ -32,9 +32,17 @@ AUDIO_BASE.mkdir(parents=True, exist_ok=True)
 
 
 class SpeakRequest(BaseModel):
+    """Request para encolado de TTS async.
+
+    MITOCHONDRIAL FIX (2026-07-02): Renombrado 'model_used' → 'llm_model_name'
+    para evitar conflicto Pydantic namespace 'model_*'. Pydantic v2 protege
+    campos que empiezan con 'model_' (reservado para metadata interna).
+    """
+    model_config = {"protected_namespaces": ()}  # Disable namespace protection si necesario
+
     response_text: str = Field(..., min_length=1, max_length=4000, description="Texto a sintetizar (máx 4000 chars).")
     prompt: str = Field(default="", max_length=2000, description="Prompt origen (contexto para training).")
-    model_used: str = Field(default="claude_opus_4_7_interim", description="Modelo que generó. Default Claude interim.")
+    llm_model_name: str = Field(default="claude_opus_4_7_interim", description="Modelo que generó. Default Claude interim.")
     language: str = Field(default="es-ES", pattern="^(es-ES|es-MX|ca-ES|en-US|pt-PT|en-GB)$")
     context_type: Optional[str] = Field(default=None, max_length=40)
     triggered_by: str = Field(default="manual", pattern="^(manual|alert|report|assistant|disparador|low_stock|oee_drop|quality_ncr)$")
@@ -76,7 +84,7 @@ def enqueue_speak(request: Request, req: SpeakRequest, current_user: dict = Depe
             @is_training=?, @id=@id OUTPUT;
         SELECT @id AS id;
         """,
-        [req.prompt, req.response_text, req.model_used, company_id,
+        [req.prompt, req.response_text, req.llm_model_name, company_id,
          staff_id or None, req.language, req.context_type, req.triggered_by,
          1 if req.is_training_eligible else 0]
     )
