@@ -53,7 +53,7 @@ const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000   // 30 minutos
 const WARNING_BEFORE_MS = 5 * 60 * 1000         // Aviso a los 25 minutos (5 min antes)
 
 // ---------- Context ----------
-const AuthContext = createContext<AuthState | undefined>(undefined)
+export const AuthContext = createContext<AuthState | undefined>(undefined)
 
 // ---------- Provider ----------
 export function AuthProvider({ children }: { children: ReactNode }) {
