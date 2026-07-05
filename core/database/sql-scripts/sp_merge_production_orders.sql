@@ -19,6 +19,22 @@
 --   po_number es clave de negocio con indice UNIQUE global (uq_po_number); un
 --   po_number nuevo que colisione con otra orden central distinta aborta el lote.
 --
+-- MITIGACION DE DEADLOCK (SEMANA 2, A2.2 — hallazgo del test concurrente):
+--   Con 6 sesiones simultaneas (deptos distintos), los range-locks SERIALIZABLE
+--   sobre el PK de production.production_orders (po_id = NEWID(), rangos
+--   solapados entre sesiones) producian Msg 1205 en 4/6 sesiones (medido
+--   2026-07-05; rollback atomico correcto, lote recuperable, pero criterio
+--   Gate 2 = 0 deadlocks). Fix estructural: sp_getapplock EXCLUSIVE con
+--   @LockOwner='Transaction' — implementa literalmente la intencion de la
+--   spec A4 de Semana 1 ("exclusive access during merge"): los merges de
+--   deptos se serializan entre si de forma determinista y el lock se libera
+--   solo con COMMIT/ROLLBACK (sin cleanup manual; el rechazo de applocks en
+--   ADR-040 aplicaba a locks de larga vida propiedad de sesion para workers
+--   singleton, no a locks transaccionales). SERIALIZABLE se conserva frente
+--   a escritores OLTP ajenos a la capa sync. Timeout 60 s => THROW 51024
+--   (el orquestador reintenta el depto en la siguiente ventana).
+--   Retest 2026-07-05: 6/6 sesiones OK, 48/48 POs, 0 deadlocks.
+--
 -- CORRECCIONES PREVIAS OBLIGATORIAS (2 bloqueadores detectados en verificacion;
 -- ambos hacian fallar CUALQUIER INSERT en production.production_orders):
 --   1) production.TR_production_order_gates declaraba @company_id TINYINT siendo
@@ -228,6 +244,22 @@ BEGIN
         -- deben ser atomicas frente a escrituras concurrentes sobre las mismas ordenes.
         SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
         BEGIN TRANSACTION;
+
+        -- Serializacion determinista de merges concurrentes (ver cabecera:
+        -- MITIGACION DE DEADLOCK). Lock transaccional: se libera en COMMIT/ROLLBACK.
+        DECLARE @lock_rc INT;
+        EXEC @lock_rc = sys.sp_getapplock
+             @Resource    = N'sync.sp_merge_production_orders',
+             @LockMode    = N'Exclusive',
+             @LockOwner   = N'Transaction',
+             @LockTimeout = 60000;
+        IF @lock_rc < 0
+        BEGIN
+            SET @msg = CONCAT(N'sp_merge_production_orders: timeout (60s) adquiriendo el lock de merge ',
+                              N'(sp_getapplock rc=', @lock_rc, N') para depto ', @source_depto_id,
+                              N'. Otro merge sigue en curso; reintente el depto en la siguiente ventana.');
+            THROW 51024, @msg, 1;
+        END
 
         DECLARE @work TABLE (
             inbound_id          BIGINT           NOT NULL PRIMARY KEY,
