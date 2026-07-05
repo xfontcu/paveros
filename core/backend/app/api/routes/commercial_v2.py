@@ -139,9 +139,18 @@ def update_opportunity(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    # ✅ HARDENED: Whitelist field names against schema (defense-in-depth)
+    _allowed_fields = {
+        "title", "description", "contact_name", "contact_email", "contact_phone",
+        "source", "product_reference", "estimated_annual_volume", "estimated_value_eur",
+        "assigned_to", "status", "lost_reason"
+    }
     fields = []
     params = []
     for field, value in data.dict(exclude_unset=True).items():
+        if field not in _allowed_fields:
+            logger.warning("update_opportunity: rejected field %s (not in whitelist)", field)
+            continue
         if field == "assigned_to" and value is not None:
             value = str(value)
         fields.append(f"{field} = ?")
@@ -291,9 +300,20 @@ def update_quotation_v2(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    # ✅ HARDENED: Whitelist field names against schema (defense-in-depth)
+    _allowed_fields = {
+        "validity_days", "product_version_id", "die_type", "die_stations", "die_price_eur",
+        "die_lead_weeks", "die_ownership", "material_spec", "material_cost_per_kg",
+        "material_yield_pct", "material_cost_per_piece", "stamping_cost_per_piece",
+        "unit_price_eur", "minimum_lot", "payment_terms", "delivery_weeks",
+        "warranty_text", "notes", "engineering_data"
+    }
     fields = []
     params = []
     for field, value in data.dict(exclude_unset=True).items():
+        if field not in _allowed_fields:
+            logger.warning("update_quotation_v2: rejected field %s (not in whitelist)", field)
+            continue
         fields.append(f"{field} = ?")
         params.append(value)
     if not fields:
@@ -550,9 +570,16 @@ def update_client_order(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    # ✅ HARDENED: Whitelist field names against schema (defense-in-depth)
+    _allowed_fields = {
+        "status", "delivery_date", "payment_terms", "of_id", "customer_po_number", "notes"
+    }
     fields = []
     params = []
     for field, value in data.dict(exclude_unset=True).items():
+        if field not in _allowed_fields:
+            logger.warning("update_client_order: rejected field %s (not in whitelist)", field)
+            continue
         if field == "of_id" and value is not None:
             value = str(value)
         fields.append(f"{field} = ?")
@@ -945,9 +972,17 @@ def update_claim(
     db: Database = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    # ✅ HARDENED: Whitelist field names against schema (defense-in-depth)
+    _allowed_fields = {
+        "status", "defect_type", "severity", "quantity_affected", "nc_id", "eight_d_id",
+        "response_text", "cost_credit_eur", "cost_sorting_eur", "root_cause", "corrective_action"
+    }
     fields = []
     params = []
     for field, value in data.dict(exclude_unset=True).items():
+        if field not in _allowed_fields:
+            logger.warning("update_claim: rejected field %s (not in whitelist)", field)
+            continue
         if field in ("nc_id", "eight_d_id") and value is not None:
             value = str(value)
         fields.append(f"{field} = ?")
