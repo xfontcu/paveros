@@ -54,7 +54,7 @@ from app.workers.visi_trigger_worker import visi_trigger_worker_loop      # V510
 from app.workers.claude_session_capture import claude_session_capture_loop  # V512 captura conversaciones Claude 2026-05-27
 from app.workers.epi_expiry_notifier import epi_expiry_notifier_loop          # V594 ISO 45001 EPI caducidad 2026-05-30
 from app.workers.calibration_scheduler import calibration_scheduler_loop      # V593 ISO 17025 calibración 2026-05-30
-# from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # V590 ISO 22301 BCP componentes críticos 2026-05-30 — TEMP DESAC 2026-07-17
+from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # V590 ISO 22301 BCP componentes críticos 2026-05-30 — REACTIVADO 2026-07-17 (V922 RLS fix)
 from app.workers.hash_chain_watchdog import hash_chain_watchdog_loop          # V580/V585/V586 SOC2 + ISO 27001 A.12.4 2026-05-30
 from app.workers.federated_learning_aggregator import federated_learning_loop  # ADR-036 mesh federated H2 stub
 from app.workers.ioc_propagator import ioc_propagator_loop                     # ADR-036 IoC mesh ciberseguridad H2 stub
@@ -623,17 +623,15 @@ async def startup_handler():
             logger.error("Worker [calibration_scheduler] no pudo iniciarse: %s", e)
 
         # Worker 18: BCP Health Monitor (V590, 2026-05-30) — ISO 22301 §8.4 — ADR-040 singleton
-        # TODO: TEMPORAL DESACTIVADO 2026-07-17 — RLS conflicto en action_items (error 33504)
-        # try:
-        #     if await acquire_worker_leadership("bcp_health_monitor"):
-        #         t = asyncio.create_task(bcp_health_monitor_loop(), name="bcp_health_monitor")
-        #         _worker_tasks.append(t)
-        #         logger.info("Worker [bcp_health_monitor] iniciado (lider pid=%d).", os.getpid())
-        #     else:
-        #         logger.info("Worker [bcp_health_monitor] standby — lider en otro proceso.")
-        # except Exception as e:
-        #     logger.error("Worker [bcp_health_monitor] no pudo iniciarse: %s", e)
-        logger.warning("Worker [bcp_health_monitor] DESACTIVADO (RLS action_items conflict)")
+        try:
+            if await acquire_worker_leadership("bcp_health_monitor"):
+                t = asyncio.create_task(bcp_health_monitor_loop(), name="bcp_health_monitor")
+                _worker_tasks.append(t)
+                logger.info("Worker [bcp_health_monitor] iniciado (lider pid=%d).", os.getpid())
+            else:
+                logger.info("Worker [bcp_health_monitor] standby — lider en otro proceso.")
+        except Exception as e:
+            logger.error("Worker [bcp_health_monitor] no pudo iniciarse: %s", e)
 
         # Worker 19: Hash Chain Watchdog (V580/V585/V586, 2026-05-30) — SOC2 + ISO 27001 A.12.4 — ADR-040 singleton
         try:

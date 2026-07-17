@@ -1,4 +1,4 @@
-# ============================================================================
+﻿# ============================================================================
 # PaverOS Backend Auto-Recovery Script
 # ============================================================================
 # Problema: Backend startup se cuelga regularmente aunque reporta "Uvicorn running"
@@ -31,10 +31,14 @@ function Write-Log {
 }
 
 function Test-BackendPort {
+    # FIX 2026-07-04 (reorg v2.1, Prereq 6 — causa raíz): el backend sirve HTTP PLANO en 8012
+    # (TLS lo termina nginx en 443). La versión anterior sondeaba https://...:8012 con
+    # -SkipCertificateCheck (parámetro INEXISTENTE en Windows PowerShell 5.1, el host real de la
+    # tarea): el check fallaba SIEMPRE y cada ejecución habría matado python y reiniciado un
+    # backend SANO cada 5 minutos. Verificado 2026-07-04: http://127.0.0.1:8012/health => 200 db:true.
     try {
-        [Net.ServicePointManager]::ServerCertificateValidationCallback = {$true}
-        $response = Invoke-WebRequest https://127.0.0.1:8012/api/v1/auth/system-mode `
-            -SkipCertificateCheck -TimeoutSec $HealthCheckTimeout -ErrorAction Stop
+        $response = Invoke-WebRequest 'http://127.0.0.1:8012/health' `
+            -UseBasicParsing -TimeoutSec $HealthCheckTimeout -ErrorAction Stop
         return $response.StatusCode -eq 200
     } catch {
         return $false
@@ -67,8 +71,8 @@ Start-Sleep -Seconds 2
 Start-Service PaverOS-Backend -ErrorAction SilentlyContinue
 
 # Wait for service to come up
-Write-Log "Waiting for Backend startup (30 seconds)..." "INFO"
-for ($i = 0; $i -lt 6; $i++) {
+Write-Log "Waiting for Backend startup (90 seconds)..." "INFO"
+for ($i = 0; $i -lt 18; $i++) {
     Start-Sleep -Seconds 5
     if (Test-BackendPort) {
         Write-Log "✅ Backend recovered and responding" "INFO"
