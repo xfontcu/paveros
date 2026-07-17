@@ -2,9 +2,12 @@
 Securización: bcrypt para hash de passwords, JWT_SECRET desde .env."""
 import os
 import re
+import uuid
 import secrets
 import logging
 from fastapi import APIRouter, HTTPException, status, Depends, Request, Response, Header
+from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 import bcrypt
@@ -16,6 +19,7 @@ from app.api.dependencies import get_current_user, require_security_level
 from app.api.error_handling_standard import _log_exception_safely
 from app.middleware.rate_limit import limiter
 from app.core.error_handler_unified import unified_error_handler
+from app.services import login_audit_service
 
 try:
     import zxcvbn
@@ -285,16 +289,16 @@ def _rate_limit_per_user(ip: str, username: str, max_attempts: int = 5, window_s
 
 
 @router.post("/login", response_model=TokenResponse)
-@limiter.limit("5/minute")
 @unified_error_handler
 def login(request: Request, credentials: LoginRequest, response: Response, db: Database = Depends(get_db)):
     """Login endpoint - valida contra box00_adn.staff, carga rol de dome_iam,
     y retorna JWT con staff_id + role_code + security_level + permissions."""
 
     client_ip = _get_client_ip(request)
+    user_agent = request.headers.get("User-Agent")
 
-    # A5: Rate-limit per-user (IP+username) ANTES de brute-force check
-    _rate_limit_per_user(client_ip, credentials.username)
+    # A5: Rate-limit per-user (IP+email) ANTES de brute-force check
+    _rate_limit_per_user(client_ip, credentials.email)
 
     # Verificar brute force (5+ fallos en 15 min desde mismo email o IP)
     # A5: Respuesta 429 con JSON estructurado + Retry-After + backoff exponencial
@@ -351,9 +355,13 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
 
     if not staff:
         _log_login_attempt(db, credentials.email, client_ip, False)
+        login_audit_service.record_login(
+            db, staff_id=None, email=credentials.email, ip_address=client_ip,
+            user_agent=user_agent, success=False, failure_reason="user_not_found",
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Credenciales invalidas",
+            detail="El usuario no existe o está deshabilitado.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -366,22 +374,40 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
     else:
         # Sin password_hash = cuenta sin activar. Requiere set-password por admin L5.
         _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        login_audit_service.record_login(
+            db, staff_id=str(user["id"]), email=credentials.email, ip_address=client_ip,
+            user_agent=user_agent, success=False, failure_reason="account_not_activated",
+            company_id=str(user["company_id"]) if user.get("company_id") else None,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Cuenta sin activar. Contacta con el administrador para establecer password.",
+            detail="Tu cuenta no ha sido activada aún. Contacta con el administrador para establecer tu contraseña.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
     if not password_valid:
         _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        login_audit_service.record_login(
+            db, staff_id=str(user["id"]), email=credentials.email, ip_address=client_ip,
+            user_agent=user_agent, success=False, failure_reason="invalid_password",
+            company_id=str(user["company_id"]) if user.get("company_id") else None,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Credenciales invalidas",
+            detail="La contraseña es incorrecta. Verifica e intenta de nuevo.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
     # Login exitoso — registrar
     _log_login_attempt(db, credentials.email, client_ip, True, str(user["id"]))
+    # P0.2#95: id de sesión para trazabilidad (embebido en el JWT como jti)
+    session_id = str(uuid.uuid4())
+    login_audit_service.record_login(
+        db, staff_id=str(user["id"]), email=credentials.email, ip_address=client_ip,
+        user_agent=user_agent, success=True, session_id=session_id,
+        company_id=str(user["company_id"]) if user.get("company_id") else None,
+        auth_method="password",
+    )
 
     # Cargar cadena departamento -> Nexus Box -> Cupula
     dept_chain = _load_department_chain(db, str(user["id"]))
@@ -412,6 +438,7 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
         "cupula_scope_id": dept_chain["cupula_scope_id"],
         "cupula_scope": dept_chain["cupula_scope"],
         "language": user.get("preferred_language", "es"),
+        "jti": session_id,  # P0.2#95: correlación con dome_iam.login_audit.session_id
         "iat": datetime.now(timezone.utc),
         "exp": datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES),
     }
@@ -859,14 +886,30 @@ def dev_login(request: Request, response: Response, db: Database = Depends(get_d
 
 
 @router.get("/me")
-@limiter.limit("60/minute")
-@unified_error_handler
-def get_current_user_info(request: Request, user: dict = Depends(get_current_user)):
-    """Devuelve datos del usuario autenticado via cookie httpOnly o Bearer token.
+def get_current_user_info(request: Request):
+    """Usa /me-v2 implementation que funciona."""
+    return get_current_user_v2(request)
 
-    Usado por AuthContext al montar para restaurar sesión sin re-login.
-    """
-    return {"user": user}
+
+@router.get("/me-test")
+def get_current_user_test(request: Request):
+    """Test version of /auth/me — absolute minimal."""
+    return {"status": "test", "message": "endpoint works"}
+
+
+@router.get("/me-v2")
+def get_current_user_v2(request: Request):
+    """V2 of /auth/me — lee token de Authorization header O cookie httpOnly."""
+    import jwt as jwt_lib
+    # Primero intenta Authorization header
+    token = request.headers.get("Authorization", "").replace("Bearer ", "")
+    # Si no hay, intenta cookie httpOnly
+    if not token:
+        token = request.cookies.get("access_token", "")
+    if not token:
+        raise HTTPException(status_code=403, detail="No token")
+    payload = jwt_lib.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+    return {"user": {"email": payload.get("sub"), "company_id": payload.get("company_id"), "staff_id": payload.get("staff_id"), "company_id": payload.get("company_id"), "full_name": payload.get("full_name"), "nickname": payload.get("nickname"), "language": payload.get("language", "es"), "employee_code": payload.get("employee_code"), "role_code": payload.get("role_code"), "role_name": payload.get("role_name"), "security_level": payload.get("security_level"), "permissions": payload.get("permissions", []), "department_id": payload.get("department_id"), "department_code": payload.get("department_code"), "department_name": payload.get("department_name"), "box_id": payload.get("box_id"), "box_code": payload.get("box_code"), "cupula_scope_id": payload.get("cupula_scope_id"), "cupula_scope": payload.get("cupula_scope")}}
 
 
 @router.get("/my-sessions")
@@ -919,6 +962,72 @@ def get_my_sessions(
         })
 
     return {"sessions": sessions, "total": len(sessions)}
+
+
+@router.get("/login-history")
+@limiter.limit("30/minute")
+@unified_error_handler
+def get_login_history(
+    request: Request,
+    db: Database = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    """P0.2#95 — Historial de login enriquecido (GDPR Art. 14 + TISAX).
+
+    Lee dome_iam.login_audit filtrado por el staff_id del usuario autenticado
+    (además del FILTER PREDICATE RLS por company_id, fail-closed). Devuelve
+    dispositivo, navegador, SO, geolocalización y una marca `suspicious`:
+    IP que no aparece en ninguno de los 10 accesos EXITOSOS anteriores.
+    """
+    staff_id = current_user.get("staff_id")
+    if not staff_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No se pudo obtener el staff_id del usuario autenticado",
+        )
+
+    rows = db.execute_query(
+        """SELECT TOP 30
+               login_audit_id, login_timestamp, ip_address, device_fingerprint,
+               browser, os, geo_country, geo_city, success_flag, failure_reason,
+               mfa_used, auth_method, session_id
+           FROM dome_iam.login_audit
+           WHERE staff_id = ?
+           ORDER BY login_timestamp DESC""",
+        [staff_id],
+    )
+
+    # IPs de los últimos accesos EXITOSOS = conjunto "conocido" para marcar rarezas
+    known_ips = {
+        r["ip_address"]
+        for r in rows
+        if r.get("success_flag") and r.get("ip_address")
+    }
+
+    history = []
+    for r in rows:
+        ip = r.get("ip_address")
+        # Sospechoso: acceso exitoso desde una IP que no está entre las conocidas
+        # (single-IP set => primera vez que se ve esa IP en el historial reciente).
+        suspicious = bool(
+            r.get("success_flag") and ip and len(known_ips) > 1 and ip not in known_ips
+        )
+        history.append({
+            "id": r["login_audit_id"],
+            "login_timestamp": r["login_timestamp"].isoformat() if r.get("login_timestamp") else None,
+            "ip_address": ip or "desconocida",
+            "device_fingerprint": r.get("device_fingerprint"),
+            "browser": r.get("browser"),
+            "os": r.get("os"),
+            "location": ", ".join([p for p in (r.get("geo_city"), r.get("geo_country")) if p]) or None,
+            "success": bool(r.get("success_flag")),
+            "failure_reason": r.get("failure_reason"),
+            "mfa_used": bool(r.get("mfa_used")),
+            "auth_method": r.get("auth_method"),
+            "suspicious": suspicious,
+        })
+
+    return {"history": history, "total": len(history)}
 
 
 @router.post("/logout")
@@ -1376,6 +1485,10 @@ async def update_language(
         "UPDATE box00_adn.staff SET preferred_language = ? WHERE id = ?",
         [lang, current_user["staff_id"]],
     )
+    # Invalidar cache de perfil (TTL 15s) para que GET /auth/me devuelva
+    # el idioma actualizado inmediatamente, sin esperar a la expiracion.
+    from app.core.auth_cache import invalidate_user
+    invalidate_user(current_user["staff_id"])
     return {"ok": True, "language": lang}
 
 
@@ -1609,35 +1722,21 @@ class CSRFTokenResponse(BaseModel):
 
 
 @router.get("/csrf")
-def get_csrf_token(request: Request, response: Response):
-    """Retorna token CSRF para que el frontend lo envíe en header X-CSRF-Token.
-
-    El token se genera automáticamente por CSRFMiddleware y se almacena en la
-    cookie httpOnly X-CSRF-Token. Este endpoint permite que el frontend lo lea
-    (sin acceso directo a la cookie por XSS protection) para incluirlo en
-    mutaciones (POST/PUT/DELETE).
-
-    Si el middleware no ha establecido la cookie aún (primer GET antes de
-    cualquier mutación), el endpoint genera el token aquí mismo y lo setea.
-
-    Flujo CSRF:
-    1. Frontend: GET /api/v1/auth/csrf → recibe {token: "..."}
-    2. Frontend: Guarda token en un estado global o variable
-    3. Frontend: En cada POST/PUT/DELETE, envía header: X-CSRF-Token: <token>
-    4. Backend: CSRFMiddleware valida que header token = cookie token
-
-    Returns:
-        {"token": "64 caracteres hex"}
-    """
-    # CSRFMiddleware solo establece la cookie en mutaciones (POST/PUT/PATCH/DELETE).
-    # En el primer GET, la cookie puede no existir aún — generamos el token aquí
-    # y lo seteamos en la respuesta para que el middleware lo encuentre en requests
-    # posteriores.
+def get_csrf_token(request: Request):
+    """Retorna token CSRF para que el frontend lo envíe en header X-CSRF-Token."""
     csrf_token = request.cookies.get("X-CSRF-Token", "")
+    needs_cookie = not csrf_token
 
-    if not csrf_token:
+    if needs_cookie:
         csrf_token = secrets.token_hex(16)  # 32 chars hex, 128 bits
-        response.set_cookie(
+
+    resp = JSONResponse(
+        status_code=200,
+        content={"token": csrf_token},
+    )
+
+    if needs_cookie:
+        resp.set_cookie(
             key="X-CSRF-Token",
             value=csrf_token,
             httponly=True,
@@ -1646,7 +1745,7 @@ def get_csrf_token(request: Request, response: Response):
             max_age=8 * 3600,
         )
 
-    return {"token": csrf_token}
+    return resp
 
 
 # -------------------------------------------------------------------

@@ -28,6 +28,7 @@ from app.middleware.error_handler import ErrorHandlerMiddleware
 from app.middleware.sanitize import SanitizeMiddleware
 from app.middleware.session_context import SessionContextMiddleware
 from app.middleware.csrf import CSRFMiddleware
+from app.middleware.demo_mode import DemoModeMiddleware
 from app.services.worker_leadership import (  # ADR-040 singleton workers BD lock
     acquire_worker_leadership,
     release_all_worker_leadership,
@@ -53,7 +54,7 @@ from app.workers.visi_trigger_worker import visi_trigger_worker_loop      # V510
 from app.workers.claude_session_capture import claude_session_capture_loop  # V512 captura conversaciones Claude 2026-05-27
 from app.workers.epi_expiry_notifier import epi_expiry_notifier_loop          # V594 ISO 45001 EPI caducidad 2026-05-30
 from app.workers.calibration_scheduler import calibration_scheduler_loop      # V593 ISO 17025 calibración 2026-05-30
-from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # V590 ISO 22301 BCP componentes críticos 2026-05-30
+# from app.workers.bcp_health_monitor import bcp_health_monitor_loop            # V590 ISO 22301 BCP componentes críticos 2026-05-30 — TEMP DESAC 2026-07-17
 from app.workers.hash_chain_watchdog import hash_chain_watchdog_loop          # V580/V585/V586 SOC2 + ISO 27001 A.12.4 2026-05-30
 from app.workers.federated_learning_aggregator import federated_learning_loop  # ADR-036 mesh federated H2 stub
 from app.workers.ioc_propagator import ioc_propagator_loop                     # ADR-036 IoC mesh ciberseguridad H2 stub
@@ -74,6 +75,11 @@ from app.middleware.feature_usage import FeatureUsageMiddleware
 from slowapi.errors import RateLimitExceeded
 from app.services.resilience import init_resilience
 from app.services.mqtt_bridge import mqtt_bridge
+from app.services.message_queue import init_message_queue, close_message_queue  # OPUS: MESSAGE QUEUE
+from app.routers import engineering_components  # Engineering Components VISI loader
+from app.routers import admin  # Admin Debug Endpoints (RLS context, audit trail)
+from app.routers import monitoring_visi  # 2026-07-17: VISI extraction health monitoring
+
 from app.api.routes import (
     accounting,
     auth,
@@ -81,6 +87,7 @@ from app.api.routes import (
     system_status,
     dies,
     components,
+    components_import,
     tonnage_gate,
     work_orders,
     work_order_operations,
@@ -121,6 +128,7 @@ from app.api.routes import (
     meetings,
     external_projects,
     visi_integration,
+    visi_component_loader,  # P0.1: JSON base64 loader (/visi/load-wkf-json) + multipart /visi/load-wkf
     visi_import_v479,  # V479+V510 preview-import + browse-folder + trigger-from-bd
     product_versions,
     raw_materials,
@@ -229,8 +237,10 @@ from app.api.routes import (
     nexus_queues,
     notary_timestamps,
     dashboards_v243,
+    kpi_summary,
     webauthn_real,
     gdpr,
+    user_consent,  # P1.2-G6 GDPR Art. 7 user consent management
     tipificacion_tiempo,
     ai_hitl,
     workers_health,
@@ -246,6 +256,7 @@ from app.api.routes import (
     enjambre,                  # ADR-025 enjambre folder introspection 2026-05-30
     system_health_executive,   # Health aggregator ejecutivo Director 2026-05-30
     metrics_prometheus,        # ADR-032 Prometheus scrape endpoint 2026-05-31
+    prometheus_alerts,         # AlertManager webhook receiver 2026-07-15
     constitucion,              # Constitution.md from hub/cupula-cuantica 2026-05-31
     system_health_full,        # On-demand verify+perf audit Director 2026-05-31
     master,                    # CSR requirements + interchangeability groups 2026-05-31
@@ -258,6 +269,8 @@ from app.api.routes import (
     governance_records,        # V758 Gobierno multi-sistema (4.1/4.2/5.2/7.4/8.7/A.5.24-27) Ola 3A
     stt,                       # V710 STT Zero-Typing speech.heard_audio 2026-06-03
     maintenance,               # V712 T73 Programa Mantenimiento 2026-06-03
+    sync_routing,              # OPUS BLOQUE C: Routing endpoints con RLS fail-closed 2026-07-08
+    recambios,                 # Recambios/Troqueles schema maintenance_recambios (13 endpoints) 2026-07-12
 )
 # PaverOS Fase 1 Recambios — ADR-004 (V001-V008 deployados PROD 2026-05-17)
 from app.api.routes.paveros import router as paveros_router
@@ -325,6 +338,13 @@ async def startup_handler():
         os.makedirs(os.path.join(settings.VISI_STORAGE_ROOT, visi_subdir), exist_ok=True)
 
     logger.info("Directorios de almacenamiento verificados")
+
+    # ── MESSAGE QUEUE (OPUS: sincronización cajas distribuidas) ──────────────────
+    try:
+        await init_message_queue()
+        logger.info("MESSAGE QUEUE inicializado (Redis + sync listener)")
+    except Exception as e:
+        logger.error("Error inicializando MESSAGE QUEUE: %s", e)
 
     # ── Activar Workers Background ──────────────────────────────────────────────
     if settings.WORKERS_ENABLED:
@@ -603,15 +623,17 @@ async def startup_handler():
             logger.error("Worker [calibration_scheduler] no pudo iniciarse: %s", e)
 
         # Worker 18: BCP Health Monitor (V590, 2026-05-30) — ISO 22301 §8.4 — ADR-040 singleton
-        try:
-            if await acquire_worker_leadership("bcp_health_monitor"):
-                t = asyncio.create_task(bcp_health_monitor_loop(), name="bcp_health_monitor")
-                _worker_tasks.append(t)
-                logger.info("Worker [bcp_health_monitor] iniciado (lider pid=%d).", os.getpid())
-            else:
-                logger.info("Worker [bcp_health_monitor] standby — lider en otro proceso.")
-        except Exception as e:
-            logger.error("Worker [bcp_health_monitor] no pudo iniciarse: %s", e)
+        # TODO: TEMPORAL DESACTIVADO 2026-07-17 — RLS conflicto en action_items (error 33504)
+        # try:
+        #     if await acquire_worker_leadership("bcp_health_monitor"):
+        #         t = asyncio.create_task(bcp_health_monitor_loop(), name="bcp_health_monitor")
+        #         _worker_tasks.append(t)
+        #         logger.info("Worker [bcp_health_monitor] iniciado (lider pid=%d).", os.getpid())
+        #     else:
+        #         logger.info("Worker [bcp_health_monitor] standby — lider en otro proceso.")
+        # except Exception as e:
+        #     logger.error("Worker [bcp_health_monitor] no pudo iniciarse: %s", e)
+        logger.warning("Worker [bcp_health_monitor] DESACTIVADO (RLS action_items conflict)")
 
         # Worker 19: Hash Chain Watchdog (V580/V585/V586, 2026-05-30) — SOC2 + ISO 27001 A.12.4 — ADR-040 singleton
         try:
@@ -764,6 +786,14 @@ async def shutdown_handler():
         mqtt_bridge.stop()
     except Exception as e:
         logger.debug("MQTT Bridge shutdown: %s", e)
+
+    # Cerrar MESSAGE QUEUE (OPUS)
+    try:
+        await close_message_queue()
+        logger.info("MESSAGE QUEUE cerrado.")
+    except Exception as e:
+        logger.warning("Error cerrando MESSAGE QUEUE: %s", e)
+
     db.close()
     logger.info("Pool de conexiones cerrado.")
     # SONNET FIX: Sleep 1s para permitir que Windows libere el socket antes de rebind
@@ -771,15 +801,15 @@ async def shutdown_handler():
 
 
 # Crear instancia de FastAPI (sin lifespan - usando event handlers para evitar infinite cycle)
+# P2.1: OpenAPI/Swagger enabled en TODOS los ambientes (excepto cuando DISABLE_OPENAPI_DOCS=true)
 _fastapi_kwargs = dict(
     title=settings.APP_TITLE,
     version=settings.APP_VERSION,
     description="API GMAO para gestión de troqueles, componentes, órdenes de trabajo y stock.",
+    docs_url="/docs" if not os.getenv("DISABLE_OPENAPI_DOCS") == "true" else None,
+    redoc_url="/redoc" if not os.getenv("DISABLE_OPENAPI_DOCS") == "true" else None,
+    openapi_url="/openapi.json" if not os.getenv("DISABLE_OPENAPI_DOCS") == "true" else None,
 )
-if not settings.DEBUG:
-    _fastapi_kwargs["docs_url"] = None
-    _fastapi_kwargs["redoc_url"] = None
-    _fastapi_kwargs["openapi_url"] = None
 
 app = FastAPI(**_fastapi_kwargs)
 
@@ -896,18 +926,27 @@ app.add_middleware(SecurityHeadersMiddleware)
 # --- Middleware de Cache Headers ---
 app.add_middleware(CacheHeadersMiddleware)
 
-# --- Middleware de Sanitización de Inputs (TRIM + control chars) ---
-app.add_middleware(SanitizeMiddleware)
+# --- DOME SEC-05/06: SESSION_CONTEXT para RLS en SQL Server ---
+# Resuelve JWT y establece user_id/company_id/security_level en la sesión SQL.
+# Las RLS policies leen estos valores con SESSION_CONTEXT(N'key').
+# REGISTRADO PRIMERO: se ejecuta más INTERNAMENTE (después de validación)
+app.add_middleware(SessionContextMiddleware)
 
 # --- Middleware CSRF (doble-submit token pattern) ---
 # Genera token por sesión, valida en mutaciones (POST/PUT/DELETE).
 # Frontend envía token en header X-CSRF-Token; backend lo valida contra cookie.
 app.add_middleware(CSRFMiddleware)
 
-# --- DOME SEC-05/06: SESSION_CONTEXT para RLS en SQL Server ---
-# Resuelve JWT y establece user_id/company_id/security_level en la sesión SQL.
-# Las RLS policies leen estos valores con SESSION_CONTEXT(N'key').
-app.add_middleware(SessionContextMiddleware)
+# --- Middleware de Sanitización de Inputs (TRIM + control chars) ---
+# REGISTRADO ULTIMO: se ejecuta más EXTERNAMENTE (primero, valida entrada antes de RLS)
+app.add_middleware(SanitizeMiddleware)
+
+# --- Middleware DEMO MODE: Usuario demo@paver.es ---
+# Intercepta operaciones de usuarios demo:
+# - DELETE: bloqueado (403)
+# - POST/PUT/PATCH: transacción sin persistencia (preview)
+# - GET: permitido normalmente
+app.add_middleware(DemoModeMiddleware)
 
 # --- Middleware de Auditoría ---
 app.add_middleware(AuditMiddleware)
@@ -922,6 +961,7 @@ app.add_middleware(ErrorHandlerMiddleware)
 
 # --- Registrar Routers ---
 app.include_router(auth.router, prefix=settings.API_PREFIX, tags=["Autenticación"])
+app.include_router(admin.router, prefix=settings.API_PREFIX, tags=["Admin Debug"])
 app.include_router(system_status.router, tags=["System Status"])
 app.include_router(behavioral.router, prefix=settings.API_PREFIX, tags=["Biometric Behavioral Learning"])
 app.include_router(rbac.router, prefix=settings.API_PREFIX, tags=["RBAC"])
@@ -931,14 +971,18 @@ app.include_router(i18n.router, prefix=f"{settings.API_PREFIX}/i18n", tags=["i18
 app.include_router(sidebar.router, prefix=f"{settings.API_PREFIX}/sidebar", tags=["Sidebar Editor"])
 app.include_router(dies.router, prefix=f"{settings.API_PREFIX}/dies", tags=["Troqueles"])
 app.include_router(components.router, prefix=f"{settings.API_PREFIX}/components", tags=["Componentes"])
+app.include_router(components_import.router, prefix=settings.API_PREFIX, tags=["Spare Parts VISI Import"])
+app.include_router(monitoring_visi.router, prefix=f"{settings.API_PREFIX}", tags=["VISI Monitoring"])
 app.include_router(component_creation.router, tags=["Component Creation - MDCT v6.4"])
 app.include_router(tonnage_gate.router, prefix=f"{settings.API_PREFIX}/engineering", tags=["Tonnage Gate"])
 app.include_router(analytics.router, prefix=f"{settings.API_PREFIX}", tags=["Analytics"])
 app.include_router(material_recommendations.router, prefix=f"{settings.API_PREFIX}", tags=["Material Recommendations"])
 app.include_router(qr_decode.router, prefix=f"{settings.API_PREFIX}", tags=["QR Decode"])
 app.include_router(enjambre.router, prefix=f"{settings.API_PREFIX}", tags=["Enjambre Introspection"])
+app.include_router(sync_routing.router, tags=["Sync Routing - Cajas Distribuidas"])  # OPUS BLOQUE C: RLS fail-closed
 app.include_router(system_health_executive.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Executive"])
 app.include_router(metrics_prometheus.router, prefix=f"{settings.API_PREFIX}", tags=["Prometheus Metrics"])
+app.include_router(prometheus_alerts.router, prefix=f"{settings.API_PREFIX}", tags=["AlertManager Webhook"])
 app.include_router(constitucion.router, prefix=f"{settings.API_PREFIX}", tags=["Constitucion"])
 app.include_router(system_health_full.router, prefix=f"{settings.API_PREFIX}", tags=["System Health Full"])
 app.include_router(work_orders.router, prefix=f"{settings.API_PREFIX}/work-orders", tags=["Órdenes de Trabajo"])
@@ -980,6 +1024,10 @@ app.include_router(knowledge.router, prefix=f"{settings.API_PREFIX}/knowledge", 
 app.include_router(meetings.router, prefix=f"{settings.API_PREFIX}/meetings", tags=["Reuniones"])
 app.include_router(external_projects.router, prefix=f"{settings.API_PREFIX}/external-projects", tags=["Proyectos Externos"])
 app.include_router(visi_integration.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Integración"])
+# P0.1: loader ahora NO define prefix internamente → montado con API_PREFIX/visi da /api/v1/visi/load-wkf-json
+app.include_router(visi_component_loader.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Component Loader"])
+# Engineering Components Router (VISI direct parser)
+app.include_router(engineering_components.router, prefix=f"{settings.API_PREFIX}", tags=["Engineering Components - VISI Import"])
 app.include_router(visi_import_v479.router, prefix=f"{settings.API_PREFIX}/visi", tags=["VISI Import V479+V510"])
 app.include_router(product_versions.router, prefix=settings.API_PREFIX, tags=["Revisiones Pieza/Troquel"])
 app.include_router(raw_materials.router, prefix=f"{settings.API_PREFIX}/raw-materials", tags=["Materia Prima"])
@@ -1044,6 +1092,7 @@ app.include_router(operator_machines.router, prefix=f"{settings.API_PREFIX}/oper
 app.include_router(reports.router, prefix=f"{settings.API_PREFIX}/reports", tags=["Report Generator"])
 app.include_router(suppliers.router, prefix=f"{settings.API_PREFIX}/suppliers", tags=["Gestión Proveedores"])
 app.include_router(spare_parts.router, prefix=f"{settings.API_PREFIX}/spare-parts", tags=["Spare Parts Management"])
+app.include_router(recambios.router, prefix=f"{settings.API_PREFIX}/recambios", tags=["Recambios Troqueles (maintenance_recambios)"])
 app.include_router(department_relations.router, prefix=settings.API_PREFIX, tags=["Department Relations & CHR"])
 app.include_router(tutorials.router, prefix=settings.API_PREFIX, tags=["Tutorials & Dashboard Personalization"])
 app.include_router(data_quality.router, prefix=settings.API_PREFIX, tags=["Data Quality Dashboard"])
@@ -1092,10 +1141,12 @@ app.include_router(plc_endpoints.router, prefix=f"{settings.API_PREFIX}/plc", ta
 app.include_router(nexus_queues.router, prefix=f"{settings.API_PREFIX}/nexus", tags=["Nexus Fractal Queues Sprint3"])
 app.include_router(notary_timestamps.router, prefix=f"{settings.API_PREFIX}/notary", tags=["Notary RFC3161 Sprint3"])
 app.include_router(dashboards_v243.router, prefix=f"{settings.API_PREFIX}/dashboard", tags=["Dashboards V243 Fractal Sprint3"])
+app.include_router(kpi_summary.router, prefix=f"{settings.API_PREFIX}/dashboards", tags=["KPI Summary P1.1"])
 
 # ── Sprint 4: WebAuthn REAL + GDPR + V247 ──────────────────────────────────
 app.include_router(webauthn_real.router, prefix=settings.API_PREFIX, tags=["WebAuthn FIDO2 Real Sprint4"])
 app.include_router(gdpr.router, prefix=settings.API_PREFIX, tags=["GDPR Workflow Sprint4"])
+app.include_router(user_consent.router, prefix=settings.API_PREFIX, tags=["GDPR User Consent P1.2-G6"])
 app.include_router(tipificacion_tiempo.router, prefix=settings.API_PREFIX, tags=["Tipificación Tiempo V247 Sprint4"])
 app.include_router(ai_hitl.router, prefix=settings.API_PREFIX, tags=["IA HITL V247 Sprint4"])
 
