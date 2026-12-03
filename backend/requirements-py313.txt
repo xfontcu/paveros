@@ -26,3 +26,8 @@ webauthn>=2.0.0
 cryptography>=42.0.0
 cbor2>=5.6.0
 PyJWT==2.9.0
+
+# Dependencias usadas por app/ en arranque (ver ADR-041)
+sqlalchemy[asyncio]==2.1.9
+opencv-python-headless==5.1.0.95
+pyyaml==6.0.4

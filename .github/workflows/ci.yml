@@ -37,6 +37,8 @@ jobs:
         run: |
           pip install -r backend/requirements-ci.txt
           pip install pytest==8.3.4 httpx==0.28.1 pytest-asyncio==0.24.0
+      - name: Check declared dependencies (ADR-041)
+        run: cd backend && python scripts/check_declared_deps.py
       - name: Run tests
         run: cd backend && python -m pytest tests/ -v --tb=short -x -k "not integration"
         env:

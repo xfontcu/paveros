@@ -14,3 +14,8 @@ fpdf2==2.8.1
 psutil==6.1.1
 msal==1.35.1
 PyJWT==2.9.0
+
+# Dependencias usadas por app/ en arranque (ver ADR-041)
+sqlalchemy[asyncio]==2.1.9
+opencv-python-headless==5.1.0.95
+pyyaml==6.0.4
