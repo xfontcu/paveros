@@ -1,28 +1,88 @@
 name: Weekly Security Audit
 
+# Informe semanal de seguridad. NO bloquea: publica resultados como artefacto
+# y resumen en el job, para que el equipo priorice. (Decisión: ADR-042.)
 on:
   schedule:
     - cron: '0 6 * * 1'  # Lunes 06:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  security-audit:
-    name: Security Audit
+  python-deps:
+    name: Python dependencies (pip-audit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install ruff safety
-      - name: Check bare exceptions
+      - name: Install pip-audit
+        run: pip install pip-audit==2.7.3
+      - name: Audit declared requirements
+        working-directory: backend
         run: |
-          count=$(grep -rc "except Exception" backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
-          echo "Bare exceptions: $count"
-          if [ "$count" -gt 50 ]; then echo "::warning::$count bare exceptions found (threshold: 50)"; fi
-      - name: Check SELECT *
+          # Auditamos la lista declarada (fuente de verdad), no el entorno del runner.
+          pip-audit -r requirements.txt -r requirements-optional.txt \
+            --format json --output "$RUNNER_TEMP/pip-audit.json" || true
+          pip-audit -r requirements.txt -r requirements-optional.txt \
+            --format markdown --output "$RUNNER_TEMP/pip-audit.md" || true
+          echo "## pip-audit" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/pip-audit.md" >> "$GITHUB_STEP_SUMMARY" || echo "sin salida" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pip-audit-report
+          path: ${{ runner.temp }}/pip-audit.*
+
+  npm-deps:
+    name: npm dependencies (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: npm audit
+        working-directory: frontend
         run: |
-          count=$(grep -rc "SELECT \*" backend/app/api/routes/*.py | grep -v ":0$" | awk -F: '{sum+=$2} END {print sum}')
-          echo "SELECT *: $count"
-      - name: Python dependency audit
-        run: pip install -r backend/requirements.txt && safety check --short-report || true
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --json > "$RUNNER_TEMP/npm-audit.json" || true
+          node -e "const d=require(process.env.RUNNER_TEMP+'/npm-audit.json'); const m=(d.metadata||{}).vulnerabilities||{}; console.log(JSON.stringify(m))" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: ${{ runner.temp }}/npm-audit.json
+
+  static-analysis:
+    name: Static security analysis (bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install bandit
+        run: pip install bandit==1.8.6
+      - name: Run bandit
+        run: |
+          bandit -r backend/app -f json -o "$RUNNER_TEMP/bandit.json" -q || true
+          bandit -r backend/app -f txt -q | tail -n 5 >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: ${{ runner.temp }}/bandit.json
+
+  hygiene-counts:
+    name: Code hygiene counters
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Count patterns
+        run: |
+          bare=$(grep -rho "except Exception" backend/app/api/routes/*.py | wc -l)
+          star=$(grep -rho "SELECT \*" backend/app/api/routes/*.py | wc -l)
+          echo "- except Exception en routes: $bare" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SELECT * en routes: $star" >> "$GITHUB_STEP_SUMMARY"
