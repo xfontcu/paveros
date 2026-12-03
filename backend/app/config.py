@@ -184,6 +184,17 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     ENVIRONMENT: str = "production"  # production | development | staging
 
+    # --- MFA TOTP (Fase 1 plan excelencia) ---
+    # Apagado por defecto: el login no cambia hasta que el frontend soporte el segundo paso.
+    MFA_ENABLED: bool = False
+    # Clave Fernet (urlsafe base64, 32 bytes) para cifrar secretos TOTP en reposo.
+    # Generar: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+    MFA_ENCRYPTION_KEY: str = ""
+    # Roles con security_level >= este valor requieren MFA cuando MFA_ENABLED=true.
+    MFA_REQUIRED_MIN_SECURITY_LEVEL: int = 5
+    MFA_MAX_FAILED_ATTEMPTS: int = 5
+    MFA_LOCKOUT_MINUTES: int = 15
+
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
         """Valida que los secretos sean seguros en producción.

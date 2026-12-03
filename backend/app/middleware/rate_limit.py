@@ -34,6 +34,8 @@ _PATH_RATE_RULES: list[tuple[re.Pattern, str | None, int, int, str]] = [
     (re.compile(r"^/api/v1/ai/sql-sandbox"), None, 5, 60, "sql_sandbox"),
     # Auth login/register/dev-login — 5/minute (already has @limiter but this catches any gaps)
     (re.compile(r"^/api/v1/auth/(login|dev-login|biometric-checkin|register)$"), "POST", 5, 60, "auth_login"),
+    # MFA verify/enroll — 10/minute por IP (el lockout por intentos es la barrera principal)
+    (re.compile(r"^/api/v1/auth/mfa/(verify|enroll/confirm|disable)$"), "POST", 10, 60, "auth_mfa"),
     # File upload endpoints — 20/minute
     (re.compile(r"^/api/v1/(documents/upload|images/|docvault/.*/upload|geometry/.*/upload)"), "POST", 20, 60, "file_upload"),
     # Generic POST resource creation — 30/minute

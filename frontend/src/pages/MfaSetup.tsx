@@ -2,8 +2,8 @@
  * MfaSetup — Configuracion de Autenticacion de Dos Factores (2FA)
  * PaverBD
  *
- * Permite al usuario activar/desactivar MFA con soporte para TOTP, Email y SMS.
- * Endpoints: GET /api/v2/auth/mfa-status, POST /api/v2/auth/mfa-enroll, POST /api/v2/auth/mfa-verify
+ * Permite al usuario activar/desactivar MFA (TOTP).
+ * Endpoints: GET /api/v1/auth/mfa/status, POST /api/v1/auth/mfa/enroll/start, POST /api/v1/auth/mfa/enroll/confirm, POST /api/v1/auth/mfa/disable
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,69 +42,47 @@ interface EnrollResponse {
 }
 
 // ---------------------------------------------------------------------------
-// Mock helpers — devuelven datos si los endpoints no existen aun
+// API MFA TOTP real (backend: /api/v1/auth/mfa/*). Sin datos simulados:
+// cualquier fallo se propaga o se muestra al usuario.
 // ---------------------------------------------------------------------------
 
-const MOCK_STATUS: MfaStatus = {
-  enabled: false,
-  method: null,
-  last_verified_at: null,
-  enrolled_at: null,
-}
+const MFA_API = '/api/v1/auth/mfa'
 
-const MOCK_LOGS: ChallengeLog[] = [
-  { id: '1', method: 'totp', success: true, ip_address: '192.168.1.10', created_at: new Date(Date.now() - 3600000).toISOString(), failure_reason: null },
-  { id: '2', method: 'email', success: false, ip_address: '192.168.1.11', created_at: new Date(Date.now() - 7200000).toISOString(), failure_reason: 'Codigo expirado' },
-]
+function apiErrorMessage(err: unknown, fallback: string): string {
+  const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
+  return typeof detail === 'string' ? detail : fallback
+}
 
 async function fetchMfaStatus(): Promise<MfaStatus> {
-  try {
-    const res = await axios.get<MfaStatus>('/api/v2/auth/mfa-status')
-    return res.data
-  } catch {
-    return MOCK_STATUS
-  }
+  const res = await axios.get<MfaStatus>(`${MFA_API}/status`)
+  return res.data
 }
 
+// Aún no existe endpoint de historial de desafíos: se devuelve vacío, nunca datos falsos.
 async function fetchChallengeLogs(): Promise<ChallengeLog[]> {
-  try {
-    const res = await axios.get<ChallengeLog[]>('/api/v2/auth/mfa-challenge-log?limit=10')
-    return res.data
-  } catch {
-    return MOCK_LOGS
-  }
+  return []
 }
 
-async function enrollMfa(method: MfaMethod): Promise<EnrollResponse> {
-  try {
-    const res = await axios.post<EnrollResponse>('/api/v2/auth/mfa-enroll', { method })
-    return res.data
-  } catch {
-    // Placeholder mock
-    return {
-      success: true,
-      qr_uri: 'otpauth://totp/PaverBD:usuario@paver.com?secret=JBSWY3DPEHPK3PXP&issuer=PaverBD',
-      secret: 'JBSWY3DPEHPK3PXP',
-    }
-  }
+async function enrollMfa(): Promise<EnrollResponse> {
+  const res = await axios.post<{ secret: string; otpauth_uri: string }>(`${MFA_API}/enroll/start`, {})
+  return { success: true, qr_uri: res.data.otpauth_uri, secret: res.data.secret }
 }
 
-async function verifyMfa(code: string, method: MfaMethod): Promise<{ success: boolean; message?: string }> {
+async function verifyMfa(code: string): Promise<{ success: boolean; message?: string }> {
   try {
-    const res = await axios.post<{ success: boolean; message?: string }>('/api/v2/auth/mfa-verify', { code, method })
-    return res.data
-  } catch {
-    // Simulacion: codigo 123456 siempre valido en mock
-    return { success: code === '123456', message: code !== '123456' ? 'Codigo invalido' : undefined }
-  }
-}
-
-async function disableMfa(): Promise<{ success: boolean }> {
-  try {
-    const res = await axios.post<{ success: boolean }>('/api/v2/auth/mfa-disable')
-    return res.data
-  } catch {
+    await axios.post(`${MFA_API}/enroll/confirm`, { code })
     return { success: true }
+  } catch (err) {
+    return { success: false, message: apiErrorMessage(err, 'Código incorrecto') }
+  }
+}
+
+async function disableMfa(code: string): Promise<{ success: boolean; message?: string }> {
+  try {
+    await axios.post(`${MFA_API}/disable`, { code })
+    return { success: true }
+  } catch (err) {
+    return { success: false, message: apiErrorMessage(err, 'No se pudo desactivar MFA') }
   }
 }
 
@@ -181,6 +159,9 @@ export default function MfaSetup() {
   const [logs, setLogs] = useState<ChallengeLog[]>([])
   const [loading, setLoading] = useState(true)
   const [logsLoading, setLogsLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [disableCode, setDisableCode] = useState('')
+  const [disableError, setDisableError] = useState('')
 
   // Enrolamiento
   const [selectedMethod, setSelectedMethod] = useState<MfaMethod>('totp')
@@ -196,11 +177,18 @@ export default function MfaSetup() {
   const loadData = useCallback(async () => {
     setLoading(true)
     setLogsLoading(true)
-    const [s, l] = await Promise.all([fetchMfaStatus(), fetchChallengeLogs()])
-    setStatus(s)
-    setLoading(false)
-    setLogs(l)
-    setLogsLoading(false)
+    try {
+      const [s, l] = await Promise.all([fetchMfaStatus(), fetchChallengeLogs()])
+      setStatus(s)
+      setLogs(l)
+      setLoadError('')
+    } catch (err) {
+      setStatus(null)
+      setLoadError(apiErrorMessage(err, 'No se pudo cargar el estado de MFA'))
+    } finally {
+      setLoading(false)
+      setLogsLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -210,10 +198,15 @@ export default function MfaSetup() {
   const handleStartEnroll = async () => {
     setEnrollLoading(true)
     setEnrollError('')
-    const data = await enrollMfa(selectedMethod)
-    setEnrollData(data)
-    setEnrollStep(selectedMethod === 'totp' ? 'scan' : 'verify')
-    setEnrollLoading(false)
+    try {
+      const data = await enrollMfa()
+      setEnrollData(data)
+      setEnrollStep('scan')
+    } catch (err) {
+      setEnrollError(apiErrorMessage(err, 'No se pudo iniciar el enrolamiento'))
+    } finally {
+      setEnrollLoading(false)
+    }
   }
 
   const handleVerify = async () => {
@@ -223,10 +216,9 @@ export default function MfaSetup() {
     }
     setEnrollLoading(true)
     setEnrollError('')
-    const result = await verifyMfa(verifyCode, selectedMethod)
+    const result = await verifyMfa(verifyCode)
     if (result.success) {
       setEnrollStep('done')
-      setStatus({ enabled: true, method: selectedMethod, last_verified_at: new Date().toISOString(), enrolled_at: new Date().toISOString() })
       await loadData()
     } else {
       setEnrollError(result.message || 'Codigo incorrecto')
@@ -235,14 +227,23 @@ export default function MfaSetup() {
   }
 
   const handleDisable = async () => {
+    if (disableCode.length !== 6) {
+      setDisableError('Introduce el código de 6 dígitos de tu app')
+      return
+    }
     if (!window.confirm('¿Seguro que quieres desactivar el 2FA? Tu cuenta quedara menos protegida.')) return
     setDisabling(true)
-    await disableMfa()
-    setStatus({ enabled: false, method: null, last_verified_at: null, enrolled_at: null })
+    setDisableError('')
+    const result = await disableMfa(disableCode)
+    setDisabling(false)
+    if (!result.success) {
+      setDisableError(result.message || 'No se pudo desactivar MFA')
+      return
+    }
+    setDisableCode('')
     setEnrollStep('idle')
     setEnrollData(null)
     setVerifyCode('')
-    setDisabling(false)
     await loadData()
   }
 
@@ -258,10 +259,9 @@ export default function MfaSetup() {
     return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })
   }
 
+  // Solo TOTP: email y SMS no están implementados en el backend.
   const methodOptions: { value: MfaMethod; label: string; icon: React.ReactNode; desc: string }[] = [
     { value: 'totp', label: t('methods.totp.label'), icon: <Smartphone size={18} />, desc: t('methods.totp.desc') },
-    { value: 'email', label: t('methods.email.label'), icon: <Mail size={18} />, desc: t('methods.email.desc') },
-    { value: 'sms', label: t('methods.sms.label'), icon: <MessageSquare size={18} />, desc: t('methods.sms.desc') },
   ]
 
   return (
@@ -312,20 +312,38 @@ export default function MfaSetup() {
           {status?.enabled ? t('setup.manage') : t('setup.activate')}
         </h2>
 
+        {loadError && (
+          <div role="alert" className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 px-4 py-3 rounded-lg">
+            {loadError}
+          </div>
+        )}
+
         {status?.enabled && enrollStep === 'idle' ? (
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex items-center gap-2 text-green-700 bg-green-50 border border-green-200 px-4 py-3 rounded-lg">
               <ShieldCheck size={18} />
               <span className="text-sm font-medium">{t('setup.enabled', { method: status.method?.toUpperCase() })}</span>
             </div>
-            <button
-              onClick={handleDisable}
-              disabled={disabling}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
-            >
-              <ShieldOff size={16} />
-              {disabling ? t('setup.disabling') : t('setup.disable')}
-            </button>
+            <div className="flex flex-col gap-1">
+              <input
+                inputMode="numeric"
+                maxLength={6}
+                value={disableCode}
+                onChange={e => setDisableCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="Código actual (6 dígitos)"
+                aria-label="Código TOTP para desactivar"
+                className="w-48 px-3 py-2 border border-gray-300 rounded-lg text-sm tracking-widest"
+              />
+              <button
+                onClick={handleDisable}
+                disabled={disabling}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
+              >
+                <ShieldOff size={16} />
+                {disabling ? t('setup.disabling') : t('setup.disable')}
+              </button>
+              {disableError && <p className="text-xs text-red-600">{disableError}</p>}
+            </div>
           </div>
         ) : null}
 

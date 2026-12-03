@@ -4,6 +4,7 @@ import os
 import re
 import logging
 from fastapi import APIRouter, HTTPException, status, Depends, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 import bcrypt
@@ -12,6 +13,12 @@ from jwt.exceptions import PyJWTError as JWTError
 from app.config import settings
 from app.database import Database, get_db
 from app.api.dependencies import get_current_user, require_security_level
+from app.core.mfa_totp import (
+    SCOPE_ENROLL,
+    SCOPE_VERIFY,
+    get_active_enrollment,
+    issue_mfa_token,
+)
 from app.api.error_handling_standard import _log_exception_safely
 from app.middleware.rate_limit import limiter
 from app.api.error_handler_fixed import catch_api_errors
@@ -258,68 +265,30 @@ def _check_brute_force(db: Database, email: str, ip: str) -> bool:
         return True
 
 
-@router.post("/login", response_model=TokenResponse)
-@limiter.limit("5/minute")
-@catch_api_errors
-def login(request: Request, credentials: LoginRequest, response: Response, db: Database = Depends(get_db)):
-    """Login endpoint - valida contra box00_adn.staff, carga rol de dome_iam,
-    y retorna JWT con staff_id + role_code + security_level + permissions."""
+def _mfa_gate(db: Database, user: dict, dome_context: dict):
+    """Devuelve JSONResponse si el login debe pasar por MFA; None si puede emitir sesión."""
+    staff_id = str(user["id"])
+    if get_active_enrollment(db, staff_id):
+        return JSONResponse(status_code=200, content={
+            "mfa_required": True,
+            "mfa_token": issue_mfa_token(staff_id, SCOPE_VERIFY),
+            "token_type": "mfa",
+        })
+    if int(dome_context["security_level"]) >= settings.MFA_REQUIRED_MIN_SECURITY_LEVEL:
+        return JSONResponse(status_code=403, content={
+            "detail": "MFA obligatorio para tu rol. Completa el enrolamiento.",
+            "code": "mfa_enrollment_required",
+            "enroll_token": issue_mfa_token(staff_id, SCOPE_ENROLL),
+        })
+    return None
 
-    client_ip = _get_client_ip(request)
 
-    # Verificar brute force (10+ fallos en 15 min desde mismo email o IP)
-    if _check_brute_force(db, credentials.email, client_ip):
-        logger.warning("Brute force detectado: email=%s ip=%s", credentials.email, client_ip)
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Demasiados intentos fallidos. Espera 15 minutos.",
-        )
+def _issue_session(db: Database, user: dict, response: Response, *, mfa_verified: bool = False):
+    """Emite sesión (cookies httpOnly + TokenResponse) para un usuario autenticado.
 
-    # Buscar staff por email — usando execute_query_no_rls porque aún no hay JWT (sin SESSION_CONTEXT)
-    # RLS bloquearía esta query si no hay user_company_id_guid en contexto
-    staff = db.execute_query_no_rls("""
-        SELECT s.id, s.employee_code, s.first_name, s.last_name, s.email,
-               s.company_id, s.is_active, s.password_hash,
-               ISNULL(s.preferred_language, 'es') AS preferred_language,
-               s.nickname
-        FROM box00_adn.staff s
-        WHERE s.email = ? AND s.is_active = 1
-    """, [credentials.email])
-
-    if not staff:
-        _log_login_attempt(db, credentials.email, client_ip, False)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Credenciales invalidas",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    user = staff[0]
-
-    # Verificar password: SOLO bcrypt hash. Sin fallback a plaintext.
-    password_valid = False
-    if user.get("password_hash"):
-        password_valid = _verify_password(credentials.password, user["password_hash"])
-    else:
-        # Sin password_hash = cuenta sin activar. Requiere set-password por admin L5.
-        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Cuenta sin activar. Contacta con el administrador para establecer password.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    if not password_valid:
-        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Credenciales invalidas",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    # Login exitoso — registrar
-    _log_login_attempt(db, credentials.email, client_ip, True, str(user["id"]))
-
+    Compartido por /login y /auth/mfa/verify. Si MFA_ENABLED y mfa_verified es False,
+    puede devolver un JSONResponse (challenge MFA o enrolamiento obligatorio) en lugar de sesión.
+    """
     # Cargar cadena departamento -> Nexus Box -> Cupula
     dept_chain = _load_department_chain(db, str(user["id"]))
 
@@ -327,6 +296,12 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
     dome_context = _load_role_and_permissions(
         db, str(user["id"]), user["company_id"], dept_chain.get("department_id")
     )
+
+    # MFA (Fase 1): si aplica, el login se detiene aquí y se pide segundo factor
+    if settings.MFA_ENABLED and not mfa_verified:
+        gate = _mfa_gate(db, user, dome_context)
+        if gate is not None:
+            return gate
 
     # Generar JWT token con contexto completo de seguridad + cadena departamento
     full_name = f"{user['first_name'] or ''} {user['last_name'] or ''}".strip()
@@ -409,6 +384,71 @@ def login(request: Request, credentials: LoginRequest, response: Response, db: D
             "cupula_scope": dept_chain["cupula_scope"],
         },
     )
+
+
+@router.post("/login", response_model=TokenResponse)
+@limiter.limit("5/minute")
+@catch_api_errors
+def login(request: Request, credentials: LoginRequest, response: Response, db: Database = Depends(get_db)):
+    """Login endpoint - valida contra box00_adn.staff, carga rol de dome_iam,
+    y retorna JWT con staff_id + role_code + security_level + permissions."""
+
+    client_ip = _get_client_ip(request)
+
+    # Verificar brute force (10+ fallos en 15 min desde mismo email o IP)
+    if _check_brute_force(db, credentials.email, client_ip):
+        logger.warning("Brute force detectado: email=%s ip=%s", credentials.email, client_ip)
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos fallidos. Espera 15 minutos.",
+        )
+
+    # Buscar staff por email — usando execute_query_no_rls porque aún no hay JWT (sin SESSION_CONTEXT)
+    # RLS bloquearía esta query si no hay user_company_id_guid en contexto
+    staff = db.execute_query_no_rls("""
+        SELECT s.id, s.employee_code, s.first_name, s.last_name, s.email,
+               s.company_id, s.is_active, s.password_hash,
+               ISNULL(s.preferred_language, 'es') AS preferred_language,
+               s.nickname
+        FROM box00_adn.staff s
+        WHERE s.email = ? AND s.is_active = 1
+    """, [credentials.email])
+
+    if not staff:
+        _log_login_attempt(db, credentials.email, client_ip, False)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales invalidas",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user = staff[0]
+
+    # Verificar password: SOLO bcrypt hash. Sin fallback a plaintext.
+    password_valid = False
+    if user.get("password_hash"):
+        password_valid = _verify_password(credentials.password, user["password_hash"])
+    else:
+        # Sin password_hash = cuenta sin activar. Requiere set-password por admin L5.
+        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Cuenta sin activar. Contacta con el administrador para establecer password.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not password_valid:
+        _log_login_attempt(db, credentials.email, client_ip, False, str(user["id"]))
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales invalidas",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    # Login exitoso — registrar
+    _log_login_attempt(db, credentials.email, client_ip, True, str(user["id"]))
+
+    return _issue_session(db, user, response)
 
 
 @router.get("/system-mode")

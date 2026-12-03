@@ -192,6 +192,7 @@ from app.api.routes import (
     rrhh_assignments,
     cam_integration,
     isa95_vda,
+    mfa,
     gmao,
     wire_edm,
     admin_database,
@@ -811,6 +812,7 @@ app.include_router(maintenance_bd.router, prefix=f"{settings.API_PREFIX}/mainten
 app.include_router(maintenance_reports.router, prefix=f"{settings.API_PREFIX}", tags=["Reportes de Mantenimiento"])
 app.include_router(cam_integration.router, prefix=f"{settings.API_PREFIX}/cam", tags=["CAM Integration PEW/WorkNC"])
 app.include_router(isa95_vda.router, prefix=settings.API_PREFIX, tags=["ISA-95 & VDA 6.3 & ISO 55001 & MFA"])
+app.include_router(mfa.router, prefix=settings.API_PREFIX, tags=["MFA TOTP"])
 app.include_router(gmao.router, prefix=settings.API_PREFIX, tags=["GMAO / CMMS"])
 app.include_router(wire_edm.router, prefix=f"{settings.API_PREFIX}/wire-edm", tags=["Wire EDM"])
 app.include_router(gap9_batches.router, tags=["GAP 9 - Material Batch Management"])  # tiene prefix='/api/gap9' built-in

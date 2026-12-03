@@ -57,6 +57,14 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
+        # Solo access tokens (sin token_type) sirven como sesión. Refresh (token_type="refresh")
+        # y tokens intermedios MFA (token_type="mfa") se rechazan aquí.
+        if payload.get("token_type") not in (None, "access"):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token no válido para sesión",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         email: str = payload.get("sub")
         staff_id: str = payload.get("staff_id")
         company_id = payload.get("company_id")
