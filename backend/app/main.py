@@ -567,11 +567,23 @@ async def shutdown_handler():
     await asyncio.sleep(1)
 
 
-# Crear instancia de FastAPI (sin lifespan - usando event handlers para evitar infinite cycle)
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    # Starlette >=1.0 eliminó add_event_handler/on_event. Este lifespan reproduce exactamente
+    # el comportamiento anterior: startup_handler antes de servir, shutdown_handler al parar.
+    await startup_handler()
+    try:
+        yield
+    finally:
+        await shutdown_handler()
+
+
+# Crear instancia de FastAPI
 _fastapi_kwargs = dict(
     title=settings.APP_TITLE,
     version=settings.APP_VERSION,
     description="API GMAO para gestión de troqueles, componentes, órdenes de trabajo y stock.",
+    lifespan=_lifespan,
 )
 if not settings.DEBUG:
     _fastapi_kwargs["docs_url"] = None
@@ -593,9 +605,6 @@ try:
 except Exception as _e:
     logger.warning("OTEL setup failed: %s", _e)
 
-# Register event handlers instead of lifespan (fixes infinite cycle)
-app.add_event_handler("startup", startup_handler)
-app.add_event_handler("shutdown", shutdown_handler)
 
 # Timestamp de arranque para cálculo de uptime
 import time as _time_mod

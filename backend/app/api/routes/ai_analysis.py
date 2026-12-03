@@ -449,7 +449,7 @@ def _extract_pdf_content(file_path: str) -> tuple:
     except ImportError as import_err:
         logger.debug("PyMuPDF not available: %s, trying PyPDF2", import_err)
         try:
-            from PyPDF2 import PdfReader
+            from pypdf import PdfReader
             reader = PdfReader(file_path)
             file_content = ""
             for page in reader.pages[:20]:

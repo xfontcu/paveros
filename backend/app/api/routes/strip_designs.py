@@ -422,7 +422,7 @@ async def _analyze_pdf_with_ia(raw_content: bytes, filename: str) -> dict:
     """Extrae texto del PDF y lo envia al modelo experto para extraer datos."""
     text_content = ""
     try:
-        from PyPDF2 import PdfReader
+        from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(raw_content))
         for page in reader.pages[:20]:
             t = page.extract_text()
