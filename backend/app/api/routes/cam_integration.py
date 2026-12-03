@@ -9,7 +9,7 @@ Experto #45: "El mecanizador recibe plantilla perfecta."
 """
 import json
 import logging
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET  # XXE/billion-laughs safe (bandit B314)
 from typing import Optional, List
 from uuid import UUID
 

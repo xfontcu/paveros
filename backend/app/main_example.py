@@ -368,7 +368,9 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
+        # Ejemplo de desarrollo local (no se usa en produccion): se mantiene 0.0.0.0
+        # para poder probar desde otros equipos de la red de desarrollo.
+        host="0.0.0.0",  # nosec B104
         port=8000,
         reload=True,
         log_level="info"

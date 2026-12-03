@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 import logging
 import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as DefusedET  # XXE-safe parsing (bandit B314); ET kept for type hints
 from typing import Optional, Dict, Any, List
 from pathlib import Path
 
@@ -268,7 +269,7 @@ def parse_strip_data_from_xmls(xmls: Dict[str, str]) -> Dict[str, Any]:
 
     for fname, content in xmls.items():
         try:
-            root = ET.fromstring(content)
+            root = DefusedET.fromstring(content)
             _extract_recursive(root, data)
         except ET.ParseError:
             # Intentar buscar con regex si XML malformado

@@ -11,7 +11,7 @@ import os
 import io
 import zipfile
 import tempfile
-import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as ET  # XXE/billion-laughs safe (bandit B314)
 from typing import Optional, List
 from uuid import UUID
 from datetime import datetime

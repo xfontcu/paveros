@@ -792,7 +792,7 @@ async def wkf_inspect(
 
                 preview = {}
                 for fname, xml_text in xmls.items():
-                    import xml.etree.ElementTree as _ET2
+                    import defusedxml.ElementTree as _ET2  # XXE-safe (bandit B314)
                     tags_found = set()
                     try:
                         root2 = _ET2.fromstring(xml_text)
@@ -1105,7 +1105,7 @@ def _analyze_wkf_file(file_path: str, original_filename: str) -> dict:
     Intentamos: 1) zipfile nativo, 2) 7za.exe de Hexagon, 3) lectura binaria.
     """
     import zipfile
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET  # XXE-safe (bandit B314)
     from datetime import datetime
 
     result = {

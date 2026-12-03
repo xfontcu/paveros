@@ -1842,7 +1842,7 @@ async def upload_wkf_analyze(
     encontrados SIN importar todavía. El frontend muestra el resumen
     y el usuario confirma la importación."""
     import zipfile
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET  # XXE-safe (bandit B314)
     import re
 
     if not wkf_file.filename or not wkf_file.filename.lower().endswith(".wkf"):

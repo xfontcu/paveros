@@ -234,7 +234,8 @@ class CopilotGateway:
         for m in _RE_IP.finditer(text):
             ip = m.group()
             # Skip common non-sensitive IPs
-            if ip not in ("127.0.0.1", "0.0.0.0", "255.255.255.255"):
+            # B104 falso positivo: lista de IPs a ignorar en deteccion, no es un bind
+            if ip not in ("127.0.0.1", "0.0.0.0", "255.255.255.255"):  # nosec B104
                 detected.append(f"IP: {ip}")
 
         # PaverBD file paths
@@ -361,7 +362,8 @@ class CopilotGateway:
         # 7. Replace IP addresses (keep 127.0.0.1 for localhost context)
         def _replace_ip(m):
             ip = m.group()
-            if ip in ("127.0.0.1", "0.0.0.0"):
+            # B104 falso positivo: comparacion de IPs en sanitizacion, no es un bind
+            if ip in ("127.0.0.1", "0.0.0.0"):  # nosec B104
                 return ip
             blocked.append(f"IP: {ip}")
             return "<ip_redacted>"

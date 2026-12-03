@@ -25,6 +25,7 @@ import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
+import defusedxml.ElementTree as DefusedET  # XXE-safe parsing (bandit B314); ET kept for type hints
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -134,7 +135,7 @@ class VisiComponentExtractor:
                 for xml_file in xml_files:
                     try:
                         with z.open(xml_file) as xf:
-                            tree = ET.parse(xf)
+                            tree = DefusedET.parse(xf)
                             root = tree.getroot()
                             self._walk_xml_bodies(root, die_number, components)
                     except ET.ParseError:

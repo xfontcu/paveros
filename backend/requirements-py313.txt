@@ -31,3 +31,6 @@ PyJWT==2.9.0
 sqlalchemy[asyncio]==2.1.9
 opencv-python-headless==5.1.0.95
 pyyaml==6.0.4
+
+# XML seguro (ADR-042): parseo de ficheros no confiables
+defusedxml==0.7.1
