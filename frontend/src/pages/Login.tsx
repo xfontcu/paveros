@@ -8,11 +8,12 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { LogIn, AlertCircle, Zap, Key, Fingerprint, Eye } from 'lucide-react'
 import api from '../services/api'
+import MfaChallenge from '../components/MfaChallenge'
 import { useTranslation } from 'react-i18next'
 
 export default function Login() {
   const { t } = useTranslation()
-  const { login } = useAuth()
+  const { login, completeMfa } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -20,6 +21,8 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  // Segundo paso MFA (ADR-040): null = formulario de credenciales
+  const [mfaStep, setMfaStep] = useState<null | { mode: 'verify' | 'enroll'; token: string; message?: string }>(null)
   const [devMode, setDevMode] = useState(false) // Default: modo seguro (fail closed)
 
   // Frontend gate: el botón dev-login SOLO se muestra en builds dev de Vite.
@@ -66,8 +69,14 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      await login(email, password)
-      navigate(from, { replace: true })
+      const outcome = await login(email, password)
+      if (outcome.status === 'ok') {
+        navigate(from, { replace: true })
+      } else if (outcome.status === 'mfa_required') {
+        setMfaStep({ mode: 'verify', token: outcome.mfaToken })
+      } else {
+        setMfaStep({ mode: 'enroll', token: outcome.enrollToken, message: outcome.message })
+      }
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
       setError(msg || 'Error de conexión. Verifique el servidor.')
@@ -134,7 +143,24 @@ export default function Login() {
               </button>
             </div>
           ) : (
-            /* ---- MODO REAL: Formulario email/password ---- */
+            /* ---- MODO REAL: Formulario email/password (+ segundo paso MFA) ---- */
+            mfaStep ? (
+              <MfaChallenge
+                mode={mfaStep.mode}
+                token={mfaStep.token}
+                message={mfaStep.message}
+                onVerify={code => completeMfa(mfaStep.token, code)}
+                onDone={() => {
+                  if (mfaStep.mode === 'verify') {
+                    navigate(from, { replace: true })
+                  } else {
+                    setMfaStep(null)
+                    setPassword('')
+                  }
+                }}
+                onCancel={() => { setMfaStep(null); setPassword(''); setError('') }}
+              />
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-gray-300">{t('login.emailLabel')}</label>
@@ -224,6 +250,7 @@ export default function Login() {
                 </button>
               </div>
             </form>
+            )
           )}
 
           {/* Footer */}

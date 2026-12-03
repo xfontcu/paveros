@@ -105,12 +105,18 @@ Generar la clave: `python -c "from cryptography.fernet import Fernet; print(Fern
 - **Rutas duplicadas** pre-existentes: `GET /rrhh/staff/{id}/onboarding`, `GET/POST /products/{id}/versions`, `GET /ppap/{id}`, `GET /ai/models`.
 - **Página MfaSetup** llamaba a `/api/v2/auth/mfa-*`, rutas que nunca existieron en el backend.
 
+## Segundo paso de login (implementado)
+
+- `AuthContext.login` devuelve `LoginOutcome`: `ok` | `mfa_required` | `enrollment_required`.
+- `AuthContext.completeMfa` canjea el código en `/auth/mfa/verify`.
+- `components/MfaChallenge.tsx` gestiona verificación y enrolamiento obligatorio.
+- Verificado en navegador (Playwright, API interceptada): código incorrecto muestra error; código correcto inicia sesión; enrolamiento obligatorio muestra el secreto y confirma.
+
 ## Pendientes para activar MFA
 
 1. Aplicar V655 en un entorno de staging y verificar.
 2. Generar `MFA_ENCRYPTION_KEY` y guardarla en el gestor de secretos.
-3. Implementar en `Login.tsx` / `AuthContext` el segundo paso (`mfa_required`) y el enrolamiento obligatorio (`mfa_enrollment_required`).
-4. Probar el flujo completo en staging con app TOTP real.
+3. Probar el flujo completo en staging contra backend real con app TOTP real (la verificación de navegador usó API interceptada).
 5. Decidir `MFA_REQUIRED_MIN_SECURITY_LEVEL` con el Director.
 6. Activar `MFA_ENABLED=true` en producción solo cuando los puntos 1–5 estén cerrados.
 7. Resolver la FK a `box00_adn.staff` cuando se confirme el tipo de su PK.

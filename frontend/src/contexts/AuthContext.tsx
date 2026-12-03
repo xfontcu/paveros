@@ -34,13 +34,20 @@ export interface AuthUser {
   cupula_scope: string | null
 }
 
+/** Resultado de login: sesión iniciada, segundo factor requerido o enrolamiento obligatorio (ADR-040). */
+export type LoginOutcome =
+  | { status: 'ok' }
+  | { status: 'mfa_required'; mfaToken: string }
+  | { status: 'enrollment_required'; enrollToken: string; message: string }
+
 interface AuthState {
   user: AuthUser | null
   token: string | null
   isAuthenticated: boolean
   isLoading: boolean
   showTimeoutWarning: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<LoginOutcome>
+  completeMfa: (mfaToken: string, code: string) => Promise<void>
   devLogin: () => Promise<void>
   logout: () => void
   dismissTimeoutWarning: () => void
@@ -91,10 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     restore()
   }, [])
 
-  // Login: llama al backend (que setea la cookie httpOnly), guarda user data en memoria
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post('/auth/login', { email, password })
-    const { access_token, user: userData } = res.data
+  // Aplica una sesión emitida por el backend (cookie httpOnly + datos de display)
+  const applySession = useCallback((data: { access_token?: string; user: unknown }) => {
+    const { access_token, user: userData } = data
 
     // El backend setea la cookie httpOnly; solo guardamos datos de display
     localStorage.setItem(USER_KEY, JSON.stringify(userData))
@@ -113,6 +119,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch { /* silent */ }
   }, [])
+
+  // Login: el backend puede responder con sesión, con challenge MFA o con enrolamiento obligatorio
+  const login = useCallback(async (email: string, password: string): Promise<LoginOutcome> => {
+    try {
+      const res = await api.post('/auth/login', { email, password })
+      if (res.data?.mfa_required) {
+        return { status: 'mfa_required', mfaToken: res.data.mfa_token }
+      }
+      applySession(res.data)
+      return { status: 'ok' }
+    } catch (err) {
+      const resp = (err as { response?: { status?: number; data?: Record<string, unknown> } }).response
+      if (resp?.status === 403 && resp.data?.code === 'mfa_enrollment_required' && typeof resp.data.enroll_token === 'string') {
+        return {
+          status: 'enrollment_required',
+          enrollToken: resp.data.enroll_token,
+          message: typeof resp.data.detail === 'string' ? resp.data.detail : '',
+        }
+      }
+      throw err
+    }
+  }, [applySession])
+
+  // Segundo factor: canjea el código TOTP por sesión
+  const completeMfa = useCallback(async (mfaToken: string, code: string) => {
+    const res = await api.post('/auth/mfa/verify', { mfa_token: mfaToken, code })
+    applySession(res.data)
+  }, [applySession])
 
   // Dev login: modo IMPLEMENTACIÓN, sin email/password
   const devLogin = useCallback(async () => {
@@ -217,6 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       showTimeoutWarning,
       login,
+      completeMfa,
       devLogin,
       logout,
       dismissTimeoutWarning,
