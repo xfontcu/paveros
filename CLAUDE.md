@@ -12,7 +12,7 @@ Carpeta activa única tras Big Bang 2026-05-18. `F:\PaverBD\` quedó legacy read
 - **56 schemas**, 827 tablas (verificado 2026-05-19) — 13 categorías de invariantes, 60/60 activas en verde 2026-05-15
 
 ## Credenciales (2026-05-19)
-- **Admin Director**: `xfontcuberta@paver.es` — único usuario operativo. ROL24 Administrador Sistema (security_level 5). Único con permiso para crear usuarios y asignar roles.
+- **Admin Director**: identidad en gestor de credenciales (no en el repositorio) — único usuario operativo. ROL24 Administrador Sistema (security_level 5). Único con permiso para crear usuarios y asignar roles.
 - Contraseña en `.env` del backend / gestor credenciales Director. **NUNCA hardcodear ni guardar en memoria persistente.**
 - Otros 58 entries en `dome_iam.users` son seeds del 2026-03-22 + test users — sin uso real.
 - JWT httpOnly cookie (production) / localStorage (v27 legacy).

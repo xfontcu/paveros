@@ -1,17 +1,19 @@
 # PaverOS
 
-[![Status](https://img.shields.io/badge/status-100%25_HEALTHY-brightgreen)](audits/)
-[![INV](https://img.shields.io/badge/INV-188%2F188_PASS-brightgreen)](database/invariants/)
+[![Status](https://img.shields.io/badge/status-autoevaluacion_interna-yellow)](audits/)
+[![INV](https://img.shields.io/badge/checks_internos-188-lightgrey)](database/invariants/)
 [![Migrations](https://img.shields.io/badge/Migrations-V654-blue)](database/migrations/)
 [![Bug Hunt](https://img.shields.io/badge/Bugs-52%2F52_fixed-brightgreen)](audits/)
-[![Audit Ready](https://img.shields.io/badge/Audit-IATF_16949_100%25-brightgreen)](docs/adr/)
+[![Certificacion](https://img.shields.io/badge/IATF_16949-no_certificado-lightgrey)](docs/adr/ADR-039-correccion-afirmaciones-cumplimiento.md)
 [![Pydantic](https://img.shields.io/badge/Pydantic-V2_migrated-blue)](backend/)
 [![Workers](https://img.shields.io/badge/workers-27-purple)](backend/app/workers/)
 [![Enjambre](https://img.shields.io/badge/enjambre-88%20cajas-orange)](enjambre/)
 
 ---
 
-## Sesion 2026-05-31 — 100% HEALTHY
+## Sesion 2026-05-31 — Estado interno (no certificado)
+
+> **Aviso**: las cifras de esta sección son autoevaluación interna de checks automatizados. **PaverOS no está certificado** en IATF 16949, TISAX, ISO 27001 ni en ninguna otra norma, y ningún control se considera cumplido hasta tener evidencia verificada por un tercero. Ver [ADR-039](docs/adr/ADR-039-correccion-afirmaciones-cumplimiento.md).
 
 **Última actualización**: 2026-05-31 — Sesión de cierre post-épica V606-V654.
 
@@ -19,26 +21,26 @@
 |---------|-------|
 | Migraciones aplicadas sesión | 49 (V606–V654) |
 | Migraciones totales acumuladas | V654 |
-| Invariantes | **188/188 PASS** (7/7 secciones — 100%) |
+| Checks internos automatizados | 188 (7 secciones) · última ejecución en verde |
 | Bugs encontrados / arreglados | **52/52 (100%)** |
 | Commits sesión | ~160 |
 | Pydantic V2 migración | Completada |
 
 ### Cobertura normas audit-ready
 
-| Norma | Ambito | Estado |
+| Norma | Ambito | Estado (autoevaluación interna, no verificado externamente) |
 |-------|--------|--------|
-| IATF 16949 | Calidad automotriz integral | PASS 100% |
-| VDA 6.3 | Auditoría proceso VDA | PASS |
-| AIAG-VDA PFMEA | Análisis modo fallo y efecto | PASS |
-| ISO 14224 | Datos fiabilidad y mantenimiento | PASS |
-| ISO 14067 | Huella de carbono producto (PCF) | PASS |
-| ISO 17025 | Competencia laboratorios / metrología | PASS |
-| ISO 13374 | Monitorización condición maquinaria | PASS |
-| REACH | Sustancias peligrosas | PASS |
-| Conflict Minerals 3TG | Minerales de conflicto (Dodd-Frank) | PASS |
-| CBAM 2026 | Mecanismo ajuste carbono UE | PASS |
-| Kraljic Matrix | Segmentación estratégica compras | PASS |
+| IATF 16949 | Calidad automotriz integral | Implementado · sin verificación externa |
+| VDA 6.3 | Auditoría proceso VDA | Implementado · sin verificación externa |
+| AIAG-VDA PFMEA | Análisis modo fallo y efecto | Implementado · sin verificación externa |
+| ISO 14224 | Datos fiabilidad y mantenimiento | Implementado · sin verificación externa |
+| ISO 14067 | Huella de carbono producto (PCF) | Implementado · sin verificación externa |
+| ISO 17025 | Competencia laboratorios / metrología | Implementado · sin verificación externa |
+| ISO 13374 | Monitorización condición maquinaria | Implementado · sin verificación externa |
+| REACH | Sustancias peligrosas | Implementado · sin verificación externa |
+| Conflict Minerals 3TG | Minerales de conflicto (EU 2017/821) | Implementado · sin verificación externa |
+| CBAM 2026 | Mecanismo ajuste carbono UE | Implementado · sin verificación externa |
+| Kraljic Matrix | Segmentación estratégica compras | Implementado · sin verificación externa |
 
 ### Referencias sesión
 
@@ -53,7 +55,7 @@
 
 | Fecha | Hito | Migraciones | INV |
 |-------|------|-------------|-----|
-| 2026-05-31 | 100% HEALTHY — 52 bugs · 11 normas audit-ready · Pydantic V2 | V606–V654 | 188/188 |
+| 2026-05-31 | Cierre interno de checks — 52 bugs · 11 normas audit-ready · Pydantic V2 | V606–V654 | 188/188 |
 | 2026-05-30/31 | Maratón épica cross-fecha — 91 commits · 12 ADRs · 27 workers · 88 cajas enjambre | V584–V605 | 133/133 |
 | 2026-05-29 | Wizard IATF · BCP ISO 22301 · MySessions GDPR · PCF Export ISO 14067 | V584–V590 | 134/137 |
 | 2026-05-28 | Constitución operativa · ADR-005 fase 3 E2E · 151/151 PASS | V528–V554 | 151/151 |

@@ -1,6 +1,6 @@
 /**
  * MySessions — Historial de sesiones del usuario autenticado
- * GDPR Art. 14 + TISAX L4 — NM2-2 (2026-05-29)
+ * GDPR Art. 14 — NM2-2 (2026-05-29)
  * PaverOS dark theme
  */
 import { useEffect, useState } from 'react'
@@ -88,7 +88,7 @@ export default function MySessions() {
         <PageHeader
           onBack={() => navigate(-1)}
           title={<span className="flex items-center gap-2 text-xl font-bold text-white"><Shield className="w-6 h-6 text-blue-400" /> Mis sesiones</span>}
-          subtitle={<span className="text-gray-500 dark:text-gray-400">Historial accesos · GDPR Art. 14 · TISAX L4 · {user?.email}</span>}
+          subtitle={<span className="text-gray-500 dark:text-gray-400">Historial accesos · GDPR Art. 14 · {user?.email}</span>}
           actions={
             <button
               onClick={fetchSessions}
@@ -187,7 +187,7 @@ export default function MySessions() {
 
             {/* Nota GDPR */}
             <p className="mt-4 text-xs text-gray-600 text-center">
-              Datos retenidos conforme a la politica de retenccion PaverOS · GDPR Art. 17 · TISAX L4.
+              Datos retenidos conforme a la politica de retenccion PaverOS · GDPR Art. 17.
               Si detectas un acceso no autorizado, contacta con el administrador del sistema.
             </p>
           </>
